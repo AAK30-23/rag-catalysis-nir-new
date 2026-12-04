@@ -70,24 +70,31 @@ export async function generateOllamaText(params: {
   userPrompt: string;
 }): Promise<string> {
   const baseUrl = getOllamaBaseUrl();
-  const resp = await fetch(`${baseUrl}/api/chat`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model: params.model,
-      stream: false,
-      options: { temperature: 0.1 },
-      messages: [
-        { role: "system", content: params.systemInstruction },
-        { role: "user", content: params.userPrompt },
-      ],
-    }),
-  });
-  if (!resp.ok) {
-    throw new Error(`Ошибка локальной модели Ollama (${resp.status})`);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 45_000);
+  try {
+    const resp = await fetch(`${baseUrl}/api/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      signal: controller.signal,
+      body: JSON.stringify({
+        model: params.model,
+        stream: false,
+        options: { temperature: 0.1, num_ctx: 3072, num_predict: 450 },
+        messages: [
+          { role: "system", content: params.systemInstruction },
+          { role: "user", content: params.userPrompt },
+        ],
+      }),
+    });
+    if (!resp.ok) {
+      throw new Error(`Ошибка локальной модели Ollama (${resp.status})`);
+    }
+    const data = (await resp.json()) as { message?: { content?: string } };
+    return (data.message?.content ?? "").trim();
+  } finally {
+    clearTimeout(timer);
   }
-  const data = (await resp.json()) as { message?: { content?: string } };
-  return (data.message?.content ?? "").trim();
 }
 
 export async function generateOllamaJson<T>(params: {

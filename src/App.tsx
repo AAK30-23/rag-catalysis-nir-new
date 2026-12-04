@@ -90,6 +90,7 @@ export default function App() {
   const [topTables, setTopTables] = useState(3);
   const [minRelevanceScore, setMinRelevanceScore] = useState(0.22);
   const [contextOnly, setContextOnly] = useState(false);
+  const [fastExtractive, setFastExtractive] = useState(false);
   const [qaLoading, setQaLoading] = useState(false);
   const [qaResult, setQaResult] = useState<AnswerResponse | null>(null);
   const [qaError, setQaError] = useState<string | null>(null);
@@ -198,6 +199,7 @@ export default function App() {
           topTables,
           minRelevanceScore,
           contextOnly,
+          fastExtractive,
           mode: pipelineMode,
         }),
       });
@@ -241,6 +243,13 @@ export default function App() {
       setSearchLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (activeTab === "search" && searchResult === null && !searchLoading) {
+      runSearch();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab]);
 
   const handleUploadPdf = async (file: File) => {
     setUploadingPdf(true);
@@ -559,6 +568,16 @@ export default function App() {
                       className="rounded border-slate-300"
                     />
                     Только собрать доказательный контекст (без генерации)
+                  </label>
+
+                  <label className="flex items-center gap-2 text-xs text-slate-700">
+                    <input
+                      type="checkbox"
+                      checked={fastExtractive}
+                      onChange={(e) => setFastExtractive(e.target.checked)}
+                      className="rounded border-slate-300"
+                    />
+                    Быстрый режим (&lt;0.1 с, пропустить локальную LLM)
                   </label>
                 </div>
               </div>

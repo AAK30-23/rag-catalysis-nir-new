@@ -341,6 +341,7 @@ async function startServer() {
         topBlocks: Number(req.body?.topBlocks ?? req.body?.topPages ?? 8),
         topTables: Number(req.body?.topTables ?? 3),
         contextOnly: Boolean(req.body?.contextOnly ?? false),
+        fastExtractive: Boolean(req.body?.fastExtractive ?? false),
         mode,
         minRelevanceScore: Number(req.body?.minRelevanceScore ?? 0.22),
       });
@@ -379,7 +380,8 @@ async function startServer() {
     }
   });
 
-  if (process.env.NODE_ENV !== "production") {
+  const isProd = process.env.NODE_ENV === "production" || process.argv.includes("--prod");
+  if (!isProd) {
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: "spa",
@@ -394,7 +396,7 @@ async function startServer() {
   }
 
   app.listen(port, "0.0.0.0", () => {
-    console.log(`Catalysis RAG Workbench listening on http://0.0.0.0:${port}`);
+    console.log(`Catalysis RAG Workbench listening on http://127.0.0.1:${port}`);
   });
 }
 
