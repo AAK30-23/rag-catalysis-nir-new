@@ -455,7 +455,11 @@ export default function App() {
                     Запрос к научному корпусу
                   </h2>
                   <span className="font-mono text-[11px] text-slate-500">
-                    {corpus?.gemini_configured ? "Gemini API активен" : "Extractive / Local"}
+                    {corpus?.llm_backend.mode === "ollama"
+                      ? `Ollama: ${corpus.llm_backend.model}`
+                      : corpus?.llm_backend.mode === "cloud"
+                      ? "LLM-синтез активен"
+                      : "Локальный экстрактивный режим"}
                   </span>
                 </div>
 
@@ -595,11 +599,11 @@ export default function App() {
                     </span>
                   </div>
                   <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-                    {corpus.gemini_configured
-                      ? "Доступны плотные эмбеддинги gemini-embedding-2 с кэшированием по content_hash."
-                      : "GEMINI_API_KEY не задан — семантический канал работает на локальном subword/word TF-IDF (local_subword_tfidf)."}
+                    {corpus.embeddings_available
+                      ? "Доступны плотные нейросетевые эмбеддинги с кэшированием по content_hash."
+                      : "Семантический канал работает на автономном локальном индексе (subword + word TF-IDF)."}
                   </p>
-                  {corpus.gemini_configured && corpus.embeddings.coverage_ratio < 1 && (
+                  {corpus.embeddings_available && corpus.embeddings.coverage_ratio < 1 && (
                     <button
                       type="button"
                       disabled={indexingEmbeddings}
@@ -607,8 +611,8 @@ export default function App() {
                       className="mt-2.5 w-full rounded border border-blue-300 bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-800 hover:bg-blue-100 disabled:opacity-50"
                     >
                       {indexingEmbeddings
-                        ? "Генерация gemini-embedding-2..."
-                        : "Доиндексировать блоки (gemini-embedding-2)"}
+                        ? "Генерация векторных эмбеддингов..."
+                        : "Доиндексировать векторные блоки"}
                     </button>
                   )}
                   {embeddingMsg && (
@@ -859,7 +863,7 @@ export default function App() {
                     checked={searchUseLlmRerank}
                     onChange={(e) => setSearchUseLlmRerank(e.target.checked)}
                   />
-                  Stage-2 Gemini Cross-Rerank
+                  Stage-2 LLM Cross-Rerank
                 </label>
                 <button
                   type="button"
@@ -1018,7 +1022,7 @@ export default function App() {
                     Загрузка и индексация нового научного PDF-документа
                   </h2>
                   <p className="mt-1 text-xs text-slate-600">
-                    Выполняется постраничная Y/X-реконструкция (pdfjs-dist), семантическое разбиение на блоки и детекция сканированных страниц (OCR + извлечение таблиц/подписей через gemini-4-hydrogen при наличии GEMINI_API_KEY).
+                    Выполняется постраничная Y/X-реконструкция (pdfjs-dist), семантическое разбиение на блоки, извлечение таблиц и подписей рисунков, а также детекция сканированных страниц для OCR.
                   </p>
                 </div>
                 <input

@@ -1072,13 +1072,13 @@ export class EvidenceStore {
       role: params.role?.trim() || "uploaded",
       notes:
         ocrPagesDetected.length > 0 && !usedGeminiMultimodal
-          ? `Обнаружены страницы с низкой плотностью текста (OCR не выполнен без GEMINI_API_KEY): ${ocrPagesDetected.join(", ")}`
+          ? `Обнаружены страницы с низкой плотностью текста (требуется OCR): ${ocrPagesDetected.join(", ")}`
           : usedGeminiMultimodal
-          ? "Индексировано через pdfjs-dist + Gemini мультимодальный парсер таблиц/рисунков/OCR."
+          ? "Индексировано через pdfjs-dist + мультимодальный парсер таблиц/рисунков/OCR."
           : "Индексировано через pdfjs-dist (текстовый слой).",
       is_user_uploaded: true,
       ocr_pages: ocrPagesDetected,
-      ingestion_method: usedGeminiMultimodal ? "pdfjs_plus_gemini_multimodal" : "pdfjs_layout",
+      ingestion_method: usedGeminiMultimodal ? "pdfjs_plus_multimodal_ocr" : "pdfjs_layout",
     };
 
     uploadedDocs.push({ source, pages, tables, figures });

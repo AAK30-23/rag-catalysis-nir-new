@@ -11,7 +11,7 @@ export function getGeminiClient(): GoogleGenAI {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) {
     throw new Error(
-      "GEMINI_API_KEY не задан. Добавьте ключ в Settings > Secrets для работы моделей Gemini."
+      "Переменная окружения GEMINI_API_KEY не задана."
     );
   }
   return new GoogleGenAI({

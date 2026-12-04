@@ -5,6 +5,7 @@ import {
   Type,
 } from "./geminiClient";
 import type { EvidenceBlock } from "./evidenceStore";
+import { generateOllamaJson, getOllamaStatus } from "./ollamaClient";
 import { normalizeForIndexing } from "./textNormalization";
 
 export interface CitationCheckItem {
@@ -33,7 +34,7 @@ export interface VerificationReport {
   numeric_issues_count: number;
   inequality_warnings: string[];
   semantic_audit: {
-    status: "gemini_verified" | "deterministic_only" | "skipped";
+    status: "llm_verified" | "ollama_verified" | "deterministic_only" | "skipped";
     is_faithful: boolean | null;
     cross_source_mixing: boolean | null;
     abstained: boolean;
@@ -218,42 +219,71 @@ export async function verifyGroundedAnswer(params: {
     issues: [],
   };
 
-  if ((params.runSemanticJudge ?? true) && isGeminiConfigured() && selectedBlocks.length > 0) {
-    try {
-      const evidenceText = selectedBlocks
-        .map((b) => `[${b.source_id}, PDF p. ${b.page_pdf}${b.table_id ? `, ${b.table_id}` : ""}]\n${b.text}`)
-        .join("\n\n---\n\n");
+  if ((params.runSemanticJudge ?? true) && selectedBlocks.length > 0) {
+    const evidenceText = selectedBlocks
+      .map((b) => `[${b.source_id}, PDF p. ${b.page_pdf}${b.table_id ? `, ${b.table_id}` : ""}]\n${b.text}`)
+      .join("\n\n---\n\n");
+    const judgeSys =
+      "Ты — строгий верификатор достоверности научных RAG-ответов. Проверь, все ли числа, катализаторы, условия и выводы в ответе полностью соответствуют приведённым фрагментам, не перепутаны ли статьи или столбцы таблиц и сохранены ли знаки <, >, ±. Верни JSON: {is_faithful, cross_source_mixing, abstained, issues}.";
+    const judgePrompt = `ВОПРОС:\n${question}\n\nОТВЕТ СИСТЕМЫ:\n${answer}\n\nИСХОДНЫЕ ФРАГМЕНТЫ:\n${evidenceText}`;
 
-      const judge = await generateStructuredObject<{
-        is_faithful: boolean;
-        cross_source_mixing: boolean;
-        abstained: boolean;
-        issues: string[];
-      }>({
-        systemInstruction:
-          "Ты — строгий верификатор достоверности научных RAG-ответов. Проверь, все ли числа, катализаторы, условия и выводы в ответе полностью соответствуют приведённым фрагментам, не перепутаны ли статьи или столбцы таблиц и сохранены ли знаки <, >, ±.",
-        contents: `ВОПРОС:\n${question}\n\nОТВЕТ СИСТЕМЫ:\n${answer}\n\nИСХОДНЫЕ ФРАГМЕНТЫ:\n${evidenceText}`,
-        responseSchema: {
-          type: Type.OBJECT,
-          properties: {
-            is_faithful: { type: Type.BOOLEAN },
-            cross_source_mixing: { type: Type.BOOLEAN },
-            abstained: { type: Type.BOOLEAN },
-            issues: { type: Type.ARRAY, items: { type: Type.STRING } },
+    if (isGeminiConfigured()) {
+      try {
+        const judge = await generateStructuredObject<{
+          is_faithful: boolean;
+          cross_source_mixing: boolean;
+          abstained: boolean;
+          issues: string[];
+        }>({
+          systemInstruction: judgeSys,
+          contents: judgePrompt,
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              is_faithful: { type: Type.BOOLEAN },
+              cross_source_mixing: { type: Type.BOOLEAN },
+              abstained: { type: Type.BOOLEAN },
+              issues: { type: Type.ARRAY, items: { type: Type.STRING } },
+            },
           },
-        },
-        thinkingLevel: ThinkingLevel.LOW,
-      });
+          thinkingLevel: ThinkingLevel.LOW,
+        });
 
-      semanticAudit = {
-        status: "gemini_verified",
-        is_faithful: judge.is_faithful,
-        cross_source_mixing: judge.cross_source_mixing,
-        abstained: judge.abstained || abstained,
-        issues: Array.isArray(judge.issues) ? judge.issues : [],
-      };
-    } catch {
-      // Keep deterministic audit if judge call fails
+        semanticAudit = {
+          status: "llm_verified",
+          is_faithful: judge.is_faithful,
+          cross_source_mixing: judge.cross_source_mixing,
+          abstained: judge.abstained || abstained,
+          issues: Array.isArray(judge.issues) ? judge.issues : [],
+        };
+      } catch {
+        // Keep deterministic audit if judge call fails
+      }
+    } else {
+      const ollama = await getOllamaStatus();
+      if (ollama.available && ollama.model) {
+        try {
+          const judge = await generateOllamaJson<{
+            is_faithful?: boolean;
+            cross_source_mixing?: boolean;
+            abstained?: boolean;
+            issues?: string[];
+          }>({
+            model: ollama.model,
+            systemInstruction: judgeSys,
+            userPrompt: judgePrompt,
+          });
+          semanticAudit = {
+            status: "ollama_verified",
+            is_faithful: judge.is_faithful ?? null,
+            cross_source_mixing: judge.cross_source_mixing ?? null,
+            abstained: Boolean(judge.abstained) || abstained,
+            issues: Array.isArray(judge.issues) ? judge.issues : [],
+          };
+        } catch {
+          // Keep deterministic audit
+        }
+      }
     }
   }
 

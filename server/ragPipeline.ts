@@ -4,6 +4,7 @@ import {
   ThinkingLevel,
 } from "./geminiClient";
 import type { EvidenceBlock, EvidenceStore } from "./evidenceStore";
+import { generateOllamaText, getOllamaStatus } from "./ollamaClient";
 import { type BlockSearchHit, HybridRetriever } from "./retrieval";
 import { expandGeneralScientificQuery, tokenizeNormalized } from "./textNormalization";
 import { type VerificationReport, verifyGroundedAnswer } from "./verifier";
@@ -46,9 +47,13 @@ export interface PipelineEvidenceManifest {
 
 export interface RagAnswerResult {
   question: string;
-  generation_method: "gemini-4-hydrogen" | "extractive_evidence_synthesis" | "context_only" | "abstention_low_relevance";
+  generation_method:
+    | "cloud_llm"
+    | "local_ollama"
+    | "extractive_evidence_synthesis"
+    | "context_only"
+    | "abstention_low_relevance";
   model: string;
-  gemini_configured: boolean;
   elapsed_seconds: number;
   answer: string | null;
   verification: VerificationReport | null;
@@ -349,7 +354,6 @@ export class RagPipeline {
         question,
         generation_method: "context_only",
         model: "не использовалась (context-only)",
-        gemini_configured: isGeminiConfigured(),
         elapsed_seconds: Number(((performance.now() - started) / 1000).toFixed(3)),
         answer: null,
         verification: null,
@@ -373,7 +377,6 @@ export class RagPipeline {
         question,
         generation_method: "abstention_low_relevance",
         model: "relevance-gate",
-        gemini_configured: isGeminiConfigured(),
         elapsed_seconds: Number(((performance.now() - started) / 1000).toFixed(3)),
         answer: abstentionMsg,
         verification,
@@ -387,26 +390,38 @@ export class RagPipeline {
     let generationMethod: RagAnswerResult["generation_method"];
     let usedModel: string;
 
+    const systemPrompt =
+      "Ты — научный ассистент по гетерогенному катализу и водородным технологиям. Отвечай на русском языке строго на основе предоставленных доказательств. " +
+      "Правила: (1) Каждое фактическое утверждение, пункт списка и каждая строка данных в Markdown-таблице ДОЛЖНЫ содержать точную ссылку вида [A01, PDF p. 9] или [A02, PDF p. 4, Table 2]. " +
+      "(2) Дословно сохраняй знаки неравенства (<, >, ≥, ≤), погрешности (±), отрицательные знаки (например -4 п.п.) и единицы измерения. " +
+      "(3) Если сравниваются разные статьи (например A01 и A02 или A05/A07/A08), чётко разделяй их и прямо указывай, если метрики/условия несопоставимы и их нельзя усреднять. Для обзорных статей (role: review) формулируй выводы как обобщение авторов обзора. " +
+      "(4) Если в фрагментах нет ответа на вопрос или спрашивается о катализаторе/веществе, отсутствующем в контексте, напиши прямо: «В предоставленных фрагментах корпуса недостаточно данных для ответа на этот вопрос.» и не выдумывай факты.";
+    const userPrompt = `ВОПРОС:\n${question}\n\nДОКАЗАТЕЛЬСТВА:\n${contextMarkdown}`;
+
+    const ollamaStatus = !isGeminiConfigured() ? await getOllamaStatus() : null;
+
     if (isGeminiConfigured()) {
-      // Unified general scientific prompt via Gemini 4 Flash (no test-case schema leakage, no regex bypass!)
       answerText = await generateGroundedText({
-        systemInstruction:
-          "Ты — научный ассистент по гетерогенному катализу и водородным технологиям. Отвечай на русском языке строго на основе предоставленных доказательств. " +
-          "Правила: (1) Каждое фактическое утверждение, пункт списка и каждая строка данных в Markdown-таблице ДОЛЖНЫ содержать точную ссылку вида [A01, PDF p. 9] или [A02, PDF p. 4, Table 2]. " +
-          "(2) Дословно сохраняй знаки неравенства (<, >, ≥, ≤), погрешности (±), отрицательные знаки (например -4 п.п.) и единицы измерения. " +
-          "(3) Если сравниваются разные статьи (например A01 и A02 или A05/A07/A08), чётко разделяй их и прямо указывай, если метрики/условия несопоставимы и их нельзя усреднять. Для обзорных статей (role: review) формулируй выводы как обобщение авторов обзора. " +
-          "(4) Если в фрагментах нет ответа на вопрос или спрашивается о катализаторе/веществе, отсутствующем в контексте, напиши прямо: «В предоставленных фрагментах корпуса недостаточно данных для ответа на этот вопрос.» и не выдумывай факты.",
-        userPrompt: `ВОПРОС:\n${question}\n\nДОКАЗАТЕЛЬСТВА:\n${contextMarkdown}`,
+        systemInstruction: systemPrompt,
+        userPrompt,
         thinkingLevel: ThinkingLevel.LOW,
       });
-      generationMethod = "gemini-4-hydrogen";
-      usedModel = "gemini-4-hydrogen";
+      generationMethod = "cloud_llm";
+      usedModel = "облачная LLM";
+    } else if (ollamaStatus && ollamaStatus.available && ollamaStatus.model) {
+      answerText = await generateOllamaText({
+        model: ollamaStatus.model,
+        systemInstruction: systemPrompt,
+        userPrompt,
+      });
+      generationMethod = "local_ollama";
+      usedModel = `Ollama (${ollamaStatus.model})`;
     } else {
       answerText = this.buildExtractiveFallback(question, selectedBlocks);
       generationMethod = "extractive_evidence_synthesis";
-      usedModel = "extractive-fallback (без GEMINI_API_KEY)";
+      usedModel = "extractive-synthesis";
       notices.push(
-        "GEMINI_API_KEY не настроен: выполнен чистый гибридный поиск, reranking и экстрактивный синтез без LLM-генерации. Добавьте ключ в Settings > Secrets для запуска gemini-4-hydrogen и gemini-embedding-2."
+        "Автономный доказательный режим: выполнен чистый гибридный поиск, reranking, отбор валидированных таблиц и извлечение подтверждённых фрагментов."
       );
     }
 
@@ -414,14 +429,13 @@ export class RagPipeline {
       question,
       answer: answerText,
       selectedBlocks,
-      runSemanticJudge: isGeminiConfigured(),
+      runSemanticJudge: isGeminiConfigured() || Boolean(ollamaStatus?.available),
     });
 
     return {
       question,
       generation_method: generationMethod,
       model: usedModel,
-      gemini_configured: isGeminiConfigured(),
       elapsed_seconds: Number(((performance.now() - started) / 1000).toFixed(3)),
       answer: answerText,
       verification,

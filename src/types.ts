@@ -63,7 +63,11 @@ export interface FigureBlockInfo {
 }
 
 export interface CorpusResponse {
-  gemini_configured: boolean;
+  llm_backend: {
+    mode: "cloud" | "ollama" | "extractive";
+    model: string | null;
+  };
+  embeddings_available: boolean;
   embeddings: EmbeddingStatus;
   stats: {
     pdf_count: number;
@@ -103,7 +107,7 @@ export interface VerificationReport {
   numeric_issues_count: number;
   inequality_warnings: string[];
   semantic_audit: {
-    status: "gemini_verified" | "deterministic_only" | "skipped";
+    status: "llm_verified" | "ollama_verified" | "deterministic_only" | "skipped";
     is_faithful: boolean | null;
     cross_source_mixing: boolean | null;
     abstained: boolean;
@@ -151,12 +155,12 @@ export interface PipelineEvidenceManifest {
 export interface AnswerResponse {
   question: string;
   generation_method:
-    | "gemini-4-hydrogen"
+    | "cloud_llm"
+    | "local_ollama"
     | "extractive_evidence_synthesis"
     | "context_only"
     | "abstention_low_relevance";
   model: string;
-  gemini_configured: boolean;
   elapsed_seconds: number;
   answer: string | null;
   verification: VerificationReport | null;

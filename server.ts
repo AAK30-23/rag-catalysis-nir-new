@@ -5,6 +5,7 @@ import { createServer as createViteServer } from "vite";
 import { runLiveRetrievalBenchmark } from "./server/evaluator";
 import { EvidenceStore } from "./server/evidenceStore";
 import { isGeminiConfigured } from "./server/geminiClient";
+import { getOllamaStatus } from "./server/ollamaClient";
 import { RagPipeline } from "./server/ragPipeline";
 import { HybridRetriever } from "./server/retrieval";
 import { expandLegacyOverfittedQuery } from "./server/textNormalization";
@@ -24,11 +25,18 @@ async function startServer() {
   const retriever = new HybridRetriever(store);
   const pipeline = new RagPipeline(store, retriever);
 
-  app.get("/api/health", (_req, res) => {
+  app.get("/api/health", async (_req, res) => {
     const embStatus = retriever.getEmbeddingStatus();
+    const ollama = !isGeminiConfigured() ? await getOllamaStatus() : null;
+    const llmBackend = isGeminiConfigured()
+      ? { mode: "cloud" as const, model: "облачная LLM" }
+      : ollama?.available && ollama.model
+      ? { mode: "ollama" as const, model: ollama.model }
+      : { mode: "extractive" as const, model: null };
+
     res.json({
       status: "ok",
-      gemini_configured: isGeminiConfigured(),
+      llm_backend: llmBackend,
       sources: store.sources.length,
       unique_pages: store.pages.size,
       total_blocks: store.blocks.length,
@@ -40,7 +48,13 @@ async function startServer() {
     });
   });
 
-  app.get("/api/corpus", (_req, res) => {
+  app.get("/api/corpus", async (_req, res) => {
+    const ollama = !isGeminiConfigured() ? await getOllamaStatus() : null;
+    const llmBackend = isGeminiConfigured()
+      ? { mode: "cloud" as const, model: "облачная LLM" }
+      : ollama?.available && ollama.model
+      ? { mode: "ollama" as const, model: ollama.model }
+      : { mode: "extractive" as const, model: null };
     const pagesBySource = new Map<string, number[]>();
     const blockCountsBySource = new Map<string, number>();
     const tableCountsBySource = new Map<string, number>();
@@ -101,7 +115,8 @@ async function startServer() {
     }));
 
     res.json({
-      gemini_configured: isGeminiConfigured(),
+      llm_backend: llmBackend,
+      embeddings_available: isGeminiConfigured(),
       embeddings: retriever.getEmbeddingStatus(),
       stats: {
         pdf_count: sources.length,
