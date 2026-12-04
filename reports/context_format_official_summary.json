@@ -1,0 +1,154 @@
+{
+  "title": "Official-case context format comparison",
+  "model": "qwen2.5:3b",
+  "official_case_ids": [
+    "T02",
+    "T03",
+    "T07",
+    "T09",
+    "T10"
+  ],
+  "case_count": 5,
+  "run_count": 10,
+  "citation_evaluation": "Source ID, PDF page and table number checked after normalization; e.g. 'Table 3' and '3' are treated as equivalent.",
+  "full_pass_definition": "Valid JSON AND all evaluated answer values correct AND normalized citation correct.",
+  "summary_by_variant": {
+    "plain_pdf_text": {
+      "runs": 5,
+      "numeric_correct": 2,
+      "normalized_citations_correct": 4,
+      "valid_json": 5,
+      "full_passes_normalized": 1,
+      "mean_seconds": 26.676,
+      "median_seconds": 20.307
+    },
+    "compact_structured_table": {
+      "runs": 5,
+      "numeric_correct": 5,
+      "normalized_citations_correct": 5,
+      "valid_json": 5,
+      "full_passes_normalized": 5,
+      "mean_seconds": 20.21,
+      "median_seconds": 19.975
+    }
+  },
+  "case_level_results": [
+    {
+      "case_id": "T02",
+      "variant": "compact_structured_table",
+      "numeric_correct": true,
+      "citation_correct_normalized": true,
+      "valid_json": true,
+      "full_pass_normalized": true,
+      "elapsed_seconds": 16.884,
+      "context_characters": 845,
+      "source_report": "context_format_experiment_A01_v3.json"
+    },
+    {
+      "case_id": "T02",
+      "variant": "plain_pdf_text",
+      "numeric_correct": true,
+      "citation_correct_normalized": false,
+      "valid_json": true,
+      "full_pass_normalized": false,
+      "elapsed_seconds": 17.011,
+      "context_characters": 806,
+      "source_report": "context_format_experiment_A01_v3.json"
+    },
+    {
+      "case_id": "T03",
+      "variant": "compact_structured_table",
+      "numeric_correct": true,
+      "citation_correct_normalized": true,
+      "valid_json": true,
+      "full_pass_normalized": true,
+      "elapsed_seconds": 22.101,
+      "context_characters": 845,
+      "source_report": "context_format_experiment_A01_v3.json"
+    },
+    {
+      "case_id": "T03",
+      "variant": "plain_pdf_text",
+      "numeric_correct": false,
+      "citation_correct_normalized": true,
+      "valid_json": true,
+      "full_pass_normalized": false,
+      "elapsed_seconds": 18.208,
+      "context_characters": 806,
+      "source_report": "context_format_experiment_A01_v3.json"
+    },
+    {
+      "case_id": "T07",
+      "variant": "compact_structured_table",
+      "numeric_correct": true,
+      "citation_correct_normalized": true,
+      "valid_json": true,
+      "full_pass_normalized": true,
+      "elapsed_seconds": 19.54,
+      "context_characters": 461,
+      "source_report": "context_format_experiment_A02_T07.json"
+    },
+    {
+      "case_id": "T07",
+      "variant": "plain_pdf_text",
+      "numeric_correct": true,
+      "citation_correct_normalized": true,
+      "valid_json": true,
+      "full_pass_normalized": true,
+      "elapsed_seconds": 45.92,
+      "context_characters": 4035,
+      "source_report": "context_format_experiment_A02_T07.json"
+    },
+    {
+      "case_id": "T09",
+      "variant": "compact_structured_table",
+      "numeric_correct": true,
+      "citation_correct_normalized": true,
+      "valid_json": true,
+      "full_pass_normalized": true,
+      "elapsed_seconds": 19.975,
+      "context_characters": 442,
+      "source_report": "context_format_experiment_A02_v2.json"
+    },
+    {
+      "case_id": "T09",
+      "variant": "plain_pdf_text",
+      "numeric_correct": false,
+      "citation_correct_normalized": true,
+      "valid_json": true,
+      "full_pass_normalized": false,
+      "elapsed_seconds": 31.933,
+      "context_characters": 546,
+      "source_report": "context_format_experiment_A02_v2.json"
+    },
+    {
+      "case_id": "T10",
+      "variant": "compact_structured_table",
+      "numeric_correct": true,
+      "citation_correct_normalized": true,
+      "valid_json": true,
+      "full_pass_normalized": true,
+      "elapsed_seconds": 22.549,
+      "context_characters": 442,
+      "source_report": "context_format_experiment_A02_v2.json"
+    },
+    {
+      "case_id": "T10",
+      "variant": "plain_pdf_text",
+      "numeric_correct": false,
+      "citation_correct_normalized": true,
+      "valid_json": true,
+      "full_pass_normalized": false,
+      "elapsed_seconds": 20.307,
+      "context_characters": 546,
+      "source_report": "context_format_experiment_A02_v2.json"
+    }
+  ],
+  "limitations": [
+    "Only five official questions from three tables in two papers.",
+    "This is a small preliminary comparison, not evidence of generalization.",
+    "The A01 v3 summary originally included four development probes; they are excluded here.",
+    "Elapsed times are descriptive and can vary with local system load.",
+    "Prompts and answer schemas differ between questions, so pooled runtime is not a universal performance estimate."
+  ]
+}

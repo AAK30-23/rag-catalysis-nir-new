@@ -1,0 +1,41 @@
+{
+  "experiment": "Page-matched structured table context integration",
+  "matching_rule": "A structured table is added only when its source_id and PDF page match a page already selected by the existing retriever.",
+  "retrieval_changed": false,
+  "original_contexts_overwritten": false,
+  "catalog_table_count": 3,
+  "cases": [
+    {
+      "case_id": "T11",
+      "original_context": "D:\\Настя\\Магистратура\\1 семестр\\НИР\\rag_nir_step1\\reports\\rag_context_T11.md",
+      "integrated_context": "D:\\Настя\\Магистратура\\1 семестр\\НИР\\rag_nir_step1\\reports\\integrated_contexts\\rag_context_T11_integrated.md",
+      "selected_page_count": 20,
+      "matched_table_count": 0,
+      "matched_table_keys": [],
+      "original_context_characters": 73346,
+      "integrated_context_characters": 73346,
+      "changed": false
+    },
+    {
+      "case_id": "T15",
+      "original_context": "D:\\Настя\\Магистратура\\1 семестр\\НИР\\rag_nir_step1\\reports\\rag_context_T15.md",
+      "integrated_context": "D:\\Настя\\Магистратура\\1 семестр\\НИР\\rag_nir_step1\\reports\\integrated_contexts\\rag_context_T15_integrated.md",
+      "selected_page_count": 15,
+      "matched_table_count": 3,
+      "matched_table_keys": [
+        "A01:p9:Table 3",
+        "A02:p4:Table 2",
+        "A02:p9:Table 3"
+      ],
+      "original_context_characters": 59633,
+      "integrated_context_characters": 61616,
+      "changed": true
+    }
+  ],
+  "limitations": [
+    "Only tables already present in the structured catalog can be added.",
+    "The catalog currently covers three specific tables in two papers.",
+    "This step tests context integration, not generation quality.",
+    "Selected-page matching is evaluated separately from automatic table extraction and table-level retrieval."
+  ]
+}

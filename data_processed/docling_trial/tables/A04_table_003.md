@@ -1,0 +1,16 @@
+Table 2. Cont.
+
+| Catalyst                                         | Support          | Comment                                                                                                                               | Reference, Year   |
+|--------------------------------------------------|------------------|---------------------------------------------------------------------------------------------------------------------------------------|-------------------|
+| Pd                                               | γ-Al2O3 washcoat | Low catalytic activity (hydrogen conversion: <85%); strong dependence on the presence of water.                                       | [166], 2002       |
+| Pt (0.4-3.73 wt %)                               | Isolite B5       | High hydrogen conversion (>95%); nonuniform temperature distribution (DT up to 570 ◦C).                                               | [168], 2008       |
+| Pt                                               | Quartz glass     | Low thermal conductivity (DT up to 1300 ◦C); hotspot formation.                                                                       | [169], 2009       |
+| Pt                                               | Alumina ceramic  | Low thermal conductivity (DT up to 1050 ◦C); hotspot formation.                                                                       | [169], 2009       |
+| Pt                                               | Coper            | Relatively uniform temperature distribution (DT up to 100 ◦C).                                                                        | [169], 2009       |
+| Pt Pd                                            | ZrO2 TiO2        | The catalytic activity was higher for Pt/Pd-based TiO2 catalysts; 100% hydrogen conversion was obtained for TiO2 catalysts at 100 ◦C. | [172], 2010       |
+| Pt/Ce0.6Zr0.4O2/MgAl2O4                          | Cordierite       | High hydrogen conversion (>95%); required input hydrogen concentration of >3 vol%.                                                    | [170], 2012       |
+| Pt (0.27 wt %)                                   | SiC foam         | Low catalyst dispersion (8.5%); high catalyst efficiency (100% of hydrogen conversion); CHC initiated at room temperature.            | [171], 2016       |
+| Pt (38.3 µg of Pt per 4 cm 2 of support side)    | SSM              | The support required pre-treatment by calcination at 500-1000 ◦C; pre-heating required (40 ◦C); Pt aggregation occurred.              | [129], 2019       |
+| Pt (43.6 µg of Pt per 4 cm 2 of the support side | Ti mesh          | The support required pre-treatment by calcination at 900-1200 ◦C; pre-heating required (70 ◦C); Pt aggregation occurred.              | [128], 2020       |
+| Pt (1.01 wt %)                                   | Al/AAO           | High thermal conductivity (no hotspots formation); CHC initiated at room temperature.                                                 | [130], 2020       |
+| Pt                                               | Al/AAO           | High thermal conductivity (DT was 23 ◦C); CHC initiated at room temperature; high hydrogen conversion (>96%).                         | [141], 2021       |

@@ -1,0 +1,196 @@
+{
+  "experiment": "Weighted RRF comparison on Russian queries",
+  "top_k": 5,
+  "rrf_k": 60,
+  "model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+  "metrics": {
+    "BM25": {
+      "hit_at_5": 0.7692,
+      "mrr_at_5": 0.6346,
+      "hits": 10,
+      "total": 13
+    },
+    "Semantic": {
+      "hit_at_5": 0.3846,
+      "mrr_at_5": 0.2051,
+      "hits": 5,
+      "total": 13
+    },
+    "RRF_1_1": {
+      "hit_at_5": 0.6923,
+      "mrr_at_5": 0.4615,
+      "hits": 9,
+      "total": 13
+    },
+    "RRF_2_1": {
+      "hit_at_5": 0.6923,
+      "mrr_at_5": 0.5128,
+      "hits": 9,
+      "total": 13
+    },
+    "RRF_3_1": {
+      "hit_at_5": 0.6923,
+      "mrr_at_5": 0.5641,
+      "hits": 9,
+      "total": 13
+    }
+  },
+  "results": [
+    {
+      "id": "T01",
+      "target_source": "A04",
+      "target_page": 17,
+      "bm25_rank": 81,
+      "semantic_rank": 16,
+      "weighted_rrf_ranks": {
+        "RRF_1_1": 35,
+        "RRF_2_1": 53,
+        "RRF_3_1": 60
+      }
+    },
+    {
+      "id": "T02",
+      "target_source": "A01",
+      "target_page": 9,
+      "bm25_rank": 1,
+      "semantic_rank": 36,
+      "weighted_rrf_ranks": {
+        "RRF_1_1": 9,
+        "RRF_2_1": 3,
+        "RRF_3_1": 1
+      }
+    },
+    {
+      "id": "T03",
+      "target_source": "A01",
+      "target_page": 9,
+      "bm25_rank": 1,
+      "semantic_rank": 3,
+      "weighted_rrf_ranks": {
+        "RRF_1_1": 1,
+        "RRF_2_1": 1,
+        "RRF_3_1": 1
+      }
+    },
+    {
+      "id": "T04",
+      "target_source": "A01",
+      "target_page": 11,
+      "bm25_rank": 2,
+      "semantic_rank": 10,
+      "weighted_rrf_ranks": {
+        "RRF_1_1": 4,
+        "RRF_2_1": 3,
+        "RRF_3_1": 3
+      }
+    },
+    {
+      "id": "T05",
+      "target_source": "A01",
+      "target_page": 11,
+      "bm25_rank": 8,
+      "semantic_rank": 11,
+      "weighted_rrf_ranks": {
+        "RRF_1_1": 6,
+        "RRF_2_1": 6,
+        "RRF_3_1": 6
+      }
+    },
+    {
+      "id": "T06",
+      "target_source": "A01",
+      "target_page": 9,
+      "bm25_rank": 4,
+      "semantic_rank": 44,
+      "weighted_rrf_ranks": {
+        "RRF_1_1": 14,
+        "RRF_2_1": 7,
+        "RRF_3_1": 6
+      }
+    },
+    {
+      "id": "T07",
+      "target_source": "A02",
+      "target_page": 4,
+      "bm25_rank": 1,
+      "semantic_rank": 2,
+      "weighted_rrf_ranks": {
+        "RRF_1_1": 1,
+        "RRF_2_1": 1,
+        "RRF_3_1": 1
+      }
+    },
+    {
+      "id": "T08",
+      "target_source": "A02",
+      "target_page": 3,
+      "bm25_rank": 1,
+      "semantic_rank": 1,
+      "weighted_rrf_ranks": {
+        "RRF_1_1": 1,
+        "RRF_2_1": 1,
+        "RRF_3_1": 1
+      }
+    },
+    {
+      "id": "T09",
+      "target_source": "A02",
+      "target_page": 9,
+      "bm25_rank": 1,
+      "semantic_rank": 10,
+      "weighted_rrf_ranks": {
+        "RRF_1_1": 2,
+        "RRF_2_1": 2,
+        "RRF_3_1": 2
+      }
+    },
+    {
+      "id": "T10",
+      "target_source": "A02",
+      "target_page": 9,
+      "bm25_rank": 2,
+      "semantic_rank": 11,
+      "weighted_rrf_ranks": {
+        "RRF_1_1": 2,
+        "RRF_2_1": 1,
+        "RRF_3_1": 1
+      }
+    },
+    {
+      "id": "T12",
+      "target_source": "A03",
+      "target_page": 3,
+      "bm25_rank": 1,
+      "semantic_rank": 2,
+      "weighted_rrf_ranks": {
+        "RRF_1_1": 1,
+        "RRF_2_1": 1,
+        "RRF_3_1": 1
+      }
+    },
+    {
+      "id": "T13",
+      "target_source": "A03",
+      "target_page": 6,
+      "bm25_rank": 1,
+      "semantic_rank": 6,
+      "weighted_rrf_ranks": {
+        "RRF_1_1": 2,
+        "RRF_2_1": 2,
+        "RRF_3_1": 2
+      }
+    },
+    {
+      "id": "T14",
+      "target_source": "A06",
+      "target_page": 6,
+      "bm25_rank": 8,
+      "semantic_rank": 3,
+      "weighted_rrf_ranks": {
+        "RRF_1_1": 4,
+        "RRF_2_1": 6,
+        "RRF_3_1": 7
+      }
+    }
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  "experiment": "Russian-query retrieval comparison",
+  "top_k": 5,
+  "model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+  "test_count": 13,
+  "metrics": {
+    "bm25_with_query_expansion": {
+      "hit_at_5": 1.0,
+      "mrr_at_5": 0.791,
+      "hits": 13,
+      "total": 13
+    },
+    "semantic": {
+      "hit_at_5": 0.4615,
+      "mrr_at_5": 0.2821,
+      "hits": 6,
+      "total": 13
+    },
+    "hybrid_rrf": {
+      "hit_at_5": 1.0,
+      "mrr_at_5": 0.7654,
+      "hits": 13,
+      "total": 13
+    }
+  },
+  "results": [
+    {
+      "id": "T01",
+      "query": "Согласно обзору по каталитическому сжиганию водорода, какие металлы наиболее активны и какая типичная загрузка активного металла указывается?",
+      "source": "A04",
+      "page": 17,
+      "bm25_rank": 1,
+      "semantic_rank": 16,
+      "hybrid_rank": 2
+    },
+    {
+      "id": "T02",
+      "query": "Какая конверсия водорода у 0.25Pt/pine-aqueous в первом цикле при расходах 200, 400 и 1000 мл/мин и концентрациях H2 3 и 4%?",
+      "source": "A01",
+      "page": 9,
+      "bm25_rank": 1,
+      "semantic_rank": 36,
+      "hybrid_rank": 1
+    },
+    {
+      "id": "T03",
+      "query": "Для 0.5Pt/pine-aqueous при 1000 мл/мин и 4% H2 сравни конверсию в первом и втором циклах.",
+      "source": "A01",
+      "page": 9,
+      "bm25_rank": 1,
+      "semantic_rank": 3,
+      "hybrid_rank": 1
+    },
+    {
+      "id": "T04",
+      "query": "Какая конверсия 0.5Pt/pine-freeze drying при 1% H2 в воздухе и расходах 200 и 600 мл/мин?",
+      "source": "A01",
+      "page": 10,
+      "bm25_rank": 3,
+      "semantic_rank": 1,
+      "hybrid_rank": 2
+    },
+    {
+      "id": "T05",
+      "query": "Какой образец имеет наибольшую металлическую поверхность в таблице 4 и каково её значение?",
+      "source": "A01",
+      "page": 10,
+      "bm25_rank": 5,
+      "semantic_rank": 8,
+      "hybrid_rank": 4
+    },
+    {
+      "id": "T06",
+      "query": "Какие четыре условия смеси H2 и воздуха перечислены в подписи к рисунку 8?",
+      "source": "A01",
+      "page": 9,
+      "bm25_rank": 4,
+      "semantic_rank": 44,
+      "hybrid_rank": 5
+    },
+    {
+      "id": "T07",
+      "query": "Каков состав исходного модельного отходящего газа SOFC и газа на входе реактора по N2, H2, NH3, H2O и O2?",
+      "source": "A02",
+      "page": 4,
+      "bm25_rank": 1,
+      "semantic_rank": 2,
+      "hybrid_rank": 1
+    },
+    {
+      "id": "T08",
+      "query": "Какие загрузки металлов по XRF и размеры частиц по TEM у Pt/Al2O3, Pd/Al2O3 и Rh/Al2O3?",
+      "source": "A02",
+      "page": 3,
+      "bm25_rank": 1,
+      "semantic_rank": 1,
+      "hybrid_rank": 1
+    },
+    {
+      "id": "T09",
+      "query": "Каковы температуры light-off при 50% конверсии водорода и аммиака для Pt/Al2O3 и Pd/Al2O3?",
+      "source": "A02",
+      "page": 9,
+      "bm25_rank": 1,
+      "semantic_rank": 10,
+      "hybrid_rank": 2
+    },
+    {
+      "id": "T10",
+      "query": "Каковы минимальная и максимальная температуры light-off водорода и какие катализаторы им соответствуют?",
+      "source": "A02",
+      "page": 9,
+      "bm25_rank": 2,
+      "semantic_rank": 11,
+      "hybrid_rank": 1
+    },
+    {
+      "id": "T12",
+      "query": "Сравни содержание платины, площадь поверхности BET и размер частиц для Pt на Al2O3, SiO2 и TiO2.",
+      "source": "A03",
+      "page": 3,
+      "bm25_rank": 1,
+      "semantic_rank": 2,
+      "hybrid_rank": 1
+    },
+    {
+      "id": "T13",
+      "query": "При какой температуре все катализаторы на основе платины достигают полной конверсии водорода и аммиака?",
+      "source": "A03",
+      "page": 6,
+      "bm25_rank": 1,
+      "semantic_rank": 6,
+      "hybrid_rank": 1
+    },
+    {
+      "id": "T14",
+      "query": "Каковы температуры light-off бензола, толуола, этилбензола и ксилола для свежего и отработанного Pd/Al2O3?",
+      "source": "A06",
+      "page": 6,
+      "bm25_rank": 1,
+      "semantic_rank": 3,
+      "hybrid_rank": 1
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+﻿case_id,variant,numeric_correct,citation_correct_normalized,valid_json,full_pass_normalized,elapsed_seconds,context_characters,source_report
+T02,compact_structured_table,True,True,True,True,16.884,845,context_format_experiment_A01_v3.json
+T02,plain_pdf_text,True,False,True,False,17.011,806,context_format_experiment_A01_v3.json
+T03,compact_structured_table,True,True,True,True,22.101,845,context_format_experiment_A01_v3.json
+T03,plain_pdf_text,False,True,True,False,18.208,806,context_format_experiment_A01_v3.json
+T07,compact_structured_table,True,True,True,True,19.54,461,context_format_experiment_A02_T07.json
+T07,plain_pdf_text,True,True,True,True,45.92,4035,context_format_experiment_A02_T07.json
+T09,compact_structured_table,True,True,True,True,19.975,442,context_format_experiment_A02_v2.json
+T09,plain_pdf_text,False,True,True,False,31.933,546,context_format_experiment_A02_v2.json
+T10,compact_structured_table,True,True,True,True,22.549,442,context_format_experiment_A02_v2.json
+T10,plain_pdf_text,False,True,True,False,20.307,546,context_format_experiment_A02_v2.json

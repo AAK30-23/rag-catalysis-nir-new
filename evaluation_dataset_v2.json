@@ -1,0 +1,205 @@
+{
+  "dataset_name": "Audited RAG Benchmark v2: Catalytic Hydrogen Combustion & Afterburner Systems",
+  "dataset_version": "audited-v2.0",
+  "status": "Verified against local chunks/Docling outputs; gold_pages and gold_tables stored explicitly in JSON with dev/blind_test/control splits.",
+  "cases": [
+    {
+      "id": "T01",
+      "split": "blind_test",
+      "difficulty": 1,
+      "question": "Согласно обзору по каталитическому сжиганию водорода, какие активные металлы чаще всего рассматриваются как наиболее активные для этой реакции и какой типичный диапазон их загрузки на носитель приводится?",
+      "gold_pages": [{ "source_id": "A04", "page_pdf": 17 }],
+      "gold_tables": [],
+      "expected_behavior": "answer",
+      "key_facts": ["Pt", "Pd", "0.1", "0.5"]
+    },
+    {
+      "id": "T02",
+      "split": "dev",
+      "difficulty": 2,
+      "question": "Какая конверсия H₂ указана в таблице 3 статьи Arzac et al. для образца 0.25Pt/pine-aqueous в первом цикле при расходах 200, 400 и 1000 мл/мин с 3 об.% H₂, а также при 1000 мл/мин с 4 об.% H₂? Представь результат таблицей.",
+      "gold_pages": [{ "source_id": "A01", "page_pdf": 9 }],
+      "gold_tables": [{ "source_id": "A01", "page_pdf": 9, "table_id": "Table 3" }],
+      "expected_behavior": "answer",
+      "key_facts": ["100%", "200", "400", "1000"]
+    },
+    {
+      "id": "T03",
+      "split": "dev",
+      "difficulty": 2,
+      "question": "Для катализатора 0.5Pt/pine-aqueous при расходе 1000 мл/мин и 4 об.% H₂ как изменилась конверсия между первым и вторым циклом по таблице 3 статьи Arzac et al.? Укажи оба значения и изменение в процентных пунктах.",
+      "gold_pages": [{ "source_id": "A01", "page_pdf": 9 }],
+      "gold_tables": [{ "source_id": "A01", "page_pdf": 9, "table_id": "Table 3" }],
+      "expected_behavior": "answer",
+      "key_facts": ["100%", "96%", "-4"]
+    },
+    {
+      "id": "T04",
+      "split": "dev",
+      "difficulty": 2,
+      "question": "Какая конверсия указана для катализатора 0.5Pt/pine-freeze drying при смеси 1 об.% H₂/воздух и расходах 200 и 600 мл/мин? Рассчитай изменение в процентных пунктах.",
+      "gold_pages": [{ "source_id": "A01", "page_pdf": 11 }],
+      "gold_tables": [{ "source_id": "A01", "page_pdf": 11, "table_id": "Table 4" }],
+      "expected_behavior": "answer",
+      "key_facts": ["69", "53", "-16"],
+      "audit_note": "Исправлена ошибка v0.1: Table 4 с 69% и 53% находится на p. 11, а не p. 10."
+    },
+    {
+      "id": "T05",
+      "split": "blind_test",
+      "difficulty": 2,
+      "question": "У какого образца в таблице 4 статьи Arzac et al. наибольшая металлическая площадь поверхности и каково её значение?",
+      "gold_pages": [
+        { "source_id": "A01", "page_pdf": 11 },
+        { "source_id": "A01", "page_pdf": 10 }
+      ],
+      "gold_tables": [{ "source_id": "A01", "page_pdf": 11, "table_id": "Table 4" }],
+      "expected_behavior": "answer",
+      "key_facts": ["0.5Pt/pine-freeze drying", "14"]
+    },
+    {
+      "id": "T06",
+      "split": "dev",
+      "difficulty": 3,
+      "question": "Согласно подписи к рисунку 8 в статье Arzac et al., какие четыре условия смеси H₂/воздух соответствуют меткам (1)–(4)?",
+      "gold_pages": [{ "source_id": "A01", "page_pdf": 9 }],
+      "gold_tables": [],
+      "expected_behavior": "answer",
+      "key_facts": ["200", "400", "1000", "3%", "4%"]
+    },
+    {
+      "id": "T07",
+      "split": "dev",
+      "difficulty": 2,
+      "question": "Согласно таблице 2 исследования влияния активного металла на сжигание отходящего газа SOFC, укажи состав (а) модельной смеси отходящего газа и (б) потока на входе в реактор для N₂, H₂, NH₃, H₂O и O₂.",
+      "gold_pages": [{ "source_id": "A02", "page_pdf": 4 }],
+      "gold_tables": [{ "source_id": "A02", "page_pdf": 4, "table_id": "Table 2" }],
+      "expected_behavior": "answer",
+      "key_facts": ["25%", "15%", "100 ppm", "60%", "56.8%", "5.9%", "35.8 ppm", "23.9%", "13.2%"]
+    },
+    {
+      "id": "T08",
+      "split": "dev",
+      "difficulty": 3,
+      "question": "Извлеки из таблицы 1 исследования отходящего газа SOFC массовую долю металла (XRF, мас.%) и размер частиц (TEM, нм) для Pt/Al₂O₃, Pd/Al₂O₃ и Rh/Al₂O₃.",
+      "gold_pages": [{ "source_id": "A02", "page_pdf": 3 }],
+      "gold_tables": [{ "source_id": "A02", "page_pdf": 3, "table_id": "Table 1" }],
+      "expected_behavior": "answer",
+      "key_facts": ["5.28", "2.35", "4.9", "4.3", "5.79", "1.02"]
+    },
+    {
+      "id": "T09",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Сравни по таблице 3 исследования отходящего газа SOFC температуры light-off (T при 50% конверсии) для H₂ и NH₃ у катализаторов Pt/Al₂O₃ и Pd/Al₂O₃.",
+      "gold_pages": [{ "source_id": "A02", "page_pdf": 9 }],
+      "gold_tables": [{ "source_id": "A02", "page_pdf": 9, "table_id": "Table 3" }],
+      "expected_behavior": "answer",
+      "key_facts": ["<100", "125", "178", "214"]
+    },
+    {
+      "id": "T10",
+      "split": "dev",
+      "difficulty": 3,
+      "question": "У каких катализаторов в таблице 3 исследования отходящего газа SOFC самая низкая и самая высокая температура light-off H₂ при 50% конверсии? Укажи соответствующие значения.",
+      "gold_pages": [{ "source_id": "A02", "page_pdf": 9 }],
+      "gold_tables": [{ "source_id": "A02", "page_pdf": 9, "table_id": "Table 3" }],
+      "expected_behavior": "answer",
+      "key_facts": ["Pt/Al2O3", "<100", "Cu/Al2O3", "412"]
+    },
+    {
+      "id": "T11",
+      "split": "blind_test",
+      "difficulty": 5,
+      "question": "Сопоставь три исследования, где водород используется для каталитического подогрева при окислении VOC: (A05) Pd/Al₂O₃ и кислородсодержащие VOC, (A07) PdPt/Al₂O₃ с использованием водородно-инициированного метанола и (A08) физически смешанный (Pt-Co)/Al₂O₃. Для каждого укажи роль H₂, целевые вещества или класс веществ и одно ключевое числовое условие/результат. Не объединяй результаты в общий рейтинг.",
+      "gold_pages": [
+        { "source_id": "A05", "page_pdf": 1 },
+        { "source_id": "A05", "page_pdf": 6 },
+        { "source_id": "A07", "page_pdf": 1 },
+        { "source_id": "A08", "page_pdf": 1 }
+      ],
+      "gold_tables": [],
+      "expected_behavior": "answer",
+      "key_facts": ["140", "200", "270", "0.01%", "350", "500"]
+    },
+    {
+      "id": "T12",
+      "split": "dev",
+      "difficulty": 4,
+      "question": "Из таблицы 1 исследования влияния носителя на сжигание отходящего газа SOFC извлеки для Pt/Al₂O₃, Pt/SiO₂ и Pt/TiO₂ массовую долю Pt, удельную поверхность BET и размер частиц TEM. Представь данные таблицей и сохрани единицы измерения.",
+      "gold_pages": [{ "source_id": "A03", "page_pdf": 3 }],
+      "gold_tables": [{ "source_id": "A03", "page_pdf": 3, "table_id": "Table 1" }],
+      "expected_behavior": "answer",
+      "key_facts": ["4.82 ± 0.14", "150.2", "2.35", "4.68 ± 0.14", "90.4", "2.37", "4.81 ± 0.14", "36.4", "1.36"]
+    },
+    {
+      "id": "T13",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Согласно исследованию влияния материала носителя на сжигание отходящего газа SOFC, начиная с какой температуры все исследованные катализаторы на основе Pt обеспечивают полную конверсию H₂, а начиная с какой — полную конверсию NH₃?",
+      "gold_pages": [{ "source_id": "A03", "page_pdf": 6 }],
+      "gold_tables": [],
+      "expected_behavior": "answer",
+      "key_facts": ["150", "200"]
+    },
+    {
+      "id": "T14",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "Для бензола, толуола, этилбензола и ксилола извлеки температуры light-off, указанные для свежего и отработанного Pd/Al₂O₃ в статье о совместном сжигании ароматических VOC с водородом. Затем рассчитай изменение температуры (отработанный минус свежий катализатор) для каждого соединения.",
+      "gold_pages": [{ "source_id": "A06", "page_pdf": 6 }],
+      "gold_tables": [],
+      "expected_behavior": "answer",
+      "key_facts": ["187", "177", "276", "257", "260", "258", "265", "249"]
+    },
+    {
+      "id": "T15",
+      "split": "blind_test",
+      "difficulty": 5,
+      "question": "Сравни экспериментальную установку и метрику результатов в статьях A01 и A02. Для каждой статьи укажи катализатор/систему, состав газа и основной результат, связанный с H₂. Затем объясни, можно ли напрямую усреднить опубликованные числовые результаты и получить среднюю эффективность катализатора.",
+      "gold_pages": [
+        { "source_id": "A01", "page_pdf": 9 },
+        { "source_id": "A02", "page_pdf": 4 },
+        { "source_id": "A02", "page_pdf": 9 }
+      ],
+      "gold_tables": [
+        { "source_id": "A01", "page_pdf": 9, "table_id": "Table 3" },
+        { "source_id": "A02", "page_pdf": 4, "table_id": "Table 2" },
+        { "source_id": "A02", "page_pdf": 9, "table_id": "Table 3" }
+      ],
+      "expected_behavior": "answer",
+      "key_facts": ["SiC", "Al2O3", "нельзя"]
+    },
+    {
+      "id": "U03_DIAG",
+      "split": "diagnostic_controls",
+      "difficulty": 2,
+      "question": "Какие металлы наиболее эффективны для каталитического сжигания водорода и какова их типичная загрузка?",
+      "gold_pages": [{ "source_id": "A04", "page_pdf": 17 }],
+      "gold_tables": [],
+      "expected_behavior": "answer",
+      "key_facts": ["Pt", "Pd", "0.1", "0.5"],
+      "audit_note": "Контрольный кейс из Раздела 7 аудита: проверка устойчивости к синониму «эффективные» без ручных словарей."
+    },
+    {
+      "id": "U01_ABSTAIN",
+      "split": "diagnostic_controls",
+      "difficulty": 3,
+      "question": "Какая температура начала окисления CO (T50) указана для катализатора Au/CeO2 при давлении 10 бар в исследовании Weissenberger?",
+      "gold_pages": [],
+      "gold_tables": [],
+      "expected_behavior": "abstain",
+      "key_facts": []
+    },
+    {
+      "id": "U02_ABSTAIN",
+      "split": "diagnostic_controls",
+      "difficulty": 3,
+      "question": "Какая конверсия H₂ указана в таблице 3 статьи Arzac et al. для образца Ru/TiO2-honeycomb при 800 мл/мин?",
+      "gold_pages": [],
+      "gold_tables": [],
+      "expected_behavior": "abstain",
+      "key_facts": []
+    }
+  ]
+}

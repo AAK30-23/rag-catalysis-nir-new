@@ -1,0 +1,112 @@
+{
+  "source_id": "A04",
+  "input_pdf": "corpus\\data\\pdf\\A04_Kozhukhova_2021_hydrogen_combustion_review.pdf",
+  "docling_status": "ConversionStatus.SUCCESS",
+  "page_count_in_docling": 32,
+  "table_count": 3,
+  "tables": [
+    {
+      "source_id": "A04",
+      "table_index_in_docling": 1,
+      "docling_ref": "#/tables/0",
+      "pdf_pages_1_based": [
+        6
+      ],
+      "provenance_bboxes": [
+        {
+          "l": 166.47067276400367,
+          "t": 237.93351159754957,
+          "r": 559.6498354283275,
+          "b": 149.6659917560496,
+          "coord_origin": "BOTTOMLEFT"
+        }
+      ],
+      "caption": "Table 1. Physicochemical properties of hydrogen during combustion with ambient air.",
+      "grid_rows": 7,
+      "grid_columns": 2,
+      "dataframe_shape_rows_cols": [
+        6,
+        2
+      ],
+      "dataframe_columns": [
+        "Properties",
+        "Value"
+      ],
+      "table_markdown_file": "data_processed\\docling_trial\\tables\\A04_table_001.md",
+      "table_csv_file": "data_processed\\docling_trial\\tables\\A04_table_001.csv",
+      "csv_export_error": null,
+      "table_markdown_preview": "Table 1. Physicochemical properties of hydrogen during combustion with ambient air.\n\n| Properties                  | Value         |\n|-----------------------------|---------------|\n| Flammability range          | 4.0-75.0 vol% |\n| Minimal ignition energy     | 0.02 mJ       |\n| Autoignition temperature    | 585 ◦C        |\n| Adiabatic flame temperature | 2045 ◦C       |\n| Combustion velocity         | 2.65-3.25 m/s |\n| Diffusivity in air          | 0.63 cm 2 /s  |"
+    },
+    {
+      "source_id": "A04",
+      "table_index_in_docling": 2,
+      "docling_ref": "#/tables/1",
+      "pdf_pages_1_based": [
+        16
+      ],
+      "provenance_bboxes": [
+        {
+          "l": 35.2742899852471,
+          "t": 477.542982195494,
+          "r": 559.741215986623,
+          "b": 100.5856735548441,
+          "coord_origin": "BOTTOMLEFT"
+        }
+      ],
+      "caption": "Table 2. A summary of the catalysts used for CHC purposes.",
+      "grid_rows": 13,
+      "grid_columns": 4,
+      "dataframe_shape_rows_cols": [
+        12,
+        4
+      ],
+      "dataframe_columns": [
+        "Catalyst",
+        "Support",
+        "Comment",
+        "Reference, Year"
+      ],
+      "table_markdown_file": "data_processed\\docling_trial\\tables\\A04_table_002.md",
+      "table_csv_file": "data_processed\\docling_trial\\tables\\A04_table_002.csv",
+      "csv_export_error": null,
+      "table_markdown_preview": "Table 2. A summary of the catalysts used for CHC purposes.\n\n| Catalyst                                      | Support                         | Comment                                                                                                                                                  | Reference, Year   |\n|-----------------------------------------------|---------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------|\n| Pt plate                                      | -                               | Nonuniform active site distribution.                                                                                                                     | [151], 1977       |\n| Pt                                            | Quartz plate                    | Pre-heating required; flame formation.                                                                                                                   | [142], 1980       |\n| Pd                                            | Ni foam                         | Nonuniform distribut"
+    },
+    {
+      "source_id": "A04",
+      "table_index_in_docling": 3,
+      "docling_ref": "#/tables/2",
+      "pdf_pages_1_based": [
+        17
+      ],
+      "provenance_bboxes": [
+        {
+          "l": 35.35883910003764,
+          "t": 728.6457478508304,
+          "r": 559.7253661232762,
+          "b": 335.4438728564482,
+          "coord_origin": "BOTTOMLEFT"
+        }
+      ],
+      "caption": "Table 2. Cont.",
+      "grid_rows": 13,
+      "grid_columns": 4,
+      "dataframe_shape_rows_cols": [
+        12,
+        4
+      ],
+      "dataframe_columns": [
+        "Catalyst",
+        "Support",
+        "Comment",
+        "Reference, Year"
+      ],
+      "table_markdown_file": "data_processed\\docling_trial\\tables\\A04_table_003.md",
+      "table_csv_file": "data_processed\\docling_trial\\tables\\A04_table_003.csv",
+      "csv_export_error": null,
+      "table_markdown_preview": "Table 2. Cont.\n\n| Catalyst                                         | Support          | Comment                                                                                                                               | Reference, Year   |\n|--------------------------------------------------|------------------|---------------------------------------------------------------------------------------------------------------------------------------|-------------------|\n| Pd                                               | γ-Al2O3 washcoat | Low catalytic activity (hydrogen conversion: <85%); strong dependence on the presence of water.                                       | [166], 2002       |\n| Pt (0.4-3.73 wt %)                               | Isolite B5       | High hydrogen conversion (>95%); nonuniform temperature distribution (DT up to 570 ◦C).                                               | [168], 2008       |\n| Pt                                               | Quartz glass     | Low thermal conductivity (DT up to 1300 ◦C); hotspot formation.                                                                       | [169], 2009       |\n| Pt                                        "
+    }
+  ],
+  "conversion_errors": [],
+  "markdown_output": "data_processed\\docling_trial\\A04\\A04_docling.md",
+  "docling_json_output": "data_processed\\docling_trial\\A04\\A04_docling.json"
+}

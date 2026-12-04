@@ -1,0 +1,337 @@
+{
+  "experiment": "Multidocument source retrieval evaluation",
+  "top_k_unique_sources": 5,
+  "hybrid_bm25_weight": 5.0,
+  "hybrid_semantic_weight": 1.0,
+  "metrics": {
+    "bm25_with_query_expansion": {
+      "source_recall_at_5": 1.0,
+      "all_sources_hit_at_5": 1.0,
+      "source_mrr_at_5": 0.625,
+      "tests": 2
+    },
+    "semantic": {
+      "source_recall_at_5": 0.75,
+      "all_sources_hit_at_5": 0.5,
+      "source_mrr_at_5": 0.5139,
+      "tests": 2
+    },
+    "hybrid_rrf_5_1": {
+      "source_recall_at_5": 1.0,
+      "all_sources_hit_at_5": 1.0,
+      "source_mrr_at_5": 0.6389,
+      "tests": 2
+    }
+  },
+  "results": [
+    {
+      "id": "T11",
+      "question": "Сопоставь три исследования, где водород используется для каталитического подогрева при окислении VOC: (A05) Pd/Al₂O₃ и кислородсодержащие VOC, (A07) PdPt/Al₂O₃ с использованием водородно-инициированного метанола и (A08) физически смешанный (Pt-Co)/Al₂O₃. Для каждого укажи роль H₂, целевые вещества или класс веществ и одно ключевое числовое условие/результат. Не объединяй результаты в общий рейтинг.",
+      "expected_sources": [
+        "A05",
+        "A07",
+        "A08"
+      ],
+      "methods": {
+        "bm25_with_query_expansion": {
+          "expected_sources": [
+            "A05",
+            "A07",
+            "A08"
+          ],
+          "retrieved_top_5_sources": [
+            "A07",
+            "A08",
+            "A02",
+            "A05",
+            "A06"
+          ],
+          "source_ranks": {
+            "A05": 4,
+            "A07": 1,
+            "A08": 2
+          },
+          "source_recall_at_5": 1.0,
+          "all_sources_hit_at_5": true,
+          "source_mrr_at_5": 0.5833333333333334,
+          "top_5_sources": [
+            {
+              "source_id": "A07",
+              "page_pdf": 16,
+              "page_rank": 1
+            },
+            {
+              "source_id": "A08",
+              "page_pdf": 3,
+              "page_rank": 2
+            },
+            {
+              "source_id": "A02",
+              "page_pdf": 13,
+              "page_rank": 11
+            },
+            {
+              "source_id": "A05",
+              "page_pdf": 1,
+              "page_rank": 12
+            },
+            {
+              "source_id": "A06",
+              "page_pdf": 12,
+              "page_rank": 14
+            }
+          ]
+        },
+        "semantic": {
+          "expected_sources": [
+            "A05",
+            "A07",
+            "A08"
+          ],
+          "retrieved_top_5_sources": [
+            "A05",
+            "A06",
+            "A07",
+            "A08",
+            "A04"
+          ],
+          "source_ranks": {
+            "A05": 1,
+            "A07": 3,
+            "A08": 4
+          },
+          "source_recall_at_5": 1.0,
+          "all_sources_hit_at_5": true,
+          "source_mrr_at_5": 0.5277777777777778,
+          "top_5_sources": [
+            {
+              "source_id": "A05",
+              "page_pdf": 1,
+              "page_rank": 1
+            },
+            {
+              "source_id": "A06",
+              "page_pdf": 2,
+              "page_rank": 2
+            },
+            {
+              "source_id": "A07",
+              "page_pdf": 16,
+              "page_rank": 4
+            },
+            {
+              "source_id": "A08",
+              "page_pdf": 1,
+              "page_rank": 5
+            },
+            {
+              "source_id": "A04",
+              "page_pdf": 11,
+              "page_rank": 9
+            }
+          ]
+        },
+        "hybrid_rrf_5_1": {
+          "expected_sources": [
+            "A05",
+            "A07",
+            "A08"
+          ],
+          "retrieved_top_5_sources": [
+            "A07",
+            "A08",
+            "A05",
+            "A06",
+            "A04"
+          ],
+          "source_ranks": {
+            "A05": 3,
+            "A07": 1,
+            "A08": 2
+          },
+          "source_recall_at_5": 1.0,
+          "all_sources_hit_at_5": true,
+          "source_mrr_at_5": 0.611111111111111,
+          "top_5_sources": [
+            {
+              "source_id": "A07",
+              "page_pdf": 16,
+              "page_rank": 1
+            },
+            {
+              "source_id": "A08",
+              "page_pdf": 9,
+              "page_rank": 2
+            },
+            {
+              "source_id": "A05",
+              "page_pdf": 1,
+              "page_rank": 6
+            },
+            {
+              "source_id": "A06",
+              "page_pdf": 1,
+              "page_rank": 10
+            },
+            {
+              "source_id": "A04",
+              "page_pdf": 11,
+              "page_rank": 14
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "T15",
+      "question": "Сравни экспериментальную установку и метрику результатов в статьях A01 и A02. Для каждой статьи укажи катализатор/систему, состав газа и основной результат, связанный с H₂. Затем объясни, можно ли напрямую усреднить опубликованные числовые результаты и получить среднюю эффективность катализатора.",
+      "expected_sources": [
+        "A01",
+        "A02"
+      ],
+      "methods": {
+        "bm25_with_query_expansion": {
+          "expected_sources": [
+            "A01",
+            "A02"
+          ],
+          "retrieved_top_5_sources": [
+            "A02",
+            "A03",
+            "A01",
+            "A04",
+            "A07"
+          ],
+          "source_ranks": {
+            "A01": 3,
+            "A02": 1
+          },
+          "source_recall_at_5": 1.0,
+          "all_sources_hit_at_5": true,
+          "source_mrr_at_5": 0.6666666666666666,
+          "top_5_sources": [
+            {
+              "source_id": "A02",
+              "page_pdf": 4,
+              "page_rank": 1
+            },
+            {
+              "source_id": "A03",
+              "page_pdf": 6,
+              "page_rank": 2
+            },
+            {
+              "source_id": "A01",
+              "page_pdf": 3,
+              "page_rank": 4
+            },
+            {
+              "source_id": "A04",
+              "page_pdf": 18,
+              "page_rank": 9
+            },
+            {
+              "source_id": "A07",
+              "page_pdf": 2,
+              "page_rank": 15
+            }
+          ]
+        },
+        "semantic": {
+          "expected_sources": [
+            "A01",
+            "A02"
+          ],
+          "retrieved_top_5_sources": [
+            "A01",
+            "A04",
+            "A08",
+            "A07",
+            "A06"
+          ],
+          "source_ranks": {
+            "A01": 1,
+            "A02": null
+          },
+          "source_recall_at_5": 0.5,
+          "all_sources_hit_at_5": false,
+          "source_mrr_at_5": 0.5,
+          "top_5_sources": [
+            {
+              "source_id": "A01",
+              "page_pdf": 8,
+              "page_rank": 1
+            },
+            {
+              "source_id": "A04",
+              "page_pdf": 9,
+              "page_rank": 2
+            },
+            {
+              "source_id": "A08",
+              "page_pdf": 11,
+              "page_rank": 5
+            },
+            {
+              "source_id": "A07",
+              "page_pdf": 15,
+              "page_rank": 6
+            },
+            {
+              "source_id": "A06",
+              "page_pdf": 6,
+              "page_rank": 7
+            }
+          ]
+        },
+        "hybrid_rrf_5_1": {
+          "expected_sources": [
+            "A01",
+            "A02"
+          ],
+          "retrieved_top_5_sources": [
+            "A02",
+            "A03",
+            "A01",
+            "A04",
+            "A07"
+          ],
+          "source_ranks": {
+            "A01": 3,
+            "A02": 1
+          },
+          "source_recall_at_5": 1.0,
+          "all_sources_hit_at_5": true,
+          "source_mrr_at_5": 0.6666666666666666,
+          "top_5_sources": [
+            {
+              "source_id": "A02",
+              "page_pdf": 4,
+              "page_rank": 1
+            },
+            {
+              "source_id": "A03",
+              "page_pdf": 6,
+              "page_rank": 2
+            },
+            {
+              "source_id": "A01",
+              "page_pdf": 3,
+              "page_rank": 3
+            },
+            {
+              "source_id": "A04",
+              "page_pdf": 18,
+              "page_rank": 7
+            },
+            {
+              "source_id": "A07",
+              "page_pdf": 2,
+              "page_rank": 11
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

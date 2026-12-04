@@ -1,0 +1,53 @@
+{
+  "source_id": "A02",
+  "pdf_file": "A02_Weissenberger_2022_active_metal_SOFC_offgas.pdf",
+  "pdf_page": 4,
+  "table_id": "Table 2",
+  "title": "Composition of the model off-gas surrogate and feed gas used for the catalytic tests",
+  "extraction_method": "PDF word coordinates; manually selected row and column ranges",
+  "columns": [
+    "Component",
+    "SOFC Off-Gas Surrogate",
+    "Reactor Feed"
+  ],
+  "rows": [
+    {
+      "component": "N2",
+      "sofc_offgas_surrogate": "25%",
+      "reactor_feed": "56.8%"
+    },
+    {
+      "component": "H2",
+      "sofc_offgas_surrogate": "15%",
+      "reactor_feed": "5.9%"
+    },
+    {
+      "component": "NH3",
+      "sofc_offgas_surrogate": "100 ppm",
+      "reactor_feed": "35.8 ppm"
+    },
+    {
+      "component": "H2O",
+      "sofc_offgas_surrogate": "60%",
+      "reactor_feed": "23.9%"
+    },
+    {
+      "component": "O2",
+      "sofc_offgas_surrogate": "-",
+      "reactor_feed": "13.2%"
+    }
+  ],
+  "validated_cases": [
+    "T07"
+  ],
+  "validation": {
+    "checked_cells": 15,
+    "matched_cells": 15,
+    "passed": true,
+    "errors": []
+  },
+  "limitations": [
+    "Coordinate ranges are tailored to Table 2 in this particular PDF.",
+    "Control values were transcribed manually and are not an independent OCR reference."
+  ]
+}

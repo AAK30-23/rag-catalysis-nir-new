@@ -1,0 +1,1336 @@
+ПРОВЕРКА ЭТАЛОННЫХ СТРАНИЦ ДЛЯ T11 И T15
+Нумерация страниц — PDF-страницы.
+
+================================================================================
+Источник: A01, PDF-страница: 2
+Утверждения, ссылающиеся на страницу:
+  - T15 / T15_A01_feed / группа 1
+  - T15 / T15_A01_system / группа 1
+
+Текст страницы из обработанного корпуса:
+Due the nature of the synthesis method, the resulting SiC
+material mimics the microstructure of the original wood
+precursor, allowing a large number of porous microstructures
+to
+be
+obtained
+by
+simply
+choosing
+wood
+of
+adequate
+species.14–17 This is also a near net-shape process, meaning that
+components with complex geometries can be obtained by
+machining the carbon preformed pieces prior to inltration,
+instead of the nal SiC monolith, signicantly lowering pro-
+cessing costs.
+The anisotropic, interconnected nature of the porosity in
+biomorphic SiC has been extensively studied for a range of
+applications that involve or require uid ow, either liquid or
+gas, such as gas ltration in high temperature gasication of
+biomass18–20 or as a catalyst support,21–23 where it has shown
+a signicant improvement over conventional SiC supports.
+In a previous paper24 we investigated the use of a SiC foam as
+support for a Pt washcoat (both support and catalyst from
+commercial suppliers). The CHC reaction was studied to
+determine the kinetic parameters for the proposed SiC/Pt
+monolithic material. In the present paper we have studied the
+CHC in conditions of excess of oxygen, simulating the H2
+concentration of the exhaust gas from a fuel cell (3–4% v/v H2/
+air mixture). We have prepared and used bio-SiC based mono-
+liths as catalyst supports for the rst time for this reaction.
+Capillary
+
+gen, simulating the H2
+concentration of the exhaust gas from a fuel cell (3–4% v/v H2/
+air mixture). We have prepared and used bio-SiC based mono-
+liths as catalyst supports for the rst time for this reaction.
+Capillary forces on the monoliths were exploited for the incip-
+ient impregnation of chloroplatinic acid solutions (H2PtCl6,
+CPA). Diﬀerent conditions of impregnation (solvent, Pt loading)
+were explored together with drying methods (oven, freeze
+drying) and their inuence on the active phase distribution was
+evaluated. The catalytic activity of the prepared catalysts was
+evaluated at diﬀerent H2/air mixture owrates and H2 concen-
+trations. In addition to our previous studies,24 referred to
+porous SiC with isotropic pore distributions, an objective in this
+work was to explore the anisotropic nature of porosity in bio-
+SiC. Therefore temperature at diﬀerent points of the mono-
+liths and thermal conductivity measurements are presented
+and discussed under diﬀusional regime conditions (100%
+conversion for the CHC reaction). Catalytic activity was also
+measured
+in
+less
+than
+100%
+conversion
+conditions
+for
+comparative purposes.
+2.
+Experimental
+2.1.
+Supports' preparation
+Porous, biomorphic SiC supports were prepared using a method
+previously described elsewhere25–27 and schematized in Fig. 1. In
+brief, wood samples of the chosen precursors were pyrolyzed in
+owing N2 at a
+
+ts' preparation
+Porous, biomorphic SiC supports were prepared using a method
+previously described elsewhere25–27 and schematized in Fig. 1. In
+brief, wood samples of the chosen precursors were pyrolyzed in
+owing N2 at a temperature of 1000 C in a tube furnace, yielding
+porous carbon monoliths. Obtaining crack free monoliths
+required the use of slow heating rates: 1 C min1 from room
+temperature to 500 C, and 5 C min1 from 500 C to 1000 C,
+holding time was 30 minutes in all cases. The resulting carbon
+monoliths were then machined into disks 30 mm in diameter
+and 5 mm thick and further inltrated with liquid silicon in
+a vacuum furnace at 1450 C. As a result, biomorphic SiC/Si disks
+were obtained containing a continuous b-SiC phase mimicking
+the original wood microstructure, with residual Si lling the
+pores. This silicon was subsequently removed by wet etching
+using a solution of HNO3 and HF in a molar ratio of 2/3 in
+distilled water under magnetic stirring for 48 h. The resulting
+porous SiC monoliths were nally washed several times until
+neutral pH and then dried.
+Three diﬀerent wood precursors were deemed representative
+of the variety of available microstructures and chosen for this
+study: pine r wood (Abies Alba) was chosen as a representative
+of sowoods and resulted in a porous SiC support containing
+a monomodal, well dispersed channel distribution;15 sapele
+
+e microstructures and chosen for this
+study: pine r wood (Abies Alba) was chosen as a representative
+of sowoods and resulted in a porous SiC support containing
+a monomodal, well dispersed channel distribution;15 sapele
+wood (Entandrophragma cylindricum) as a representative of
+hardwoods yielding a porous SiC support with a bimodal
+channel distribution of large sap channels and smaller cell
+vessels;28 and Medium Density Fiberboard (MDF) as a repre-
+sentative of recycled wood products, which consists of hot-
+pressed wood bers.29 A commercial alumina bonded SiC
+foam (from Lanik s.r.o.), which contains 80 pores per inch, was
+employed for comparison. Further characterization of this foam
+can be found in ref. 24.
+Fig. 1
+(a) Scheme of the fabrication process of bio-SiC monoliths. (b) Photographs of the prepared bio-SiC based monoliths compared to the
+commercial SiC.
+66374 | RSC Adv., 2016, 6, 66373–66384
+This journal is © The Royal Society of Chemistry 2016
+RSC Advances
+Paper
+
+
+================================================================================
+Источник: A01, PDF-страница: 3
+Утверждения, ссылающиеся на страницу:
+  - T15 / T15_A01_system / группа 2
+
+Текст страницы из обработанного корпуса:
+2.2.
+Catalysts' preparation
+Bio-SiC (from sapele, pine or MDF) supported catalysts were
+prepared by pore volume impregnation of the support with
+aqueous or ethanolic H2PtCl6 (CPA, Sigma Aldrich) solutions.
+The Pt loading was calculated for a nal amount of 0.25, 0.5 or
+1.5 wt% as will be indicated in the text. The pore volume was
+rst measured for each type of support (sapele, pine or MDF) in
+duplicate. Chloroplatinic acid was dissolved in the desired
+volume of the indicated solvent and placed in a 31 mm diameter
+ask. Monoliths were placed in the ask and solvent was
+absorbed by capillary forces. Aer some minutes, surface of
+monoliths appeared wet. The monoliths were leduring 30 min
+in contact with the impregnating solution and then were
+extracted. The slight excess of solution was removed by placing
+the monolith in absorbent paper and then they were leto dry
+at room temperature during 4 h (except those further freeze
+dried). The drying procedure was varied in order to study its
+eﬀect on Pt nal distribution. Those monoliths impregnated
+using water as solvent were either conventionally treated in an
+oven (denoted as aqueous in the text) or freeze dried to elimi-
+nate the solvent. Monoliths impregnated with ethanol (denoted
+as ethanolic) were also dried in the oven. Those monoliths dried
+in the oven were treated at 120 C overnight in static air. Freeze-
+drying was
+
+ried to elimi-
+nate the solvent. Monoliths impregnated with ethanol (denoted
+as ethanolic) were also dried in the oven. Those monoliths dried
+in the oven were treated at 120 C overnight in static air. Freeze-
+drying was performed immediately aer impregnation and
+treatment lasted 12 h. All monoliths were then calcined in static
+air at 400 C during 4 h (with 3 C min1 heating ramp).
+For comparison, a commercial SiC foam (from Lanik s.r.o.)24
+supported
+catalyst
+(0.5Pt/commercial)
+was
+prepared
+by
+impregnation with an ethanolic solution of H2PtCl6 for a nal Pt
+loading of 0.5 wt%. This catalyst was dried in the oven and
+further calcined in the above mentioned conditions.
+2.3.
+Characterization of bare and catalysts loaded supports
+The density of bio-SiC supports was obtained by means of
+helium pycnometry (Micromeritics Accupyc) complemented
+with geometrical measurements. BET surface area of prepared
+supports was measured but results showed values below 1 m2
+g1 in all cases. These results were conrmed by Hg porosimetry
+which showed pore sizes in the mm to tens of mm range.
+Thermal diﬀusivity was measured on bare SiC supports at
+room temperature using the laser ash heating technique
+(LFA1600, Linseis) in vacuum. Samples were disks of the same
+thickness as the catalytic supports but with a slightly smaller
+diameter to t into the largest sample holder available. To
+determine the
+
+ash heating technique
+(LFA1600, Linseis) in vacuum. Samples were disks of the same
+thickness as the catalytic supports but with a slightly smaller
+diameter to t into the largest sample holder available. To
+determine the thermal anisotropy, samples were prepared in
+two diﬀerent orientations: one which was called ‘axial’, where
+the disk axis was parallel to the gas ow direction in the cata-
+lytic experiments (which coincided with the elongation of the
+wood channels and the pressing direction in MDF) and another
+one described here as ‘radial’ where the disks' axes were
+perpendicular to the gas ow direction. In this way, we could
+measure the thermal conductivity anisotropy of the diﬀerent
+supports. To avoid any direct laser beam going through the
+porous supports and distorting our measurements, samples
+were coated with graphite spray. Thermal conductivities were
+then calculated from the diﬀusivities using the relation K ¼
+rCva where r and a are the sample's measured density and
+diﬀusivity, respectively, and Cv is the SiC heat capacity which
+was taken from ref. 30.
+SEM analyses were performed on the monolithic catalysts in
+a high resolution SEM-FEG microscope Hitachi S4800 operating
+at 5 keV or in a conventional JEOL 6460-LV SEM at 20 keV. The
+Hitachi S4800 microscope is equipped with a Bruker X-Flash
+4010
+EDX
+detector
+and
+a
+backscattering
+electron
+(BSE)
+detector for specic
+
+Hitachi S4800 operating
+at 5 keV or in a conventional JEOL 6460-LV SEM at 20 keV. The
+Hitachi S4800 microscope is equipped with a Bruker X-Flash
+4010
+EDX
+detector
+and
+a
+backscattering
+electron
+(BSE)
+detector for specic analysis in this work.
+For TEM studies, pine based bio-SiC samples were rst
+ground into a powder, dispersed in ethanol by ultrasound and
+dropped on a copper grid. TEM measurements were performed
+at 300 kV on a FEI FEGTEM Tecnai G2 F30 microscope.
+X-ray diﬀraction measurements were performed using the
+Cu Ka radiation in a Siemens D5000 diﬀractometer in a Bragg–
+Brentano conguration in the 2q angle range of 40–80 degrees.
+The quantitative crystallite size analysis was done with the
+soware X'Pert Highscore Plus from PANalytica B.V.
+Pulse chemisorption measurements were performed on an
+AutoChem 2920 chemisorption analyser from Micromeritics.
+For plasma ICP measurements samples were sent to two
+independent laboratories but complete SiC digestion was not
+achieved and thus the obtained loadings are not reliable. The Pt
+loading was estimated from exact amounts of Pt precursor in
+the pore volume impregnation methodology used in this work.
+2.4.
+Catalytic tests
+Catalytic tests were performed in a homemade reactor specially
+designed to test monolithic pieces of 30 mm diameter and
+5 mm thickness. Above the monolith there is some space for
+the gas inlet (H2 and air in
+
+alytic tests
+Catalytic tests were performed in a homemade reactor specially
+designed to test monolithic pieces of 30 mm diameter and
+5 mm thickness. Above the monolith there is some space for
+the gas inlet (H2 and air in separate opposite entrances) which
+is lled with glass wool in order to facilitate gas mixing.
+Reactions were carried out with a feed mixture consisting of
+200, 400 and 1000 ml min1, of a 3% v/v H2/air mixture during
+one hour each. During the fourth hour the reactor was fed with
+1000 ml min1 of a 4% v/v H2/air mixture. These conditions are
+far from the kinetic regime. The H2 concentration was selected
+to simulate the hydrogen concentration in the exhaust gas from
+a fuel cell, and the heat released is high enough to produce
+increase in monoliths' temperature, achieving the diﬀusional
+regime for all the total mixture ows used. These conditions
+would permit to detect the formation of hot spots and to
+correlate temperature distribution with thermal anisotropy
+measurements. Catalysts were tested with no previous condi-
+tioning treatment. Temperature was measured by a series of
+K-type thermocouples placed at diﬀerent parts of the monolith
+as it will be indicated later.
+To get further information from the Pt-impregnated mono-
+liths, catalytic tests were done in conditions of low H2 conver-
+sion (<100%). In this case, the reactor was fed with 200 and
+600 ml min1,
+
+ill be indicated later.
+To get further information from the Pt-impregnated mono-
+liths, catalytic tests were done in conditions of low H2 conver-
+sion (<100%). In this case, the reactor was fed with 200 and
+600 ml min1, of a 1% v/v H2/air mixture during 4 h and 1 h
+respectively. Before testing, all samples were reactivated to get
+100% conversion with a gas fed of 1000 ml min1 of a 4% v/v H2/
+air mixture and lecooling to room temperature.
+Additionally, some experiments were done in kinetic regime
+with samples rst ground into a powder as described in the
+This journal is © The Royal Society of Chemistry 2016
+RSC Adv., 2016, 6, 66373–66384 | 66375
+Paper
+RSC Advances
+
+
+================================================================================
+Источник: A01, PDF-страница: 8
+Утверждения, ссылающиеся на страницу:
+  - T15 / T15_no_direct_average / группа 1
+
+Текст страницы из обработанного корпуса:
+Metal surface areas were found in the range of 7 to 14 m2
+gmetal
+1 as expected from Pt particles of medium to big size as
+already shown by SEM, XRD and TEM measurements. These
+data are presented in Table 4 and discussed in sub-section 3.2.2.
+3.2.
+Catalytic activity
+3.2.1.
+Experiments in diﬀusional regime. Temperature
+distribution proles and catalyst's durability. Total conversion
+for reaction (1) was measured in conditions of excess of oxygen
+for all samples over two start–stop cycles. First the reactor was
+fed with a 3% v/v H2/air mixture at 200, 400 and 1000 ml min1
+during 1 hour respectively. Then the H2 concentration was
+increased to 4% v/v for a total mixture ow of 1000 ml min1
+and the reaction was carried out for a fourth hour and then
+stopped. Second cycle was carried out under identical condi-
+tions. During the reaction, the temperature was monitored by
+thermocouples inserted in diﬀerent points of the monolith as
+shown in Fig. 8a. In all the experiments, a steady state in
+conversion was achieved aer 5 minutes of reaction. Conver-
+sions are shown in Table 3. In all cases, conversion was very
+high and close to 100% even for the 200 ml min1 H2/air
+mixture owrate. Despite the reactor is fed with room temper-
+ature gas mixtures, conversion increases with mixture owrate
+for all monoliths. In these conditions (high H2 concentration),
+the heat released is high enough
+
+mixture owrate. Despite the reactor is fed with room temper-
+ature gas mixtures, conversion increases with mixture owrate
+for all monoliths. In these conditions (high H2 concentration),
+the heat released is high enough to produce an increase in
+temperature and thus maintain the high conversion. This
+behaviour is usual in very exothermic reactions. Catalyst
+loading could be reduced to 0.25 wt% Pt with no detriment in
+conversion. The 0.25Pt/pine-aqueous catalyst fed with 1000 ml
+min1 of 4% v/v H2 mixture was able to convert as much as 4.8
+liter H2 min1 gPt
+1. The performance of all catalysts was
+maintained in the second cycle.
+The comparison of the prepared catalysts with literature is
+not an easy task, since it is diﬃcult to nd reports in which
+monolithic catalysts (type and shape of monolith, active phase,
+metal loading, etc.) and testing conditions (reactor geometry, H2
+concentration, equivalence ratio, etc.) are exactly the same as
+the ones presented here. A Pt-based catalyst (1 wt% Pt) was re-
+ported before on a Ce0.6Zr0.4O2/MgAl2O4 mesoporous mono-
+lithic support and tested under H2/air (4% H2) mixture with
+similar conversion as herein.7 Also a Pt catalyst on porous
+ceramic support has achieved similar conversion as herein in
+a micro combustor (10  10  1.5 mm) with Pt loadings in the
+range of 0.4–3.7 wt% Pt, but with diﬀerent H2/O2 equivalent
+ratio (¼1).6
+Achieving
+
+alyst on porous
+ceramic support has achieved similar conversion as herein in
+a micro combustor (10  10  1.5 mm) with Pt loadings in the
+range of 0.4–3.7 wt% Pt, but with diﬀerent H2/O2 equivalent
+ratio (¼1).6
+Achieving almost 100% conversion in all samples is ideal to
+study temperature distribution because the amount of heat
+released is similar and permits to correlate temperature with
+thermal
+conductivities.
+Temperature
+was
+monitored
+in
+diﬀerent points of the monoliths as represented in Fig. 8a: T2 at
+the top-center, T1 at the top-side, and T3 at the lateral-edge.
+Results are shown in Fig. 8 for freeze dried samples which
+Fig. 6
+(a) XRD measurements for the Pt catalysts deposited on pine
+based bio-SiC under diﬀerent conditions as indicated in the ﬁgure; (b)
+region of the (111) plane of Pt.
+Fig. 7
+Representative tem images of the 0.5 wt% Pt catalysts prepared on pine derived bio-SiC: (a) aqueous conventional drying; (b) ethanolic
+conventional drying; (c) aqueous freeze drying.
+66380 | RSC Adv., 2016, 6, 66373–66384
+This journal is © The Royal Society of Chemistry 2016
+RSC Advances
+Paper
+
+
+================================================================================
+Источник: A01, PDF-страница: 9
+Утверждения, ссылающиеся на страницу:
+  - T15 / T15_A01_feed / группа 1
+  - T15 / T15_A01_metric / группа 1
+  - T15 / T15_no_direct_average / группа 2
+
+Текст страницы из обработанного корпуса:
+Fig. 8
+Catalytic measurements on the Pt impregnated monoliths. (a) Scheme of the reactor and position of thermocouples. Temperature
+proﬁles for the: (b) 0.5Pt/pine-freeze drying sample; (c) 0.5Pt/MDF-freeze drying sample. (1): Mixture 200 ml min1, 3% H2 v/v; (2): mixture 400
+ml min1, 3% H2 v/v; (3): mixture 1000 ml min1, 3% H2 v/v; (4): mixture 1000 ml min1, 4% H2 v/v.
+Table 3
+Steady state conversion for the studied catalysts as a function of the H2/air mixture ﬂowrate, H2 concentration and cycle number
+Sample
+% conversion
+Cycle 1
+Cycle 2
+200 ml min1
+400 ml min1
+1000 ml min1
+1000 ml min1
+200 ml min1
+400 ml min1
+1000 ml min1
+1000 ml min1
+3% H2 v/v
+3% H2 v/v
+3% H2 v/v
+4% H2 v/v
+3% H2 v/v
+3% H2 v/v
+3% H2 v/v
+4% H2 v/v
+0.25Pt/pine-
+aqueous
+100
+100
+100
+100
+100
+100
+100
+100
+0.5Pt/pine-
+aqueous
+100
+100
+100
+100
+100
+100
+96
+96
+0.5Pt/pine-
+freeze drying
+97
+100
+100
+100
+97
+100
+100
+100
+0.5Pt/pine-
+ethanolic
+100
+100
+100
+100
+95
+100
+100
+100
+0.5Pt/sapele-
+freeze drying
+96
+95
+100
+100
+96
+96
+100
+100
+1.5Pt/sapele-
+aqueous
+99
+99
+99
+100
+99
+100
+100
+100
+0.5Pt/MDF-
+freeze drying
+95
+100
+100
+100
+100
+100
+100
+100
+Sample (stored in air for 8 months)
+Cycle 3
+Cycle 4
+Cycle 5
+200 ml min1
+1000 ml min1
+1000 ml min1
+200 ml min1
+1000 ml min1
+1000 ml min1
+3% H2 v/v
+3%
+H2 v/v
+4%
+H2 v/v
+3%
+H2 v/v
+4%
+H2 v/v
+4%
+H2 v/v
+0.5Pt/pine-freeze drying
+51
+91
+94
+85
+96
+100
+This journal is © The Royal Society of
+
+ml min1
+1000 ml min1
+1000 ml min1
+200 ml min1
+1000 ml min1
+1000 ml min1
+3% H2 v/v
+3%
+H2 v/v
+4%
+H2 v/v
+3%
+H2 v/v
+4%
+H2 v/v
+4%
+H2 v/v
+0.5Pt/pine-freeze drying
+51
+91
+94
+85
+96
+100
+This journal is © The Royal Society of Chemistry 2016
+RSC Adv., 2016, 6, 66373–66384 | 66381
+Paper
+RSC Advances
+
+
+================================================================================
+Источник: A01, PDF-страница: 10
+Утверждения, ссылающиеся на страницу:
+  - T15 / T15_A01_metric / группа 1
+  - T15 / T15_no_direct_average / группа 2
+
+Текст страницы из обработанного корпуса:
+have been selected from their more homogeneous Pt distribu-
+tion, a requirement to avoid the formation of hot spots.
+Temperature proles, as a function of time, were plotted in
+Fig. 8b for the 0.5Pt/pine-freeze dried sample. During the whole
+experiment, the temperature trend was T2 > T1 > T3, which is
+a reasonable temperature distribution for a homogeneously
+distributed active phase on an anisotropic monolith such as the
+pine-derived bio-SiC (conductivity being larger in the axial
+direction). Fig. 8c shows the temperature proles for the 0.5Pt/
+MDF-freeze dried sample. At a low amount of H2 converted (200
+ml min1 mixture ow) the relative temperatures show small
+diﬀerences with the trend T2 > T1 > T3. However, as the total
+volume of H2 converted is increased, the value of T3 starts to
+increase respect to the rest of temperatures to reach a clear
+trend T3 > T2 > T1 at 1000 ml min1 of 4% v/v H2/air mixture.
+This result can be attributed to the larger conductivity in the
+radial rather than in the axial direction in the case of the MDF
+support.
+The durability of the 0.5Pt/pine-freeze drying catalyst was
+tested aer 8 months of storage in air. In a third cycle (8 months
+aer the rst and second cycles), the catalyst was fed with 200
+ml min1 of a 3% v/v H2/air mixture during 1 hour, then with
+1000 ml min1 of a 3% v/v H2/air mixture during another hour,
+and nally with 1000 ml
+
+(8 months
+aer the rst and second cycles), the catalyst was fed with 200
+ml min1 of a 3% v/v H2/air mixture during 1 hour, then with
+1000 ml min1 of a 3% v/v H2/air mixture during another hour,
+and nally with 1000 ml min1 of a 4% v/v H2/air mixture
+during a third hour (Table 3). The achieved steady state
+conversions were 51, 91 and 94%, respectively. However, in
+a fourth cycle (near in time with the third), the conversion at low
+mixture ow (200 ml min1) reached 85% and at high mixture
+ow was 96% (4% v/v 1000 ml min1). Two conclusions can be
+extracted from these data. Firstly, at a low mixture ow (200 ml
+min1) catalyst deactivates around 50% upon 8 months air
+storage. However, at a high mixture ow this eﬀect is not so
+pronounced. Secondly, high conversion and temperature oper-
+ation can be achieved feeding the reactor with 4% H2/air
+mixture at 1000 ml min1 which permits to recover the activity
+almost similar to the initial one in subsequent cycles. This
+means that operation at high conversion conditions permits to
+reactivate the catalyst stored under air conditions for long
+periods.
+The 0.5Pt/pine-freeze drying sample was also tested in a long
+life experiment. In a h cycle (near in time with the third and
+the fourth), the monolith was fed with 1000 ml min1 of a 4% v/
+v H2/air mixture during ca. 7 hours of continuous use. In the
+previous 20 min of the experiment
+
+experiment. In a h cycle (near in time with the third and
+the fourth), the monolith was fed with 1000 ml min1 of a 4% v/
+v H2/air mixture during ca. 7 hours of continuous use. In the
+previous 20 min of the experiment (t < 0) the reactor was fed
+with 200 ml min1 of a 3% v/v H2/air mixture just to start
+heating the system. The plot of the conversion as a function of
+time is found in Fig. 9a. From the plot it is clear that stable
+100% conversion is reached and maintained during the whole
+experiment. The temperature prole in Fig. 9b shows that
+steady state is achieved aer ca. 1 hour operation. The
+temperature trend is T2 > T1 > T3 which conrms the anisotropy
+in thermal conductivity of the pine derived bio-SiC as discussed
+above.
+3.2.2.
+Experiments in low conversion conditions. Kinetic
+regime. Activity of the prepared monoliths was tested in low H2
+conversion conditions (200 and 600 ml min1 of 1% v/v H2/air
+mixture). Results are shown in Table 4. Steady state conversion
+was not achieved as fast as in diﬀusional conditions (an
+example shown in Fig. S1 in ESI†). Except for the 0.5Pt/pine-
+aqueous sample, which was the most active, less than 100%
+H2 conversion was measured in all cases. Table 4 also
+summarizes crystallite size (from XRD) and shows the active
+particle diameter (from H2 chemisorption) for the compared
+catalysts. The 0.5Pt/commercial sample was also included for
+
+was measured in all cases. Table 4 also
+summarizes crystallite size (from XRD) and shows the active
+particle diameter (from H2 chemisorption) for the compared
+catalysts. The 0.5Pt/commercial sample was also included for
+comparison with a isotropic commercial support. What is clear
+from these results is that freeze-drying is the most eﬃcient
+method to disperse active phase at macroscopic and micro-
+scopic levels, showing the highest metallic surface area (14 m2
+g1, Table 4). However, structure–activity comparisons cannot
+be made in our conditions because samples are very heteroge-
+neous in Pt particle size. This fact is evidenced by diﬀerences in
+crystallite size (Scherrer) and active particle diameter (H2
+chemisorption). Both techniques show average results but the
+former overestimates the contribution of higher crystallite sizes
+while the latter the smaller particles.
+Unlike in diﬀusional regime, the increase in the total H2/air
+mixture owrate on the monolithic catalysts does not produce
+an increase in H2 conversion. This eﬀect is indicative of kinetic
+control. These low conversion (and thus low heat release)
+conditions are not adequate for the study of thermal properties
+of our monoliths, since the heat released by the reaction is not
+constant amongst samples and the cooling eﬀect of the feeding
+Fig. 9
+Stability of the 0.5Pt/pine-freeze drying catalyst in a long life (7
+
+hermal properties
+of our monoliths, since the heat released by the reaction is not
+constant amongst samples and the cooling eﬀect of the feeding
+Fig. 9
+Stability of the 0.5Pt/pine-freeze drying catalyst in a long life (7 h) experiment. (a) Conversion as a function of time (b) temperature proﬁle
+at the positions deﬁned in Fig. 8a.
+66382 | RSC Adv., 2016, 6, 66373–66384
+This journal is © The Royal Society of Chemistry 2016
+RSC Advances
+Paper
+
+
+================================================================================
+Источник: A02, PDF-страница: 3
+Утверждения, ссылающиеся на страницу:
+  - T15 / T15_A02_system / группа 1
+
+Текст страницы из обработанного корпуса:
+Catalysts 2022, 12, 1186
+3 of 14
+However, all of the NH3 SCO studies found in the literature are dedicated to catalytic
+combustion of ammonia. No reports can be found about the catalytic combustion of
+hydrogen ammonia mixtures or anything reassembling an ammonia SOFC off-gas. Thus,
+the results might not apply to the SOFC off-gas combustion.
+Here, we report investigations about the combustion of ammonia SOFC off-gas sur-
+rogate over different catalysts with focus on mitigating NOx formation. Microstructured
+reactors coated with different supported noble and transition metal catalysts were used for
+the off-gas combustion and their performance in terms of NOx formation was evaluated
+and compared at different temperatures.
+2. Results
+2.1. Catalyst Characterisation
+The metal-loadings of the calcined catalysts are close to the values targeted during
+preparation, as it gets evident from the XRF data summarized in Table 1. Only the rhodium
+and ruthenium-based catalysts contain higher amounts of the noble metals than the desired
+loading of 5 wt.-% active metal, with 5.79 and 6.50 wt.-%, respectively.
+Table 1. Characterization results (XRD and TEM) for the prepared catalysts.
+Catalyst
+Metal Loading (XRF)/wt.-%
+Particle Size (TEM)/nm
+Pt/Al2O3
+5.28
+2.35
+Pd/Al2O3
+4.90
+4.30
+Rh/Al2O3
+5.79
+1.02
+Ru/Al2O3
+6.50
+50.3
+Ir/Al2O3
+4.80
+3.72
+Ni/Al2O3
+5.01
+>30 nm
+Fe/Al2O3
+4.87
+>25 nm
+Cu/Al2O3
+10.35
+not
+
+lysts.
+Catalyst
+Metal Loading (XRF)/wt.-%
+Particle Size (TEM)/nm
+Pt/Al2O3
+5.28
+2.35
+Pd/Al2O3
+4.90
+4.30
+Rh/Al2O3
+5.79
+1.02
+Ru/Al2O3
+6.50
+50.3
+Ir/Al2O3
+4.80
+3.72
+Ni/Al2O3
+5.01
+>30 nm
+Fe/Al2O3
+4.87
+>25 nm
+Cu/Al2O3
+10.35
+not measured
+The XRD pattern (see Figures S1 and S2 in the supporting information) reveals no
+differences in the lines observed for alumina, thus it is evident that the aluminium support
+was not altered by the impregnation with the corresponding metals. The metal phases
+display distinctive diffraction lines in the XRD patterns. The identiﬁcation of the metal
+phases according to the XRD pattern reveal that other that platinum, which is in elemental
+state, all other metals are present as oxides (palladium oxide PdO, rhodium oxide Rh2O3,
+ruthenium oxide RuO2, iridium oxide IrO2, nickel oxide (bunsenite) NiO, iron oxide
+(hematite) Fe2O3 and copper oxide (tenorite) CuO.
+The nitrogen sorption isotherms of the different catalysts and the pure support Al2O3,
+shown in Figure S5 in the supporting information, are of IUPAC type II typical for meso-
+porous materials. The metal deposition did not alter the isotherms and thus did not change
+the textural properties signiﬁcantly. This is also evident in the BET surface areas (see
+Supporting Information Table S1) of 147 to 154 m2 g−1, which are slightly lower than the
+surface area of the pure Al2O3 support of 156 m2·g−1. The small
+
+es signiﬁcantly. This is also evident in the BET surface areas (see
+Supporting Information Table S1) of 147 to 154 m2 g−1, which are slightly lower than the
+surface area of the pure Al2O3 support of 156 m2·g−1. The small reduction in surface area
+is likely caused by the lower speciﬁc surface area of the added metals. The surface area of
+the copper sample is further reduced to 140 m2·g−1 due to higher metal content.
+The transmission electron microscopy (TEM) micrographs are shown in Figure 1
+(higher magniﬁcation micrographs can be found in Figure S3 in the supporting information).
+The TEM images of all samples display amorphous Al2O3 particles as well as rod shaped
+Al2O3 crystallites. The metal phases as well as support material were identiﬁed using
+selected area electron diffraction (SAED). The SAED pattern and TEM images with the
+interplanar distances are shown in Figure S4 in the supporting information. Pt and Rh
+particles were determined to be in metallic state while all other metals are present as oxides
+(PdO, RuO2, IrO2, NiO, Fe2O3 and CuO). These results are in good accordance to the XRD
+data. Only exemption is rhodium which was identiﬁed as Rh2O3 by XRD and metallic
+rhodium by TEM.
+
+
+================================================================================
+Источник: A02, PDF-страница: 4
+Утверждения, ссылающиеся на страницу:
+  - T15 / T15_A02_feed / группа 1
+  - T15 / T15_A02_system / группа 1
+  - T15 / T15_no_direct_average / группа 3
+
+Текст страницы из обработанного корпуса:
+Catalysts 2022, 12, 1186
+4 of 14
+
+Figure 1. TEM micrographs of the different catalysts.
+In case of Pt, Pd, Rh, Ru and Ir-based catalysts, the particles of the active metal phase
+are well dispersed over the support and can be seen easily due to their high molecular
+mass and thus high contrast. The average crystallite diameters can be found in Table 1. The
+CuO particles are hard to see and distinguish from the Al2O3 support, which made the
+measurement of a particle size distribution impractical. For the Ni and Fe-based catalysts,
+only a small numbers of large particles of the active phase could be seen on the TEM images.
+2.2. Catalytic Tests
+The evaluation of the catalytic activity was carried out under identical conditions
+applying a surrogate of ammonia SOFC off-gas with a composition as shown in Table 2.
+For the presented studies, the off-gas surrogate composition was chosen according to
+simulation results. For the simulation, the presumption was made that the off-gas will
+not be recycled in the SOFC, thus still contains a relative high concentration of hydrogen.
+Since the off-gas is not recycled, no separation of the water in the off-gas by condensation is
+necessary. Hence, the water content in the off-gas surrogate is very high. The model off-gas
+was mixed with air using an air-to-fuel ratio λ = 4 and then fed into the reactor.
+Table 2. Composition of the model off-gas
+
+is
+necessary. Hence, the water content in the off-gas surrogate is very high. The model off-gas
+was mixed with air using an air-to-fuel ratio λ = 4 and then fed into the reactor.
+Table 2. Composition of the model off-gas surrogate and feed gas used for the catalytic tests.
+Component
+SOFC Off-Gas Surrogate
+Reactor Feed
+N2
+25%
+56.8%
+H2
+15%
+5.9%
+NH3
+100 ppm
+35.8 ppm
+H2O
+60%
+23.9%
+O2
+-
+13.2%
+2.2.1. Noble Metal Catalysts
+The noble metals platinum, palladium, rhodium, ruthenium and iridium supported
+on Al2O3 were tested as catalysts for the ammonia SOFC off-gas combustion. The hydrogen
+and ammonia concentrations as observed for different reaction temperatures are shown in
+Figure 2. Differences in low temperature activity of the catalysts tested are obvious.
+For all tested noble metal-based catalysts, the hydrogen and ammonia conversions
+increase with increasing reaction temperature and reach complete conversion at about
+400 ◦C latest. The lowest light off temperatures for hydrogen and ammonia are evident for
+the platinum catalyst, with full conversion of hydrogen at 150 ◦C and ammonia at 200 ◦C,
+respectively. The palladium-based catalyst shows a slightly reduced low temperature
+activity, reaching full conversion of hydrogen at 200 ◦C and ammonia 400 ◦C. The rhodium
+and iridium-based catalysts display comparable low temperature activity and reach full
+
+
+================================================================================
+Источник: A02, PDF-страница: 9
+Утверждения, ссылающиеся на страницу:
+  - T15 / T15_A02_metric / группа 1
+  - T15 / T15_no_direct_average / группа 4
+
+Текст страницы из обработанного корпуса:
+Catalysts 2022, 12, 1186
+9 of 14
+3. Discussion
+The light off temperatures for all tested catalysts, calculated at a 50% conversion level,
+for hydrogen and ammonia are summarized in Table 3. Despite the different homogenous
+light off temperatures for ammonia and hydrogen, the differences observed between
+hydrogen and ammonia light off are relatively small over all tested catalysts.
+Table 3.
+Comparison of the catalytic performance of different metal-based catalysts tested in
+this study.
+Catalyst
+H2 Light-Off
+TX=50%
+NH3 Light-Off
+TX=50%
+Lowest SNOx at
+XNH3> 98%
+S NOx at 600 ◦C
+Pt/Al2O3
+<100
+125
+81.1 (200 ◦C)
+160.3
+Pd/Al2O3
+178
+214
+117.2 (400 ◦C)
+135.9
+Rh/Al2O3
+243
+244
+113.6 (400 ◦C)
+102.9
+Ru/Al2O3
+303
+266
+90.2 (400 ◦C)
+116.4
+Ir/Al2O3
+267
+275
+63.1 (400 ◦C)
+120.3
+Ni/Al2O3
+183
+177
+51.4 (300 ◦C)
+110.7
+Fe/Al2O3
+257
+254
+115.0 (600 ◦C)
+115.0
+Cu/Al2O3
+412
+419
+109.6 (600 ◦C)
+109.6
+Overall, platinum, nickel and palladium show low light-off temperatures, below
+200 ◦C. For iridium, rhodium, iron and ruthenium the light–off temperatures are around
+200 to 300 ◦C. For the copper-based catalyst the highest light-off temperature exceeding
+400 ◦C can be observed, despite its higher loading of active metal on the catalyst support.
+The selectivity to NOx at 600 ◦C is close to the maximum, since the NOx formation
+usually reaches a plateau at 600 ◦C. Here, the selectivity increases in the order Rh <
+
+er loading of active metal on the catalyst support.
+The selectivity to NOx at 600 ◦C is close to the maximum, since the NOx formation
+usually reaches a plateau at 600 ◦C. Here, the selectivity increases in the order Rh < Cu
+< Ni < Fe < Ru < Ir < Pd < Pt. The lowest selectivity to NOx at full ammonia conversion
+(XNH3 > 98%) also corresponds to the lowest temperature necessary for full ammonia
+conversion since the NOx selectivities increased with reaction temperature. The lowest value
+can be found for nickel and increases in the order Ni < Ir < Pt < Ru < Cu < Rh < Fe < Pd.
+Comparison to Internal Combustion Engines
+Compared to conventional internal combustion engines used for shipping, the pre-
+sented NOx emissions of the SOFC system are much lower.
+NOx emissions of maritime diesel engines are limited by regulation 13 of the MARPOL
+Annex VI of the International Maritime Organization (IMO). The current Tier II regulations
+set the NOx limit at 14.4 gNOx/kWh for slow running engines with rotational speeds of
+under 130 rpm and 7.7 gNOx/kWh for engines running at over 2000 rpm.
+The 2016 Tier III regulations by the IMO set more stringent NOx limits in deﬁned
+Emission Control Areas. In this areas, which include the Baltic and northern sea, the
+NOx emission limits are 3.4 and 1.96 gNOx/kWh, for engines operating at <130 and >2000
+revolutions per minute, respectively. NOx emission
+
+ssion Control Areas. In this areas, which include the Baltic and northern sea, the
+NOx emission limits are 3.4 and 1.96 gNOx/kWh, for engines operating at <130 and >2000
+revolutions per minute, respectively. NOx emission according to Tier II can be archived by
+modern diesel engines, Tier III however makes a deNOx process such as ammonia-SCR
+necessary.
+The presented system of NH3 SOFC and afterburner emits 0.18 g NOx per kWh
+(electric) in the worst case of complete NH3 conversion to NO2 at full load. Thus, the
+SOFC system only emits 9% of the NOx emitted by Tier III conventional diesel engines. For
+the iridium and nickel-based catalysts developed in this work, values of about 5% of the
+speciﬁc NOx emission of Tier III diesel engines can be obtained. The NOx emission of the
+SOFC system were calculated at full load. Emissions are measured according to ISO 8178
+at different loads which would lower the emissions even further.
+Direct use of ammonia in internal combustion engines is possible too. Ammonia is
+partially split to hydrogen, since pure ammonia is not suitable for use in internal combus-
+tion engines. The ammonia/hydrogen mixture can be combusted at lower temperatures
+compared to diesel engines (CO2 formation) and thus NOx formation can be reduced.
+
+
+================================================================================
+Источник: A05, PDF-страница: 1
+Утверждения, ссылающиеся на страницу:
+  - T11 / T11_A05_role_targets / группа 1
+
+Текст страницы из обработанного корпуса:
+Citation: Ullah, L.; Munsif, S.; Cao, L.;
+Zhang, J.-C.; Li, W.-Z. Facile
+Abatement of Oxygenated Volatile
+Organic Compounds via Hydrogen
+Co-Combustion over Pd/Al2O3
+Catalyst as Onsite Heating Source.
+Catalysts 2024, 14, 372. https://
+doi.org/10.3390/catal14060372
+Academic Editor: Guido Busca
+Received: 23 May 2024
+Revised: 5 June 2024
+Accepted: 6 June 2024
+Published: 10 June 2024
+Copyright: © 2024 by the authors.
+Licensee MDPI, Basel, Switzerland.
+This article is an open access article
+distributed
+under
+the
+terms
+and
+conditions of the Creative Commons
+Attribution (CC BY) license (https://
+creativecommons.org/licenses/by/
+4.0/).
+catalysts
+Article
+Facile Abatement of Oxygenated Volatile Organic Compounds
+via Hydrogen Co-Combustion over Pd/Al2O3 Catalyst as Onsite
+Heating Source
+Lutf Ullah 1,2,†, Sehrish Munsif 1,2,†, Long Cao 1,2, Jing-Cai Zhang 1 and Wei-Zhen Li 1,2,*
+1
+CAS Key Laboratory of Science and Technology on Applied Catalysis, Dalian Institute of Chemical Physics,
+Chinese Academy of Sciences, Dalian 116023, China; lutfiktk77@dicp.ac.cn (L.U.); sehrish@dicp.ac.cn (S.M.);
+caolong@dicp.ac.cn (L.C.)
+2
+University of Chinese Academy of Sciences, Beijing 100049, China
+*
+Correspondence: weizhenli@dicp.ac.cn
+†
+These authors contributed equally to this work.
+Abstract: Catalytic combustion of volatile organic compounds (VOCs) usually requires external
+energy input to hold the
+
+00049, China
+*
+Correspondence: weizhenli@dicp.ac.cn
+†
+These authors contributed equally to this work.
+Abstract: Catalytic combustion of volatile organic compounds (VOCs) usually requires external
+energy input to hold the desired reaction temperature via electric heating. This work presents an
+example of internal onsite heating of the catalytic active sites via hydrogen catalytic combustion
+with air over a conventional Pd/Al2O3 catalyst. Hydrogen combustion was ignited by the catalyst
+at room temperature without electric heating, and thus the temperatures were readily varied with
+the concentrations of H2. Representative oxygenated VOCs such as methanol, formaldehyde and
+formic acid can be completely oxidized into CO2 and water by co-feeding with H2 below its low
+explosion limit of 4% using Pd/Al2O3 as shared catalyst. The catalytic performance apparently is not
+sensitive to the sizes of Pd nanoparticles in fresh and spent states, as revealed by XRD and STEM.
+This provides an option for using renewable green hydrogen to eliminate VOC pollutants in an
+energy-efficient way.
+Keywords: catalytic H2 combustion; volatile organic compounds; heating sources; Pd catalysts
+1. Introduction
+Volatile organic compounds (VOCs) are a large group of carbon-based chemicals that
+evaporate easily at room temperature, including alkanes, alcohols, ketones, aldehydes,
+aromatics, paraffins, olefins,
+
+sts
+1. Introduction
+Volatile organic compounds (VOCs) are a large group of carbon-based chemicals that
+evaporate easily at room temperature, including alkanes, alcohols, ketones, aldehydes,
+aromatics, paraffins, olefins, and halogenated hydrocarbons [1,2]. They contribute both
+directly as substances toxic to the environment and indirectly as ozone/smog precur-
+sors, so the release of VOCs is controlled by increasingly stringent regulations [3–6]. The
+emission of VOCs can be controlled via recovery and destruction strategies. Techniques
+based on recovery include absorption, adsorption, membrane separation, and condensa-
+tion. Common problems faced in the recovery processes are the expense of materials and
+operation/maintenance costs, including the secondary disposal of enriched VOCs and
+spent absorbents, adsorbents, and/or coolants [7]. The destruction processes allow for the
+conversion of VOCs into carbon dioxide and water and the release of reaction heat as shown
+in Equation (1) via thermal, catalytic, or biological oxidation. Thermal oxidation or thermal
+incineration is usually conducted at high temperatures (>1000 ◦C) by burning fuel with
+VOCs blended in so that it can burn off more than 99% of VOCs. The disadvantage is its
+high fuel consumption and undesirable byproducts such as dioxins [8]. Catalytic oxidation
+can convert VOCs into CO2, water, and fewer byproducts in the
+
+that it can burn off more than 99% of VOCs. The disadvantage is its
+high fuel consumption and undesirable byproducts such as dioxins [8]. Catalytic oxidation
+can convert VOCs into CO2, water, and fewer byproducts in the presence of a suitable
+catalyst at much lower operating temperatures (250–500 ◦C) [9–11]. Catalytic performance
+strongly depends on the nature of the catalyst, such as its formula and structure and on
+the operating conditions used, such as the nature of VOC mixtures, VOCs and oxygen
+concentration, overall gas flow rate, temperature, and type of reactor [12,13]. The strongly
+Catalysts 2024, 14, 372. https://doi.org/10.3390/catal14060372
+https://www.mdpi.com/journal/catalysts
+
+
+================================================================================
+Источник: A05, PDF-страница: 6
+Утверждения, ссылающиеся на страницу:
+  - T11 / T11_A05_numeric / группа 1
+
+Текст страницы из обработанного корпуса:
+Catalysts 2024, 14, 372
+6 of 13
+The heating efficiency of catalytic combustion of H2 over Pd/Al2O3 catalyst was
+evaluated by varying the H2 concentrations under GHSV of 120,000 mL/(g-h). As shown in
+Figure 5, the catalyst bed temperature jumped from 20 ◦C to ~140 ◦C once 2% H2 was intro-
+duced at room temperature [19]. The temperature could remain stable with flowing H2. The
+temperature could reach and remain at ~200 ◦C when the H2 concentration was increased to
+3%. With a further elevation of the H2 concentration to 4%, the temperature could remain at
+~270 ◦C. Notably, the catalyst bed could be heated to temperatures higher than the light-off
+temperatures for methanol, formaldehyde and formic acid under H2 concentrations below
+the low explosive limit (4%), showing great potential as a heating source as a substitute
+for electronic heating. Figure 6a shows the loading status of the Pd/Al2O3 catalyst and
+the position of the thermal couple in the quartz tube reactor. There was no visible change
+after the inlet of H2 and 10% methanol vapor, while the top part of the loaded catalyst
+turned red after the methanol vapor reached 20%. When the methanol vapor reached 30%,
+more half than the upper part turned bright red, indicating the temperatures at the top
+are much higher than those at the bottom. The reason for this temperature gradient could
+be that the H2 and air mixture reached
+
+30%,
+more half than the upper part turned bright red, indicating the temperatures at the top
+are much higher than those at the bottom. The reason for this temperature gradient could
+be that the H2 and air mixture reached the top first and quickly finished the exothermic
+combustion process, and then the produced hot gas heated the bottom. Indeed, the tem-
+perature measured using a thermal couple highly depended on its position, especially
+for reloaded samples for repeating experiments. Figure 6b displays the evolution profiles
+of CO2 signals and catalyst bed temperatures with co-feeding of H2 and VOCs. In this
+figure, the background CO2 signals were collected by flowing air at 1000 mL/min for the
+first 20 min. The temperatures measured at 2% H2 overlapped at 160 ◦C for the three
+VOCs tests, which was 20 ◦C higher than those measured in Figure 5, possibly due to the
+position change of the thermal couple during the reloading of the catalyst. For methanol,
+the temperatures displayed a stepwise jump from 160 ◦C to 450 ◦C, 695 ◦C, and 865 ◦C
+when methanol vapor of 10%, 20%, and 30%, i.e., the corresponding nominal methanol
+concentration of 1.3%, 2.6% and 3.9%, respectively, was co-fed with 2% H2. At the same
+time, CO2 signal intensities also increased to 2.5 a.u., 6.0 a.u., and 10.0 a.u. in stepwise
+mode. This temperature rise and CO2 formation along with the inlet of methanol vapor
+
+tively, was co-fed with 2% H2. At the same
+time, CO2 signal intensities also increased to 2.5 a.u., 6.0 a.u., and 10.0 a.u. in stepwise
+mode. This temperature rise and CO2 formation along with the inlet of methanol vapor
+indicate the co-combustion of methanol over the Pd/Al2O3 catalyst. For formaldehyde, the
+temperature increased slightly to 164 ◦C, 168 ◦C, and 173 ◦C when the formaldehyde vapor
+was at 10%, 20%, and 30%, respectively. Such a small temperature increase is possibly due
+to the low formaldehyde concentrations, i.e., 0.02%, 0.04%, and 0.06%, respectively. Thus,
+the corresponding CO2 intensity was increased to 0.7, 0.9, and 1.2 at the beginning of the
+formaldehyde inlet. Notably, a slight decrease of CO2 signal was detected with prolonged
+vapor flow, suggesting a possible incomplete conversion of formaldehyde. As for formic
+acid, it took about 17 min for the temperature and CO2 to gradually reach their highest
+plateau after introducing 10% formic acid vapor. A stepwise increase in the temperatures
+and CO2 signals were also observed when the formic acid vapor increased to 20% and 30%.
+The corresponding stable temperatures were 210 ◦C, 270 ◦C, and 335 ◦C, and the CO2
+signal intensities were 1.1, 2.3, and 3.5, respectively. Taken together, the oxidation of VOCs
+were indeed initiated by heating with hydrogen co-combustion catalyzed by a Pd/Al2O3
+catalyst, although the
+
+5 ◦C, and the CO2
+signal intensities were 1.1, 2.3, and 3.5, respectively. Taken together, the oxidation of VOCs
+were indeed initiated by heating with hydrogen co-combustion catalyzed by a Pd/Al2O3
+catalyst, although the preheated temperature using 2% H2 (160 ◦C) was lower than the
+light-off temperatures of methanol (190 ◦C) and formaldehyde (200 ◦C). The profiles of CO2
+formation and temperature evolution for formaldehyde and formic acid are significantly
+different from that for methanol, possibly due to the much lower calorific values. As shown
+in Table 1, the calorific values of formaldehyde and formic acid with 10% vapor in the
+mixtures are only 5.1 and 58.8 kJ/m3, respectively, while that of the methanol mixture
+is 420.8 kJ/m3. The catalyst bed temperatures increased with the VOCs concentrations
+so that the self-heating effect further favored the catalytic oxidation performance. This
+phenomenon is very obvious for formic acid; i.e., the induction period which existed at
+10% vapor content is not present any more at 20% and 30% vapor.
+
+
+================================================================================
+Источник: A07, PDF-страница: 1
+Утверждения, ссылающиеся на страницу:
+  - T11 / T11_A07_numeric / группа 1
+  - T11 / T11_A07_role_targets / группа 1
+
+Текст страницы из обработанного корпуса:
+Citation: Munsif, S.; Ullah, L.; Cao, L.;
+Murthy, P.R.; Zhang, J.-C.; Li, W.-Z.
+Hydrogen-Ignited-Methanol Catalytic
+Co-Combustion of Aromatic Volatile
+Organic Compounds over PdPt/
+Al2O3 Bimetallic Catalyst. Catalysts
+2024, 14, 637. https://doi.org/
+10.3390/catal14090637
+Academic Editor: Eric M. Gaigneaux
+Received: 19 August 2024
+Revised: 12 September 2024
+Accepted: 14 September 2024
+Published: 19 September 2024
+Copyright: © 2024 by the authors.
+Licensee MDPI, Basel, Switzerland.
+This article is an open access article
+distributed under the terms and
+conditions of the Creative Commons
+Attribution (CC BY) license (https://
+creativecommons.org/licenses/by/
+4.0/).
+catalysts
+Article
+Hydrogen-Ignited-Methanol Catalytic Co-Combustion of
+Aromatic Volatile Organic Compounds over PdPt/Al2O3
+Bimetallic Catalyst
+Sehrish Munsif 1,2, Lutf Ullah 1,2, Long Cao 1,2, Palle Ramana Murthy 1, Jing-Cai Zhang 1 and Wei-Zhen Li 1,2,*
+1
+CAS Key Laboratory of Science and Technology on Applied Catalysis, Dalian Institute of Chemical Physics,
+Chinese Academy of Sciences, Dalian 116023, China; sehrish@dicp.ac.cn (S.M.); lutfiktk77@dicp.ac.cn (L.U.);
+caolong@dicp.ac.cn (L.C.); ramanapalle@163.com (P.R.M.); zjc@dicp.ac.cn (J.-C.Z.)
+2
+University of Chinese Academy of Sciences, Beijing 100049, China
+*
+Correspondence: weizhenli@dicp.ac.cn
+Abstract: Electric heating is frequently employed to treat volatile
+
+lle@163.com (P.R.M.); zjc@dicp.ac.cn (J.-C.Z.)
+2
+University of Chinese Academy of Sciences, Beijing 100049, China
+*
+Correspondence: weizhenli@dicp.ac.cn
+Abstract: Electric heating is frequently employed to treat volatile organic compounds (VOCs) through
+catalytic combustion. However, it is associated with problems such as slow heating, high energy
+consumption, and low efficiency. This study explores PdPt/Al2O3 catalysts for igniting methanol
+(MeOH) through H2 catalytic combustion, providing internal on-site heating of catalyst active sites.
+It also investigates VOCs’ abatement using H2-ignited-MeOH combustion without H2 and external
+heating. Bimetallic catalysts enhance activity and reduce thermal aging. Hydrogen gas (H2) can
+initiate the MeOH combustion at room temperature with the addition of very small amounts, even
+below its low explosive limit of 4%. This process optimizes MeOH ignition at approximately 350 ◦C,
+even when the concentration of H2 is as low as 0.01%. This method enhances combustion kinetics,
+converting MeOH and VOCs into CO2 and water. Catalytic performance is independent of PdPt
+nanoparticle sizes in fresh and spent catalysts, represented in XRD and STEM. Using hydrogen as an
+igniting agent provides a clean, effective method to initiate catalytic reactions, addressing traditional
+challenges and enhancing VOCs’ decomposition efficiency.
+Keywords: PdPt/Al2O3
+
+n XRD and STEM. Using hydrogen as an
+igniting agent provides a clean, effective method to initiate catalytic reactions, addressing traditional
+challenges and enhancing VOCs’ decomposition efficiency.
+Keywords: PdPt/Al2O3 catalyst; aromatic VOCs; hydrogen-ignited-methanol catalytic combustion
+1. Introduction
+Atmospheric pollution from industrial and residential activities, particularly through
+volatile organic compounds (VOCs), poses significant risks to human health and the envi-
+ronment. VOCs, prevalent in industries like petrochemical, printing, and transportation,
+are key contributors to PM2.5, ground-level ozone formation, photochemical smog, and
+ozone layer depletion [1]. Among VOCs, BTX (benzene, toluene, and xylene) is especially
+concerning due to its toxicity [2]. Various VOCs’ removal strategies, including adsorption,
+condensation, and photocatalysis, have been explored. The complete oxidation of volatile
+organic compounds (VOCs) has been a significant focus for researchers, with a preference
+for supported noble metals. In different approaches, catalytic oxidation is considered the
+most efficient due to its high destruction rate and lower energy consumption, particularly
+at temperatures 300–600 ◦C, especially for low VOCs’ concentrations [3–6].
+Noble-metal catalysts are highly effective for VOCs’ oxidation due to their superior ac-
+tivity and selectivity, making them
+
+mption, particularly
+at temperatures 300–600 ◦C, especially for low VOCs’ concentrations [3–6].
+Noble-metal catalysts are highly effective for VOCs’ oxidation due to their superior ac-
+tivity and selectivity, making them ideal for low-temperature complete oxidation. However,
+due to challenges such as high cost, limited availability, uneven geographical distribution,
+and susceptibility to self-poisoning, attention has increasingly turned toward catalysts
+based on transition metals. Commonly used catalyst supports for noble metals include
+metal oxides like Al2O3, ZrO2, CeO2, and SiO2 [3,7–10]. Aluminum oxide (Al2O3) is widely
+used due to its amphoteric properties, allowing it to act as both an acid and a base, depend-
+ing on the medium. Its high melting point and polymorphism enhance its role in stabilizing
+Catalysts 2024, 14, 637. https://doi.org/10.3390/catal14090637
+https://www.mdpi.com/journal/catalysts
+
+
+================================================================================
+Источник: A08, PDF-страница: 1
+Утверждения, ссылающиеся на страницу:
+  - T11 / T11_A08_numeric / группа 1
+  - T11 / T11_A08_role_targets / группа 1
+
+Текст страницы из обработанного корпуса:
+Citation: Munsif, S.; Ullah, L.; Cao, L.;
+Murthy, P.R.; Zhang, J.-C.; Li, W.-Z. A
+Highly Efficient Catalytic
+Co-Combustion of Aromatic and
+Oxygenated Volatile Organic
+Compounds (VOCs) via H2-Driven
+Onsite Heating. Catalysts 2024, 14, 729.
+https://doi.org/10.3390/catal14100729
+Academic Editor: Giuseppe Pantaleo
+Received: 25 September 2024
+Revised: 11 October 2024
+Accepted: 15 October 2024
+Published: 18 October 2024
+Copyright: © 2024 by the authors.
+Licensee MDPI, Basel, Switzerland.
+This article is an open access article
+distributed under the terms and
+conditions of the Creative Commons
+Attribution (CC BY) license (https://
+creativecommons.org/licenses/by/
+4.0/).
+catalysts
+Article
+A Highly Efficient Catalytic Co-Combustion of Aromatic and
+Oxygenated Volatile Organic Compounds (VOCs) via H2-Driven
+Onsite Heating
+Sehrish Munsif 1,2,†, Lutf Ullah 1,2,†, Long Cao 1,2, Palle Ramana Murthy 1, Jing-Cai Zhang 1 and Wei-Zhen Li 1,2,*
+1
+CAS Key Laboratory of Science and Technology on Applied Catalysis, Dalian Institute of Chemical Physics,
+Chinese Academy of Sciences, Dalian 116023, China; ramanapalle@163.com (P.R.M.)
+2
+University of Chinese Academy of Sciences, Beijing 100049, China
+*
+Correspondence: weizhenli@dicp.ac.cn
+†
+These authors contributed equally to this work
+Abstract: Catalytic combustion, a highly efficient technique for reducing volatile organic compounds
+(VOCs), is the
+
+ng 100049, China
+*
+Correspondence: weizhenli@dicp.ac.cn
+†
+These authors contributed equally to this work
+Abstract: Catalytic combustion, a highly efficient technique for reducing volatile organic compounds
+(VOCs), is the focus of this study. We investigate the improved catalytic efficiency of the physical mix-
+ing of nanosized Pt and atomically dispersed Co, supported on Al2O3 catalysts (Pt-Co)/Al2O3 (PM)
+for the catalytic combustion of VOCs. The catalyst efficiency is evaluated for the hydrogen-assisted
+catalytic oxidation of various VOCs, including aromatic and oxygenated VOCs such as benzene,
+toluene, methanol, and formic acid. Our study aims to understand the impact of hydrogen incorpora-
+tion on the combustion process of various VOCs. The findings of this work underscore the potential of
+hydrogen-assisted catalytic ignition, which can achieve ignition at ambient temperature, a significant
+departure from conventional electric heating that typically requires additional energy to raise the
+temperature. Various characterization techniques, such as BET, STEM, and XRD, are employed to
+assess the structure–activity relationship of the catalyst. The optimal hydrogen concentration for
+complete VOC conversion is 3%. Notably, even at a lower hydrogen concentration of 2%, benzene
+and methanol reach an ideal ignition temperature of over 500 ◦C when introduced into the physi-
+cally
+
+drogen concentration for
+complete VOC conversion is 3%. Notably, even at a lower hydrogen concentration of 2%, benzene
+and methanol reach an ideal ignition temperature of over 500 ◦C when introduced into the physi-
+cally mixed catalyst. This study highlights the significant potential of hydrogen-assisted catalytic
+combustion, inspiring further research and offering a promising method to reduce VOCs effectively.
+Keywords: volatile organic compounds; catalytic H2 combustion; heating source; catalytic combustion;
+H2 heating application
+1. Introduction
+Volatile organic compounds (VOCs) are prevalent pollutants commonly emitted by
+automotive exhausts and chemical or petrochemical industries. VOCs are hazardous sub-
+stances that pose significant risks to human health and the environment [1–4]. Various
+techniques, such as adsorption, condensation, thermal oxidation, biodegradation, and cat-
+alytic thermal oxidation, have eliminated VOCs and reduced environmental pollution [5,6].
+Several limitations related to the current technologies include safety concerns, large energy
+consumption, complex systems, high prices, and slow degradation rates [7–9]. Catalytic
+combustion is a key technology for removing VOCs due to its high combustion efficiency
+and relatively low need for auxiliary fuel [10]. However, conventional catalytic oxidation
+frequently necessitates higher temperatures, which
+
+on is a key technology for removing VOCs due to its high combustion efficiency
+and relatively low need for auxiliary fuel [10]. However, conventional catalytic oxidation
+frequently necessitates higher temperatures, which increases the energy consumed and the
+hazards to safety [11–13]. As a result, there is a growing interest in developing catalytic
+oxidation processes that can achieve VOC degradation at low temperatures or even at
+room temperature.
+The development of catalysts is the key factor in determining the success of low-
+temperature catalytic oxidation [14]. It has been proven that supported catalysts, par-
+ticularly those that incorporate bimetallics as active components, exhibit outstanding
+Catalysts 2024, 14, 729. https://doi.org/10.3390/catal14100729
+https://www.mdpi.com/journal/catalysts
+
+

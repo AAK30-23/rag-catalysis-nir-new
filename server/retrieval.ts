@@ -1,0 +1,553 @@
+import fs from "node:fs";
+import path from "node:path";
+import {
+  embedSingleQuery,
+  embedTextsBatch,
+  generateStructuredObject,
+  isGeminiConfigured,
+  ThinkingLevel,
+  Type,
+} from "./geminiClient";
+import type { EvidenceBlock, EvidenceStore, RawChunk } from "./evidenceStore";
+import {
+  expandGeneralScientificQuery,
+  expandLegacyOverfittedQuery,
+  normalizeForIndexing,
+  tokenizeNormalized,
+} from "./textNormalization";
+
+interface Bm25Doc {
+  frequencies: Map<string, number>;
+  length: number;
+}
+
+interface Bm25Index {
+  documents: Bm25Doc[];
+  documentFrequencies: Map<string, number>;
+  averageLength: number;
+}
+
+interface SparseTfIdfVec {
+  weights: Map<string, number>;
+  norm: number;
+}
+
+export interface BlockSearchHit {
+  block: EvidenceBlock;
+  bm25_rank: number | null;
+  bm25_score: number | null;
+  semantic_rank: number | null;
+  semantic_score: number | null;
+  rrf_score: number;
+  rerank_score: number;
+  rerank_reason?: string;
+  matched_terms: string[];
+  passed_gate: boolean;
+}
+
+export interface LegacyPageHit {
+  source_id: string;
+  page_pdf: number;
+  file_name: string;
+  chunk_id: string;
+  text: string;
+  score: number;
+  rank: number;
+}
+
+interface EmbeddingCacheFile {
+  model: string;
+  vectors: Record<string, { content_hash: string; values: number[] }>;
+}
+
+const EMBED_CACHE_PATH = path.join(process.cwd(), "data_processed", "embeddings_v2.json");
+
+function buildBm25Index(texts: string[]): Bm25Index {
+  const documents: Bm25Doc[] = [];
+  const documentFrequencies = new Map<string, number>();
+  let totalLength = 0;
+
+  for (const txt of texts) {
+    const tokens = tokenizeNormalized(txt);
+    const frequencies = new Map<string, number>();
+    for (const tok of tokens) {
+      frequencies.set(tok, (frequencies.get(tok) ?? 0) + 1);
+    }
+    documents.push({ frequencies, length: tokens.length });
+    totalLength += tokens.length;
+
+    for (const uniq of frequencies.keys()) {
+      documentFrequencies.set(uniq, (documentFrequencies.get(uniq) ?? 0) + 1);
+    }
+  }
+
+  return {
+    documents,
+    documentFrequencies,
+    averageLength: documents.length > 0 ? totalLength / documents.length : 1,
+  };
+}
+
+function searchBm25(
+  queryTokens: string[],
+  index: Bm25Index,
+  topK: number
+): Array<{ position: number; score: number }> {
+  if (queryTokens.length === 0 || index.documents.length === 0) return [];
+  const N = index.documents.length;
+  const k1 = 1.5;
+  const b = 0.75;
+  const uniqueTokens = Array.from(new Set(queryTokens));
+  const scores: Array<{ position: number; score: number }> = [];
+
+  for (let pos = 0; pos < N; pos++) {
+    const doc = index.documents[pos];
+    let score = 0;
+    for (const term of uniqueTokens) {
+      const freq = doc.frequencies.get(term) ?? 0;
+      if (freq === 0) continue;
+      const df = index.documentFrequencies.get(term) ?? 0;
+      const idf = Math.log(1 + (N - df + 0.5) / (df + 0.5));
+      const denom = freq + k1 * (1 - b + (b * doc.length) / index.averageLength);
+      score += idf * ((freq * (k1 + 1)) / denom);
+    }
+    if (score > 0) {
+      scores.push({ position: pos, score });
+    }
+  }
+
+  scores.sort((aScore, bScore) => bScore.score - aScore.score);
+  return scores.slice(0, topK);
+}
+
+function buildCharTrigramVec(text: string): SparseTfIdfVec {
+  const clean = normalizeForIndexing(text).toLowerCase().replace(/\s+/g, " ").trim();
+  const weights = new Map<string, number>();
+  for (let i = 0; i <= clean.length - 3; i++) {
+    const tri = clean.slice(i, i + 3);
+    weights.set(tri, (weights.get(tri) ?? 0) + 1);
+  }
+  for (const tok of tokenizeNormalized(text)) {
+    const key = `w:${tok}`;
+    weights.set(key, (weights.get(key) ?? 0) + 2);
+  }
+  let sumSq = 0;
+  for (const v of weights.values()) sumSq += v * v;
+  return { weights, norm: Math.sqrt(sumSq) || 1 };
+}
+
+function sparseCosine(a: SparseTfIdfVec, b: SparseTfIdfVec): number {
+  let dot = 0;
+  const [small, large] = a.weights.size < b.weights.size ? [a.weights, b.weights] : [b.weights, a.weights];
+  for (const [k, v] of small.entries()) {
+    const other = large.get(k);
+    if (other !== undefined) dot += v * other;
+  }
+  return dot / (a.norm * b.norm);
+}
+
+function denseCosine(a: number[], b: number[]): number {
+  if (a.length === 0 || a.length !== b.length) return 0;
+  let dot = 0;
+  let normA = 0;
+  let normB = 0;
+  for (let i = 0; i < a.length; i++) {
+    dot += a[i] * b[i];
+    normA += a[i] * a[i];
+    normB += b[i] * b[i];
+  }
+  const denom = Math.sqrt(normA) * Math.sqrt(normB);
+  return denom > 0 ? dot / denom : 0;
+}
+
+function extractChemicalAndEntityTokens(text: string): string[] {
+  const norm = normalizeForIndexing(text);
+  const matches = norm.match(
+    /\b(?:[A-Z][a-z]?(?:\d+)?(?:\/[A-Za-z0-9-]+)+|[0-9]+(?:\.[0-9]+)?\s*(?:Pt|Pd|Rh|Ru|Ir|Ni|Fe|Cu|Au|Co)[A-Za-z0-9/-]*|Table\s*\d+|Fig\.?\s*\d+|SOFC|VOCs?|BTEX|NH3|NOx|N2O|SiC|Al2O3|TiO2|SiO2|CeO2|ZrO2|Pt|Pd|Rh|Ru|Ir|Ni|Fe|Cu|Au)\b/gi
+  );
+  if (!matches) return [];
+  return Array.from(new Set(matches.map((m) => m.toLowerCase().replace(/\s+/g, ""))));
+}
+
+export class HybridRetriever {
+  private store: EvidenceStore;
+  private blockBm25Index!: Bm25Index;
+  private tableBm25Index!: Bm25Index;
+  private legacyChunkBm25Index!: Bm25Index;
+  private localSemanticVecs: SparseTfIdfVec[] = [];
+  private denseVectors = new Map<string, { content_hash: string; values: number[] }>();
+
+  constructor(store: EvidenceStore) {
+    this.store = store;
+    this.loadEmbeddingCache();
+    this.rebuildIndices();
+  }
+
+  public rebuildIndices(): void {
+    this.blockBm25Index = buildBm25Index(
+      this.store.blocks.map((b) => `${b.title} ${b.section_title} ${b.normalized_text}`)
+    );
+    this.tableBm25Index = buildBm25Index(
+      this.store.tableBlocks.map((t) => `${t.table_id ?? ""} ${t.title} ${t.normalized_text}`)
+    );
+    this.legacyChunkBm25Index = buildBm25Index(this.store.legacyChunks.map((c) => c.text));
+    this.localSemanticVecs = this.store.blocks.map((b) =>
+      buildCharTrigramVec(`${b.title} ${b.normalized_text}`)
+    );
+  }
+
+  private loadEmbeddingCache(): void {
+    if (!fs.existsSync(EMBED_CACHE_PATH)) return;
+    try {
+      const raw = fs.readFileSync(EMBED_CACHE_PATH, "utf-8");
+      const parsed = JSON.parse(raw) as EmbeddingCacheFile;
+      if (parsed && parsed.vectors) {
+        for (const [blockId, entry] of Object.entries(parsed.vectors)) {
+          this.denseVectors.set(blockId, entry);
+        }
+      }
+    } catch {
+      // Ignore corrupt cache
+    }
+  }
+
+  private saveEmbeddingCache(): void {
+    const out: EmbeddingCacheFile = {
+      model: "gemini-embedding-2",
+      vectors: Object.fromEntries(this.denseVectors.entries()),
+    };
+    fs.mkdirSync(path.dirname(EMBED_CACHE_PATH), { recursive: true });
+    fs.writeFileSync(EMBED_CACHE_PATH, JSON.stringify(out), "utf-8");
+  }
+
+  public getEmbeddingStatus(): {
+    gemini_configured: boolean;
+    cached_blocks: number;
+    total_blocks: number;
+    coverage_ratio: number;
+  } {
+    let validCached = 0;
+    for (const b of this.store.blocks) {
+      const entry = this.denseVectors.get(b.block_id);
+      if (entry && entry.content_hash === b.content_hash && entry.values.length > 0) {
+        validCached++;
+      }
+    }
+    const total = this.store.blocks.length;
+    return {
+      gemini_configured: isGeminiConfigured(),
+      cached_blocks: validCached,
+      total_blocks: total,
+      coverage_ratio: total > 0 ? Number((validCached / total).toFixed(3)) : 0,
+    };
+  }
+
+  public async ensureEmbeddingsForCorpus(maxToEmbed = 120): Promise<{
+    embedded_now: number;
+    cached_total: number;
+    total_blocks: number;
+  }> {
+    if (!isGeminiConfigured()) {
+      throw new Error("GEMINI_API_KEY не задан — генерация плотных эмбеддингов невозможна.");
+    }
+    const missing = this.store.blocks.filter((b) => {
+      const entry = this.denseVectors.get(b.block_id);
+      return !entry || entry.content_hash !== b.content_hash || entry.values.length === 0;
+    });
+
+    const batch = missing.slice(0, maxToEmbed);
+    if (batch.length > 0) {
+      const texts = batch.map(
+        (b) => `[${b.source_id}, p.${b.page_pdf}, ${b.block_type}] ${b.title}\n${b.text.slice(0, 1800)}`
+      );
+      const vectors = await embedTextsBatch(texts);
+      batch.forEach((b, i) => {
+        if (vectors[i] && vectors[i].length > 0) {
+          this.denseVectors.set(b.block_id, {
+            content_hash: b.content_hash,
+            values: vectors[i],
+          });
+        }
+      });
+      this.saveEmbeddingCache();
+    }
+
+    const status = this.getEmbeddingStatus();
+    return {
+      embedded_now: batch.length,
+      cached_total: status.cached_blocks,
+      total_blocks: status.total_blocks,
+    };
+  }
+
+  /**
+   * Legacy BM25 raw (page-level) over raw chunks.jsonl for audit baseline comparison.
+   */
+  public rankLegacyBm25Raw(query: string, topK = 10): LegacyPageHit[] {
+    const tokens = tokenizeNormalized(query);
+    return this.rankLegacyChunksToPages(tokens, topK);
+  }
+
+  /**
+   * Legacy 39-rule overfitted BM25 (page-level) retained strictly for audit comparison.
+   */
+  public rankLegacyOverfittedBm25(query: string, topK = 10): LegacyPageHit[] {
+    const { expanded } = expandLegacyOverfittedQuery(query);
+    const tokens = tokenizeNormalized(expanded);
+    return this.rankLegacyChunksToPages(tokens, topK);
+  }
+
+  private rankLegacyChunksToPages(tokens: string[], topK: number): LegacyPageHit[] {
+    const hits = searchBm25(tokens, this.legacyChunkBm25Index, this.store.legacyChunks.length);
+    const bestByPage = new Map<string, { chunk: RawChunk; score: number }>();
+    for (const h of hits) {
+      const chunk = this.store.legacyChunks[h.position];
+      const key = `${chunk.source_id}:${chunk.page_pdf}`;
+      const prev = bestByPage.get(key);
+      if (!prev || h.score > prev.score) {
+        bestByPage.set(key, { chunk, score: h.score });
+      }
+    }
+    return Array.from(bestByPage.values())
+      .sort((a, b) => b.score - a.score)
+      .slice(0, topK)
+      .map((entry, idx) => ({
+        source_id: entry.chunk.source_id,
+        page_pdf: Number(entry.chunk.page_pdf),
+        file_name: entry.chunk.file_name,
+        chunk_id: entry.chunk.chunk_id,
+        text: entry.chunk.text,
+        score: entry.score,
+        rank: idx + 1,
+      }));
+  }
+
+  /**
+   * Clean Hybrid v2 retrieval across unified EvidenceBlocks (text chunks, validated tables, figure captions)
+   * + Stage 2 reranking & relevance gating.
+   */
+  public async searchHybridBlocks(
+    query: string,
+    options: {
+      topK?: number;
+      useLlmRerank?: boolean;
+      useGeminiEmbeddings?: boolean;
+      minRelevanceScore?: number;
+    } = {}
+  ): Promise<{
+    hits: BlockSearchHit[];
+    table_hits: BlockSearchHit[];
+    bridged_terms: string[];
+    semantic_backend: "gemini-embedding-2" | "local_subword_tfidf";
+    reranker_backend: "gemini-4-hydrogen-cross-rerank" | "deterministic_multi_signal";
+  }> {
+    const topK = Math.max(1, Math.min(30, options.topK ?? 12));
+    const minRelevance = options.minRelevanceScore ?? 0.22;
+    const { tokens: queryTokens, bridgedTerms } = expandGeneralScientificQuery(query);
+    const uniqueQueryTokens = Array.from(new Set(queryTokens));
+
+    // 1. Lexical BM25 channel over all blocks
+    const bm25Raw = searchBm25(uniqueQueryTokens, this.blockBm25Index, Math.min(80, this.store.blocks.length));
+    const bm25RankMap = new Map<number, { rank: number; score: number }>();
+    bm25Raw.forEach((r, idx) => bm25RankMap.set(r.position, { rank: idx + 1, score: r.score }));
+
+    // 2. Semantic channel (Gemini embedding-2 if ready, else local subword TF-IDF cosine)
+    const status = this.getEmbeddingStatus();
+    const canUseDense =
+      Boolean(options.useGeminiEmbeddings ?? true) &&
+      isGeminiConfigured() &&
+      status.coverage_ratio >= 0.85;
+
+    let semanticBackend: "gemini-embedding-2" | "local_subword_tfidf" = "local_subword_tfidf";
+    const semanticScored: Array<{ pos: number; score: number }> = [];
+
+    if (canUseDense) {
+      try {
+        const qVec = await embedSingleQuery(query);
+        if (qVec.length > 0) {
+          semanticBackend = "gemini-embedding-2";
+          for (let pos = 0; pos < this.store.blocks.length; pos++) {
+            const b = this.store.blocks[pos];
+            const entry = this.denseVectors.get(b.block_id);
+            const sim = entry ? denseCosine(qVec, entry.values) : 0;
+            semanticScored.push({ pos, score: sim });
+          }
+        }
+      } catch {
+        // Fall through cleanly if embedding call fails during search comparison
+      }
+    }
+
+    if (semanticBackend === "local_subword_tfidf") {
+      const expandedLocalText = `${normalizeForIndexing(query)} ${bridgedTerms.join(" ")}`;
+      const qSparse = buildCharTrigramVec(expandedLocalText);
+      for (let pos = 0; pos < this.store.blocks.length; pos++) {
+        const sim = sparseCosine(qSparse, this.localSemanticVecs[pos]);
+        semanticScored.push({ pos, score: sim });
+      }
+    }
+
+    semanticScored.sort((a, b) => b.score - a.score);
+    const semRankMap = new Map<number, { rank: number; score: number }>();
+    semanticScored.slice(0, 80).forEach((s, idx) => {
+      semRankMap.set(s.pos, { rank: idx + 1, score: s.score });
+    });
+
+    // 3. RRF Fusion (balanced 2:2 when dense neural embeddings active, 3.2:0.8 when local TF-IDF fallback)
+    const rrfK = 60;
+    const bm25Weight = semanticBackend === "gemini-embedding-2" ? 2.0 : 3.2;
+    const semWeight = semanticBackend === "gemini-embedding-2" ? 2.0 : 0.8;
+
+    const candidatePositions = new Set<number>([...bm25RankMap.keys(), ...semRankMap.keys()]);
+    const queryEntities = extractChemicalAndEntityTokens(query);
+    const compoundCatalysts = queryEntities.filter((e) => e.includes("/"));
+    const wantsTable = /таблиц|table|сравн|значен|состав|конверс|загрузк|light-off/i.test(query);
+    const wantsFigure = /рисун|фигур|подпис|график|fig\.?|figure/i.test(query);
+
+    const candidates: BlockSearchHit[] = [];
+
+    for (const pos of candidatePositions) {
+      const block = this.store.blocks[pos];
+      const bm25Info = bm25RankMap.get(pos) ?? null;
+      const semInfo = semRankMap.get(pos) ?? null;
+
+      let rrf = 0;
+      if (bm25Info) rrf += bm25Weight / (rrfK + bm25Info.rank);
+      if (semInfo) rrf += semWeight / (rrfK + semInfo.rank);
+
+      // Compute lexical/entity coverage features for deterministic reranking
+      const docTokens = new Set(tokenizeNormalized(`${block.title} ${block.normalized_text}`));
+      const matchedTerms = uniqueQueryTokens.filter((t) => docTokens.has(t));
+      const coverage = uniqueQueryTokens.length > 0 ? matchedTerms.length / Math.min(uniqueQueryTokens.length, 8) : 0;
+
+      const blockTextLower = normalizeForIndexing(`${block.title} ${block.text}`).toLowerCase();
+      const blockEntities = new Set(extractChemicalAndEntityTokens(`${block.title} ${block.text}`));
+      let entityMatches = 0;
+      for (const qe of queryEntities) {
+        if (blockEntities.has(qe) || blockTextLower.includes(qe)) {
+          entityMatches++;
+        }
+      }
+      const entityBonus = queryEntities.length > 0 ? (entityMatches / queryEntities.length) * 0.25 : 0;
+
+      // Penalize missing explicit chemical entities / catalysts so unseen catalysts trigger abstention cleanly
+      let entityPenalty = 0;
+      if (compoundCatalysts.length > 0) {
+        const anyCompoundPresent = compoundCatalysts.some((ce) => blockTextLower.includes(ce));
+        if (!anyCompoundPresent) {
+          entityPenalty -= 0.68;
+        }
+      } else if (queryEntities.length > 0 && entityMatches === 0) {
+        entityPenalty -= 0.28;
+      }
+
+      // Penalize flagged/corrupted tables so they do not crowd out validated tables or clean text
+      let typeBias = 0;
+      if (block.block_type === "table") {
+        if (block.validation_passed === false) typeBias -= 0.18;
+        else if (wantsTable) typeBias += 0.08;
+      } else if (block.block_type === "figure_caption" && wantsFigure) {
+        typeBias += 0.14;
+      }
+
+      const maxPossibleRrf = (bm25Weight + semWeight) / (rrfK + 1);
+      const normRrf = rrf / maxPossibleRrf;
+      const detScore = Math.max(
+        0,
+        Math.min(1, 0.55 * normRrf + 0.30 * Math.min(1, coverage) + entityBonus + entityPenalty + typeBias)
+      );
+
+      candidates.push({
+        block,
+        bm25_rank: bm25Info?.rank ?? null,
+        bm25_score: bm25Info?.score ?? null,
+        semantic_rank: semInfo?.rank ?? null,
+        semantic_score: semInfo?.score ?? null,
+        rrf_score: rrf,
+        rerank_score: Number(detScore.toFixed(4)),
+        matched_terms: matchedTerms.slice(0, 10),
+        passed_gate: detScore >= minRelevance,
+      });
+    }
+
+    candidates.sort((a, b) => b.rerank_score - a.rerank_score || b.rrf_score - a.rrf_score);
+    let topPool = candidates.slice(0, Math.max(topK, 16));
+    let rerankerBackend: "gemini-4-hydrogen-cross-rerank" | "deterministic_multi_signal" =
+      "deterministic_multi_signal";
+
+    // 4. Optional Stage 2 Gemini Cross-Reranker over top-14 candidates
+    if ((options.useLlmRerank ?? false) && isGeminiConfigured() && topPool.length > 0) {
+      try {
+        const poolToScore = topPool.slice(0, 14);
+        const formattedCandidates = poolToScore
+          .map(
+            (c, idx) =>
+              `[${idx}] id=${c.block.block_id} (${c.block.source_id}, p.${c.block.page_pdf}, ${c.block.block_type})\n${c.block.title}\n${c.block.text.slice(0, 750)}`
+          )
+          .join("\n\n---\n\n");
+
+        const reranked = await generateStructuredObject<{
+          scores: Array<{ index: number; relevance: number; reason: string }>;
+        }>({
+          systemInstruction:
+            "Ты — точный cross-encoder reranker для научного RAG по катализу. Оцени релевантность каждого кандидата вопросу по шкале от 0.0 (совершенно не относится к вопросу или другой катализатор/реакция) до 1.0 (прямой ответ или точная таблица/подпись для ответа). Будь строгим к нерелевантным таблицам.",
+          contents: `ВОПРОС: ${query}\n\nКАНДИДАТЫ:\n${formattedCandidates}`,
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              scores: {
+                type: Type.ARRAY,
+                items: {
+                  type: Type.OBJECT,
+                  properties: {
+                    index: { type: Type.INTEGER },
+                    relevance: { type: Type.NUMBER },
+                    reason: { type: Type.STRING },
+                  },
+                },
+              },
+            },
+          },
+          thinkingLevel: ThinkingLevel.LOW,
+        });
+
+        if (Array.isArray(reranked.scores) && reranked.scores.length > 0) {
+          rerankerBackend = "gemini-4-hydrogen-cross-rerank";
+          const byIdx = new Map(reranked.scores.map((s) => [s.index, s]));
+          topPool = poolToScore.map((c, idx) => {
+            const s = byIdx.get(idx);
+            if (!s) return c;
+            const blended = Math.max(0, Math.min(1, 0.78 * s.relevance + 0.22 * c.rerank_score));
+            return {
+              ...c,
+              rerank_score: Number(blended.toFixed(4)),
+              rerank_reason: s.reason,
+              passed_gate: blended >= Math.max(minRelevance, 0.28),
+            };
+          });
+          topPool.sort((a, b) => b.rerank_score - a.rerank_score);
+        }
+      } catch (err) {
+        console.warn("LLM reranker fallback to deterministic:", err);
+      }
+    }
+
+    // Separate dedicated table channel with strict relevance gating (fixes unconditional A02 Table 3 injection!)
+    const tablePool = candidates
+      .filter((c) => c.block.block_type === "table")
+      .map((c) => {
+        const llmMatched = topPool.find((tp) => tp.block.block_id === c.block.block_id);
+        return llmMatched ?? c;
+      })
+      .filter((t) => t.passed_gate && (t.bm25_score === null || t.bm25_score >= 2.2) && t.block.validation_passed !== false)
+      .sort((a, b) => b.rerank_score - a.rerank_score);
+
+    return {
+      hits: topPool.slice(0, topK),
+      table_hits: tablePool.slice(0, 4),
+      bridged_terms: bridgedTerms,
+      semantic_backend: semanticBackend,
+      reranker_backend: rerankerBackend,
+    };
+  }
+}

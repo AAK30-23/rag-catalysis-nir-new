@@ -1,0 +1,268 @@
+{
+  "experiment": "A02 Table 2: plain PDF text vs compact structured table",
+  "dataset_version": "draft-v0.1",
+  "test_case_id": "T07",
+  "question": "Согласно таблице 2 исследования влияния активного металла на сжигание отходящего газа SOFC, укажи состав (а) модельной смеси отходящего газа и (б) потока на входе в реактор для N₂, H₂, NH₃, H₂O и O₂.",
+  "expected_answer_used_only_for_scoring": {
+    "SOFC_offgas_surrogate": {
+      "N2": "25%",
+      "H2": "15%",
+      "NH3": "100 ppm",
+      "H2O": "60%",
+      "O2": "not added / —"
+    },
+    "reactor_feed": {
+      "N2": "56.8%",
+      "H2": "5.9%",
+      "NH3": "35.8 ppm",
+      "H2O": "23.9%",
+      "O2": "13.2%"
+    }
+  },
+  "model": "qwen2.5:3b",
+  "settings": {
+    "temperature": 0,
+    "seed": 42,
+    "num_predict": 240,
+    "num_ctx": 4096
+  },
+  "variants": [
+    {
+      "variant": "plain_pdf_text",
+      "context_length": 4035,
+      "model": "qwen2.5:3b",
+      "settings": {
+        "temperature": 0,
+        "seed": 42,
+        "num_predict": 240,
+        "num_ctx": 4096
+      },
+      "elapsed_seconds": 45.92,
+      "generated_text": "{\n  \"answer\": {\n    \"SOFC_offgas_surrogate\": {\n      \"N2\": \"25%\",\n      \"H2\": \"15%\",\n      \"NH3\": \"100 ppm\",\n      \"H2O\": \"60%\",\n      \"O2\": \"-\"\n    },\n    \"reactor_feed\": {\n      \"N2\": \"56.8%\",\n      \"H2\": \"5.9%\",\n      \"NH3\": \"35.8 ppm\",\n      \"H2O\": \"23.9%\",\n      \"O2\": \"13.2%\"\n    }\n  },\n  \"citation\": {\n    \"source_id\": \"A02\",\n    \"pdf_page\": \"4\",\n    \"table_id\": \"2\"\n  }\n}",
+      "parsed_json": {
+        "answer": {
+          "SOFC_offgas_surrogate": {
+            "N2": "25%",
+            "H2": "15%",
+            "NH3": "100 ppm",
+            "H2O": "60%",
+            "O2": "-"
+          },
+          "reactor_feed": {
+            "N2": "56.8%",
+            "H2": "5.9%",
+            "NH3": "35.8 ppm",
+            "H2O": "23.9%",
+            "O2": "13.2%"
+          }
+        },
+        "citation": {
+          "source_id": "A02",
+          "pdf_page": "4",
+          "table_id": "2"
+        }
+      },
+      "numeric_evaluation": {
+        "correct_cells": 10,
+        "total_cells": 10,
+        "cell_accuracy": 1.0,
+        "full_answer_correct": true,
+        "cell_results": [
+          {
+            "column": "SOFC_offgas_surrogate",
+            "component": "N2",
+            "predicted": "25%",
+            "expected": "25%",
+            "correct": true
+          },
+          {
+            "column": "SOFC_offgas_surrogate",
+            "component": "H2",
+            "predicted": "15%",
+            "expected": "15%",
+            "correct": true
+          },
+          {
+            "column": "SOFC_offgas_surrogate",
+            "component": "NH3",
+            "predicted": "100 ppm",
+            "expected": "100 ppm",
+            "correct": true
+          },
+          {
+            "column": "SOFC_offgas_surrogate",
+            "component": "H2O",
+            "predicted": "60%",
+            "expected": "60%",
+            "correct": true
+          },
+          {
+            "column": "SOFC_offgas_surrogate",
+            "component": "O2",
+            "predicted": "-",
+            "expected": "not added / —",
+            "correct": true
+          },
+          {
+            "column": "reactor_feed",
+            "component": "N2",
+            "predicted": "56.8%",
+            "expected": "56.8%",
+            "correct": true
+          },
+          {
+            "column": "reactor_feed",
+            "component": "H2",
+            "predicted": "5.9%",
+            "expected": "5.9%",
+            "correct": true
+          },
+          {
+            "column": "reactor_feed",
+            "component": "NH3",
+            "predicted": "35.8 ppm",
+            "expected": "35.8 ppm",
+            "correct": true
+          },
+          {
+            "column": "reactor_feed",
+            "component": "H2O",
+            "predicted": "23.9%",
+            "expected": "23.9%",
+            "correct": true
+          },
+          {
+            "column": "reactor_feed",
+            "component": "O2",
+            "predicted": "13.2%",
+            "expected": "13.2%",
+            "correct": true
+          }
+        ]
+      },
+      "citation_correct": true,
+      "full_pass": true
+    },
+    {
+      "variant": "compact_structured_table",
+      "context_length": 461,
+      "model": "qwen2.5:3b",
+      "settings": {
+        "temperature": 0,
+        "seed": 42,
+        "num_predict": 240,
+        "num_ctx": 4096
+      },
+      "elapsed_seconds": 19.54,
+      "generated_text": "{\n  \"answer\": {\n    \"SOFC_offgas_surrogate\": {\n      \"N2\": \"25%\",\n      \"H2\": \"15%\",\n      \"NH3\": \"100 ppm\",\n      \"H2O\": \"60%\",\n      \"O2\": \"-\"\n    },\n    \"reactor_feed\": {\n      \"N2\": \"56.8%\",\n      \"H2\": \"5.9%\",\n      \"NH3\": \"35.8 ppm\",\n      \"H2O\": \"23.9%\",\n      \"O2\": \"13.2%\"\n    }\n  },\n  \"citation\": {\n    \"source_id\": \"A02\",\n    \"pdf_page\": \"4\",\n    \"table_id\": \"2\"\n  }\n}",
+      "parsed_json": {
+        "answer": {
+          "SOFC_offgas_surrogate": {
+            "N2": "25%",
+            "H2": "15%",
+            "NH3": "100 ppm",
+            "H2O": "60%",
+            "O2": "-"
+          },
+          "reactor_feed": {
+            "N2": "56.8%",
+            "H2": "5.9%",
+            "NH3": "35.8 ppm",
+            "H2O": "23.9%",
+            "O2": "13.2%"
+          }
+        },
+        "citation": {
+          "source_id": "A02",
+          "pdf_page": "4",
+          "table_id": "2"
+        }
+      },
+      "numeric_evaluation": {
+        "correct_cells": 10,
+        "total_cells": 10,
+        "cell_accuracy": 1.0,
+        "full_answer_correct": true,
+        "cell_results": [
+          {
+            "column": "SOFC_offgas_surrogate",
+            "component": "N2",
+            "predicted": "25%",
+            "expected": "25%",
+            "correct": true
+          },
+          {
+            "column": "SOFC_offgas_surrogate",
+            "component": "H2",
+            "predicted": "15%",
+            "expected": "15%",
+            "correct": true
+          },
+          {
+            "column": "SOFC_offgas_surrogate",
+            "component": "NH3",
+            "predicted": "100 ppm",
+            "expected": "100 ppm",
+            "correct": true
+          },
+          {
+            "column": "SOFC_offgas_surrogate",
+            "component": "H2O",
+            "predicted": "60%",
+            "expected": "60%",
+            "correct": true
+          },
+          {
+            "column": "SOFC_offgas_surrogate",
+            "component": "O2",
+            "predicted": "-",
+            "expected": "not added / —",
+            "correct": true
+          },
+          {
+            "column": "reactor_feed",
+            "component": "N2",
+            "predicted": "56.8%",
+            "expected": "56.8%",
+            "correct": true
+          },
+          {
+            "column": "reactor_feed",
+            "component": "H2",
+            "predicted": "5.9%",
+            "expected": "5.9%",
+            "correct": true
+          },
+          {
+            "column": "reactor_feed",
+            "component": "NH3",
+            "predicted": "35.8 ppm",
+            "expected": "35.8 ppm",
+            "correct": true
+          },
+          {
+            "column": "reactor_feed",
+            "component": "H2O",
+            "predicted": "23.9%",
+            "expected": "23.9%",
+            "correct": true
+          },
+          {
+            "column": "reactor_feed",
+            "component": "O2",
+            "predicted": "13.2%",
+            "expected": "13.2%",
+            "correct": true
+          }
+        ]
+      },
+      "citation_correct": true,
+      "full_pass": true
+    }
+  ],
+  "limitations": [
+    "Only one official evaluation case was tested.",
+    "Both variants use the same PDF page; only the context representation differs.",
+    "The test does not by itself establish generalization to other papers or tables."
+  ]
+}

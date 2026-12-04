@@ -1,0 +1,43 @@
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python cache and compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Secrets and local environment settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+credentials/
+
+# IDE and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Temporary files and logs
+*.tmp
+*.log
+.ipynb_checkpoints/
+
+# Generated contexts assembled from source PDFs
+reports/integrated_contexts/
+
+# Local RAG answer runs and their generated contexts
+reports/answers/
+
+# Node.js dependencies and Vite build output
+node_modules/
+dist/
+
+# User-uploaded PDFs and runtime embeddings cache
+data_processed/uploaded_docs/
+data_processed/embeddings_v2.json

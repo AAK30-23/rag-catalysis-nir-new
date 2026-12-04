@@ -1,0 +1,37 @@
+[
+  {
+    "case_id": "T02",
+    "table_key": "A01:p9:Table 3",
+    "context_path": "reports\\structured_context_T02.md",
+    "context_characters": 1361,
+    "expected_answer_included": false
+  },
+  {
+    "case_id": "T03",
+    "table_key": "A01:p9:Table 3",
+    "context_path": "reports\\structured_context_T03.md",
+    "context_characters": 1352,
+    "expected_answer_included": false
+  },
+  {
+    "case_id": "T07",
+    "table_key": "A02:p4:Table 2",
+    "context_path": "reports\\structured_context_T07.md",
+    "context_characters": 736,
+    "expected_answer_included": false
+  },
+  {
+    "case_id": "T09",
+    "table_key": "A02:p9:Table 3",
+    "context_path": "reports\\structured_context_T09.md",
+    "context_characters": 759,
+    "expected_answer_included": false
+  },
+  {
+    "case_id": "T10",
+    "table_key": "A02:p9:Table 3",
+    "context_path": "reports\\structured_context_T10.md",
+    "context_characters": 784,
+    "expected_answer_included": false
+  }
+]

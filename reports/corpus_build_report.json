@@ -1,0 +1,64 @@
+{
+  "pdf_files_count": 8,
+  "chunks_count": 405,
+  "chunk_size_chars": 1400,
+  "chunk_overlap_chars": 220,
+  "pdf_files": [
+    {
+      "source_id": "A01",
+      "file_name": "A01_Arzac_2016_SiC_monoliths.pdf",
+      "pages_total": 12,
+      "pages_with_text": 12,
+      "empty_pages": []
+    },
+    {
+      "source_id": "A02",
+      "file_name": "A02_Weissenberger_2022_active_metal_SOFC_offgas.pdf",
+      "pages_total": 14,
+      "pages_with_text": 14,
+      "empty_pages": []
+    },
+    {
+      "source_id": "A03",
+      "file_name": "A03_Weissenberger_2025_support_SOFC_offgas.pdf",
+      "pages_total": 16,
+      "pages_with_text": 16,
+      "empty_pages": []
+    },
+    {
+      "source_id": "A04",
+      "file_name": "A04_Kozhukhova_2021_hydrogen_combustion_review.pdf",
+      "pages_total": 32,
+      "pages_with_text": 32,
+      "empty_pages": []
+    },
+    {
+      "source_id": "A05",
+      "file_name": "A05_Ullah_2024_oxygenated_VOC_cocombustion.pdf",
+      "pages_total": 13,
+      "pages_with_text": 13,
+      "empty_pages": []
+    },
+    {
+      "source_id": "A06",
+      "file_name": "A06_Ullah_2024_aromatic_VOC_cocombustion.pdf",
+      "pages_total": 12,
+      "pages_with_text": 12,
+      "empty_pages": []
+    },
+    {
+      "source_id": "A07",
+      "file_name": "A07_Ullah_2024_PdPt_hydrogen_ignited_methanol.pdf",
+      "pages_total": 18,
+      "pages_with_text": 18,
+      "empty_pages": []
+    },
+    {
+      "source_id": "A08",
+      "file_name": "A08_Munsif_2024_PtCo_H2_driven_onsite_heating.pdf",
+      "pages_total": 13,
+      "pages_with_text": 13,
+      "empty_pages": []
+    }
+  ]
+}

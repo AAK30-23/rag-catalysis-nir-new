@@ -1,0 +1,83 @@
+{
+  "source_id": "A05",
+  "input_pdf": "corpus\\data\\pdf\\A05_Ullah_2024_oxygenated_VOC_cocombustion.pdf",
+  "docling_status": "ConversionStatus.SUCCESS",
+  "page_count_in_docling": 13,
+  "table_count": 2,
+  "tables": [
+    {
+      "source_id": "A05",
+      "table_index_in_docling": 1,
+      "docling_ref": "#/tables/0",
+      "pdf_pages_1_based": [
+        7
+      ],
+      "provenance_bboxes": [
+        {
+          "l": 58.80168997494486,
+          "t": 442.18972175724997,
+          "r": 163.30085249717763,
+          "b": 354.9427289757083,
+          "coord_origin": "BOTTOMLEFT"
+        }
+      ],
+      "caption": "",
+      "grid_rows": 4,
+      "grid_columns": 2,
+      "dataframe_shape_rows_cols": [
+        3,
+        2
+      ],
+      "dataframe_columns": [
+        "Chemical",
+        "Vapor (20 °C,"
+      ],
+      "table_markdown_file": "data_processed\\docling_trial\\tables\\A05_table_001.md",
+      "table_csv_file": "data_processed\\docling_trial\\tables\\A05_table_001.csv",
+      "csv_export_error": null,
+      "table_markdown_preview": "| Chemical          | Vapor (20 °C,   |\n|-------------------|-----------------|\n| Hydrogen Methanol | 13.0            |\n| Formaldehyde      | 0.2 a           |\n| Formic Acid       | 4.6             |"
+    },
+    {
+      "source_id": "A05",
+      "table_index_in_docling": 2,
+      "docling_ref": "#/tables/1",
+      "pdf_pages_1_based": [
+        8
+      ],
+      "provenance_bboxes": [
+        {
+          "l": 35.06219900133786,
+          "t": 721.4930111513115,
+          "r": 559.5285230127116,
+          "b": 639.2799980892082,
+          "coord_origin": "BOTTOMLEFT"
+        }
+      ],
+      "caption": "Table 1. Vapor pressures and heat of combustion for various VOCs, and the nominal concentrations and calorific values for mixtures of VOCs and air in different compositions.",
+      "grid_rows": 5,
+      "grid_columns": 9,
+      "dataframe_shape_rows_cols": [
+        3,
+        9
+      ],
+      "dataframe_columns": [
+        "Chemical.",
+        "Vapor Pressure (20 ◦C, kPa).",
+        "Heat of Combustion ◦C,.(25 kJ/mol)",
+        "Nominal Concentration (%).10%Vapor",
+        "Nominal Concentration (%).20%Vapor",
+        "Nominal Concentration (%).30%Vapor",
+        "Calorific Value (kJ/m 3 ).10%Vapor",
+        "Calorific Value (kJ/m 3 ).20%Vapor",
+        "Calorific Value (kJ/m 3 ).30%Vapor"
+      ],
+      "table_markdown_file": "data_processed\\docling_trial\\tables\\A05_table_002.md",
+      "table_csv_file": "data_processed\\docling_trial\\tables\\A05_table_002.csv",
+      "csv_export_error": null,
+      "table_markdown_preview": "Table 1. Vapor pressures and heat of combustion for various VOCs, and the nominal concentrations and calorific values for mixtures of VOCs and air in different compositions.\n\n| Chemical          | Vapor Pressure (20 ◦C, kPa)   | Heat of Combustion ◦C, - (25 kJ/mol)   |   Nominal Concentration (%) - 10%Vapor |   Nominal Concentration (%) - 20%Vapor |   Nominal Concentration (%) - 30%Vapor |   Calorific Value (kJ/m 3 ) - 10%Vapor |   Calorific Value (kJ/m 3 ) - 20%Vapor |   Calorific Value (kJ/m 3 ) - 30%Vapor |\n|-------------------|-------------------------------|----------------------------------------|----------------------------------------|----------------------------------------|----------------------------------------|----------------------------------------|----------------------------------------|----------------------------------------|\n| Hydrogen Methanol | 13.0                          | 286 725                                |                                    1.3 |                                    2.6 |                                    3.9 |                                  420.8 |                                  841.5 |                                 1262.3 |\n| "
+    }
+  ],
+  "conversion_errors": [],
+  "markdown_output": "data_processed\\docling_trial\\A05\\A05_docling.md",
+  "docling_json_output": "data_processed\\docling_trial\\A05\\A05_docling.json"
+}

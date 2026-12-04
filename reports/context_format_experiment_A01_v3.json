@@ -1,0 +1,398 @@
+{
+  "experiment": "A01 Table 3 context-format comparison v3",
+  "created_at_utc": "2026-10-25T18:43:00.314995+00:00",
+  "model": "qwen2.5:3b",
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_predict": 120,
+    "num_ctx": 4096
+  },
+  "warmup_excluded": true,
+  "order": "Context order alternates across cases.",
+  "official_cases": [
+    "T02",
+    "T03"
+  ],
+  "development_probes": [
+    "DEV01",
+    "DEV02",
+    "DEV03",
+    "DEV04"
+  ],
+  "limitations": [
+    "Only six questions from one table in one PDF.",
+    "Development probes are not part of the canonical benchmark.",
+    "The structured table uses manually configured column coordinates.",
+    "Runtime differences are exploratory and need more repetitions."
+  ],
+  "summary": {
+    "plain_pdf_text": {
+      "runs": 6,
+      "numeric_correct": 1,
+      "citations_correct": 5,
+      "full_passes": 0,
+      "mean_seconds": 19.07,
+      "median_seconds": 18.149
+    },
+    "compact_structured_table": {
+      "runs": 6,
+      "numeric_correct": 2,
+      "citations_correct": 6,
+      "full_passes": 2,
+      "mean_seconds": 18.388,
+      "median_seconds": 18.053
+    }
+  },
+  "results": [
+    {
+      "case_id": "T02",
+      "official_benchmark_case": true,
+      "context_variant": "plain_pdf_text",
+      "evidence_characters": 806,
+      "prompt_characters": 1406,
+      "elapsed_seconds": 17.011,
+      "raw_answer": "{\"status\":\"ok\",\"conversion_percent\":[100,100,100,100]}",
+      "parsed_answer": {
+        "status": "ok",
+        "conversion_percent": [
+          100,
+          100,
+          100,
+          100
+        ]
+      },
+      "evaluation": {
+        "valid_json": true,
+        "numeric_correct": true,
+        "citation_correct": false,
+        "overall_pass": false
+      },
+      "prompt_eval_count": 694,
+      "eval_count": 25,
+      "total_duration_ns": 14943664800
+    },
+    {
+      "case_id": "T02",
+      "official_benchmark_case": true,
+      "context_variant": "compact_structured_table",
+      "evidence_characters": 845,
+      "prompt_characters": 1445,
+      "elapsed_seconds": 16.884,
+      "raw_answer": "{\"status\":\"ok\",\"conversion_percent\":[100,100,100,100],\"citation\":{\"source_id\":\"A01\",\"pdf_page\":9,\"table_id\":\"Table 3\"}}",
+      "parsed_answer": {
+        "status": "ok",
+        "conversion_percent": [
+          100,
+          100,
+          100,
+          100
+        ],
+        "citation": {
+          "source_id": "A01",
+          "pdf_page": 9,
+          "table_id": "Table 3"
+        }
+      },
+      "evaluation": {
+        "valid_json": true,
+        "numeric_correct": true,
+        "citation_correct": true,
+        "overall_pass": true
+      },
+      "prompt_eval_count": 711,
+      "eval_count": 46,
+      "total_duration_ns": 14840931100
+    },
+    {
+      "case_id": "T03",
+      "official_benchmark_case": true,
+      "context_variant": "compact_structured_table",
+      "evidence_characters": 845,
+      "prompt_characters": 1578,
+      "elapsed_seconds": 22.101,
+      "raw_answer": "{\n    \"status\": \"ok\",\n    \"cycle_1_conversion_percent\": 100,\n    \"cycle_2_conversion_percent\": 96,\n    \"change_percentage_points\": -4,\n    \"citation\": {\n        \"source_id\": \"A01\",\n        \"pdf_page\": 9,\n        \"table_id\": \"Table 3\"\n    }\n}",
+      "parsed_answer": {
+        "status": "ok",
+        "cycle_1_conversion_percent": 100,
+        "cycle_2_conversion_percent": 96,
+        "change_percentage_points": -4,
+        "citation": {
+          "source_id": "A01",
+          "pdf_page": 9,
+          "table_id": "Table 3"
+        }
+      },
+      "evaluation": {
+        "valid_json": true,
+        "numeric_correct": true,
+        "citation_correct": true,
+        "overall_pass": true
+      },
+      "prompt_eval_count": 723,
+      "eval_count": 79,
+      "total_duration_ns": 20051391400
+    },
+    {
+      "case_id": "T03",
+      "official_benchmark_case": true,
+      "context_variant": "plain_pdf_text",
+      "evidence_characters": 806,
+      "prompt_characters": 1539,
+      "elapsed_seconds": 18.208,
+      "raw_answer": "{\n  \"status\": \"ok\",\n  \"cycle_1_conversion_percent\": 96,\n  \"cycle_2_conversion_percent\": 96,\n  \"change_percentage_points\": 0,\n  \"citation\": {\n    \"source_id\": \"A01\",\n    \"pdf_page\": 9,\n    \"table_id\": \"Table 3\"\n  }\n}",
+      "parsed_answer": {
+        "status": "ok",
+        "cycle_1_conversion_percent": 96,
+        "cycle_2_conversion_percent": 96,
+        "change_percentage_points": 0,
+        "citation": {
+          "source_id": "A01",
+          "pdf_page": 9,
+          "table_id": "Table 3"
+        }
+      },
+      "evaluation": {
+        "valid_json": true,
+        "numeric_correct": false,
+        "citation_correct": true,
+        "overall_pass": false
+      },
+      "prompt_eval_count": 706,
+      "eval_count": 78,
+      "total_duration_ns": 16158932800
+    },
+    {
+      "case_id": "DEV01",
+      "official_benchmark_case": false,
+      "context_variant": "plain_pdf_text",
+      "evidence_characters": 806,
+      "prompt_characters": 1550,
+      "elapsed_seconds": 21.162,
+      "raw_answer": "{\n  \"status\": \"ok\",\n  \"cycle_1_conversion_percent\": 97,\n  \"cycle_2_conversion_percent\": 100,\n  \"change_percentage_points\": -3,\n  \"citation\": {\n    \"source_id\": \"A01\",\n    \"pdf_page\": 9,\n    \"table_id\": \"Table 3\"\n  }\n}",
+      "parsed_answer": {
+        "status": "ok",
+        "cycle_1_conversion_percent": 97,
+        "cycle_2_conversion_percent": 100,
+        "change_percentage_points": -3,
+        "citation": {
+          "source_id": "A01",
+          "pdf_page": 9,
+          "table_id": "Table 3"
+        }
+      },
+      "evaluation": {
+        "valid_json": true,
+        "numeric_correct": false,
+        "citation_correct": true,
+        "overall_pass": false
+      },
+      "prompt_eval_count": 705,
+      "eval_count": 79,
+      "total_duration_ns": 19133701600
+    },
+    {
+      "case_id": "DEV01",
+      "official_benchmark_case": false,
+      "context_variant": "compact_structured_table",
+      "evidence_characters": 845,
+      "prompt_characters": 1589,
+      "elapsed_seconds": 16.235,
+      "raw_answer": "{\"status\":\"ok\",\"cycle_1_conversion_percent\":97,\"cycle_2_conversion_percent\":100,\"change_percentage_points\":-3,\"citation\":{\"source_id\":\"A01\",\"pdf_page\":9,\"table_id\":\"Table 3\"}}",
+      "parsed_answer": {
+        "status": "ok",
+        "cycle_1_conversion_percent": 97,
+        "cycle_2_conversion_percent": 100,
+        "change_percentage_points": -3,
+        "citation": {
+          "source_id": "A01",
+          "pdf_page": 9,
+          "table_id": "Table 3"
+        }
+      },
+      "evaluation": {
+        "valid_json": true,
+        "numeric_correct": false,
+        "citation_correct": true,
+        "overall_pass": false
+      },
+      "prompt_eval_count": 722,
+      "eval_count": 52,
+      "total_duration_ns": 14181425300
+    },
+    {
+      "case_id": "DEV02",
+      "official_benchmark_case": false,
+      "context_variant": "compact_structured_table",
+      "evidence_characters": 845,
+      "prompt_characters": 1593,
+      "elapsed_seconds": 19.865,
+      "raw_answer": "{\"status\":\"ok\",\"cycle_1_conversion_percent\":96,\"cycle_2_conversion_percent\":95,\"change_percentage_points\":-1,\"citation\":{\"source_id\":\"A01\",\"pdf_page\":9,\"table_id\":\"Table 3\"}}",
+      "parsed_answer": {
+        "status": "ok",
+        "cycle_1_conversion_percent": 96,
+        "cycle_2_conversion_percent": 95,
+        "change_percentage_points": -1,
+        "citation": {
+          "source_id": "A01",
+          "pdf_page": 9,
+          "table_id": "Table 3"
+        }
+      },
+      "evaluation": {
+        "valid_json": true,
+        "numeric_correct": false,
+        "citation_correct": true,
+        "overall_pass": false
+      },
+      "prompt_eval_count": 724,
+      "eval_count": 51,
+      "total_duration_ns": 17836386500
+    },
+    {
+      "case_id": "DEV02",
+      "official_benchmark_case": false,
+      "context_variant": "plain_pdf_text",
+      "evidence_characters": 806,
+      "prompt_characters": 1554,
+      "elapsed_seconds": 18.091,
+      "raw_answer": "{\n  \"status\": \"ok\",\n  \"cycle_1_conversion_percent\": 96,\n  \"cycle_2_conversion_percent\": 95,\n  \"change_percentage_points\": -1,\n  \"citation\": {\n    \"source_id\": \"A01\",\n    \"pdf_page\": 9,\n    \"table_id\": \"Table 3\"\n  }\n}",
+      "parsed_answer": {
+        "status": "ok",
+        "cycle_1_conversion_percent": 96,
+        "cycle_2_conversion_percent": 95,
+        "change_percentage_points": -1,
+        "citation": {
+          "source_id": "A01",
+          "pdf_page": 9,
+          "table_id": "Table 3"
+        }
+      },
+      "evaluation": {
+        "valid_json": true,
+        "numeric_correct": false,
+        "citation_correct": true,
+        "overall_pass": false
+      },
+      "prompt_eval_count": 707,
+      "eval_count": 78,
+      "total_duration_ns": 16055256400
+    },
+    {
+      "case_id": "DEV03",
+      "official_benchmark_case": false,
+      "context_variant": "plain_pdf_text",
+      "evidence_characters": 806,
+      "prompt_characters": 1543,
+      "elapsed_seconds": 22.14,
+      "raw_answer": "{\n  \"status\": \"ok\",\n  \"cycle_1_conversion_percent\": 99,\n  \"cycle_2_conversion_percent\": 100,\n  \"change_percentage_points\": -1,\n  \"citation\": {\n    \"source_id\": \"A01\",\n    \"pdf_page\": 9,\n    \"table_id\": \"Table 3\"\n  }\n}",
+      "parsed_answer": {
+        "status": "ok",
+        "cycle_1_conversion_percent": 99,
+        "cycle_2_conversion_percent": 100,
+        "change_percentage_points": -1,
+        "citation": {
+          "source_id": "A01",
+          "pdf_page": 9,
+          "table_id": "Table 3"
+        }
+      },
+      "evaluation": {
+        "valid_json": true,
+        "numeric_correct": false,
+        "citation_correct": true,
+        "overall_pass": false
+      },
+      "prompt_eval_count": 708,
+      "eval_count": 79,
+      "total_duration_ns": 20076032100
+    },
+    {
+      "case_id": "DEV03",
+      "official_benchmark_case": false,
+      "context_variant": "compact_structured_table",
+      "evidence_characters": 845,
+      "prompt_characters": 1582,
+      "elapsed_seconds": 16.019,
+      "raw_answer": "{\"status\":\"ok\",\"cycle_1_conversion_percent\":99,\"cycle_2_conversion_percent\":100,\"change_percentage_points\":-1,\"citation\":{\"source_id\":\"A01\",\"pdf_page\":9,\"table_id\":\"Table 3\"}}",
+      "parsed_answer": {
+        "status": "ok",
+        "cycle_1_conversion_percent": 99,
+        "cycle_2_conversion_percent": 100,
+        "change_percentage_points": -1,
+        "citation": {
+          "source_id": "A01",
+          "pdf_page": 9,
+          "table_id": "Table 3"
+        }
+      },
+      "evaluation": {
+        "valid_json": true,
+        "numeric_correct": false,
+        "citation_correct": true,
+        "overall_pass": false
+      },
+      "prompt_eval_count": 725,
+      "eval_count": 52,
+      "total_duration_ns": 13977697200
+    },
+    {
+      "case_id": "DEV04",
+      "official_benchmark_case": false,
+      "context_variant": "compact_structured_table",
+      "evidence_characters": 845,
+      "prompt_characters": 1587,
+      "elapsed_seconds": 19.223,
+      "raw_answer": "{\"status\":\"ok\",\"cycle_1_conversion_percent\":95,\"cycle_2_conversion_percent\":100,\"change_percentage_points\":-5,\"citation\":{\"source_id\":\"A01\",\"pdf_page\":9,\"table_id\":\"Table 3\"}}",
+      "parsed_answer": {
+        "status": "ok",
+        "cycle_1_conversion_percent": 95,
+        "cycle_2_conversion_percent": 100,
+        "change_percentage_points": -5,
+        "citation": {
+          "source_id": "A01",
+          "pdf_page": 9,
+          "table_id": "Table 3"
+        }
+      },
+      "evaluation": {
+        "valid_json": true,
+        "numeric_correct": false,
+        "citation_correct": true,
+        "overall_pass": false
+      },
+      "prompt_eval_count": 722,
+      "eval_count": 52,
+      "total_duration_ns": 17170451600
+    },
+    {
+      "case_id": "DEV04",
+      "official_benchmark_case": false,
+      "context_variant": "plain_pdf_text",
+      "evidence_characters": 806,
+      "prompt_characters": 1548,
+      "elapsed_seconds": 17.809,
+      "raw_answer": "{\n  \"status\": \"ok\",\n  \"cycle_1_conversion_percent\": 97,\n  \"cycle_2_conversion_percent\": 100,\n  \"change_percentage_points\": -3,\n  \"citation\": {\n    \"source_id\": \"A01\",\n    \"pdf_page\": 9,\n    \"table_id\": \"Table 3\"\n  }\n}",
+      "parsed_answer": {
+        "status": "ok",
+        "cycle_1_conversion_percent": 97,
+        "cycle_2_conversion_percent": 100,
+        "change_percentage_points": -3,
+        "citation": {
+          "source_id": "A01",
+          "pdf_page": 9,
+          "table_id": "Table 3"
+        }
+      },
+      "evaluation": {
+        "valid_json": true,
+        "numeric_correct": false,
+        "citation_correct": true,
+        "overall_pass": false
+      },
+      "prompt_eval_count": 705,
+      "eval_count": 79,
+      "total_duration_ns": 15769395400
+    }
+  ]
+}

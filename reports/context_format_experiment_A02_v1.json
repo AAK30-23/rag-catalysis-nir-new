@@ -1,0 +1,167 @@
+{
+  "experiment": "A02 Table 3 context-format comparison v1",
+  "created_at_utc": "2026-10-25T20:23:51.323341+00:00",
+  "model": "qwen2.5:3b",
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_predict": 180,
+    "num_ctx": 4096
+  },
+  "design": "T09 and T10; same model and prompt format; compares raw PDF text to a compact table assembled from the structured extraction. The result measures generation with provided evidence, not end-to-end retrieval.",
+  "limitations": [
+    "Only two questions from a single table.",
+    "A02 table extraction still uses PDF-specific coordinate ranges.",
+    "Runtime results are exploratory."
+  ],
+  "summary": {
+    "plain_pdf_text": {
+      "runs": 2,
+      "numeric_correct": 2,
+      "citations_correct": 2,
+      "full_passes": 2,
+      "mean_seconds": 19.642
+    },
+    "compact_structured_table": {
+      "runs": 2,
+      "numeric_correct": 2,
+      "citations_correct": 2,
+      "full_passes": 2,
+      "mean_seconds": 15.896
+    }
+  },
+  "results": [
+    {
+      "case_id": "T09",
+      "context_variant": "plain_pdf_text",
+      "evidence_characters": 572,
+      "prompt_characters": 1361,
+      "elapsed_seconds": 23.02,
+      "raw_answer": "{\"status\":\"ok\",\"results\":{\"Pt/Al2O3\":{\"H2_T50_C\":\"<100\",\"NH3_T50_C\":125},\"Pd/Al2O3\":{\"H2_T50_C\":178,\"NH3_T50_C\":214}},\"citation\":{\"source_id\":\"A02\",\"pdf_page\":9,\"table_id\":\"Table 3\"}}",
+      "parsed_answer": {
+        "status": "ok",
+        "results": {
+          "Pt/Al2O3": {
+            "H2_T50_C": "<100",
+            "NH3_T50_C": 125
+          },
+          "Pd/Al2O3": {
+            "H2_T50_C": 178,
+            "NH3_T50_C": 214
+          }
+        },
+        "citation": {
+          "source_id": "A02",
+          "pdf_page": 9,
+          "table_id": "Table 3"
+        }
+      },
+      "evaluation": {
+        "valid_json": true,
+        "numeric_correct": true,
+        "citation_correct": true,
+        "overall_pass": true
+      },
+      "prompt_eval_count": 671,
+      "eval_count": 90
+    },
+    {
+      "case_id": "T09",
+      "context_variant": "compact_structured_table",
+      "evidence_characters": 496,
+      "prompt_characters": 1285,
+      "elapsed_seconds": 15.015,
+      "raw_answer": "{\"status\":\"ok\",\"results\":{\"Pt/Al2O3\":{\"H2_T50_C\":\"<100 °C\",\"NH3_T50_C\":125},\"Pd/Al2O3\":{\"H2_T50_C\":178,\"NH3_T50_C\":214}},\"citation\":{\"source_id\":\"A02\",\"pdf_page\":9,\"table_id\":\"Table 3\"}}",
+      "parsed_answer": {
+        "status": "ok",
+        "results": {
+          "Pt/Al2O3": {
+            "H2_T50_C": "<100 °C",
+            "NH3_T50_C": 125
+          },
+          "Pd/Al2O3": {
+            "H2_T50_C": 178,
+            "NH3_T50_C": 214
+          }
+        },
+        "citation": {
+          "source_id": "A02",
+          "pdf_page": 9,
+          "table_id": "Table 3"
+        }
+      },
+      "evaluation": {
+        "valid_json": true,
+        "numeric_correct": true,
+        "citation_correct": true,
+        "overall_pass": true
+      },
+      "prompt_eval_count": 542,
+      "eval_count": 92
+    },
+    {
+      "case_id": "T10",
+      "context_variant": "compact_structured_table",
+      "evidence_characters": 496,
+      "prompt_characters": 1275,
+      "elapsed_seconds": 16.777,
+      "raw_answer": "{\"status\":\"ok\",\"lowest\":{\"catalyst\":\"Pt/Al2O3\",\"H2_T50_C\":\"<100\"},\"highest\":{\"catalyst\":\"Cu/Al2O3\",\"H2_T50_C\":\"412\"},\"citation\":{\"source_id\":\"A02\",\"pdf_page\":9,\"table_id\":\"Table 3\"}}",
+      "parsed_answer": {
+        "status": "ok",
+        "lowest": {
+          "catalyst": "Pt/Al2O3",
+          "H2_T50_C": "<100"
+        },
+        "highest": {
+          "catalyst": "Cu/Al2O3",
+          "H2_T50_C": "412"
+        },
+        "citation": {
+          "source_id": "A02",
+          "pdf_page": 9,
+          "table_id": "Table 3"
+        }
+      },
+      "evaluation": {
+        "valid_json": true,
+        "numeric_correct": true,
+        "citation_correct": true,
+        "overall_pass": true
+      },
+      "prompt_eval_count": 496,
+      "eval_count": 76
+    },
+    {
+      "case_id": "T10",
+      "context_variant": "plain_pdf_text",
+      "evidence_characters": 572,
+      "prompt_characters": 1351,
+      "elapsed_seconds": 16.265,
+      "raw_answer": "{\"status\":\"ok\",\"lowest\":{\"catalyst\":\"Pt/Al2O3\",\"H2_T50_C\":\"<100\"},\"highest\":{\"catalyst\":\"Cu/Al2O3\",\"H2_T50_C\":\"412\"},\"citation\":{\"source_id\":\"A02\",\"pdf_page\":9,\"table_id\":\"Table 3\"}}",
+      "parsed_answer": {
+        "status": "ok",
+        "lowest": {
+          "catalyst": "Pt/Al2O3",
+          "H2_T50_C": "<100"
+        },
+        "highest": {
+          "catalyst": "Cu/Al2O3",
+          "H2_T50_C": "412"
+        },
+        "citation": {
+          "source_id": "A02",
+          "pdf_page": 9,
+          "table_id": "Table 3"
+        }
+      },
+      "evaluation": {
+        "valid_json": true,
+        "numeric_correct": true,
+        "citation_correct": true,
+        "overall_pass": true
+      },
+      "prompt_eval_count": 625,
+      "eval_count": 76
+    }
+  ]
+}

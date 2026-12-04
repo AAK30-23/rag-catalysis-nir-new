@@ -1,0 +1,160 @@
+{
+  "experiment": "A01 Table 3: raw PDF text vs compact structured table",
+  "created_at_utc": "2026-10-25T18:34:53.882858+00:00",
+  "model": "qwen2.5:3b",
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_predict": 160,
+    "num_ctx": 4096
+  },
+  "design": "Same questions, instructions, model and generation options. The evidence representation changes. The structured variant uses a manually configured table extraction already tested on A01 Table 3. This is a generation experiment, not an end-to-end retrieval or PDF extraction evaluation.",
+  "results": [
+    {
+      "case_id": "T02",
+      "context_variant": "plain_pdf_text",
+      "evidence_characters": 824,
+      "prompt_characters": 1934,
+      "elapsed_seconds": 28.87,
+      "model": "qwen2.5:3b",
+      "options": {
+        "temperature": 0,
+        "seed": 42,
+        "num_predict": 160,
+        "num_ctx": 4096
+      },
+      "raw_answer": "{\"status\":\"ok\",\"conversion_percent\":[100,100,100,100],\"citation\":{\"source_id\":\"A01\",\"pdf_page\":9,\"table_id\":\"Table 3\"}}",
+      "parsed_answer": {
+        "status": "ok",
+        "conversion_percent": [
+          100,
+          100,
+          100,
+          100
+        ],
+        "citation": {
+          "source_id": "A01",
+          "pdf_page": 9,
+          "table_id": "Table 3"
+        }
+      },
+      "evaluation": {
+        "valid_json": true,
+        "numeric_correct": true,
+        "citation_correct": true,
+        "overall_pass": true
+      },
+      "ollama_total_duration_ns": 26718053200,
+      "ollama_prompt_eval_count": 856,
+      "ollama_eval_count": 46
+    },
+    {
+      "case_id": "T02",
+      "context_variant": "compact_structured_table",
+      "evidence_characters": 890,
+      "prompt_characters": 2000,
+      "elapsed_seconds": 16.073,
+      "model": "qwen2.5:3b",
+      "options": {
+        "temperature": 0,
+        "seed": 42,
+        "num_predict": 160,
+        "num_ctx": 4096
+      },
+      "raw_answer": "{\"status\":\"ok\",\"conversion_percent\":[100,100,100,100],\"citation\":{\"source_id\":\"A01\",\"pdf_page\":9,\"table_id\":\"Table 3\"}}",
+      "parsed_answer": {
+        "status": "ok",
+        "conversion_percent": [
+          100,
+          100,
+          100,
+          100
+        ],
+        "citation": {
+          "source_id": "A01",
+          "pdf_page": 9,
+          "table_id": "Table 3"
+        }
+      },
+      "evaluation": {
+        "valid_json": true,
+        "numeric_correct": true,
+        "citation_correct": true,
+        "overall_pass": true
+      },
+      "ollama_total_duration_ns": 14022323300,
+      "ollama_prompt_eval_count": 882,
+      "ollama_eval_count": 46
+    },
+    {
+      "case_id": "T03",
+      "context_variant": "plain_pdf_text",
+      "evidence_characters": 824,
+      "prompt_characters": 2001,
+      "elapsed_seconds": 20.5,
+      "model": "qwen2.5:3b",
+      "options": {
+        "temperature": 0,
+        "seed": 42,
+        "num_predict": 160,
+        "num_ctx": 4096
+      },
+      "raw_answer": "{\"status\":\"ok\",\"cycle_1_conversion_percent\":100,\"cycle_2_conversion_percent\":96,\"change_percentage_points\":-4,\"citation\":{\"source_id\":\"A01\",\"pdf_page\":9,\"table_id\":\"Table 3\"}}",
+      "parsed_answer": {
+        "status": "ok",
+        "cycle_1_conversion_percent": 100,
+        "cycle_2_conversion_percent": 96,
+        "change_percentage_points": -4,
+        "citation": {
+          "source_id": "A01",
+          "pdf_page": 9,
+          "table_id": "Table 3"
+        }
+      },
+      "evaluation": {
+        "valid_json": true,
+        "numeric_correct": true,
+        "citation_correct": true,
+        "overall_pass": true
+      },
+      "ollama_total_duration_ns": 18450798300,
+      "ollama_prompt_eval_count": 817,
+      "ollama_eval_count": 52
+    },
+    {
+      "case_id": "T03",
+      "context_variant": "compact_structured_table",
+      "evidence_characters": 890,
+      "prompt_characters": 2067,
+      "elapsed_seconds": 16.387,
+      "model": "qwen2.5:3b",
+      "options": {
+        "temperature": 0,
+        "seed": 42,
+        "num_predict": 160,
+        "num_ctx": 4096
+      },
+      "raw_answer": "{\"status\":\"ok\",\"cycle_1_conversion_percent\":100,\"cycle_2_conversion_percent\":96,\"change_percentage_points\":-4,\"citation\":{\"source_id\":\"A01\",\"pdf_page\":9,\"table_id\":\"Table 3\"}}",
+      "parsed_answer": {
+        "status": "ok",
+        "cycle_1_conversion_percent": 100,
+        "cycle_2_conversion_percent": 96,
+        "change_percentage_points": -4,
+        "citation": {
+          "source_id": "A01",
+          "pdf_page": 9,
+          "table_id": "Table 3"
+        }
+      },
+      "evaluation": {
+        "valid_json": true,
+        "numeric_correct": true,
+        "citation_correct": true,
+        "overall_pass": true
+      },
+      "ollama_total_duration_ns": 14360190600,
+      "ollama_prompt_eval_count": 843,
+      "ollama_eval_count": 52
+    }
+  ]
+}

@@ -1,0 +1,1470 @@
+{
+  "experiment": "Single-query retrieval for all cases; source-wise decomposition where defined",
+  "top_k_values": [
+    5,
+    10,
+    20
+  ],
+  "gold_evidence_pages": {
+    "T01": [
+      {
+        "source_id": "A04",
+        "page_pdf": 16
+      },
+      {
+        "source_id": "A04",
+        "page_pdf": 17
+      }
+    ],
+    "T02": [
+      {
+        "source_id": "A01",
+        "page_pdf": 9
+      }
+    ],
+    "T03": [
+      {
+        "source_id": "A01",
+        "page_pdf": 9
+      }
+    ],
+    "T04": [
+      {
+        "source_id": "A01",
+        "page_pdf": 11
+      }
+    ],
+    "T05": [
+      {
+        "source_id": "A01",
+        "page_pdf": 11
+      }
+    ],
+    "T06": [
+      {
+        "source_id": "A01",
+        "page_pdf": 9
+      }
+    ],
+    "T07": [
+      {
+        "source_id": "A02",
+        "page_pdf": 4
+      }
+    ],
+    "T08": [
+      {
+        "source_id": "A02",
+        "page_pdf": 3
+      }
+    ],
+    "T09": [
+      {
+        "source_id": "A02",
+        "page_pdf": 9
+      }
+    ],
+    "T10": [
+      {
+        "source_id": "A02",
+        "page_pdf": 9
+      }
+    ],
+    "T11": [
+      {
+        "source_id": "A05",
+        "page_pdf": 1
+      },
+      {
+        "source_id": "A05",
+        "page_pdf": 6
+      },
+      {
+        "source_id": "A07",
+        "page_pdf": 1
+      },
+      {
+        "source_id": "A08",
+        "page_pdf": 1
+      }
+    ],
+    "T12": [
+      {
+        "source_id": "A03",
+        "page_pdf": 3
+      }
+    ],
+    "T13": [
+      {
+        "source_id": "A03",
+        "page_pdf": 6
+      }
+    ],
+    "T14": [
+      {
+        "source_id": "A06",
+        "page_pdf": 6
+      }
+    ],
+    "T15": [
+      {
+        "source_id": "A01",
+        "page_pdf": 1
+      },
+      {
+        "source_id": "A01",
+        "page_pdf": 9
+      },
+      {
+        "source_id": "A01",
+        "page_pdf": 11
+      },
+      {
+        "source_id": "A02",
+        "page_pdf": 4
+      },
+      {
+        "source_id": "A02",
+        "page_pdf": 9
+      }
+    ]
+  },
+  "decomposition_available_for": [
+    "T11",
+    "T15"
+  ],
+  "results": [
+    {
+      "id": "T01",
+      "methods": {
+        "bm25_with_query_expansion": {
+          "single_query": {
+            "page_ranks": {
+              "A04/p16": 14,
+              "A04/p17": 1
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 0.5,
+                "found": 1,
+                "total": 2
+              },
+              "evidence_recall_at_10": {
+                "recall": 0.5,
+                "found": 1,
+                "total": 2
+              },
+              "evidence_recall_at_20": {
+                "recall": 1.0,
+                "found": 2,
+                "total": 2
+              }
+            }
+          }
+        },
+        "semantic": {
+          "single_query": {
+            "page_ranks": {
+              "A04/p16": 1,
+              "A04/p17": 19
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 0.5,
+                "found": 1,
+                "total": 2
+              },
+              "evidence_recall_at_10": {
+                "recall": 0.5,
+                "found": 1,
+                "total": 2
+              },
+              "evidence_recall_at_20": {
+                "recall": 1.0,
+                "found": 2,
+                "total": 2
+              }
+            }
+          }
+        },
+        "hybrid_rrf_5_1": {
+          "single_query": {
+            "page_ranks": {
+              "A04/p16": 8,
+              "A04/p17": 2
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 0.5,
+                "found": 1,
+                "total": 2
+              },
+              "evidence_recall_at_10": {
+                "recall": 1.0,
+                "found": 2,
+                "total": 2
+              },
+              "evidence_recall_at_20": {
+                "recall": 1.0,
+                "found": 2,
+                "total": 2
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "T02",
+      "methods": {
+        "bm25_with_query_expansion": {
+          "single_query": {
+            "page_ranks": {
+              "A01/p9": 1
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_10": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_20": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              }
+            }
+          }
+        },
+        "semantic": {
+          "single_query": {
+            "page_ranks": {
+              "A01/p9": 2
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_10": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_20": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              }
+            }
+          }
+        },
+        "hybrid_rrf_5_1": {
+          "single_query": {
+            "page_ranks": {
+              "A01/p9": 1
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_10": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_20": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "T03",
+      "methods": {
+        "bm25_with_query_expansion": {
+          "single_query": {
+            "page_ranks": {
+              "A01/p9": 1
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_10": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_20": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              }
+            }
+          }
+        },
+        "semantic": {
+          "single_query": {
+            "page_ranks": {
+              "A01/p9": 2
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_10": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_20": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              }
+            }
+          }
+        },
+        "hybrid_rrf_5_1": {
+          "single_query": {
+            "page_ranks": {
+              "A01/p9": 1
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_10": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_20": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "T04",
+      "methods": {
+        "bm25_with_query_expansion": {
+          "single_query": {
+            "page_ranks": {
+              "A01/p11": 2
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_10": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_20": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              }
+            }
+          }
+        },
+        "semantic": {
+          "single_query": {
+            "page_ranks": {
+              "A01/p11": 18
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 0.0,
+                "found": 0,
+                "total": 1
+              },
+              "evidence_recall_at_10": {
+                "recall": 0.0,
+                "found": 0,
+                "total": 1
+              },
+              "evidence_recall_at_20": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              }
+            }
+          }
+        },
+        "hybrid_rrf_5_1": {
+          "single_query": {
+            "page_ranks": {
+              "A01/p11": 3
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_10": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_20": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "T05",
+      "methods": {
+        "bm25_with_query_expansion": {
+          "single_query": {
+            "page_ranks": {
+              "A01/p11": 19
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 0.0,
+                "found": 0,
+                "total": 1
+              },
+              "evidence_recall_at_10": {
+                "recall": 0.0,
+                "found": 0,
+                "total": 1
+              },
+              "evidence_recall_at_20": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              }
+            }
+          }
+        },
+        "semantic": {
+          "single_query": {
+            "page_ranks": {
+              "A01/p11": 19
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 0.0,
+                "found": 0,
+                "total": 1
+              },
+              "evidence_recall_at_10": {
+                "recall": 0.0,
+                "found": 0,
+                "total": 1
+              },
+              "evidence_recall_at_20": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              }
+            }
+          }
+        },
+        "hybrid_rrf_5_1": {
+          "single_query": {
+            "page_ranks": {
+              "A01/p11": 15
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 0.0,
+                "found": 0,
+                "total": 1
+              },
+              "evidence_recall_at_10": {
+                "recall": 0.0,
+                "found": 0,
+                "total": 1
+              },
+              "evidence_recall_at_20": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "T06",
+      "methods": {
+        "bm25_with_query_expansion": {
+          "single_query": {
+            "page_ranks": {
+              "A01/p9": 13
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 0.0,
+                "found": 0,
+                "total": 1
+              },
+              "evidence_recall_at_10": {
+                "recall": 0.0,
+                "found": 0,
+                "total": 1
+              },
+              "evidence_recall_at_20": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              }
+            }
+          }
+        },
+        "semantic": {
+          "single_query": {
+            "page_ranks": {
+              "A01/p9": 46
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 0.0,
+                "found": 0,
+                "total": 1
+              },
+              "evidence_recall_at_10": {
+                "recall": 0.0,
+                "found": 0,
+                "total": 1
+              },
+              "evidence_recall_at_20": {
+                "recall": 0.0,
+                "found": 0,
+                "total": 1
+              }
+            }
+          }
+        },
+        "hybrid_rrf_5_1": {
+          "single_query": {
+            "page_ranks": {
+              "A01/p9": 15
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 0.0,
+                "found": 0,
+                "total": 1
+              },
+              "evidence_recall_at_10": {
+                "recall": 0.0,
+                "found": 0,
+                "total": 1
+              },
+              "evidence_recall_at_20": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "T07",
+      "methods": {
+        "bm25_with_query_expansion": {
+          "single_query": {
+            "page_ranks": {
+              "A02/p4": 1
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_10": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_20": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              }
+            }
+          }
+        },
+        "semantic": {
+          "single_query": {
+            "page_ranks": {
+              "A02/p4": 2
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_10": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_20": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              }
+            }
+          }
+        },
+        "hybrid_rrf_5_1": {
+          "single_query": {
+            "page_ranks": {
+              "A02/p4": 1
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_10": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_20": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "T08",
+      "methods": {
+        "bm25_with_query_expansion": {
+          "single_query": {
+            "page_ranks": {
+              "A02/p3": 1
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_10": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_20": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              }
+            }
+          }
+        },
+        "semantic": {
+          "single_query": {
+            "page_ranks": {
+              "A02/p3": 3
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_10": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_20": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              }
+            }
+          }
+        },
+        "hybrid_rrf_5_1": {
+          "single_query": {
+            "page_ranks": {
+              "A02/p3": 1
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_10": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_20": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "T09",
+      "methods": {
+        "bm25_with_query_expansion": {
+          "single_query": {
+            "page_ranks": {
+              "A02/p9": 3
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_10": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_20": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              }
+            }
+          }
+        },
+        "semantic": {
+          "single_query": {
+            "page_ranks": {
+              "A02/p9": 26
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 0.0,
+                "found": 0,
+                "total": 1
+              },
+              "evidence_recall_at_10": {
+                "recall": 0.0,
+                "found": 0,
+                "total": 1
+              },
+              "evidence_recall_at_20": {
+                "recall": 0.0,
+                "found": 0,
+                "total": 1
+              }
+            }
+          }
+        },
+        "hybrid_rrf_5_1": {
+          "single_query": {
+            "page_ranks": {
+              "A02/p9": 2
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_10": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_20": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "T10",
+      "methods": {
+        "bm25_with_query_expansion": {
+          "single_query": {
+            "page_ranks": {
+              "A02/p9": 5
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_10": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_20": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              }
+            }
+          }
+        },
+        "semantic": {
+          "single_query": {
+            "page_ranks": {
+              "A02/p9": 8
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 0.0,
+                "found": 0,
+                "total": 1
+              },
+              "evidence_recall_at_10": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_20": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              }
+            }
+          }
+        },
+        "hybrid_rrf_5_1": {
+          "single_query": {
+            "page_ranks": {
+              "A02/p9": 2
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_10": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_20": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "T11",
+      "methods": {
+        "bm25_with_query_expansion": {
+          "single_query": {
+            "page_ranks": {
+              "A05/p1": 12,
+              "A05/p6": 61,
+              "A07/p1": 36,
+              "A08/p1": 41
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 0.0,
+                "found": 0,
+                "total": 4
+              },
+              "evidence_recall_at_10": {
+                "recall": 0.0,
+                "found": 0,
+                "total": 4
+              },
+              "evidence_recall_at_20": {
+                "recall": 0.25,
+                "found": 1,
+                "total": 4
+              }
+            }
+          },
+          "decomposed_by_source": {
+            "page_ranks": {
+              "A05/p1": 1,
+              "A05/p6": 25,
+              "A07/p1": 19,
+              "A08/p1": 33
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 0.25,
+                "found": 1,
+                "total": 4
+              },
+              "evidence_recall_at_10": {
+                "recall": 0.25,
+                "found": 1,
+                "total": 4
+              },
+              "evidence_recall_at_20": {
+                "recall": 0.5,
+                "found": 2,
+                "total": 4
+              }
+            }
+          }
+        },
+        "semantic": {
+          "single_query": {
+            "page_ranks": {
+              "A05/p1": 1,
+              "A05/p6": 8,
+              "A07/p1": 20,
+              "A08/p1": 5
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 0.5,
+                "found": 2,
+                "total": 4
+              },
+              "evidence_recall_at_10": {
+                "recall": 0.75,
+                "found": 3,
+                "total": 4
+              },
+              "evidence_recall_at_20": {
+                "recall": 1.0,
+                "found": 4,
+                "total": 4
+              }
+            }
+          },
+          "decomposed_by_source": {
+            "page_ranks": {
+              "A05/p1": 19,
+              "A05/p6": 33,
+              "A07/p1": 7,
+              "A08/p1": 17
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 0.0,
+                "found": 0,
+                "total": 4
+              },
+              "evidence_recall_at_10": {
+                "recall": 0.25,
+                "found": 1,
+                "total": 4
+              },
+              "evidence_recall_at_20": {
+                "recall": 0.75,
+                "found": 3,
+                "total": 4
+              }
+            }
+          }
+        },
+        "hybrid_rrf_5_1": {
+          "single_query": {
+            "page_ranks": {
+              "A05/p1": 6,
+              "A05/p6": 48,
+              "A07/p1": 34,
+              "A08/p1": 33
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 0.0,
+                "found": 0,
+                "total": 4
+              },
+              "evidence_recall_at_10": {
+                "recall": 0.25,
+                "found": 1,
+                "total": 4
+              },
+              "evidence_recall_at_20": {
+                "recall": 0.25,
+                "found": 1,
+                "total": 4
+              }
+            }
+          },
+          "decomposed_by_source": {
+            "page_ranks": {
+              "A05/p1": 3,
+              "A05/p6": 23,
+              "A07/p1": 13,
+              "A08/p1": 29
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 0.25,
+                "found": 1,
+                "total": 4
+              },
+              "evidence_recall_at_10": {
+                "recall": 0.25,
+                "found": 1,
+                "total": 4
+              },
+              "evidence_recall_at_20": {
+                "recall": 0.5,
+                "found": 2,
+                "total": 4
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "T12",
+      "methods": {
+        "bm25_with_query_expansion": {
+          "single_query": {
+            "page_ranks": {
+              "A03/p3": 1
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_10": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_20": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              }
+            }
+          }
+        },
+        "semantic": {
+          "single_query": {
+            "page_ranks": {
+              "A03/p3": 2
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_10": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_20": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              }
+            }
+          }
+        },
+        "hybrid_rrf_5_1": {
+          "single_query": {
+            "page_ranks": {
+              "A03/p3": 1
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_10": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_20": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "T13",
+      "methods": {
+        "bm25_with_query_expansion": {
+          "single_query": {
+            "page_ranks": {
+              "A03/p6": 2
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_10": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_20": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              }
+            }
+          }
+        },
+        "semantic": {
+          "single_query": {
+            "page_ranks": {
+              "A03/p6": 55
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 0.0,
+                "found": 0,
+                "total": 1
+              },
+              "evidence_recall_at_10": {
+                "recall": 0.0,
+                "found": 0,
+                "total": 1
+              },
+              "evidence_recall_at_20": {
+                "recall": 0.0,
+                "found": 0,
+                "total": 1
+              }
+            }
+          }
+        },
+        "hybrid_rrf_5_1": {
+          "single_query": {
+            "page_ranks": {
+              "A03/p6": 5
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_10": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_20": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "T14",
+      "methods": {
+        "bm25_with_query_expansion": {
+          "single_query": {
+            "page_ranks": {
+              "A06/p6": 2
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_10": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_20": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              }
+            }
+          }
+        },
+        "semantic": {
+          "single_query": {
+            "page_ranks": {
+              "A06/p6": 23
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 0.0,
+                "found": 0,
+                "total": 1
+              },
+              "evidence_recall_at_10": {
+                "recall": 0.0,
+                "found": 0,
+                "total": 1
+              },
+              "evidence_recall_at_20": {
+                "recall": 0.0,
+                "found": 0,
+                "total": 1
+              }
+            }
+          }
+        },
+        "hybrid_rrf_5_1": {
+          "single_query": {
+            "page_ranks": {
+              "A06/p6": 2
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_10": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              },
+              "evidence_recall_at_20": {
+                "recall": 1.0,
+                "found": 1,
+                "total": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "T15",
+      "methods": {
+        "bm25_with_query_expansion": {
+          "single_query": {
+            "page_ranks": {
+              "A01/p1": 126,
+              "A01/p9": 34,
+              "A01/p11": 24,
+              "A02/p4": 1,
+              "A02/p9": 74
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 0.2,
+                "found": 1,
+                "total": 5
+              },
+              "evidence_recall_at_10": {
+                "recall": 0.2,
+                "found": 1,
+                "total": 5
+              },
+              "evidence_recall_at_20": {
+                "recall": 0.2,
+                "found": 1,
+                "total": 5
+              }
+            }
+          },
+          "decomposed_by_source": {
+            "page_ranks": {
+              "A01/p1": 21,
+              "A01/p9": 25,
+              "A01/p11": 12,
+              "A02/p4": 2,
+              "A02/p9": 6
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 0.2,
+                "found": 1,
+                "total": 5
+              },
+              "evidence_recall_at_10": {
+                "recall": 0.4,
+                "found": 2,
+                "total": 5
+              },
+              "evidence_recall_at_20": {
+                "recall": 0.6,
+                "found": 3,
+                "total": 5
+              }
+            }
+          }
+        },
+        "semantic": {
+          "single_query": {
+            "page_ranks": {
+              "A01/p1": 29,
+              "A01/p9": 37,
+              "A01/p11": 9,
+              "A02/p4": 16,
+              "A02/p9": 31
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 0.0,
+                "found": 0,
+                "total": 5
+              },
+              "evidence_recall_at_10": {
+                "recall": 0.2,
+                "found": 1,
+                "total": 5
+              },
+              "evidence_recall_at_20": {
+                "recall": 0.4,
+                "found": 2,
+                "total": 5
+              }
+            }
+          },
+          "decomposed_by_source": {
+            "page_ranks": {
+              "A01/p1": 4,
+              "A01/p9": 121,
+              "A01/p11": 18,
+              "A02/p4": 1,
+              "A02/p9": 80
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 0.4,
+                "found": 2,
+                "total": 5
+              },
+              "evidence_recall_at_10": {
+                "recall": 0.4,
+                "found": 2,
+                "total": 5
+              },
+              "evidence_recall_at_20": {
+                "recall": 0.6,
+                "found": 3,
+                "total": 5
+              }
+            }
+          }
+        },
+        "hybrid_rrf_5_1": {
+          "single_query": {
+            "page_ranks": {
+              "A01/p1": 103,
+              "A01/p9": 32,
+              "A01/p11": 18,
+              "A02/p4": 1,
+              "A02/p9": 69
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 0.2,
+                "found": 1,
+                "total": 5
+              },
+              "evidence_recall_at_10": {
+                "recall": 0.2,
+                "found": 1,
+                "total": 5
+              },
+              "evidence_recall_at_20": {
+                "recall": 0.4,
+                "found": 2,
+                "total": 5
+              }
+            }
+          },
+          "decomposed_by_source": {
+            "page_ranks": {
+              "A01/p1": 17,
+              "A01/p9": 33,
+              "A01/p11": 11,
+              "A02/p4": 2,
+              "A02/p9": 10
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 0.2,
+                "found": 1,
+                "total": 5
+              },
+              "evidence_recall_at_10": {
+                "recall": 0.4,
+                "found": 2,
+                "total": 5
+              },
+              "evidence_recall_at_20": {
+                "recall": 0.8,
+                "found": 4,
+                "total": 5
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,383 @@
+{
+  "experiment": "Generation with compact structured evidence v2",
+  "dataset_version": "draft-v0.1",
+  "model": "qwen2.5:3b",
+  "settings": {
+    "temperature": 0,
+    "seed": 42,
+    "num_ctx": 4096,
+    "num_predict": 320
+  },
+  "expected_answers_in_generation_prompts": false,
+  "generation_contexts": [
+    "reports\\structured_context_v2_T02.md",
+    "reports\\structured_context_v2_T03.md",
+    "reports\\structured_context_v2_T07.md",
+    "reports\\structured_context_v2_T09.md",
+    "reports\\structured_context_v2_T10.md"
+  ],
+  "evaluation_method": "The original evaluation_dataset.json is read only after model generation; values and citations are compared after generation.",
+  "summary": {
+    "runs": 5,
+    "valid_json": 5,
+    "answers_fully_correct": 1,
+    "citations_correct": 5,
+    "full_passes": 1,
+    "mean_elapsed_seconds": 25.6
+  },
+  "results": [
+    {
+      "case_id": "T02",
+      "context_path": "reports\\structured_context_v2_T02.md",
+      "context_characters": 733,
+      "prompt": "\nТы извлекаешь сведения из предоставленной научной статьи.\n\nПравила:\n1. Используй исключительно данные из контекста.\n2. Не угадывай отсутствующие значения.\n3. Точно сохраняй знаки сравнения и единицы измерения.\n4. Для конверсии сохраняй знак процента; для температур указывай °C.\n5. Для каждого ответа укажи источник, страницу PDF и таблицу.\n6. Верни один JSON-объект без Markdown и дополнительных пояснений.\n7. Следующая структура задаёт только формат ответа, а не сами результаты.\n\nСтруктура JSON:\n\n{\n  \"answer\": {\n    \"200 mL/min, 3 vol.% H2\": \"<conversion percent>\",\n    \"400 mL/min, 3 vol.% H2\": \"<conversion percent>\",\n    \"1000 mL/min, 3 vol.% H2\": \"<conversion percent>\",\n    \"1000 mL/min, 4 vol.% H2\": \"<conversion percent>\"\n  },\n  \"citation\": {\n    \"source_id\": \"A01\",\n    \"pdf_page\": 9,\n    \"table_id\": \"Table 3\"\n  }\n}\n\nКонтекст:\n# Context for T02\n\n## Question\n\nКакая конверсия H₂ указана в таблице 3 статьи Arzac et al. для образца 0.25Pt/pine-aqueous в первом цикле при расходах 200, 400 и 1000 мл/мин с 3 об.% H₂, а также при 1000 мл/мин с 4 об.% H₂? Представь результат таблицей.\n\n## Structured evidence\n\nSource ID: A01\nPDF file: A01_Arzac_2016_SiC_monoliths.pdf\nPDF page: 9\nTable: Table 3\nTitle: Steady state conversion for the studied catalysts as a function of the H2/air mixture flowrate, H2 concentration and cycle number\n\nSample | Cycle | Flow rate (ml/min) | H2 (vol%) | Conversion (%)\n0.25Pt/pine-aqueous | 1 | 200 | 3 | 100%\n0.25Pt/pine-aqueous | 1 | 400 | 3 | 100%\n0.25Pt/pine-aqueous | 1 | 1000 | 3 | 100%\n0.25Pt/pine-aqueous | 1 | 1000 | 4 | 100%\n\n",
+      "elapsed_seconds": 35.79,
+      "raw_answer": "{\n  \"answer\": {\n    \"200 mL/min, 3 vol.% H2\": \"100%\",\n    \"400 mL/min, 3 vol.% H2\": \"100%\",\n    \"1000 mL/min, 3 vol.% H2\": \"100%\",\n    \"1000 mL/min, 4 vol.% H2\": \"100%\"\n  },\n  \"citation\": {\n    \"source_id\": \"A01\",\n    \"pdf_page\": 9,\n    \"table_id\": \"Table 3\"\n  }\n}",
+      "parsed_answer": {
+        "answer": {
+          "200 mL/min, 3 vol.% H2": "100%",
+          "400 mL/min, 3 vol.% H2": "100%",
+          "1000 mL/min, 3 vol.% H2": "100%",
+          "1000 mL/min, 4 vol.% H2": "100%"
+        },
+        "citation": {
+          "source_id": "A01",
+          "pdf_page": 9,
+          "table_id": "Table 3"
+        }
+      },
+      "error": null,
+      "prompt_eval_count": 630,
+      "eval_count": 127,
+      "total_duration_ns": 33550339300,
+      "answer_evaluation": {
+        "fields_correct": 4,
+        "fields_total": 4,
+        "field_accuracy": 1.0,
+        "all_answer_fields_correct": true,
+        "field_results": [
+          {
+            "field": "200 mL/min, 3 vol.% H2",
+            "expected": "100%",
+            "predicted": "100%",
+            "correct": true
+          },
+          {
+            "field": "400 mL/min, 3 vol.% H2",
+            "expected": "100%",
+            "predicted": "100%",
+            "correct": true
+          },
+          {
+            "field": "1000 mL/min, 3 vol.% H2",
+            "expected": "100%",
+            "predicted": "100%",
+            "correct": true
+          },
+          {
+            "field": "1000 mL/min, 4 vol.% H2",
+            "expected": "100%",
+            "predicted": "100%",
+            "correct": true
+          }
+        ]
+      },
+      "citation_correct": true,
+      "valid_json": true,
+      "full_pass": true
+    },
+    {
+      "case_id": "T03",
+      "context_path": "reports\\structured_context_v2_T03.md",
+      "context_characters": 639,
+      "prompt": "\nТы извлекаешь сведения из предоставленной научной статьи.\n\nПравила:\n1. Используй исключительно данные из контекста.\n2. Не угадывай отсутствующие значения.\n3. Точно сохраняй знаки сравнения и единицы измерения.\n4. Для конверсии сохраняй знак процента; для температур указывай °C.\n5. Для каждого ответа укажи источник, страницу PDF и таблицу.\n6. Верни один JSON-объект без Markdown и дополнительных пояснений.\n7. Следующая структура задаёт только формат ответа, а не сами результаты.\n\nСтруктура JSON:\n\n{\n  \"answer\": {\n    \"cycle_1\": \"<conversion percent>\",\n    \"cycle_2\": \"<conversion percent>\",\n    \"change_percentage_points\": \"<integer>\"\n  },\n  \"citation\": {\n    \"source_id\": \"A01\",\n    \"pdf_page\": 9,\n    \"table_id\": \"Table 3\"\n  }\n}\n\nКонтекст:\n# Context for T03\n\n## Question\n\nДля катализатора 0.5Pt/pine-aqueous при расходе 1000 мл/мин и 4 об.% H₂ как изменилась конверсия между первым и вторым циклом по таблице 3 статьи Arzac et al.? Укажи оба значения и изменение в процентных пунктах.\n\n## Structured evidence\n\nSource ID: A01\nPDF file: A01_Arzac_2016_SiC_monoliths.pdf\nPDF page: 9\nTable: Table 3\nTitle: Steady state conversion for the studied catalysts as a function of the H2/air mixture flowrate, H2 concentration and cycle number\n\nSample | Flow rate (ml/min) | H2 (vol%) | Cycle | Conversion (%)\n0.5Pt/pine-aqueous | 1000 | 4 | 1 | 100%\n0.5Pt/pine-aqueous | 1000 | 4 | 2 | 96%\n\n",
+      "elapsed_seconds": 17.04,
+      "raw_answer": "{\n  \"answer\": {\n    \"cycle_1\": \"100%\",\n    \"cycle_2\": \"96%\",\n    \"change_percentage_points\": \"4\"\n  },\n  \"citation\": {\n    \"source_id\": \"A01\",\n    \"pdf_page\": 9,\n    \"table_id\": \"Table 3\"\n  }\n}",
+      "parsed_answer": {
+        "answer": {
+          "cycle_1": "100%",
+          "cycle_2": "96%",
+          "change_percentage_points": "4"
+        },
+        "citation": {
+          "source_id": "A01",
+          "pdf_page": 9,
+          "table_id": "Table 3"
+        }
+      },
+      "error": null,
+      "prompt_eval_count": 508,
+      "eval_count": 75,
+      "total_duration_ns": 14986515000,
+      "answer_evaluation": {
+        "fields_correct": 2,
+        "fields_total": 3,
+        "field_accuracy": 0.667,
+        "all_answer_fields_correct": false,
+        "field_results": [
+          {
+            "field": "cycle_1",
+            "expected": "100%",
+            "predicted": "100%",
+            "correct": true
+          },
+          {
+            "field": "cycle_2",
+            "expected": "96%",
+            "predicted": "96%",
+            "correct": true
+          },
+          {
+            "field": "change_percentage_points",
+            "expected": -4,
+            "predicted": "4",
+            "correct": false
+          }
+        ]
+      },
+      "citation_correct": true,
+      "valid_json": true,
+      "full_pass": false
+    },
+    {
+      "case_id": "T07",
+      "context_path": "reports\\structured_context_v2_T07.md",
+      "context_characters": 721,
+      "prompt": "\nТы извлекаешь сведения из предоставленной научной статьи.\n\nПравила:\n1. Используй исключительно данные из контекста.\n2. Не угадывай отсутствующие значения.\n3. Точно сохраняй знаки сравнения и единицы измерения.\n4. Для конверсии сохраняй знак процента; для температур указывай °C.\n5. Для каждого ответа укажи источник, страницу PDF и таблицу.\n6. Верни один JSON-объект без Markdown и дополнительных пояснений.\n7. Следующая структура задаёт только формат ответа, а не сами результаты.\n\nСтруктура JSON:\n\n{\n  \"answer\": {\n    \"SOFC_offgas_surrogate\": {\n      \"N2\": \"<value with unit>\",\n      \"H2\": \"<value with unit>\",\n      \"NH3\": \"<value with unit>\",\n      \"H2O\": \"<value with unit>\",\n      \"O2\": \"<value or dash>\"\n    },\n    \"reactor_feed\": {\n      \"N2\": \"<value with unit>\",\n      \"H2\": \"<value with unit>\",\n      \"NH3\": \"<value with unit>\",\n      \"H2O\": \"<value with unit>\",\n      \"O2\": \"<value with unit>\"\n    }\n  },\n  \"citation\": {\n    \"source_id\": \"A02\",\n    \"pdf_page\": 4,\n    \"table_id\": \"Table 2\"\n  }\n}\n\nКонтекст:\n# Context for T07\n\n## Question\n\nСогласно таблице 2 исследования влияния активного металла на сжигание отходящего газа SOFC, укажи состав (а) модельной смеси отходящего газа и (б) потока на входе в реактор для N₂, H₂, NH₃, H₂O и O₂.\n\n## Structured evidence\n\nSource ID: A02\nPDF file: A02_Weissenberger_2022_active_metal_SOFC_offgas.pdf\nPDF page: 4\nTable: Table 2\nTitle: Composition of the model off-gas surrogate and feed gas used for the catalytic tests\n\nComponent | SOFC Off-Gas Surrogate | Reactor Feed\nN2 | 25% | 56.8%\nH2 | 15% | 5.9%\nNH3 | 100 ppm | 35.8 ppm\nH2O | 60% | 23.9%\nO2 | - | 13.2%\n\nNH3 concentrations are reported in ppm in the source table.\nThe source table uses a dash (-) for O2 in the surrogate column.\n\n",
+      "elapsed_seconds": 29.15,
+      "raw_answer": "{\n  \"answer\": {\n    \"SOFC_offgas_surrogate\": {\n      \"N2\": \"56.8%\",\n      \"H2\": \"5.9%\",\n      \"NH3\": \"35.8 ppm\",\n      \"H2O\": \"23.9%\",\n      \"O2\": \"-\"\n    },\n    \"reactor_feed\": {\n      \"N2\": \"56.8%\",\n      \"H2\": \"5.9%\",\n      \"NH3\": \"35.8 ppm\",\n      \"H2O\": \"23.9%\",\n      \"O2\": \"13.2%\"\n    }\n  },\n  \"citation\": {\n    \"source_id\": \"A02\",\n    \"pdf_page\": 4,\n    \"table_id\": \"Table 2\"\n  }\n}",
+      "parsed_answer": {
+        "answer": {
+          "SOFC_offgas_surrogate": {
+            "N2": "56.8%",
+            "H2": "5.9%",
+            "NH3": "35.8 ppm",
+            "H2O": "23.9%",
+            "O2": "-"
+          },
+          "reactor_feed": {
+            "N2": "56.8%",
+            "H2": "5.9%",
+            "NH3": "35.8 ppm",
+            "H2O": "23.9%",
+            "O2": "13.2%"
+          }
+        },
+        "citation": {
+          "source_id": "A02",
+          "pdf_page": 4,
+          "table_id": "Table 2"
+        }
+      },
+      "error": null,
+      "prompt_eval_count": 629,
+      "eval_count": 173,
+      "total_duration_ns": 27097878600,
+      "answer_evaluation": {
+        "fields_correct": 6,
+        "fields_total": 10,
+        "field_accuracy": 0.6,
+        "all_answer_fields_correct": false,
+        "field_results": [
+          {
+            "field": "SOFC_offgas_surrogate.N2",
+            "expected": "25%",
+            "predicted": "56.8%",
+            "correct": false
+          },
+          {
+            "field": "SOFC_offgas_surrogate.H2",
+            "expected": "15%",
+            "predicted": "5.9%",
+            "correct": false
+          },
+          {
+            "field": "SOFC_offgas_surrogate.NH3",
+            "expected": "100 ppm",
+            "predicted": "35.8 ppm",
+            "correct": false
+          },
+          {
+            "field": "SOFC_offgas_surrogate.H2O",
+            "expected": "60%",
+            "predicted": "23.9%",
+            "correct": false
+          },
+          {
+            "field": "SOFC_offgas_surrogate.O2",
+            "expected": "not added / —",
+            "predicted": "-",
+            "correct": true
+          },
+          {
+            "field": "reactor_feed.N2",
+            "expected": "56.8%",
+            "predicted": "56.8%",
+            "correct": true
+          },
+          {
+            "field": "reactor_feed.H2",
+            "expected": "5.9%",
+            "predicted": "5.9%",
+            "correct": true
+          },
+          {
+            "field": "reactor_feed.NH3",
+            "expected": "35.8 ppm",
+            "predicted": "35.8 ppm",
+            "correct": true
+          },
+          {
+            "field": "reactor_feed.H2O",
+            "expected": "23.9%",
+            "predicted": "23.9%",
+            "correct": true
+          },
+          {
+            "field": "reactor_feed.O2",
+            "expected": "13.2%",
+            "predicted": "13.2%",
+            "correct": true
+          }
+        ]
+      },
+      "citation_correct": true,
+      "valid_json": true,
+      "full_pass": false
+    },
+    {
+      "case_id": "T09",
+      "context_path": "reports\\structured_context_v2_T09.md",
+      "context_characters": 526,
+      "prompt": "\nТы извлекаешь сведения из предоставленной научной статьи.\n\nПравила:\n1. Используй исключительно данные из контекста.\n2. Не угадывай отсутствующие значения.\n3. Точно сохраняй знаки сравнения и единицы измерения.\n4. Для конверсии сохраняй знак процента; для температур указывай °C.\n5. Для каждого ответа укажи источник, страницу PDF и таблицу.\n6. Верни один JSON-объект без Markdown и дополнительных пояснений.\n7. Следующая структура задаёт только формат ответа, а не сами результаты.\n\nСтруктура JSON:\n\n{\n  \"answer\": {\n    \"Pt/Al2O3\": {\n      \"H2_T50_C\": \"<temperature with unit>\",\n      \"NH3_T50_C\": \"<temperature with unit>\"\n    },\n    \"Pd/Al2O3\": {\n      \"H2_T50_C\": \"<temperature with unit>\",\n      \"NH3_T50_C\": \"<temperature with unit>\"\n    }\n  },\n  \"citation\": {\n    \"source_id\": \"A02\",\n    \"pdf_page\": 9,\n    \"table_id\": \"Table 3\"\n  }\n}\n\nКонтекст:\n# Context for T09\n\n## Question\n\nСравни по таблице 3 исследования отходящего газа SOFC температуры light-off (T при 50% конверсии) для H₂ и NH₃ у катализаторов Pt/Al₂O₃ и Pd/Al₂O₃.\n\n## Structured evidence\n\nSource ID: A02\nPDF file: A02_Weissenberger_2022_active_metal_SOFC_offgas.pdf\nPDF page: 9\nTable: Table 3\nTitle: Comparison of the catalytic performance of different metal-based catalysts tested in this study\n\nCatalyst | H2 light-off T50 (°C) | NH3 light-off T50 (°C)\nPt/Al2O3 | <100 °C | 125 °C\nPd/Al2O3 | 178 °C | 214 °C\n\n",
+      "elapsed_seconds": 24.04,
+      "raw_answer": "{\n  \"answer\": {\n    \"Pt/Al2O3\": {\n      \"H2_T50_C\": \"100 °C\",\n      \"NH3_T50_C\": \"125 °C\"\n    },\n    \"Pd/Al2O3\": {\n      \"H2_T50_C\": \"178 °C\",\n      \"NH3_T50_C\": \"214 °C\"\n    }\n  },\n  \"citation\": {\n    \"source_id\": \"A02\",\n    \"pdf_page\": 9,\n    \"table_id\": \"Table 3\"\n  }\n}",
+      "parsed_answer": {
+        "answer": {
+          "Pt/Al2O3": {
+            "H2_T50_C": "100 °C",
+            "NH3_T50_C": "125 °C"
+          },
+          "Pd/Al2O3": {
+            "H2_T50_C": "178 °C",
+            "NH3_T50_C": "214 °C"
+          }
+        },
+        "citation": {
+          "source_id": "A02",
+          "pdf_page": 9,
+          "table_id": "Table 3"
+        }
+      },
+      "error": null,
+      "prompt_eval_count": 533,
+      "eval_count": 134,
+      "total_duration_ns": 22000298100,
+      "answer_evaluation": {
+        "fields_correct": 3,
+        "fields_total": 4,
+        "field_accuracy": 0.75,
+        "all_answer_fields_correct": false,
+        "field_results": [
+          {
+            "field": "Pt/Al2O3.H2_T50_C",
+            "expected": "<100 °C",
+            "predicted": "100 °C",
+            "correct": false
+          },
+          {
+            "field": "Pt/Al2O3.NH3_T50_C",
+            "expected": "125 °C",
+            "predicted": "125 °C",
+            "correct": true
+          },
+          {
+            "field": "Pd/Al2O3.H2_T50_C",
+            "expected": "178 °C",
+            "predicted": "178 °C",
+            "correct": true
+          },
+          {
+            "field": "Pd/Al2O3.NH3_T50_C",
+            "expected": "214 °C",
+            "predicted": "214 °C",
+            "correct": true
+          }
+        ]
+      },
+      "citation_correct": true,
+      "valid_json": true,
+      "full_pass": false
+    },
+    {
+      "case_id": "T10",
+      "context_path": "reports\\structured_context_v2_T10.md",
+      "context_characters": 616,
+      "prompt": "\nТы извлекаешь сведения из предоставленной научной статьи.\n\nПравила:\n1. Используй исключительно данные из контекста.\n2. Не угадывай отсутствующие значения.\n3. Точно сохраняй знаки сравнения и единицы измерения.\n4. Для конверсии сохраняй знак процента; для температур указывай °C.\n5. Для каждого ответа укажи источник, страницу PDF и таблицу.\n6. Верни один JSON-объект без Markdown и дополнительных пояснений.\n7. Следующая структура задаёт только формат ответа, а не сами результаты.\n\nСтруктура JSON:\n\n{\n  \"answer\": {\n    \"lowest\": {\n      \"catalyst\": \"<catalyst name>\",\n      \"T50\": \"<temperature with unit>\"\n    },\n    \"highest\": {\n      \"catalyst\": \"<catalyst name>\",\n      \"T50\": \"<temperature with unit>\"\n    }\n  },\n  \"citation\": {\n    \"source_id\": \"A02\",\n    \"pdf_page\": 9,\n    \"table_id\": \"Table 3\"\n  }\n}\n\nКонтекст:\n# Context for T10\n\n## Question\n\nУ каких катализаторов в таблице 3 исследования отходящего газа SOFC самая низкая и самая высокая температура light-off H₂ при 50% конверсии? Укажи соответствующие значения.\n\n## Structured evidence\n\nSource ID: A02\nPDF file: A02_Weissenberger_2022_active_metal_SOFC_offgas.pdf\nPDF page: 9\nTable: Table 3\nTitle: Comparison of the catalytic performance of different metal-based catalysts tested in this study\n\nCatalyst | H2 light-off T50 (°C)\nPt/Al2O3 | <100 °C\nPd/Al2O3 | 178 °C\nRh/Al2O3 | 243 °C\nRu/Al2O3 | 303 °C\nIr/Al2O3 | 267 °C\nNi/Al2O3 | 183 °C\nFe/Al2O3 | 257 °C\nCu/Al2O3 | 412 °C\n\n",
+      "elapsed_seconds": 21.98,
+      "raw_answer": "{\n  \"answer\": {\n    \"lowest\": {\n      \"catalyst\": \"Pt/Al2O3\",\n      \"T50\": \"100 °C\"\n    },\n    \"highest\": {\n      \"catalyst\": \"Cu/Al2O3\",\n      \"T50\": \"412 °C\"\n    }\n  },\n  \"citation\": {\n    \"source_id\": \"A02\",\n    \"pdf_page\": 9,\n    \"table_id\": \"Table 3\"\n  }\n}",
+      "parsed_answer": {
+        "answer": {
+          "lowest": {
+            "catalyst": "Pt/Al2O3",
+            "T50": "100 °C"
+          },
+          "highest": {
+            "catalyst": "Cu/Al2O3",
+            "T50": "412 °C"
+          }
+        },
+        "citation": {
+          "source_id": "A02",
+          "pdf_page": 9,
+          "table_id": "Table 3"
+        }
+      },
+      "error": null,
+      "prompt_eval_count": 564,
+      "eval_count": 113,
+      "total_duration_ns": 19933443100,
+      "answer_evaluation": {
+        "fields_correct": 3,
+        "fields_total": 4,
+        "field_accuracy": 0.75,
+        "all_answer_fields_correct": false,
+        "field_results": [
+          {
+            "field": "lowest.catalyst",
+            "expected": "Pt/Al2O3",
+            "predicted": "Pt/Al2O3",
+            "correct": true
+          },
+          {
+            "field": "lowest.T50",
+            "expected": "<100 °C",
+            "predicted": "100 °C",
+            "correct": false
+          },
+          {
+            "field": "highest.catalyst",
+            "expected": "Cu/Al2O3",
+            "predicted": "Cu/Al2O3",
+            "correct": true
+          },
+          {
+            "field": "highest.T50",
+            "expected": "412 °C",
+            "predicted": "412 °C",
+            "correct": true
+          }
+        ]
+      },
+      "citation_correct": true,
+      "valid_json": true,
+      "full_pass": false
+    }
+  ],
+  "limitations": [
+    "Five official questions only.",
+    "The table is selected using known case-to-source annotations; this is not an end-to-end retrieval evaluation.",
+    "The structured tables were extracted and checked in prior steps; automatic extraction across the full PDF corpus is not established.",
+    "Generation runtime depends on local CPU and system load."
+  ]
+}

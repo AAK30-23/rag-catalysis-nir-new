@@ -1,0 +1,54 @@
+{
+  "source_id": "A06",
+  "input_pdf": "corpus\\data\\pdf\\A06_Ullah_2024_aromatic_VOC_cocombustion.pdf",
+  "docling_status": "ConversionStatus.SUCCESS",
+  "page_count_in_docling": 12,
+  "table_count": 1,
+  "tables": [
+    {
+      "source_id": "A06",
+      "table_index_in_docling": 1,
+      "docling_ref": "#/tables/0",
+      "pdf_pages_1_based": [
+        10
+      ],
+      "provenance_bboxes": [
+        {
+          "l": 34.55707223861489,
+          "t": 351.5172427063713,
+          "r": 559.5500422502556,
+          "b": 245.83769125242975,
+          "coord_origin": "BOTTOMLEFT"
+        }
+      ],
+      "caption": "Table 1. Vapor pressures and heat of combustion for various aromatic VOCs and the nominal concentrations and calorific values for mixtures of VOCs and air in different compositions. Table 1. Vapor pressures and heat of combustion for various aromatic VOCs and the nominal concentrations and calorific values for mixtures of VOCs and air in different compositions.",
+      "grid_rows": 6,
+      "grid_columns": 12,
+      "dataframe_shape_rows_cols": [
+        4,
+        12
+      ],
+      "dataframe_columns": [
+        "Chemical Hydrogen",
+        "Vapor Pressure (20 ◦C, kPa) 286.",
+        "Chemical Hydrogen Heat of Combustion (25 ◦C,.kJ/mol)",
+        "Vapor Pressure.(20 kPa)",
+        "Heat of Combustion Nominal Concentration Nominal.°C, 286 10% Vapor",
+        "Heat of Combustion Nominal Concentration Nominal.(25 °C, kJ/mol) Concentration",
+        "Heat of Combustion Nominal Concentration Nominal.20% Vapor",
+        "Heat of Combustion Nominal Concentration Nominal.10% Vapor (%)",
+        "Heat of Combustion Nominal Concentration Nominal.20% Vapor 30% Vapor",
+        "(%) Calorific Value (kJ/m 3 ) Calorific Value (kJ/m 3 ).30% Vapor 10% Vapor 10% Vapor",
+        "(%) Calorific Value (kJ/m 3 ) Calorific Value (kJ/m 3 ).20% Vapor 20% Vapor",
+        "(%) Calorific Value (kJ/m 3 ) Calorific Value (kJ/m 3 ).30% Vapor 30% Vapor"
+      ],
+      "table_markdown_file": "data_processed\\docling_trial\\tables\\A06_table_001.md",
+      "table_csv_file": "data_processed\\docling_trial\\tables\\A06_table_001.csv",
+      "csv_export_error": null,
+      "table_markdown_preview": "Table 1. Vapor pressures and heat of combustion for various aromatic VOCs and the nominal concentrations and calorific values for mixtures of VOCs and air in different compositions. Table 1. Vapor pressures and heat of combustion for various aromatic VOCs and the nominal concentrations and calorific values for mixtures of VOCs and air in different compositions.\n\n| Chemical Hydrogen   |   Vapor Pressure (20 ◦C, kPa) 286 | Chemical Hydrogen Heat of Combustion (25 ◦C, - kJ/mol)   |   Vapor Pressure - (20 kPa) |   Heat of Combustion Nominal Concentration Nominal - °C, 286 10% Vapor |   Heat of Combustion Nominal Concentration Nominal - (25 °C, kJ/mol) Concentration |   Heat of Combustion Nominal Concentration Nominal - 20% Vapor |   Heat of Combustion Nominal Concentration Nominal - 10% Vapor (%) | Heat of Combustion Nominal Concentration Nominal - 20% Vapor 30% Vapor   | (%) Calorific Value (kJ/m 3 ) Calorific Value (kJ/m 3 ) - 30% Vapor 10% Vapor 10% Vapor   | (%) Calorific Value (kJ/m 3 ) Calorific Value (kJ/m 3 ) - 20% Vapor 20% Vapor   | (%) Calorific Value (kJ/m 3 ) Calorific Value (kJ/m 3 ) - 30% Vapor 30% Vapor   |\n|---------------------|-----------------------------------|----"
+    }
+  ],
+  "conversion_errors": [],
+  "markdown_output": "data_processed\\docling_trial\\A06\\A06_docling.md",
+  "docling_json_output": "data_processed\\docling_trial\\A06\\A06_docling.json"
+}

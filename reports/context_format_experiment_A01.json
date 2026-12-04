@@ -1,0 +1,150 @@
+{
+  "experiment": "A01 Table 3: plain text vs structured JSON context",
+  "created_at_utc": "2026-10-25T18:29:05.025195+00:00",
+  "model": "qwen2.5:3b",
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_predict": 180,
+    "num_ctx": 4096
+  },
+  "design": "Same questions and generation settings; only evidence representation changes. This evaluates generation with provided evidence, not retrieval or PDF table extraction.",
+  "results": [
+    {
+      "case_id": "T02",
+      "context_variant": "plain_text",
+      "evidence_characters": 815,
+      "prompt_characters": 1705,
+      "elapsed_seconds": 31.978,
+      "model": "qwen2.5:3b",
+      "options": {
+        "temperature": 0,
+        "seed": 42,
+        "num_predict": 180,
+        "num_ctx": 4096
+      },
+      "raw_answer": "{\"status\":\"ok\",\"values\":[200,400,1000,1000],\"citation\":{\"source_id\":\"A01\",\"pdf_page\":9,\"table_id\":\"Table 3\"}}",
+      "parsed_answer": {
+        "status": "ok",
+        "values": [
+          200,
+          400,
+          1000,
+          1000
+        ],
+        "citation": {
+          "source_id": "A01",
+          "pdf_page": 9,
+          "table_id": "Table 3"
+        }
+      },
+      "evaluation": {
+        "valid_json": true,
+        "numeric_correct": false,
+        "citation_correct": true,
+        "overall_pass": false
+      },
+      "ollama_total_duration_ns": 29876948900,
+      "ollama_prompt_eval_count": 789,
+      "ollama_eval_count": 47
+    },
+    {
+      "case_id": "T02",
+      "context_variant": "structured_json",
+      "evidence_characters": 9428,
+      "prompt_characters": 10318,
+      "elapsed_seconds": 84.802,
+      "model": "qwen2.5:3b",
+      "options": {
+        "temperature": 0,
+        "seed": 42,
+        "num_predict": 180,
+        "num_ctx": 4096
+      },
+      "raw_answer": "{\n  \"status\": \"ok\",\n  \"values\": [200, 400, 1000, 1000],\n  \"citation\": {\n    \"source_id\": \"A01\",\n    \"pdf_page\": 9,\n    \"table_id\": \"Table 3\"\n  }\n}",
+      "parsed_answer": {
+        "status": "ok",
+        "values": [
+          200,
+          400,
+          1000,
+          1000
+        ],
+        "citation": {
+          "source_id": "A01",
+          "pdf_page": 9,
+          "table_id": "Table 3"
+        }
+      },
+      "evaluation": {
+        "valid_json": true,
+        "numeric_correct": false,
+        "citation_correct": true,
+        "overall_pass": false
+      },
+      "ollama_total_duration_ns": 82738879600,
+      "ollama_prompt_eval_count": 3121,
+      "ollama_eval_count": 71
+    },
+    {
+      "case_id": "T03",
+      "context_variant": "plain_text",
+      "evidence_characters": 815,
+      "prompt_characters": 1647,
+      "elapsed_seconds": 19.694,
+      "model": "qwen2.5:3b",
+      "options": {
+        "temperature": 0,
+        "seed": 42,
+        "num_predict": 180,
+        "num_ctx": 4096
+      },
+      "raw_answer": "{\"status\":\"ok\",\"cycle_1\":100,\"cycle_2\":96,\"change_percentage_points\":4}",
+      "parsed_answer": {
+        "status": "ok",
+        "cycle_1": 100,
+        "cycle_2": 96,
+        "change_percentage_points": 4
+      },
+      "evaluation": {
+        "valid_json": true,
+        "numeric_correct": false,
+        "citation_correct": false,
+        "overall_pass": false
+      },
+      "ollama_total_duration_ns": 17606161400,
+      "ollama_prompt_eval_count": 727,
+      "ollama_eval_count": 27
+    },
+    {
+      "case_id": "T03",
+      "context_variant": "structured_json",
+      "evidence_characters": 9428,
+      "prompt_characters": 10260,
+      "elapsed_seconds": 80.076,
+      "model": "qwen2.5:3b",
+      "options": {
+        "temperature": 0,
+        "seed": 42,
+        "num_predict": 180,
+        "num_ctx": 4096
+      },
+      "raw_answer": "{\"status\":\"ok\",\"cycle_1\":1,\"cycle_2\":2,\"change_percentage_points\":4}",
+      "parsed_answer": {
+        "status": "ok",
+        "cycle_1": 1,
+        "cycle_2": 2,
+        "change_percentage_points": 4
+      },
+      "evaluation": {
+        "valid_json": true,
+        "numeric_correct": false,
+        "citation_correct": false,
+        "overall_pass": false
+      },
+      "ollama_total_duration_ns": 78016200400,
+      "ollama_prompt_eval_count": 3059,
+      "ollama_eval_count": 24
+    }
+  ]
+}

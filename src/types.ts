@@ -1,0 +1,357 @@
+export type BlockType = "text_chunk" | "table" | "figure_caption";
+
+export interface EmbeddingStatus {
+  gemini_configured: boolean;
+  cached_blocks: number;
+  total_blocks: number;
+  coverage_ratio: number;
+}
+
+export interface SourceInfo {
+  source_id: string;
+  short_name: string;
+  local_filename: string;
+  title: string;
+  authors: string;
+  year: string;
+  publication: string;
+  doi: string;
+  url: string;
+  role: string;
+  notes: string;
+  chunk_count: number;
+  page_count: number;
+  table_count: number;
+  available_pages: number[];
+  has_pdf_file: boolean;
+  is_user_uploaded?: boolean;
+  ocr_pages?: number[];
+  ingestion_method?: string;
+}
+
+export interface TableBlockInfo {
+  block_id: string;
+  table_key: string;
+  source_id: string;
+  file_name: string;
+  page_pdf: number;
+  table_id: string;
+  title: string;
+  extraction_method: string;
+  quality_status: string;
+  validation_passed: boolean | null;
+  validation_issues: string[];
+  limitations: string[];
+  markdown: string;
+  json_path: string;
+  structured_rows: {
+    headers: string[];
+    rows: string[][];
+  };
+}
+
+export interface FigureBlockInfo {
+  block_id: string;
+  source_id: string;
+  file_name: string;
+  page_pdf: number;
+  figure_id: string;
+  title: string;
+  text: string;
+  extraction_method: string;
+  quality_status: string;
+}
+
+export interface CorpusResponse {
+  gemini_configured: boolean;
+  embeddings: EmbeddingStatus;
+  stats: {
+    pdf_count: number;
+    unique_pages: number;
+    chunk_count: number;
+    text_chunk_count: number;
+    table_count: number;
+    validated_table_count: number;
+    figure_count: number;
+  };
+  sources: SourceInfo[];
+  tables: TableBlockInfo[];
+  figures: FigureBlockInfo[];
+}
+
+export interface NumericCheckItem {
+  token: string;
+  line: number;
+  cited_sources: string[];
+  status: "verified_exact" | "derived_or_range" | "missing_inequality_sign" | "unverified";
+  note?: string;
+}
+
+export interface VerificationReport {
+  citation_count: number;
+  unique_citations: Array<[string, number, string | null]>;
+  unsupported_citations: Array<{
+    source_id: string;
+    page_pdf: number;
+    table_id: string | null;
+    valid: boolean;
+    check: string;
+  }>;
+  lines_without_citations: Array<{ line: number; text: string }>;
+  all_citations_in_retrieved_evidence: boolean;
+  numeric_checks: NumericCheckItem[];
+  numeric_issues_count: number;
+  inequality_warnings: string[];
+  semantic_audit: {
+    status: "gemini_verified" | "deterministic_only" | "skipped";
+    is_faithful: boolean | null;
+    cross_source_mixing: boolean | null;
+    abstained: boolean;
+    issues: string[];
+  };
+  overall_status: "pass" | "warning" | "fail";
+}
+
+export interface SelectedEvidenceItem {
+  block_id: string;
+  block_type: BlockType;
+  source_id: string;
+  page_pdf: number;
+  file_name: string;
+  section_title: string;
+  title: string;
+  table_id?: string;
+  table_key?: string;
+  figure_id?: string;
+  rank: number;
+  rrf_score: number;
+  rerank_score: number;
+  rerank_reason?: string;
+  bm25_rank: number | null;
+  semantic_rank: number | null;
+  validation_passed?: boolean | null;
+  quality_status?: string;
+  document_role: string;
+  snippet: string;
+  full_text: string;
+  markdown?: string;
+}
+
+export interface PipelineEvidenceManifest {
+  query: string;
+  pipeline_mode: "clean_hybrid_reranked" | "legacy_baseline";
+  semantic_backend: string;
+  reranker_backend: string;
+  bridged_terms: string[];
+  selected_blocks: SelectedEvidenceItem[];
+  rejected_tables_count: number;
+  context_chars: number;
+}
+
+export interface AnswerResponse {
+  question: string;
+  generation_method:
+    | "gemini-4-hydrogen"
+    | "extractive_evidence_synthesis"
+    | "context_only"
+    | "abstention_low_relevance";
+  model: string;
+  gemini_configured: boolean;
+  elapsed_seconds: number;
+  answer: string | null;
+  verification: VerificationReport | null;
+  manifest: PipelineEvidenceManifest;
+  context_markdown: string;
+  notices: string[];
+}
+
+export interface LegacyPageHit {
+  source_id: string;
+  page_pdf: number;
+  file_name: string;
+  chunk_id: string;
+  text: string;
+  score: number;
+  rank: number;
+}
+
+export interface CleanBlockHit {
+  rank: number;
+  block_id: string;
+  block_type: BlockType;
+  source_id: string;
+  page_pdf: number;
+  file_name: string;
+  section_title: string;
+  title: string;
+  table_id?: string;
+  table_key?: string;
+  figure_id?: string;
+  bm25_rank: number | null;
+  bm25_score: number | null;
+  semantic_rank: number | null;
+  semantic_score: number | null;
+  rrf_score: number;
+  rerank_score: number;
+  rerank_reason?: string;
+  matched_terms: string[];
+  passed_gate: boolean;
+  validation_passed?: boolean | null;
+  text: string;
+  markdown?: string;
+}
+
+export interface SearchResponse {
+  query: string;
+  semantic_backend: string;
+  reranker_backend: string;
+  bridged_terms: string[];
+  legacy_overfitted_added_terms: string[];
+  bm25_raw: LegacyPageHit[];
+  bm25_overfitted_legacy: LegacyPageHit[];
+  clean_hybrid_v2: CleanBlockHit[];
+  table_hits: CleanBlockHit[];
+}
+
+export interface DocumentPageInspectionResponse {
+  source: SourceInfo;
+  page_pdf: number;
+  available_pages: number[];
+  has_pdf_file: boolean;
+  page: {
+    key: string;
+    source_id: string;
+    page_pdf: number;
+    file_name: string;
+    text: string;
+    raw_text: string;
+    char_count: number;
+    needs_ocr: boolean;
+  } | null;
+  blocks: Array<{
+    block_id: string;
+    block_type: BlockType;
+    section_title: string;
+    title: string;
+    text: string;
+    table_id?: string;
+    figure_id?: string;
+    validation_passed?: boolean | null;
+    validation_issues?: string[];
+    markdown?: string;
+  }>;
+}
+
+export interface EvalCaseV2 {
+  id: string;
+  split: "dev" | "blind_test" | "diagnostic_controls";
+  difficulty: number;
+  question: string;
+  gold_pages: Array<{ source_id: string; page_pdf: number }>;
+  gold_tables: Array<{ source_id: string; page_pdf: number; table_id: string }>;
+  expected_behavior: "answer" | "abstain";
+  key_facts: string[];
+  audit_note?: string;
+}
+
+export interface LiveBenchmarkReport {
+  run_at: string;
+  split_filter: string;
+  semantic_backend: string;
+  cases_total: number;
+  answerable_cases: number;
+  summary_by_method: Array<{
+    method: string;
+    cases_evaluated: number;
+    success_at_1: number;
+    success_at_3: number;
+    success_at_5: number;
+    success_at_10: number;
+    mrr_at_5: number;
+    ndcg_at_5: number;
+  }>;
+  table_retrieval_summary: {
+    cases_with_gold_tables: number;
+    hit_at_1: number;
+    hit_at_3: number;
+    mrr: number;
+  };
+  per_case: Array<{
+    id: string;
+    split: string;
+    question: string;
+    expected_behavior: string;
+    gold_pages: Array<{ source_id: string; page_pdf: number }>;
+    ranks: {
+      bm25_raw: number | null;
+      legacy_overfitted_bm25: number | null;
+      clean_hybrid_v2: number | null;
+    };
+    top_clean_pages: Array<{ source_id: string; page_pdf: number }>;
+    gold_table_rank: number | null;
+  }>;
+}
+
+export interface BenchmarkResponse {
+  dataset_v1: {
+    dataset_name?: string;
+    dataset_version?: string;
+    case_count?: number;
+  };
+  dataset_v2: {
+    dataset_name: string;
+    dataset_version: string;
+    status: string;
+    cases: EvalCaseV2[];
+  };
+  retrieval_benchmark: {
+    corpus?: { chunk_count: number; unique_pages: number; source_count: number };
+    page_retrieval_summary?: Array<{
+      method: string;
+      number_of_cases: number;
+      success_at_1: number;
+      success_at_3: number;
+      success_at_5: number;
+      success_at_10: number;
+      mrr_at_5: number;
+      ndcg_at_5: number;
+    }>;
+  };
+  context_format_experiment: {
+    model?: string;
+    summary_by_variant?: Record<
+      string,
+      {
+        runs: number;
+        numeric_correct: number;
+        normalized_citations_correct: number;
+        valid_json: number;
+        full_passes_normalized: number;
+        mean_seconds: number;
+      }
+    >;
+  };
+  structured_gen_v2: {
+    model?: string;
+    summary?: {
+      runs: number;
+      valid_json: number;
+      answers_fully_correct: number;
+      citations_correct: number;
+      full_passes: number;
+      mean_elapsed_seconds: number;
+    };
+  };
+}
+
+export interface IngestPdfResponse {
+  status: string;
+  source: SourceInfo;
+  pages_extracted: number;
+  ocr_pages: number[];
+  tables_extracted: number;
+  figures_extracted: number;
+  blocks_added: number;
+  used_gemini_multimodal: boolean;
+  embeddings: EmbeddingStatus;
+}

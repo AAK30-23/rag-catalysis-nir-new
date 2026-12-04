@@ -1,0 +1,161 @@
+{
+  "source_id": "A01",
+  "input_pdf": "corpus\\data\\pdf\\A01_Arzac_2016_SiC_monoliths.pdf",
+  "docling_status": "ConversionStatus.SUCCESS",
+  "page_count_in_docling": 12,
+  "table_count": 4,
+  "tables": [
+    {
+      "source_id": "A01",
+      "table_index_in_docling": 1,
+      "docling_ref": "#/tables/0",
+      "pdf_pages_1_based": [
+        5
+      ],
+      "provenance_bboxes": [
+        {
+          "l": 41.314539554493535,
+          "t": 197.45563698918272,
+          "r": 553.6037221716554,
+          "b": 103.18471459460136,
+          "coord_origin": "BOTTOMLEFT"
+        }
+      ],
+      "caption": "Table 1 Porosity, bulk density and room temperature thermal conductivity parameters for the SiC supports studied in this work",
+      "grid_rows": 8,
+      "grid_columns": 5,
+      "dataframe_shape_rows_cols": [
+        7,
+        5
+      ],
+      "dataframe_columns": [
+        "",
+        "Pine",
+        "Sapele",
+        "MDF",
+        "Commercial a"
+      ],
+      "table_markdown_file": "data_processed\\docling_trial\\tables\\A01_table_001.md",
+      "table_csv_file": "data_processed\\docling_trial\\tables\\A01_table_001.csv",
+      "csv_export_error": null,
+      "table_markdown_preview": "Table 1 Porosity, bulk density and room temperature thermal conductivity parameters for the SiC supports studied in this work\n\n|                                           |   Pine |   Sapele |   MDF |   Commercial a |\n|-------------------------------------------|--------|----------|-------|----------------|\n| Porosity (%)                              |     56 |       52 |    46 |             83 |\n| Bulk density (g cm �3 )                   |   1.40 |     1.54 |  1.73 |           0.55 |\n| Axial thermal diffusivity (cm 2 s �1 ) b  |   0.60 |     0.42 |  0.31 |           0.03 |\n| Radial thermal diffusivity (cm 2 s �1 ) b |   0.25 |     0.33 |  0.40 |                |\n| Axial thermal conductivity (WmK �1 ) b    |     54 |     38.5 |    34 |           1.23 |\n| Radial thermal conductivity (WmK �1 ) b   |     22 |     29.8 |    43 |                |\n| Thermal conductivity anisotropy ratio b   |    2.4 |      1.3 |   0.8 |              1 |\n\na Details of this support can be found in (ref. 24). b Axial diffusivities and conductivities were measured along the supports' axes, which coincided with the direction of gas ow in the hydrogen combustion experiments. The thermal conductivity ratio is"
+    },
+    {
+      "source_id": "A01",
+      "table_index_in_docling": 2,
+      "docling_ref": "#/tables/1",
+      "pdf_pages_1_based": [
+        6
+      ],
+      "provenance_bboxes": [
+        {
+          "l": 41.467677428891996,
+          "t": 717.4517677015647,
+          "r": 553.280323998368,
+          "b": 556.7596410214155,
+          "coord_origin": "BOTTOMLEFT"
+        }
+      ],
+      "caption": "Table 2 Pt and Si percentages (mass%) obtained by SEM-EDX analysis for the indicated samples according to positions depicted in Fig. 3",
+      "grid_rows": 12,
+      "grid_columns": 9,
+      "dataframe_shape_rows_cols": [
+        10,
+        9
+      ],
+      "dataframe_columns": [
+        "Position",
+        "0.5% Pt/pine-aqueous.% Si",
+        "0.5% Pt/pine-aqueous.% Pt",
+        "0.5Pt/pine-freeze drying.% Si",
+        "0.5Pt/pine-freeze drying.% Pt",
+        "0.5Pt/pine-freeze drying 180 \u000e.% Si",
+        "0.5Pt/pine-freeze drying 180 \u000e.% Pt",
+        "0.5Pt/pine-ethanolic.% Si",
+        "0.5Pt/pine-ethanolic.% Pt"
+      ],
+      "table_markdown_file": "data_processed\\docling_trial\\tables\\A01_table_002.md",
+      "table_csv_file": "data_processed\\docling_trial\\tables\\A01_table_002.csv",
+      "csv_export_error": null,
+      "table_markdown_preview": "Table 2 Pt and Si percentages (mass%) obtained by SEM-EDX analysis for the indicated samples according to positions depicted in Fig. 3\n\n| Position   | 0.5% Pt/pine-aqueous - % Si   | 0.5% Pt/pine-aqueous - % Pt   | 0.5Pt/pine-freeze drying - % Si   | 0.5Pt/pine-freeze drying - % Pt   | 0.5Pt/pine-freeze drying 180 \u000e - % Si   | 0.5Pt/pine-freeze drying 180 \u000e - % Pt   | 0.5Pt/pine-ethanolic - % Si   | 0.5Pt/pine-ethanolic - % Pt   |\n|------------|-------------------------------|-------------------------------|-----------------------------------|-----------------------------------|-----------------------------------------|-----------------------------------------|-------------------------------|-------------------------------|\n| 12         | 95.2                          | 4.8                           | 94.5                              | 5.9                               | 94                                      | 6                                       | 93.2                          | 6.8                           |\n| 12m        | 96.3                          | 3.7                           | 95.9                              | 4.1                               | -               "
+    },
+    {
+      "source_id": "A01",
+      "table_index_in_docling": 3,
+      "docling_ref": "#/tables/2",
+      "pdf_pages_1_based": [
+        9
+      ],
+      "provenance_bboxes": [
+        {
+          "l": 41.598690265681114,
+          "t": 387.47315076872997,
+          "r": 553.0219712258153,
+          "b": 79.69991107897636,
+          "coord_origin": "BOTTOMLEFT"
+        }
+      ],
+      "caption": "Table 3 Steady state conversion for the studied catalysts as a function of the H2/air mixture flowrate, H2 concentration and cycle number",
+      "grid_rows": 16,
+      "grid_columns": 9,
+      "dataframe_shape_rows_cols": [
+        12,
+        9
+      ],
+      "dataframe_columns": [
+        "Sample",
+        "% conversion.Cycle 1.200 ml min �1.3% H2 v/v",
+        "% conversion.Cycle 1.400 ml min.3% H2 v/v",
+        "% conversion.Cycle 1.�1 1000 ml.3% H2 v/v",
+        "% conversion..min �1 1000 ml.4% H2 v/v",
+        "% conversion..Cycle 2 min �1 200 ml min �1.3% H2 v/v",
+        "% conversion..400 ml min �1.3% H2 v/v",
+        "% conversion..1000 ml min �1.3% H2 v/v",
+        "% conversion..1000 ml min �1.4% H2 v/v"
+      ],
+      "table_markdown_file": "data_processed\\docling_trial\\tables\\A01_table_003.md",
+      "table_csv_file": "data_processed\\docling_trial\\tables\\A01_table_003.csv",
+      "csv_export_error": null,
+      "table_markdown_preview": "Table 3 Steady state conversion for the studied catalysts as a function of the H2/air mixture flowrate, H2 concentration and cycle number\n\n| Sample                              | % conversion - Cycle 1 - 200 ml min �1 - 3% H2 v/v   | % conversion - Cycle 1 - 400 ml min - 3% H2 v/v   | % conversion - Cycle 1 - �1 1000 ml - 3% H2 v/v   | % conversion - min �1 1000 ml - 4% H2 v/v   | % conversion - Cycle 2 min �1 200 ml min �1 - 3% H2 v/v   | % conversion - 400 ml min �1 - 3% H2 v/v   | % conversion - 1000 ml min �1 - 3% H2 v/v   | % conversion - 1000 ml min �1 - 4% H2 v/v   |\n|-------------------------------------|------------------------------------------------------|---------------------------------------------------|---------------------------------------------------|---------------------------------------------|-----------------------------------------------------------|--------------------------------------------|---------------------------------------------|---------------------------------------------|\n| 0.25Pt/pine- aqueous                | 100                                                  | 100                                               | 100                           "
+    },
+    {
+      "source_id": "A01",
+      "table_index_in_docling": 4,
+      "docling_ref": "#/tables/3",
+      "pdf_pages_1_based": [
+        11
+      ],
+      "provenance_bboxes": [
+        {
+          "l": 41.484209293570295,
+          "t": 707.3698557348789,
+          "r": 553.3448817109997,
+          "b": 589.330083978428,
+          "coord_origin": "BOTTOMLEFT"
+        }
+      ],
+      "caption": "Table4 Steady state conversion for the catalysts under 1%v/vH2/airmixture. Characterizationof thePt activephasebyH2 chemisorption andXray diffraction",
+      "grid_rows": 7,
+      "grid_columns": 6,
+      "dataframe_shape_rows_cols": [
+        5,
+        6
+      ],
+      "dataframe_columns": [
+        "Sample",
+        "% conversion.200 a ml min �1",
+        "% conversion.600 a ml min �1",
+        "H2 chemisorption analysis.Metallic surface area (m 2 g �1 )",
+        "H2 chemisorption analysis.Active particle diameter (nm)",
+        "XRD.Crystallite size (Scherrer) (nm)"
+      ],
+      "table_markdown_file": "data_processed\\docling_trial\\tables\\A01_table_004.md",
+      "table_csv_file": "data_processed\\docling_trial\\tables\\A01_table_004.csv",
+      "csv_export_error": null,
+      "table_markdown_preview": "Table4 Steady state conversion for the catalysts under 1%v/vH2/airmixture. Characterizationof thePt activephasebyH2 chemisorption andXray diffraction\n\n| Sample                       |   % conversion - 200 a ml min �1 |   % conversion - 600 a ml min �1 |   H2 chemisorption analysis - Metallic surface area (m 2 g �1 ) |   H2 chemisorption analysis - Active particle diameter (nm) | XRD - Crystallite size (Scherrer) (nm)   |\n|------------------------------|----------------------------------|----------------------------------|-----------------------------------------------------------------|-------------------------------------------------------------|------------------------------------------|\n| 0.5Pt/pine-freeze drying     |                               69 |                               53 |                                                              14 |                                                          20 | 49                                       |\n| 0.5Pt/pine-aqueous           |                              100 |                               85 |                                                               6 |                                                          4"
+    }
+  ],
+  "conversion_errors": [],
+  "markdown_output": "data_processed\\docling_trial\\A01\\A01_docling.md",
+  "docling_json_output": "data_processed\\docling_trial\\A01\\A01_docling.json"
+}

@@ -1,0 +1,113 @@
+{
+  "source_id": "A02",
+  "input_pdf": "corpus\\data\\pdf\\A02_Weissenberger_2022_active_metal_SOFC_offgas.pdf",
+  "docling_status": "ConversionStatus.SUCCESS",
+  "page_count_in_docling": 14,
+  "table_count": 3,
+  "tables": [
+    {
+      "source_id": "A02",
+      "table_index_in_docling": 1,
+      "docling_ref": "#/tables/0",
+      "pdf_pages_1_based": [
+        3
+      ],
+      "provenance_bboxes": [
+        {
+          "l": 165.31395278500548,
+          "t": 513.373627769126,
+          "r": 559.5751581875589,
+          "b": 403.8791450804939,
+          "coord_origin": "BOTTOMLEFT"
+        }
+      ],
+      "caption": "Table 1. Characterization results (XRD and TEM) for the prepared catalysts.",
+      "grid_rows": 9,
+      "grid_columns": 3,
+      "dataframe_shape_rows_cols": [
+        8,
+        3
+      ],
+      "dataframe_columns": [
+        "Catalyst",
+        "Metal Loading (XRF)/wt.-%",
+        "Particle Size (TEM)/nm"
+      ],
+      "table_markdown_file": "data_processed\\docling_trial\\tables\\A02_table_001.md",
+      "table_csv_file": "data_processed\\docling_trial\\tables\\A02_table_001.csv",
+      "csv_export_error": null,
+      "table_markdown_preview": "Table 1. Characterization results (XRD and TEM) for the prepared catalysts.\n\n| Catalyst   |   Metal Loading (XRF)/wt.-% | Particle Size (TEM)/nm   |\n|------------|-----------------------------|--------------------------|\n| Pt/Al2O3   |                        5.28 | 2.35                     |\n| Pd/Al2O3   |                        4.90 | 4.30                     |\n| Rh/Al2O3   |                        5.79 | 1.02                     |\n| Ru/Al2O3   |                        6.50 | 50.3                     |\n| Ir/Al2O3   |                        4.80 | 3.72                     |\n| Ni/Al2O3   |                        5.01 | >30 nm                   |\n| Fe/Al2O3   |                        4.87 | >25 nm                   |\n| Cu/Al2O3   |                       10.35 | not measured             |"
+    },
+    {
+      "source_id": "A02",
+      "table_index_in_docling": 2,
+      "docling_ref": "#/tables/1",
+      "pdf_pages_1_based": [
+        4
+      ],
+      "provenance_bboxes": [
+        {
+          "l": 165.82876853871184,
+          "t": 305.23557006908425,
+          "r": 561.9436154596725,
+          "b": 204.589540630712,
+          "coord_origin": "BOTTOMLEFT"
+        }
+      ],
+      "caption": "",
+      "grid_rows": 4,
+      "grid_columns": 3,
+      "dataframe_shape_rows_cols": [
+        3,
+        3
+      ],
+      "dataframe_columns": [
+        "Table 2. Composition of the model off-gas surrogate and feed gas used for the catalytic Component Component SOFC Off-Gas Surrogate Reactor Feed N2",
+        "SOFC Off-Gas Surrogate 25%",
+        "tests. Reactor Feed 56.8%"
+      ],
+      "table_markdown_file": "data_processed\\docling_trial\\tables\\A02_table_002.md",
+      "table_csv_file": "data_processed\\docling_trial\\tables\\A02_table_002.csv",
+      "csv_export_error": null,
+      "table_markdown_preview": "| Table 2. Composition of the model off-gas surrogate and feed gas used for the catalytic Component Component SOFC Off-Gas Surrogate Reactor Feed N2   | SOFC Off-Gas Surrogate 25%        | tests. Reactor Feed 56.8%                     |\n|------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------|-----------------------------------------------|\n| N2 H2 NH3 H2 NH3 H2O O2                                                                                                                              | 25% 15% 100 ppm 15% 100 ppm 60% - | 56.8% 5.9% 35.8 ppm 5.9% 35.8 ppm 23.9% 13.2% |\n| H2O                                                                                                                                                  | 60%                               | 23.9%                                         |\n| O2 2.2.1. Noble Metal Catalysts                                                                                                                      | -                                 | 13.2%                                         |"
+    },
+    {
+      "source_id": "A02",
+      "table_index_in_docling": 3,
+      "docling_ref": "#/tables/2",
+      "pdf_pages_1_based": [
+        9
+      ],
+      "provenance_bboxes": [
+        {
+          "l": 165.40483041494483,
+          "t": 636.6676227431852,
+          "r": 558.8484419531086,
+          "b": 516.0046621762092,
+          "coord_origin": "BOTTOMLEFT"
+        }
+      ],
+      "caption": "Table 3. Comparison of the catalytic performance of different metal-based catalysts tested in this study.",
+      "grid_rows": 9,
+      "grid_columns": 5,
+      "dataframe_shape_rows_cols": [
+        8,
+        5
+      ],
+      "dataframe_columns": [
+        "Catalyst",
+        "H2 Light-Off TX=50%",
+        "NH3 Light-Off TX=50%",
+        "Lowest SNOx at XNH3> 98%",
+        "SNOx at 600 ◦C"
+      ],
+      "table_markdown_file": "data_processed\\docling_trial\\tables\\A02_table_003.md",
+      "table_csv_file": "data_processed\\docling_trial\\tables\\A02_table_003.csv",
+      "csv_export_error": null,
+      "table_markdown_preview": "Table 3. Comparison of the catalytic performance of different metal-based catalysts tested in this study.\n\n| Catalyst   | H2 Light-Off TX=50%   |   NH3 Light-Off TX=50% | Lowest SNOx at XNH3> 98%   |   SNOx at 600 ◦C |\n|------------|-----------------------|------------------------|----------------------------|------------------|\n| Pt/Al2O3   | <100                  |                    125 | 81.1 (200 ◦C)              |            160.3 |\n| Pd/Al2O3   | 178                   |                    214 | 117.2 (400 ◦C)             |            135.9 |\n| Rh/Al2O3   | 243                   |                    244 | 113.6 (400 ◦C)             |            102.9 |\n| Ru/Al2O3   | 303                   |                    266 | 90.2 (400 ◦C)              |            116.4 |\n| Ir/Al2O3   | 267                   |                    275 | 63.1 (400 ◦C)              |            120.3 |\n| Ni/Al2O3   | 183                   |                    177 | 51.4 (300 ◦C)              |            110.7 |\n| Fe/Al2O3   | 257                   |                    254 | 115.0 (600 ◦C)             |            115.0 |\n| Cu/Al2O3   | 412                   |                    419 | 109.6 (600 ◦C)       "
+    }
+  ],
+  "conversion_errors": [],
+  "markdown_output": "data_processed\\docling_trial\\A02\\A02_docling.md",
+  "docling_json_output": "data_processed\\docling_trial\\A02\\A02_docling.json"
+}

@@ -1,0 +1,354 @@
+[
+  {
+    "id": "T01",
+    "sources": [
+      "A04"
+    ],
+    "source_location": "Раздел о материалах катализаторов и обсуждение Table 2",
+    "candidates": {
+      "A04": {
+        "Table 2": {
+          "pages_with_mention": [
+            16,
+            17
+          ],
+          "nearby_candidate_pages": [
+            15,
+            16,
+            17,
+            18
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "T02",
+    "sources": [
+      "A01"
+    ],
+    "source_location": "Table 3, row 0.25Pt/pine-aqueous, Cycle 1",
+    "candidates": {
+      "A01": {
+        "Table 3": {
+          "pages_with_mention": [
+            8,
+            9,
+            10
+          ],
+          "nearby_candidate_pages": [
+            7,
+            8,
+            9,
+            10,
+            11
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "T03",
+    "sources": [
+      "A01"
+    ],
+    "source_location": "Table 3, row 0.5Pt/pine-aqueous; 1000 mL/min, 4 vol.% H2 columns",
+    "candidates": {
+      "A01": {
+        "Table 3": {
+          "pages_with_mention": [
+            8,
+            9,
+            10
+          ],
+          "nearby_candidate_pages": [
+            7,
+            8,
+            9,
+            10,
+            11
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "T04",
+    "sources": [
+      "A01"
+    ],
+    "source_location": "Table 4, row 0.5Pt/pine-freeze drying",
+    "candidates": {
+      "A01": {
+        "Table 4": {
+          "pages_with_mention": [
+            8,
+            10,
+            11
+          ],
+          "nearby_candidate_pages": [
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "T05",
+    "sources": [
+      "A01"
+    ],
+    "source_location": "Table 4, H2 chemisorption analysis column 'Metallic surface area'",
+    "candidates": {
+      "A01": {
+        "Table 4": {
+          "pages_with_mention": [
+            8,
+            10,
+            11
+          ],
+          "nearby_candidate_pages": [
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "T06",
+    "sources": [
+      "A01"
+    ],
+    "source_location": "Figure 8 caption",
+    "candidates": {
+      "A01": {
+        "Figure 8": {
+          "pages_with_mention": [],
+          "nearby_candidate_pages": []
+        }
+      }
+    }
+  },
+  {
+    "id": "T07",
+    "sources": [
+      "A02"
+    ],
+    "source_location": "Table 2, composition of model off-gas surrogate and reactor feed",
+    "candidates": {
+      "A02": {
+        "Table 2": {
+          "pages_with_mention": [
+            4
+          ],
+          "nearby_candidate_pages": [
+            3,
+            4,
+            5
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "T08",
+    "sources": [
+      "A02"
+    ],
+    "source_location": "Table 1, XRF and TEM characterization",
+    "candidates": {
+      "A02": {
+        "Table 1": {
+          "pages_with_mention": [
+            3,
+            4
+          ],
+          "nearby_candidate_pages": [
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "T09",
+    "sources": [
+      "A02"
+    ],
+    "source_location": "Table 3, rows Pt/Al2O3 and Pd/Al2O3",
+    "candidates": {
+      "A02": {
+        "Table 3": {
+          "pages_with_mention": [
+            9
+          ],
+          "nearby_candidate_pages": [
+            8,
+            9,
+            10
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "T10",
+    "sources": [
+      "A02"
+    ],
+    "source_location": "Table 3, column H2 Light-Off T_X=50%",
+    "candidates": {
+      "A02": {
+        "Table 3": {
+          "pages_with_mention": [
+            9
+          ],
+          "nearby_candidate_pages": [
+            8,
+            9,
+            10
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "T11",
+    "sources": [
+      "A05",
+      "A07",
+      "A08"
+    ],
+    "source_location": "A05: аннотация и раздел Catalytic Performance; A07: аннотация и результаты; A08: аннотация, результаты и Figures 6–8",
+    "candidates": {
+      "A05": {},
+      "A07": {},
+      "A08": {}
+    }
+  },
+  {
+    "id": "T12",
+    "sources": [
+      "A03"
+    ],
+    "source_location": "Table 1, catalyst characterisation data; rows for Pt-supported catalysts",
+    "candidates": {
+      "A03": {
+        "Table 1": {
+          "pages_with_mention": [
+            3
+          ],
+          "nearby_candidate_pages": [
+            2,
+            3,
+            4
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "T13",
+    "sources": [
+      "A03"
+    ],
+    "source_location": "Results section describing Figure 6; platinum-based catalysts",
+    "candidates": {
+      "A03": {
+        "Figure 6": {
+          "pages_with_mention": [
+            6
+          ],
+          "nearby_candidate_pages": [
+            5,
+            6,
+            7
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "T14",
+    "sources": [
+      "A06"
+    ],
+    "source_location": "Results section discussing Figures 5 and 6 (light-off temperatures for fresh and spent Pd/Al2O3)",
+    "candidates": {
+      "A06": {}
+    }
+  },
+  {
+    "id": "T15",
+    "sources": [
+      "A01",
+      "A02"
+    ],
+    "source_location": "A01: Abstract and Tables 3–4; A02: Table 2 and Table 3",
+    "candidates": {
+      "A01": {
+        "Table 2": {
+          "pages_with_mention": [
+            6,
+            7
+          ],
+          "nearby_candidate_pages": [
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        "Table 3": {
+          "pages_with_mention": [
+            8,
+            9,
+            10
+          ],
+          "nearby_candidate_pages": [
+            7,
+            8,
+            9,
+            10,
+            11
+          ]
+        }
+      },
+      "A02": {
+        "Table 2": {
+          "pages_with_mention": [
+            4
+          ],
+          "nearby_candidate_pages": [
+            3,
+            4,
+            5
+          ]
+        },
+        "Table 3": {
+          "pages_with_mention": [
+            9
+          ],
+          "nearby_candidate_pages": [
+            8,
+            9,
+            10
+          ]
+        }
+      }
+    }
+  }
+]

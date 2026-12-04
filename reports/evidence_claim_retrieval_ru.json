@@ -1,0 +1,5452 @@
+{
+  "experiment": "Atomic evidence claim retrieval",
+  "top_k_values": [
+    5,
+    10,
+    20
+  ],
+  "claim_definitions": {
+    "T11": [
+      {
+        "id": "T11_A05_role_targets",
+        "assertion": "A05: H2 обеспечивает подогрев; целевые вещества — метанол, формальдегид и муравьиная кислота.",
+        "required_page_groups": [
+          [
+            {
+              "source_id": "A05",
+              "page_pdf": 1
+            }
+          ]
+        ]
+      },
+      {
+        "id": "T11_A05_numeric",
+        "assertion": "A05: температуры при 2%, 3% и 4% H2 составляют примерно 140, 200 и 270 °C.",
+        "required_page_groups": [
+          [
+            {
+              "source_id": "A05",
+              "page_pdf": 6
+            }
+          ]
+        ]
+      },
+      {
+        "id": "T11_A07_role_targets",
+        "assertion": "A07: H2 инициирует горение метанола; целевые ароматические VOC включают бензол, толуол, этилбензол и ксилол.",
+        "required_page_groups": [
+          [
+            {
+              "source_id": "A07",
+              "page_pdf": 1
+            }
+          ]
+        ]
+      },
+      {
+        "id": "T11_A07_numeric",
+        "assertion": "A07: числовое условие инициирования H2 до 0,01% и/или температура зажигания метанола около 350 °C.",
+        "required_page_groups": [
+          [
+            {
+              "source_id": "A07",
+              "page_pdf": 1
+            }
+          ]
+        ]
+      },
+      {
+        "id": "T11_A08_role_targets",
+        "assertion": "A08: физически смешанный (Pt-Co)/Al2O3 используется для подогрева при окислении VOC.",
+        "required_page_groups": [
+          [
+            {
+              "source_id": "A08",
+              "page_pdf": 1
+            }
+          ]
+        ]
+      },
+      {
+        "id": "T11_A08_numeric",
+        "assertion": "A08: числовой результат связан с концентрациями H2 2–4%, оптимальными 3% и/или температурами окисления VOC.",
+        "required_page_groups": [
+          [
+            {
+              "source_id": "A08",
+              "page_pdf": 1
+            }
+          ]
+        ]
+      }
+    ],
+    "T15": [
+      {
+        "id": "T15_A01_system",
+        "assertion": "A01: система — монолиты bio-SiC с нанесённой платиной; описана экспериментальная установка.",
+        "required_page_groups": [
+          [
+            {
+              "source_id": "A01",
+              "page_pdf": 2
+            }
+          ],
+          [
+            {
+              "source_id": "A01",
+              "page_pdf": 3
+            }
+          ]
+        ]
+      },
+      {
+        "id": "T15_A01_feed",
+        "assertion": "A01: используются смеси H2/воздух; основной диапазон концентрации H2 — 3–4 об.%.",
+        "required_page_groups": [
+          [
+            {
+              "source_id": "A01",
+              "page_pdf": 2
+            },
+            {
+              "source_id": "A01",
+              "page_pdf": 9
+            }
+          ]
+        ]
+      },
+      {
+        "id": "T15_A01_metric",
+        "assertion": "A01: основной результат — установившаяся конверсия H2 при заданных условиях.",
+        "required_page_groups": [
+          [
+            {
+              "source_id": "A01",
+              "page_pdf": 9
+            },
+            {
+              "source_id": "A01",
+              "page_pdf": 10
+            }
+          ]
+        ]
+      },
+      {
+        "id": "T15_A02_system",
+        "assertion": "A02: катализаторы переходных металлов на Al2O3 исследованы для модельного отходящего газа SOFC.",
+        "required_page_groups": [
+          [
+            {
+              "source_id": "A02",
+              "page_pdf": 3
+            },
+            {
+              "source_id": "A02",
+              "page_pdf": 4
+            }
+          ]
+        ]
+      },
+      {
+        "id": "T15_A02_feed",
+        "assertion": "A02: состав исходного модельного газа и реакторной смеси с NH3 приведён в таблице 2.",
+        "required_page_groups": [
+          [
+            {
+              "source_id": "A02",
+              "page_pdf": 4
+            }
+          ]
+        ]
+      },
+      {
+        "id": "T15_A02_metric",
+        "assertion": "A02: для H2 приводится температура достижения 50% конверсии (light-off T50); отдельно рассматриваются результаты по NH3 и NOx.",
+        "required_page_groups": [
+          [
+            {
+              "source_id": "A02",
+              "page_pdf": 9
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "results": [
+    {
+      "id": "T11",
+      "methods": {
+        "bm25_with_query_expansion": {
+          "single_query": {
+            "5": {
+              "k": 5,
+              "claim_recall": 0.0,
+              "hits": 0,
+              "total_claims": 6,
+              "missed_claims": [
+                "T11_A05_role_targets",
+                "T11_A05_numeric",
+                "T11_A07_role_targets",
+                "T11_A07_numeric",
+                "T11_A08_role_targets",
+                "T11_A08_numeric"
+              ],
+              "details": [
+                {
+                  "claim_id": "T11_A05_role_targets",
+                  "assertion": "A05: H2 обеспечивает подогрев; целевые вещества — метанол, формальдегид и муравьиная кислота.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A05_numeric",
+                  "assertion": "A05: температуры при 2%, 3% и 4% H2 составляют примерно 140, 200 и 270 °C.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 6
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A07_role_targets",
+                  "assertion": "A07: H2 инициирует горение метанола; целевые ароматические VOC включают бензол, толуол, этилбензол и ксилол.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A07",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A07_numeric",
+                  "assertion": "A07: числовое условие инициирования H2 до 0,01% и/или температура зажигания метанола около 350 °C.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A07",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A08_role_targets",
+                  "assertion": "A08: физически смешанный (Pt-Co)/Al2O3 используется для подогрева при окислении VOC.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A08",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A08_numeric",
+                  "assertion": "A08: числовой результат связан с концентрациями H2 2–4%, оптимальными 3% и/или температурами окисления VOC.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A08",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                }
+              ]
+            },
+            "10": {
+              "k": 10,
+              "claim_recall": 0.0,
+              "hits": 0,
+              "total_claims": 6,
+              "missed_claims": [
+                "T11_A05_role_targets",
+                "T11_A05_numeric",
+                "T11_A07_role_targets",
+                "T11_A07_numeric",
+                "T11_A08_role_targets",
+                "T11_A08_numeric"
+              ],
+              "details": [
+                {
+                  "claim_id": "T11_A05_role_targets",
+                  "assertion": "A05: H2 обеспечивает подогрев; целевые вещества — метанол, формальдегид и муравьиная кислота.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A05_numeric",
+                  "assertion": "A05: температуры при 2%, 3% и 4% H2 составляют примерно 140, 200 и 270 °C.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 6
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A07_role_targets",
+                  "assertion": "A07: H2 инициирует горение метанола; целевые ароматические VOC включают бензол, толуол, этилбензол и ксилол.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A07",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A07_numeric",
+                  "assertion": "A07: числовое условие инициирования H2 до 0,01% и/или температура зажигания метанола около 350 °C.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A07",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A08_role_targets",
+                  "assertion": "A08: физически смешанный (Pt-Co)/Al2O3 используется для подогрева при окислении VOC.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A08",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A08_numeric",
+                  "assertion": "A08: числовой результат связан с концентрациями H2 2–4%, оптимальными 3% и/или температурами окисления VOC.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A08",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                }
+              ]
+            },
+            "20": {
+              "k": 20,
+              "claim_recall": 0.16666666666666666,
+              "hits": 1,
+              "total_claims": 6,
+              "missed_claims": [
+                "T11_A05_numeric",
+                "T11_A07_role_targets",
+                "T11_A07_numeric",
+                "T11_A08_role_targets",
+                "T11_A08_numeric"
+              ],
+              "details": [
+                {
+                  "claim_id": "T11_A05_role_targets",
+                  "assertion": "A05: H2 обеспечивает подогрев; целевые вещества — метанол, формальдегид и муравьиная кислота.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 1,
+                          "rank": 12
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A05_numeric",
+                  "assertion": "A05: температуры при 2%, 3% и 4% H2 составляют примерно 140, 200 и 270 °C.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 6
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A07_role_targets",
+                  "assertion": "A07: H2 инициирует горение метанола; целевые ароматические VOC включают бензол, толуол, этилбензол и ксилол.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A07",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A07_numeric",
+                  "assertion": "A07: числовое условие инициирования H2 до 0,01% и/или температура зажигания метанола около 350 °C.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A07",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A08_role_targets",
+                  "assertion": "A08: физически смешанный (Pt-Co)/Al2O3 используется для подогрева при окислении VOC.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A08",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A08_numeric",
+                  "assertion": "A08: числовой результат связан с концентрациями H2 2–4%, оптимальными 3% и/или температурами окисления VOC.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A08",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "decomposed_by_source": {
+            "5": {
+              "k": 5,
+              "claim_recall": 0.16666666666666666,
+              "hits": 1,
+              "total_claims": 6,
+              "missed_claims": [
+                "T11_A05_numeric",
+                "T11_A07_role_targets",
+                "T11_A07_numeric",
+                "T11_A08_role_targets",
+                "T11_A08_numeric"
+              ],
+              "details": [
+                {
+                  "claim_id": "T11_A05_role_targets",
+                  "assertion": "A05: H2 обеспечивает подогрев; целевые вещества — метанол, формальдегид и муравьиная кислота.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 1,
+                          "rank": 1
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A05_numeric",
+                  "assertion": "A05: температуры при 2%, 3% и 4% H2 составляют примерно 140, 200 и 270 °C.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 6
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A07_role_targets",
+                  "assertion": "A07: H2 инициирует горение метанола; целевые ароматические VOC включают бензол, толуол, этилбензол и ксилол.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A07",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A07_numeric",
+                  "assertion": "A07: числовое условие инициирования H2 до 0,01% и/или температура зажигания метанола около 350 °C.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A07",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A08_role_targets",
+                  "assertion": "A08: физически смешанный (Pt-Co)/Al2O3 используется для подогрева при окислении VOC.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A08",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A08_numeric",
+                  "assertion": "A08: числовой результат связан с концентрациями H2 2–4%, оптимальными 3% и/или температурами окисления VOC.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A08",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                }
+              ]
+            },
+            "10": {
+              "k": 10,
+              "claim_recall": 0.16666666666666666,
+              "hits": 1,
+              "total_claims": 6,
+              "missed_claims": [
+                "T11_A05_numeric",
+                "T11_A07_role_targets",
+                "T11_A07_numeric",
+                "T11_A08_role_targets",
+                "T11_A08_numeric"
+              ],
+              "details": [
+                {
+                  "claim_id": "T11_A05_role_targets",
+                  "assertion": "A05: H2 обеспечивает подогрев; целевые вещества — метанол, формальдегид и муравьиная кислота.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 1,
+                          "rank": 1
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A05_numeric",
+                  "assertion": "A05: температуры при 2%, 3% и 4% H2 составляют примерно 140, 200 и 270 °C.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 6
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A07_role_targets",
+                  "assertion": "A07: H2 инициирует горение метанола; целевые ароматические VOC включают бензол, толуол, этилбензол и ксилол.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A07",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A07_numeric",
+                  "assertion": "A07: числовое условие инициирования H2 до 0,01% и/или температура зажигания метанола около 350 °C.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A07",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A08_role_targets",
+                  "assertion": "A08: физически смешанный (Pt-Co)/Al2O3 используется для подогрева при окислении VOC.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A08",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A08_numeric",
+                  "assertion": "A08: числовой результат связан с концентрациями H2 2–4%, оптимальными 3% и/или температурами окисления VOC.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A08",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                }
+              ]
+            },
+            "20": {
+              "k": 20,
+              "claim_recall": 0.5,
+              "hits": 3,
+              "total_claims": 6,
+              "missed_claims": [
+                "T11_A05_numeric",
+                "T11_A08_role_targets",
+                "T11_A08_numeric"
+              ],
+              "details": [
+                {
+                  "claim_id": "T11_A05_role_targets",
+                  "assertion": "A05: H2 обеспечивает подогрев; целевые вещества — метанол, формальдегид и муравьиная кислота.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 1,
+                          "rank": 1
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A05_numeric",
+                  "assertion": "A05: температуры при 2%, 3% и 4% H2 составляют примерно 140, 200 и 270 °C.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 6
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A07_role_targets",
+                  "assertion": "A07: H2 инициирует горение метанола; целевые ароматические VOC включают бензол, толуол, этилбензол и ксилол.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A07",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A07",
+                          "page_pdf": 1,
+                          "rank": 19
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A07_numeric",
+                  "assertion": "A07: числовое условие инициирования H2 до 0,01% и/или температура зажигания метанола около 350 °C.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A07",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A07",
+                          "page_pdf": 1,
+                          "rank": 19
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A08_role_targets",
+                  "assertion": "A08: физически смешанный (Pt-Co)/Al2O3 используется для подогрева при окислении VOC.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A08",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A08_numeric",
+                  "assertion": "A08: числовой результат связан с концентрациями H2 2–4%, оптимальными 3% и/или температурами окисления VOC.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A08",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "semantic": {
+          "single_query": {
+            "5": {
+              "k": 5,
+              "claim_recall": 0.5,
+              "hits": 3,
+              "total_claims": 6,
+              "missed_claims": [
+                "T11_A05_numeric",
+                "T11_A07_role_targets",
+                "T11_A07_numeric"
+              ],
+              "details": [
+                {
+                  "claim_id": "T11_A05_role_targets",
+                  "assertion": "A05: H2 обеспечивает подогрев; целевые вещества — метанол, формальдегид и муравьиная кислота.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 1,
+                          "rank": 1
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A05_numeric",
+                  "assertion": "A05: температуры при 2%, 3% и 4% H2 составляют примерно 140, 200 и 270 °C.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 6
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A07_role_targets",
+                  "assertion": "A07: H2 инициирует горение метанола; целевые ароматические VOC включают бензол, толуол, этилбензол и ксилол.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A07",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A07_numeric",
+                  "assertion": "A07: числовое условие инициирования H2 до 0,01% и/или температура зажигания метанола около 350 °C.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A07",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A08_role_targets",
+                  "assertion": "A08: физически смешанный (Pt-Co)/Al2O3 используется для подогрева при окислении VOC.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A08",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A08",
+                          "page_pdf": 1,
+                          "rank": 5
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A08_numeric",
+                  "assertion": "A08: числовой результат связан с концентрациями H2 2–4%, оптимальными 3% и/или температурами окисления VOC.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A08",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A08",
+                          "page_pdf": 1,
+                          "rank": 5
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                }
+              ]
+            },
+            "10": {
+              "k": 10,
+              "claim_recall": 0.6666666666666666,
+              "hits": 4,
+              "total_claims": 6,
+              "missed_claims": [
+                "T11_A07_role_targets",
+                "T11_A07_numeric"
+              ],
+              "details": [
+                {
+                  "claim_id": "T11_A05_role_targets",
+                  "assertion": "A05: H2 обеспечивает подогрев; целевые вещества — метанол, формальдегид и муравьиная кислота.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 1,
+                          "rank": 1
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A05_numeric",
+                  "assertion": "A05: температуры при 2%, 3% и 4% H2 составляют примерно 140, 200 и 270 °C.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 6
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 6,
+                          "rank": 8
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A07_role_targets",
+                  "assertion": "A07: H2 инициирует горение метанола; целевые ароматические VOC включают бензол, толуол, этилбензол и ксилол.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A07",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A07_numeric",
+                  "assertion": "A07: числовое условие инициирования H2 до 0,01% и/или температура зажигания метанола около 350 °C.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A07",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A08_role_targets",
+                  "assertion": "A08: физически смешанный (Pt-Co)/Al2O3 используется для подогрева при окислении VOC.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A08",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A08",
+                          "page_pdf": 1,
+                          "rank": 5
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A08_numeric",
+                  "assertion": "A08: числовой результат связан с концентрациями H2 2–4%, оптимальными 3% и/или температурами окисления VOC.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A08",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A08",
+                          "page_pdf": 1,
+                          "rank": 5
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                }
+              ]
+            },
+            "20": {
+              "k": 20,
+              "claim_recall": 1.0,
+              "hits": 6,
+              "total_claims": 6,
+              "missed_claims": [],
+              "details": [
+                {
+                  "claim_id": "T11_A05_role_targets",
+                  "assertion": "A05: H2 обеспечивает подогрев; целевые вещества — метанол, формальдегид и муравьиная кислота.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 1,
+                          "rank": 1
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A05_numeric",
+                  "assertion": "A05: температуры при 2%, 3% и 4% H2 составляют примерно 140, 200 и 270 °C.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 6
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 6,
+                          "rank": 8
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A07_role_targets",
+                  "assertion": "A07: H2 инициирует горение метанола; целевые ароматические VOC включают бензол, толуол, этилбензол и ксилол.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A07",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A07",
+                          "page_pdf": 1,
+                          "rank": 20
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A07_numeric",
+                  "assertion": "A07: числовое условие инициирования H2 до 0,01% и/или температура зажигания метанола около 350 °C.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A07",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A07",
+                          "page_pdf": 1,
+                          "rank": 20
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A08_role_targets",
+                  "assertion": "A08: физически смешанный (Pt-Co)/Al2O3 используется для подогрева при окислении VOC.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A08",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A08",
+                          "page_pdf": 1,
+                          "rank": 5
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A08_numeric",
+                  "assertion": "A08: числовой результат связан с концентрациями H2 2–4%, оптимальными 3% и/или температурами окисления VOC.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A08",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A08",
+                          "page_pdf": 1,
+                          "rank": 5
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "decomposed_by_source": {
+            "5": {
+              "k": 5,
+              "claim_recall": 0.0,
+              "hits": 0,
+              "total_claims": 6,
+              "missed_claims": [
+                "T11_A05_role_targets",
+                "T11_A05_numeric",
+                "T11_A07_role_targets",
+                "T11_A07_numeric",
+                "T11_A08_role_targets",
+                "T11_A08_numeric"
+              ],
+              "details": [
+                {
+                  "claim_id": "T11_A05_role_targets",
+                  "assertion": "A05: H2 обеспечивает подогрев; целевые вещества — метанол, формальдегид и муравьиная кислота.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A05_numeric",
+                  "assertion": "A05: температуры при 2%, 3% и 4% H2 составляют примерно 140, 200 и 270 °C.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 6
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A07_role_targets",
+                  "assertion": "A07: H2 инициирует горение метанола; целевые ароматические VOC включают бензол, толуол, этилбензол и ксилол.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A07",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A07_numeric",
+                  "assertion": "A07: числовое условие инициирования H2 до 0,01% и/или температура зажигания метанола около 350 °C.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A07",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A08_role_targets",
+                  "assertion": "A08: физически смешанный (Pt-Co)/Al2O3 используется для подогрева при окислении VOC.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A08",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A08_numeric",
+                  "assertion": "A08: числовой результат связан с концентрациями H2 2–4%, оптимальными 3% и/или температурами окисления VOC.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A08",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                }
+              ]
+            },
+            "10": {
+              "k": 10,
+              "claim_recall": 0.3333333333333333,
+              "hits": 2,
+              "total_claims": 6,
+              "missed_claims": [
+                "T11_A05_role_targets",
+                "T11_A05_numeric",
+                "T11_A08_role_targets",
+                "T11_A08_numeric"
+              ],
+              "details": [
+                {
+                  "claim_id": "T11_A05_role_targets",
+                  "assertion": "A05: H2 обеспечивает подогрев; целевые вещества — метанол, формальдегид и муравьиная кислота.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A05_numeric",
+                  "assertion": "A05: температуры при 2%, 3% и 4% H2 составляют примерно 140, 200 и 270 °C.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 6
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A07_role_targets",
+                  "assertion": "A07: H2 инициирует горение метанола; целевые ароматические VOC включают бензол, толуол, этилбензол и ксилол.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A07",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A07",
+                          "page_pdf": 1,
+                          "rank": 7
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A07_numeric",
+                  "assertion": "A07: числовое условие инициирования H2 до 0,01% и/или температура зажигания метанола около 350 °C.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A07",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A07",
+                          "page_pdf": 1,
+                          "rank": 7
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A08_role_targets",
+                  "assertion": "A08: физически смешанный (Pt-Co)/Al2O3 используется для подогрева при окислении VOC.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A08",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A08_numeric",
+                  "assertion": "A08: числовой результат связан с концентрациями H2 2–4%, оптимальными 3% и/или температурами окисления VOC.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A08",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                }
+              ]
+            },
+            "20": {
+              "k": 20,
+              "claim_recall": 0.8333333333333334,
+              "hits": 5,
+              "total_claims": 6,
+              "missed_claims": [
+                "T11_A05_numeric"
+              ],
+              "details": [
+                {
+                  "claim_id": "T11_A05_role_targets",
+                  "assertion": "A05: H2 обеспечивает подогрев; целевые вещества — метанол, формальдегид и муравьиная кислота.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 1,
+                          "rank": 19
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A05_numeric",
+                  "assertion": "A05: температуры при 2%, 3% и 4% H2 составляют примерно 140, 200 и 270 °C.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 6
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A07_role_targets",
+                  "assertion": "A07: H2 инициирует горение метанола; целевые ароматические VOC включают бензол, толуол, этилбензол и ксилол.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A07",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A07",
+                          "page_pdf": 1,
+                          "rank": 7
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A07_numeric",
+                  "assertion": "A07: числовое условие инициирования H2 до 0,01% и/или температура зажигания метанола около 350 °C.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A07",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A07",
+                          "page_pdf": 1,
+                          "rank": 7
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A08_role_targets",
+                  "assertion": "A08: физически смешанный (Pt-Co)/Al2O3 используется для подогрева при окислении VOC.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A08",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A08",
+                          "page_pdf": 1,
+                          "rank": 17
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A08_numeric",
+                  "assertion": "A08: числовой результат связан с концентрациями H2 2–4%, оптимальными 3% и/или температурами окисления VOC.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A08",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A08",
+                          "page_pdf": 1,
+                          "rank": 17
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "hybrid_rrf_5_1": {
+          "single_query": {
+            "5": {
+              "k": 5,
+              "claim_recall": 0.0,
+              "hits": 0,
+              "total_claims": 6,
+              "missed_claims": [
+                "T11_A05_role_targets",
+                "T11_A05_numeric",
+                "T11_A07_role_targets",
+                "T11_A07_numeric",
+                "T11_A08_role_targets",
+                "T11_A08_numeric"
+              ],
+              "details": [
+                {
+                  "claim_id": "T11_A05_role_targets",
+                  "assertion": "A05: H2 обеспечивает подогрев; целевые вещества — метанол, формальдегид и муравьиная кислота.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A05_numeric",
+                  "assertion": "A05: температуры при 2%, 3% и 4% H2 составляют примерно 140, 200 и 270 °C.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 6
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A07_role_targets",
+                  "assertion": "A07: H2 инициирует горение метанола; целевые ароматические VOC включают бензол, толуол, этилбензол и ксилол.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A07",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A07_numeric",
+                  "assertion": "A07: числовое условие инициирования H2 до 0,01% и/или температура зажигания метанола около 350 °C.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A07",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A08_role_targets",
+                  "assertion": "A08: физически смешанный (Pt-Co)/Al2O3 используется для подогрева при окислении VOC.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A08",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A08_numeric",
+                  "assertion": "A08: числовой результат связан с концентрациями H2 2–4%, оптимальными 3% и/или температурами окисления VOC.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A08",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                }
+              ]
+            },
+            "10": {
+              "k": 10,
+              "claim_recall": 0.16666666666666666,
+              "hits": 1,
+              "total_claims": 6,
+              "missed_claims": [
+                "T11_A05_numeric",
+                "T11_A07_role_targets",
+                "T11_A07_numeric",
+                "T11_A08_role_targets",
+                "T11_A08_numeric"
+              ],
+              "details": [
+                {
+                  "claim_id": "T11_A05_role_targets",
+                  "assertion": "A05: H2 обеспечивает подогрев; целевые вещества — метанол, формальдегид и муравьиная кислота.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 1,
+                          "rank": 6
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A05_numeric",
+                  "assertion": "A05: температуры при 2%, 3% и 4% H2 составляют примерно 140, 200 и 270 °C.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 6
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A07_role_targets",
+                  "assertion": "A07: H2 инициирует горение метанола; целевые ароматические VOC включают бензол, толуол, этилбензол и ксилол.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A07",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A07_numeric",
+                  "assertion": "A07: числовое условие инициирования H2 до 0,01% и/или температура зажигания метанола около 350 °C.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A07",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A08_role_targets",
+                  "assertion": "A08: физически смешанный (Pt-Co)/Al2O3 используется для подогрева при окислении VOC.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A08",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A08_numeric",
+                  "assertion": "A08: числовой результат связан с концентрациями H2 2–4%, оптимальными 3% и/или температурами окисления VOC.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A08",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                }
+              ]
+            },
+            "20": {
+              "k": 20,
+              "claim_recall": 0.16666666666666666,
+              "hits": 1,
+              "total_claims": 6,
+              "missed_claims": [
+                "T11_A05_numeric",
+                "T11_A07_role_targets",
+                "T11_A07_numeric",
+                "T11_A08_role_targets",
+                "T11_A08_numeric"
+              ],
+              "details": [
+                {
+                  "claim_id": "T11_A05_role_targets",
+                  "assertion": "A05: H2 обеспечивает подогрев; целевые вещества — метанол, формальдегид и муравьиная кислота.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 1,
+                          "rank": 6
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A05_numeric",
+                  "assertion": "A05: температуры при 2%, 3% и 4% H2 составляют примерно 140, 200 и 270 °C.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 6
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A07_role_targets",
+                  "assertion": "A07: H2 инициирует горение метанола; целевые ароматические VOC включают бензол, толуол, этилбензол и ксилол.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A07",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A07_numeric",
+                  "assertion": "A07: числовое условие инициирования H2 до 0,01% и/или температура зажигания метанола около 350 °C.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A07",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A08_role_targets",
+                  "assertion": "A08: физически смешанный (Pt-Co)/Al2O3 используется для подогрева при окислении VOC.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A08",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A08_numeric",
+                  "assertion": "A08: числовой результат связан с концентрациями H2 2–4%, оптимальными 3% и/или температурами окисления VOC.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A08",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "decomposed_by_source": {
+            "5": {
+              "k": 5,
+              "claim_recall": 0.16666666666666666,
+              "hits": 1,
+              "total_claims": 6,
+              "missed_claims": [
+                "T11_A05_numeric",
+                "T11_A07_role_targets",
+                "T11_A07_numeric",
+                "T11_A08_role_targets",
+                "T11_A08_numeric"
+              ],
+              "details": [
+                {
+                  "claim_id": "T11_A05_role_targets",
+                  "assertion": "A05: H2 обеспечивает подогрев; целевые вещества — метанол, формальдегид и муравьиная кислота.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 1,
+                          "rank": 3
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A05_numeric",
+                  "assertion": "A05: температуры при 2%, 3% и 4% H2 составляют примерно 140, 200 и 270 °C.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 6
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A07_role_targets",
+                  "assertion": "A07: H2 инициирует горение метанола; целевые ароматические VOC включают бензол, толуол, этилбензол и ксилол.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A07",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A07_numeric",
+                  "assertion": "A07: числовое условие инициирования H2 до 0,01% и/или температура зажигания метанола около 350 °C.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A07",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A08_role_targets",
+                  "assertion": "A08: физически смешанный (Pt-Co)/Al2O3 используется для подогрева при окислении VOC.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A08",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A08_numeric",
+                  "assertion": "A08: числовой результат связан с концентрациями H2 2–4%, оптимальными 3% и/или температурами окисления VOC.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A08",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                }
+              ]
+            },
+            "10": {
+              "k": 10,
+              "claim_recall": 0.16666666666666666,
+              "hits": 1,
+              "total_claims": 6,
+              "missed_claims": [
+                "T11_A05_numeric",
+                "T11_A07_role_targets",
+                "T11_A07_numeric",
+                "T11_A08_role_targets",
+                "T11_A08_numeric"
+              ],
+              "details": [
+                {
+                  "claim_id": "T11_A05_role_targets",
+                  "assertion": "A05: H2 обеспечивает подогрев; целевые вещества — метанол, формальдегид и муравьиная кислота.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 1,
+                          "rank": 3
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A05_numeric",
+                  "assertion": "A05: температуры при 2%, 3% и 4% H2 составляют примерно 140, 200 и 270 °C.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 6
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A07_role_targets",
+                  "assertion": "A07: H2 инициирует горение метанола; целевые ароматические VOC включают бензол, толуол, этилбензол и ксилол.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A07",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A07_numeric",
+                  "assertion": "A07: числовое условие инициирования H2 до 0,01% и/или температура зажигания метанола около 350 °C.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A07",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A08_role_targets",
+                  "assertion": "A08: физически смешанный (Pt-Co)/Al2O3 используется для подогрева при окислении VOC.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A08",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A08_numeric",
+                  "assertion": "A08: числовой результат связан с концентрациями H2 2–4%, оптимальными 3% и/или температурами окисления VOC.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A08",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                }
+              ]
+            },
+            "20": {
+              "k": 20,
+              "claim_recall": 0.5,
+              "hits": 3,
+              "total_claims": 6,
+              "missed_claims": [
+                "T11_A05_numeric",
+                "T11_A08_role_targets",
+                "T11_A08_numeric"
+              ],
+              "details": [
+                {
+                  "claim_id": "T11_A05_role_targets",
+                  "assertion": "A05: H2 обеспечивает подогрев; целевые вещества — метанол, формальдегид и муравьиная кислота.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 1,
+                          "rank": 3
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A05_numeric",
+                  "assertion": "A05: температуры при 2%, 3% и 4% H2 составляют примерно 140, 200 и 270 °C.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A05",
+                          "page_pdf": 6
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A07_role_targets",
+                  "assertion": "A07: H2 инициирует горение метанола; целевые ароматические VOC включают бензол, толуол, этилбензол и ксилол.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A07",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A07",
+                          "page_pdf": 1,
+                          "rank": 13
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A07_numeric",
+                  "assertion": "A07: числовое условие инициирования H2 до 0,01% и/или температура зажигания метанола около 350 °C.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A07",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A07",
+                          "page_pdf": 1,
+                          "rank": 13
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A08_role_targets",
+                  "assertion": "A08: физически смешанный (Pt-Co)/Al2O3 используется для подогрева при окислении VOC.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A08",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T11_A08_numeric",
+                  "assertion": "A08: числовой результат связан с концентрациями H2 2–4%, оптимальными 3% и/или температурами окисления VOC.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A08",
+                          "page_pdf": 1
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "T15",
+      "methods": {
+        "bm25_with_query_expansion": {
+          "single_query": {
+            "5": {
+              "k": 5,
+              "claim_recall": 0.3333333333333333,
+              "hits": 2,
+              "total_claims": 6,
+              "missed_claims": [
+                "T15_A01_system",
+                "T15_A01_feed",
+                "T15_A01_metric",
+                "T15_A02_metric"
+              ],
+              "details": [
+                {
+                  "claim_id": "T15_A01_system",
+                  "assertion": "A01: система — монолиты bio-SiC с нанесённой платиной; описана экспериментальная установка.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    },
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 3
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 3,
+                          "rank": 4
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A01_feed",
+                  "assertion": "A01: используются смеси H2/воздух; основной диапазон концентрации H2 — 3–4 об.%.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2
+                        },
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 9
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A01_metric",
+                  "assertion": "A01: основной результат — установившаяся конверсия H2 при заданных условиях.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 9
+                        },
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 10
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_system",
+                  "assertion": "A02: катализаторы переходных металлов на Al2O3 исследованы для модельного отходящего газа SOFC.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 3
+                        },
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4,
+                          "rank": 1
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_feed",
+                  "assertion": "A02: состав исходного модельного газа и реакторной смеси с NH3 приведён в таблице 2.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4,
+                          "rank": 1
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_metric",
+                  "assertion": "A02: для H2 приводится температура достижения 50% конверсии (light-off T50); отдельно рассматриваются результаты по NH3 и NOx.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 9
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                }
+              ]
+            },
+            "10": {
+              "k": 10,
+              "claim_recall": 0.3333333333333333,
+              "hits": 2,
+              "total_claims": 6,
+              "missed_claims": [
+                "T15_A01_system",
+                "T15_A01_feed",
+                "T15_A01_metric",
+                "T15_A02_metric"
+              ],
+              "details": [
+                {
+                  "claim_id": "T15_A01_system",
+                  "assertion": "A01: система — монолиты bio-SiC с нанесённой платиной; описана экспериментальная установка.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    },
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 3
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 3,
+                          "rank": 4
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A01_feed",
+                  "assertion": "A01: используются смеси H2/воздух; основной диапазон концентрации H2 — 3–4 об.%.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2
+                        },
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 9
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A01_metric",
+                  "assertion": "A01: основной результат — установившаяся конверсия H2 при заданных условиях.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 9
+                        },
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 10
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_system",
+                  "assertion": "A02: катализаторы переходных металлов на Al2O3 исследованы для модельного отходящего газа SOFC.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 3
+                        },
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4,
+                          "rank": 1
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_feed",
+                  "assertion": "A02: состав исходного модельного газа и реакторной смеси с NH3 приведён в таблице 2.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4,
+                          "rank": 1
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_metric",
+                  "assertion": "A02: для H2 приводится температура достижения 50% конверсии (light-off T50); отдельно рассматриваются результаты по NH3 и NOx.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 9
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                }
+              ]
+            },
+            "20": {
+              "k": 20,
+              "claim_recall": 0.8333333333333334,
+              "hits": 5,
+              "total_claims": 6,
+              "missed_claims": [
+                "T15_A02_metric"
+              ],
+              "details": [
+                {
+                  "claim_id": "T15_A01_system",
+                  "assertion": "A01: система — монолиты bio-SiC с нанесённой платиной; описана экспериментальная установка.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2,
+                          "rank": 20
+                        }
+                      ],
+                      "hit": true
+                    },
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 3
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 3,
+                          "rank": 4
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A01_feed",
+                  "assertion": "A01: используются смеси H2/воздух; основной диапазон концентрации H2 — 3–4 об.%.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2
+                        },
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 9
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2,
+                          "rank": 20
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A01_metric",
+                  "assertion": "A01: основной результат — установившаяся конверсия H2 при заданных условиях.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 9
+                        },
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 10
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 10,
+                          "rank": 12
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_system",
+                  "assertion": "A02: катализаторы переходных металлов на Al2O3 исследованы для модельного отходящего газа SOFC.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 3
+                        },
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4,
+                          "rank": 1
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_feed",
+                  "assertion": "A02: состав исходного модельного газа и реакторной смеси с NH3 приведён в таблице 2.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4,
+                          "rank": 1
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_metric",
+                  "assertion": "A02: для H2 приводится температура достижения 50% конверсии (light-off T50); отдельно рассматриваются результаты по NH3 и NOx.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 9
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "decomposed_by_source": {
+            "5": {
+              "k": 5,
+              "claim_recall": 0.3333333333333333,
+              "hits": 2,
+              "total_claims": 6,
+              "missed_claims": [
+                "T15_A01_system",
+                "T15_A01_feed",
+                "T15_A01_metric",
+                "T15_A02_metric"
+              ],
+              "details": [
+                {
+                  "claim_id": "T15_A01_system",
+                  "assertion": "A01: система — монолиты bio-SiC с нанесённой платиной; описана экспериментальная установка.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    },
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 3
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 3,
+                          "rank": 3
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A01_feed",
+                  "assertion": "A01: используются смеси H2/воздух; основной диапазон концентрации H2 — 3–4 об.%.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2
+                        },
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 9
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A01_metric",
+                  "assertion": "A01: основной результат — установившаяся конверсия H2 при заданных условиях.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 9
+                        },
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 10
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_system",
+                  "assertion": "A02: катализаторы переходных металлов на Al2O3 исследованы для модельного отходящего газа SOFC.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 3
+                        },
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4,
+                          "rank": 2
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_feed",
+                  "assertion": "A02: состав исходного модельного газа и реакторной смеси с NH3 приведён в таблице 2.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4,
+                          "rank": 2
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_metric",
+                  "assertion": "A02: для H2 приводится температура достижения 50% конверсии (light-off T50); отдельно рассматриваются результаты по NH3 и NOx.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 9
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                }
+              ]
+            },
+            "10": {
+              "k": 10,
+              "claim_recall": 1.0,
+              "hits": 6,
+              "total_claims": 6,
+              "missed_claims": [],
+              "details": [
+                {
+                  "claim_id": "T15_A01_system",
+                  "assertion": "A01: система — монолиты bio-SiC с нанесённой платиной; описана экспериментальная установка.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2,
+                          "rank": 7
+                        }
+                      ],
+                      "hit": true
+                    },
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 3
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 3,
+                          "rank": 3
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A01_feed",
+                  "assertion": "A01: используются смеси H2/воздух; основной диапазон концентрации H2 — 3–4 об.%.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2
+                        },
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 9
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2,
+                          "rank": 7
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A01_metric",
+                  "assertion": "A01: основной результат — установившаяся конверсия H2 при заданных условиях.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 9
+                        },
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 10
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 10,
+                          "rank": 9
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_system",
+                  "assertion": "A02: катализаторы переходных металлов на Al2O3 исследованы для модельного отходящего газа SOFC.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 3
+                        },
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4,
+                          "rank": 2
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_feed",
+                  "assertion": "A02: состав исходного модельного газа и реакторной смеси с NH3 приведён в таблице 2.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4,
+                          "rank": 2
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_metric",
+                  "assertion": "A02: для H2 приводится температура достижения 50% конверсии (light-off T50); отдельно рассматриваются результаты по NH3 и NOx.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 9
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 9,
+                          "rank": 6
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                }
+              ]
+            },
+            "20": {
+              "k": 20,
+              "claim_recall": 1.0,
+              "hits": 6,
+              "total_claims": 6,
+              "missed_claims": [],
+              "details": [
+                {
+                  "claim_id": "T15_A01_system",
+                  "assertion": "A01: система — монолиты bio-SiC с нанесённой платиной; описана экспериментальная установка.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2,
+                          "rank": 7
+                        }
+                      ],
+                      "hit": true
+                    },
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 3
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 3,
+                          "rank": 3
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A01_feed",
+                  "assertion": "A01: используются смеси H2/воздух; основной диапазон концентрации H2 — 3–4 об.%.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2
+                        },
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 9
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2,
+                          "rank": 7
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A01_metric",
+                  "assertion": "A01: основной результат — установившаяся конверсия H2 при заданных условиях.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 9
+                        },
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 10
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 10,
+                          "rank": 9
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_system",
+                  "assertion": "A02: катализаторы переходных металлов на Al2O3 исследованы для модельного отходящего газа SOFC.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 3
+                        },
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4,
+                          "rank": 2
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_feed",
+                  "assertion": "A02: состав исходного модельного газа и реакторной смеси с NH3 приведён в таблице 2.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4,
+                          "rank": 2
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_metric",
+                  "assertion": "A02: для H2 приводится температура достижения 50% конверсии (light-off T50); отдельно рассматриваются результаты по NH3 и NOx.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 9
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 9,
+                          "rank": 6
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "semantic": {
+          "single_query": {
+            "5": {
+              "k": 5,
+              "claim_recall": 0.0,
+              "hits": 0,
+              "total_claims": 6,
+              "missed_claims": [
+                "T15_A01_system",
+                "T15_A01_feed",
+                "T15_A01_metric",
+                "T15_A02_system",
+                "T15_A02_feed",
+                "T15_A02_metric"
+              ],
+              "details": [
+                {
+                  "claim_id": "T15_A01_system",
+                  "assertion": "A01: система — монолиты bio-SiC с нанесённой платиной; описана экспериментальная установка.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    },
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 3
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 3,
+                          "rank": 4
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A01_feed",
+                  "assertion": "A01: используются смеси H2/воздух; основной диапазон концентрации H2 — 3–4 об.%.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2
+                        },
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 9
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A01_metric",
+                  "assertion": "A01: основной результат — установившаяся конверсия H2 при заданных условиях.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 9
+                        },
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 10
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_system",
+                  "assertion": "A02: катализаторы переходных металлов на Al2O3 исследованы для модельного отходящего газа SOFC.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 3
+                        },
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_feed",
+                  "assertion": "A02: состав исходного модельного газа и реакторной смеси с NH3 приведён в таблице 2.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_metric",
+                  "assertion": "A02: для H2 приводится температура достижения 50% конверсии (light-off T50); отдельно рассматриваются результаты по NH3 и NOx.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 9
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                }
+              ]
+            },
+            "10": {
+              "k": 10,
+              "claim_recall": 0.0,
+              "hits": 0,
+              "total_claims": 6,
+              "missed_claims": [
+                "T15_A01_system",
+                "T15_A01_feed",
+                "T15_A01_metric",
+                "T15_A02_system",
+                "T15_A02_feed",
+                "T15_A02_metric"
+              ],
+              "details": [
+                {
+                  "claim_id": "T15_A01_system",
+                  "assertion": "A01: система — монолиты bio-SiC с нанесённой платиной; описана экспериментальная установка.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    },
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 3
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 3,
+                          "rank": 4
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A01_feed",
+                  "assertion": "A01: используются смеси H2/воздух; основной диапазон концентрации H2 — 3–4 об.%.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2
+                        },
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 9
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A01_metric",
+                  "assertion": "A01: основной результат — установившаяся конверсия H2 при заданных условиях.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 9
+                        },
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 10
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_system",
+                  "assertion": "A02: катализаторы переходных металлов на Al2O3 исследованы для модельного отходящего газа SOFC.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 3
+                        },
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_feed",
+                  "assertion": "A02: состав исходного модельного газа и реакторной смеси с NH3 приведён в таблице 2.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_metric",
+                  "assertion": "A02: для H2 приводится температура достижения 50% конверсии (light-off T50); отдельно рассматриваются результаты по NH3 и NOx.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 9
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                }
+              ]
+            },
+            "20": {
+              "k": 20,
+              "claim_recall": 0.6666666666666666,
+              "hits": 4,
+              "total_claims": 6,
+              "missed_claims": [
+                "T15_A01_metric",
+                "T15_A02_metric"
+              ],
+              "details": [
+                {
+                  "claim_id": "T15_A01_system",
+                  "assertion": "A01: система — монолиты bio-SiC с нанесённой платиной; описана экспериментальная установка.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2,
+                          "rank": 12
+                        }
+                      ],
+                      "hit": true
+                    },
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 3
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 3,
+                          "rank": 4
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A01_feed",
+                  "assertion": "A01: используются смеси H2/воздух; основной диапазон концентрации H2 — 3–4 об.%.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2
+                        },
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 9
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2,
+                          "rank": 12
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A01_metric",
+                  "assertion": "A01: основной результат — установившаяся конверсия H2 при заданных условиях.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 9
+                        },
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 10
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_system",
+                  "assertion": "A02: катализаторы переходных металлов на Al2O3 исследованы для модельного отходящего газа SOFC.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 3
+                        },
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4,
+                          "rank": 16
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_feed",
+                  "assertion": "A02: состав исходного модельного газа и реакторной смеси с NH3 приведён в таблице 2.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4,
+                          "rank": 16
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_metric",
+                  "assertion": "A02: для H2 приводится температура достижения 50% конверсии (light-off T50); отдельно рассматриваются результаты по NH3 и NOx.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 9
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "decomposed_by_source": {
+            "5": {
+              "k": 5,
+              "claim_recall": 0.3333333333333333,
+              "hits": 2,
+              "total_claims": 6,
+              "missed_claims": [
+                "T15_A01_system",
+                "T15_A01_feed",
+                "T15_A01_metric",
+                "T15_A02_metric"
+              ],
+              "details": [
+                {
+                  "claim_id": "T15_A01_system",
+                  "assertion": "A01: система — монолиты bio-SiC с нанесённой платиной; описана экспериментальная установка.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    },
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 3
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 3,
+                          "rank": 2
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A01_feed",
+                  "assertion": "A01: используются смеси H2/воздух; основной диапазон концентрации H2 — 3–4 об.%.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2
+                        },
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 9
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A01_metric",
+                  "assertion": "A01: основной результат — установившаяся конверсия H2 при заданных условиях.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 9
+                        },
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 10
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_system",
+                  "assertion": "A02: катализаторы переходных металлов на Al2O3 исследованы для модельного отходящего газа SOFC.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 3
+                        },
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4,
+                          "rank": 1
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_feed",
+                  "assertion": "A02: состав исходного модельного газа и реакторной смеси с NH3 приведён в таблице 2.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4,
+                          "rank": 1
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_metric",
+                  "assertion": "A02: для H2 приводится температура достижения 50% конверсии (light-off T50); отдельно рассматриваются результаты по NH3 и NOx.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 9
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                }
+              ]
+            },
+            "10": {
+              "k": 10,
+              "claim_recall": 0.6666666666666666,
+              "hits": 4,
+              "total_claims": 6,
+              "missed_claims": [
+                "T15_A01_metric",
+                "T15_A02_metric"
+              ],
+              "details": [
+                {
+                  "claim_id": "T15_A01_system",
+                  "assertion": "A01: система — монолиты bio-SiC с нанесённой платиной; описана экспериментальная установка.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2,
+                          "rank": 8
+                        }
+                      ],
+                      "hit": true
+                    },
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 3
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 3,
+                          "rank": 2
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A01_feed",
+                  "assertion": "A01: используются смеси H2/воздух; основной диапазон концентрации H2 — 3–4 об.%.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2
+                        },
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 9
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2,
+                          "rank": 8
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A01_metric",
+                  "assertion": "A01: основной результат — установившаяся конверсия H2 при заданных условиях.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 9
+                        },
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 10
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_system",
+                  "assertion": "A02: катализаторы переходных металлов на Al2O3 исследованы для модельного отходящего газа SOFC.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 3
+                        },
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 3,
+                          "rank": 10
+                        },
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4,
+                          "rank": 1
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_feed",
+                  "assertion": "A02: состав исходного модельного газа и реакторной смеси с NH3 приведён в таблице 2.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4,
+                          "rank": 1
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_metric",
+                  "assertion": "A02: для H2 приводится температура достижения 50% конверсии (light-off T50); отдельно рассматриваются результаты по NH3 и NOx.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 9
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                }
+              ]
+            },
+            "20": {
+              "k": 20,
+              "claim_recall": 0.6666666666666666,
+              "hits": 4,
+              "total_claims": 6,
+              "missed_claims": [
+                "T15_A01_metric",
+                "T15_A02_metric"
+              ],
+              "details": [
+                {
+                  "claim_id": "T15_A01_system",
+                  "assertion": "A01: система — монолиты bio-SiC с нанесённой платиной; описана экспериментальная установка.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2,
+                          "rank": 8
+                        }
+                      ],
+                      "hit": true
+                    },
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 3
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 3,
+                          "rank": 2
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A01_feed",
+                  "assertion": "A01: используются смеси H2/воздух; основной диапазон концентрации H2 — 3–4 об.%.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2
+                        },
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 9
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2,
+                          "rank": 8
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A01_metric",
+                  "assertion": "A01: основной результат — установившаяся конверсия H2 при заданных условиях.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 9
+                        },
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 10
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_system",
+                  "assertion": "A02: катализаторы переходных металлов на Al2O3 исследованы для модельного отходящего газа SOFC.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 3
+                        },
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 3,
+                          "rank": 10
+                        },
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4,
+                          "rank": 1
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_feed",
+                  "assertion": "A02: состав исходного модельного газа и реакторной смеси с NH3 приведён в таблице 2.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4,
+                          "rank": 1
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_metric",
+                  "assertion": "A02: для H2 приводится температура достижения 50% конверсии (light-off T50); отдельно рассматриваются результаты по NH3 и NOx.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 9
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "hybrid_rrf_5_1": {
+          "single_query": {
+            "5": {
+              "k": 5,
+              "claim_recall": 0.3333333333333333,
+              "hits": 2,
+              "total_claims": 6,
+              "missed_claims": [
+                "T15_A01_system",
+                "T15_A01_feed",
+                "T15_A01_metric",
+                "T15_A02_metric"
+              ],
+              "details": [
+                {
+                  "claim_id": "T15_A01_system",
+                  "assertion": "A01: система — монолиты bio-SiC с нанесённой платиной; описана экспериментальная установка.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    },
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 3
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 3,
+                          "rank": 3
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A01_feed",
+                  "assertion": "A01: используются смеси H2/воздух; основной диапазон концентрации H2 — 3–4 об.%.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2
+                        },
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 9
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A01_metric",
+                  "assertion": "A01: основной результат — установившаяся конверсия H2 при заданных условиях.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 9
+                        },
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 10
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_system",
+                  "assertion": "A02: катализаторы переходных металлов на Al2O3 исследованы для модельного отходящего газа SOFC.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 3
+                        },
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4,
+                          "rank": 1
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_feed",
+                  "assertion": "A02: состав исходного модельного газа и реакторной смеси с NH3 приведён в таблице 2.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4,
+                          "rank": 1
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_metric",
+                  "assertion": "A02: для H2 приводится температура достижения 50% конверсии (light-off T50); отдельно рассматриваются результаты по NH3 и NOx.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 9
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                }
+              ]
+            },
+            "10": {
+              "k": 10,
+              "claim_recall": 0.3333333333333333,
+              "hits": 2,
+              "total_claims": 6,
+              "missed_claims": [
+                "T15_A01_system",
+                "T15_A01_feed",
+                "T15_A01_metric",
+                "T15_A02_metric"
+              ],
+              "details": [
+                {
+                  "claim_id": "T15_A01_system",
+                  "assertion": "A01: система — монолиты bio-SiC с нанесённой платиной; описана экспериментальная установка.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    },
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 3
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 3,
+                          "rank": 3
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A01_feed",
+                  "assertion": "A01: используются смеси H2/воздух; основной диапазон концентрации H2 — 3–4 об.%.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2
+                        },
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 9
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A01_metric",
+                  "assertion": "A01: основной результат — установившаяся конверсия H2 при заданных условиях.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 9
+                        },
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 10
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_system",
+                  "assertion": "A02: катализаторы переходных металлов на Al2O3 исследованы для модельного отходящего газа SOFC.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 3
+                        },
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4,
+                          "rank": 1
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_feed",
+                  "assertion": "A02: состав исходного модельного газа и реакторной смеси с NH3 приведён в таблице 2.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4,
+                          "rank": 1
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_metric",
+                  "assertion": "A02: для H2 приводится температура достижения 50% конверсии (light-off T50); отдельно рассматриваются результаты по NH3 и NOx.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 9
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                }
+              ]
+            },
+            "20": {
+              "k": 20,
+              "claim_recall": 0.8333333333333334,
+              "hits": 5,
+              "total_claims": 6,
+              "missed_claims": [
+                "T15_A02_metric"
+              ],
+              "details": [
+                {
+                  "claim_id": "T15_A01_system",
+                  "assertion": "A01: система — монолиты bio-SiC с нанесённой платиной; описана экспериментальная установка.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2,
+                          "rank": 15
+                        }
+                      ],
+                      "hit": true
+                    },
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 3
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 3,
+                          "rank": 3
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A01_feed",
+                  "assertion": "A01: используются смеси H2/воздух; основной диапазон концентрации H2 — 3–4 об.%.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2
+                        },
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 9
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2,
+                          "rank": 15
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A01_metric",
+                  "assertion": "A01: основной результат — установившаяся конверсия H2 при заданных условиях.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 9
+                        },
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 10
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 10,
+                          "rank": 14
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_system",
+                  "assertion": "A02: катализаторы переходных металлов на Al2O3 исследованы для модельного отходящего газа SOFC.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 3
+                        },
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4,
+                          "rank": 1
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_feed",
+                  "assertion": "A02: состав исходного модельного газа и реакторной смеси с NH3 приведён в таблице 2.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4,
+                          "rank": 1
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_metric",
+                  "assertion": "A02: для H2 приводится температура достижения 50% конверсии (light-off T50); отдельно рассматриваются результаты по NH3 и NOx.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 9
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "decomposed_by_source": {
+            "5": {
+              "k": 5,
+              "claim_recall": 0.6666666666666666,
+              "hits": 4,
+              "total_claims": 6,
+              "missed_claims": [
+                "T15_A01_metric",
+                "T15_A02_metric"
+              ],
+              "details": [
+                {
+                  "claim_id": "T15_A01_system",
+                  "assertion": "A01: система — монолиты bio-SiC с нанесённой платиной; описана экспериментальная установка.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2,
+                          "rank": 4
+                        }
+                      ],
+                      "hit": true
+                    },
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 3
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 3,
+                          "rank": 3
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A01_feed",
+                  "assertion": "A01: используются смеси H2/воздух; основной диапазон концентрации H2 — 3–4 об.%.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2
+                        },
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 9
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2,
+                          "rank": 4
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A01_metric",
+                  "assertion": "A01: основной результат — установившаяся конверсия H2 при заданных условиях.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 9
+                        },
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 10
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_system",
+                  "assertion": "A02: катализаторы переходных металлов на Al2O3 исследованы для модельного отходящего газа SOFC.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 3
+                        },
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4,
+                          "rank": 2
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_feed",
+                  "assertion": "A02: состав исходного модельного газа и реакторной смеси с NH3 приведён в таблице 2.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4,
+                          "rank": 2
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_metric",
+                  "assertion": "A02: для H2 приводится температура достижения 50% конверсии (light-off T50); отдельно рассматриваются результаты по NH3 и NOx.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 9
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                }
+              ]
+            },
+            "10": {
+              "k": 10,
+              "claim_recall": 0.8333333333333334,
+              "hits": 5,
+              "total_claims": 6,
+              "missed_claims": [
+                "T15_A01_metric"
+              ],
+              "details": [
+                {
+                  "claim_id": "T15_A01_system",
+                  "assertion": "A01: система — монолиты bio-SiC с нанесённой платиной; описана экспериментальная установка.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2,
+                          "rank": 4
+                        }
+                      ],
+                      "hit": true
+                    },
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 3
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 3,
+                          "rank": 3
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A01_feed",
+                  "assertion": "A01: используются смеси H2/воздух; основной диапазон концентрации H2 — 3–4 об.%.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2
+                        },
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 9
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2,
+                          "rank": 4
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A01_metric",
+                  "assertion": "A01: основной результат — установившаяся конверсия H2 при заданных условиях.",
+                  "hit": false,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 9
+                        },
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 10
+                        }
+                      ],
+                      "found_pages": [],
+                      "hit": false
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_system",
+                  "assertion": "A02: катализаторы переходных металлов на Al2O3 исследованы для модельного отходящего газа SOFC.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 3
+                        },
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4,
+                          "rank": 2
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_feed",
+                  "assertion": "A02: состав исходного модельного газа и реакторной смеси с NH3 приведён в таблице 2.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4,
+                          "rank": 2
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_metric",
+                  "assertion": "A02: для H2 приводится температура достижения 50% конверсии (light-off T50); отдельно рассматриваются результаты по NH3 и NOx.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 9
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 9,
+                          "rank": 10
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                }
+              ]
+            },
+            "20": {
+              "k": 20,
+              "claim_recall": 1.0,
+              "hits": 6,
+              "total_claims": 6,
+              "missed_claims": [],
+              "details": [
+                {
+                  "claim_id": "T15_A01_system",
+                  "assertion": "A01: система — монолиты bio-SiC с нанесённой платиной; описана экспериментальная установка.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2,
+                          "rank": 4
+                        }
+                      ],
+                      "hit": true
+                    },
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 3
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 3,
+                          "rank": 3
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A01_feed",
+                  "assertion": "A01: используются смеси H2/воздух; основной диапазон концентрации H2 — 3–4 об.%.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2
+                        },
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 9
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 2,
+                          "rank": 4
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A01_metric",
+                  "assertion": "A01: основной результат — установившаяся конверсия H2 при заданных условиях.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 9
+                        },
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 10
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A01",
+                          "page_pdf": 10,
+                          "rank": 14
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_system",
+                  "assertion": "A02: катализаторы переходных металлов на Al2O3 исследованы для модельного отходящего газа SOFC.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 3
+                        },
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4,
+                          "rank": 2
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_feed",
+                  "assertion": "A02: состав исходного модельного газа и реакторной смеси с NH3 приведён в таблице 2.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 4,
+                          "rank": 2
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                },
+                {
+                  "claim_id": "T15_A02_metric",
+                  "assertion": "A02: для H2 приводится температура достижения 50% конверсии (light-off T50); отдельно рассматриваются результаты по NH3 и NOx.",
+                  "hit": true,
+                  "groups": [
+                    {
+                      "alternatives": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 9
+                        }
+                      ],
+                      "found_pages": [
+                        {
+                          "source_id": "A02",
+                          "page_pdf": 9,
+                          "rank": 10
+                        }
+                      ],
+                      "hit": true
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

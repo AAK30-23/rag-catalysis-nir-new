@@ -1,0 +1,198 @@
+{
+  "experiment": "Automatic structured-table retrieval with controlled PDF-text vs table-context generation",
+  "dataset_version": "draft-v0.1",
+  "model": "qwen2.5:3b",
+  "model_options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_predict": 280,
+    "num_ctx": 4096
+  },
+  "table_catalog_count": 3,
+  "official_cases": [
+    "T02",
+    "T03",
+    "T07",
+    "T09",
+    "T10"
+  ],
+  "retrieval_method": "BM25 over full rendered catalog tables; generic lexical expansion from search_hybrid",
+  "table_retrieval_top1_hits": 5,
+  "table_retrieval_top1_total": 5,
+  "retrieval_results": {
+    "T02": {
+      "question": "Какая конверсия H₂ указана в таблице 3 статьи Arzac et al. для образца 0.25Pt/pine-aqueous в первом цикле при расходах 200, 400 и 1000 мл/мин с 3 об.% H₂, а также при 1000 мл/мин с 4 об.% H₂? Представь результат таблицей.",
+      "expanded_query": "Какая конверсия H2 указана в таблице 3 статьи Arzac et al. для образца 0.25Pt/pine-aqueous в первом цикле при расходах 200, 400 и 1000 мл/мин с 3 об.% H2, а также при 1000 мл/мин с 4 об.% H2? Представь результат таблицей. conversion first cycle cycle 1 flow rate flowrate table sample",
+      "expected_table_key_for_scoring_only": "A01:p9:Table 3",
+      "top1_table_key": "A01:p9:Table 3",
+      "top1_correct": true,
+      "ranked_tables": [
+        {
+          "rank": 1,
+          "score": 22.626167,
+          "table_key": "A01:p9:Table 3",
+          "source_id": "A01",
+          "page_pdf": 9,
+          "table_id": "Table 3"
+        },
+        {
+          "rank": 2,
+          "score": 2.596886,
+          "table_key": "A02:p9:Table 3",
+          "source_id": "A02",
+          "page_pdf": 9,
+          "table_id": "Table 3"
+        },
+        {
+          "rank": 3,
+          "score": 1.14029,
+          "table_key": "A02:p4:Table 2",
+          "source_id": "A02",
+          "page_pdf": 4,
+          "table_id": "Table 2"
+        }
+      ]
+    },
+    "T03": {
+      "question": "Для катализатора 0.5Pt/pine-aqueous при расходе 1000 мл/мин и 4 об.% H₂ как изменилась конверсия между первым и вторым циклом по таблице 3 статьи Arzac et al.? Укажи оба значения и изменение в процентных пунктах.",
+      "expanded_query": "Для катализатора 0.5Pt/pine-aqueous при расходе 1000 мл/мин и 4 об.% H2 как изменилась конверсия между первым и вторым циклом по таблице 3 статьи Arzac et al.? Укажи оба значения и изменение в процентных пунктах. conversion catalyst flow rate flowrate table value result",
+      "expected_table_key_for_scoring_only": "A01:p9:Table 3",
+      "top1_table_key": "A01:p9:Table 3",
+      "top1_correct": true,
+      "ranked_tables": [
+        {
+          "rank": 1,
+          "score": 14.855279,
+          "table_key": "A01:p9:Table 3",
+          "source_id": "A01",
+          "page_pdf": 9,
+          "table_id": "Table 3"
+        },
+        {
+          "rank": 2,
+          "score": 4.342229,
+          "table_key": "A02:p9:Table 3",
+          "source_id": "A02",
+          "page_pdf": 9,
+          "table_id": "Table 3"
+        },
+        {
+          "rank": 3,
+          "score": 1.14029,
+          "table_key": "A02:p4:Table 2",
+          "source_id": "A02",
+          "page_pdf": 4,
+          "table_id": "Table 2"
+        }
+      ]
+    },
+    "T07": {
+      "question": "Согласно таблице 2 исследования влияния активного металла на сжигание отходящего газа SOFC, укажи состав (а) модельной смеси отходящего газа и (б) потока на входе в реактор для N₂, H₂, NH₃, H₂O и O₂.",
+      "expanded_query": "Согласно таблице 2 исследования влияния активного металла на сжигание отходящего газа SOFC, укажи состав (а) модельной смеси отходящего газа и (б) потока на входе в реактор для N2, H2, NH3, H2O и O2. gas mixture feed composition inlet feed reactor off-gas surrogate table active activity metal metals combustion CHC",
+      "expected_table_key_for_scoring_only": "A02:p4:Table 2",
+      "top1_table_key": "A02:p4:Table 2",
+      "top1_correct": true,
+      "ranked_tables": [
+        {
+          "rank": 1,
+          "score": 18.224043,
+          "table_key": "A02:p4:Table 2",
+          "source_id": "A02",
+          "page_pdf": 4,
+          "table_id": "Table 2"
+        },
+        {
+          "rank": 2,
+          "score": 3.443325,
+          "table_key": "A02:p9:Table 3",
+          "source_id": "A02",
+          "page_pdf": 9,
+          "table_id": "Table 3"
+        },
+        {
+          "rank": 3,
+          "score": 2.071851,
+          "table_key": "A01:p9:Table 3",
+          "source_id": "A01",
+          "page_pdf": 9,
+          "table_id": "Table 3"
+        }
+      ]
+    },
+    "T09": {
+      "question": "Сравни по таблице 3 исследования отходящего газа SOFC температуры light-off (T при 50% конверсии) для H₂ и NH₃ у катализаторов Pt/Al₂O₃ и Pd/Al₂O₃.",
+      "expanded_query": "Сравни по таблице 3 исследования отходящего газа SOFC температуры light-off (T при 50% конверсии) для H2 и NH3 у катализаторов Pt/Al2O3 и Pd/Al2O3. conversion catalyst gas mixture feed off-gas surrogate compare table temperature",
+      "expected_table_key_for_scoring_only": "A02:p9:Table 3",
+      "top1_table_key": "A02:p9:Table 3",
+      "top1_correct": true,
+      "ranked_tables": [
+        {
+          "rank": 1,
+          "score": 14.299063,
+          "table_key": "A02:p9:Table 3",
+          "source_id": "A02",
+          "page_pdf": 9,
+          "table_id": "Table 3"
+        },
+        {
+          "rank": 2,
+          "score": 9.442224,
+          "table_key": "A02:p4:Table 2",
+          "source_id": "A02",
+          "page_pdf": 4,
+          "table_id": "Table 2"
+        },
+        {
+          "rank": 3,
+          "score": 3.702576,
+          "table_key": "A01:p9:Table 3",
+          "source_id": "A01",
+          "page_pdf": 9,
+          "table_id": "Table 3"
+        }
+      ]
+    },
+    "T10": {
+      "question": "У каких катализаторов в таблице 3 исследования отходящего газа SOFC самая низкая и самая высокая температура light-off H₂ при 50% конверсии? Укажи соответствующие значения.",
+      "expanded_query": "У каких катализаторов в таблице 3 исследования отходящего газа SOFC самая низкая и самая высокая температура light-off H2 при 50% конверсии? Укажи соответствующие значения. conversion catalyst gas mixture feed off-gas surrogate table temperature value result",
+      "expected_table_key_for_scoring_only": "A02:p9:Table 3",
+      "top1_table_key": "A02:p9:Table 3",
+      "top1_correct": true,
+      "ranked_tables": [
+        {
+          "rank": 1,
+          "score": 9.419082,
+          "table_key": "A02:p9:Table 3",
+          "source_id": "A02",
+          "page_pdf": 9,
+          "table_id": "Table 3"
+        },
+        {
+          "rank": 2,
+          "score": 8.589375,
+          "table_key": "A02:p4:Table 2",
+          "source_id": "A02",
+          "page_pdf": 4,
+          "table_id": "Table 2"
+        },
+        {
+          "rank": 3,
+          "score": 2.586077,
+          "table_key": "A01:p9:Table 3",
+          "source_id": "A01",
+          "page_pdf": 9,
+          "table_id": "Table 3"
+        }
+      ]
+    }
+  },
+  "generation_run_requested": false,
+  "generation_results": [],
+  "limitations": [
+    "The catalog currently contains only three pre-structured tables.",
+    "Expected table IDs are used only for scoring, not for table selection.",
+    "The PDF-text control uses a previously inspected source-page region; page retrieval itself is not evaluated in this experiment.",
+    "The structured-table variant includes the entire retrieved table, not question-specific row filtering.",
+    "Only five table-focused questions are included; results are exploratory."
+  ]
+}

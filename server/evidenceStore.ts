@@ -1,0 +1,1114 @@
+import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";
+import {
+  generateStructuredObject,
+  isGeminiConfigured,
+  ThinkingLevel,
+  Type,
+} from "./geminiClient";
+import { cleanPdfText, normalizeForIndexing } from "./textNormalization";
+
+export type BlockType = "text_chunk" | "table" | "figure_caption";
+
+export interface RawChunk {
+  chunk_id: string;
+  source_id: string;
+  file_name: string;
+  page_pdf: number;
+  chunk_index_on_page: number;
+  char_start: number;
+  char_end: number;
+  text: string;
+}
+
+export interface SourceMeta {
+  source_id: string;
+  short_name: string;
+  local_filename: string;
+  title: string;
+  authors: string;
+  year: string;
+  publication: string;
+  doi: string;
+  url: string;
+  access: string;
+  role: string;
+  notes: string;
+  is_user_uploaded?: boolean;
+  ocr_pages?: number[];
+  ingestion_method?: string;
+}
+
+export interface StructuredRows {
+  headers: string[];
+  rows: string[][];
+}
+
+export interface EvidenceBlock {
+  block_id: string;
+  content_hash: string;
+  block_type: BlockType;
+  source_id: string;
+  file_name: string;
+  page_pdf: number;
+  section_title: string;
+  title: string;
+  text: string;
+  normalized_text: string;
+  document_role: string;
+  is_user_uploaded: boolean;
+  table_id?: string;
+  table_key?: string;
+  figure_id?: string;
+  markdown?: string;
+  structured_rows?: StructuredRows;
+  validation_passed?: boolean | null;
+  validation_issues?: string[];
+  extraction_method?: string;
+  quality_status?: string;
+  limitations?: string[];
+  json_path?: string;
+}
+
+export interface PageContent {
+  key: string;
+  source_id: string;
+  page_pdf: number;
+  file_name: string;
+  text: string;
+  raw_text: string;
+  char_count: number;
+  needs_ocr: boolean;
+}
+
+interface UploadedDocRecord {
+  source: SourceMeta;
+  pages: Array<{ page_pdf: number; text: string; needs_ocr: boolean }>;
+  tables: Array<{
+    page_pdf: number;
+    table_id: string;
+    title: string;
+    headers: string[];
+    rows: string[][];
+    extraction_method: string;
+  }>;
+  figures: Array<{
+    page_pdf: number;
+    figure_id: string;
+    caption: string;
+  }>;
+}
+
+interface DoclingTableReportEntry {
+  source_id: string;
+  table_index_in_docling: number;
+  pdf_pages_1_based: number[];
+  caption: string;
+  table_markdown_file: string;
+  table_csv_file: string;
+}
+
+interface DoclingDocReport {
+  source_id: string;
+  tables: DoclingTableReportEntry[];
+}
+
+const ROOT_DIR = process.cwd();
+const CHUNKS_PATH = path.join(ROOT_DIR, "data_processed", "chunks.jsonl");
+const SOURCES_CSV_PATH = path.join(ROOT_DIR, "sources_manifest.csv");
+const REPORTS_DIR = path.join(ROOT_DIR, "reports");
+const DOCLING_DIR = path.join(ROOT_DIR, "data_processed", "docling_trial");
+const UPLOAD_DIR = path.join(ROOT_DIR, "data_processed", "uploaded_docs");
+const UPLOAD_PDF_DIR = path.join(UPLOAD_DIR, "pdfs");
+const UPLOAD_MANIFEST_PATH = path.join(UPLOAD_DIR, "uploaded_manifest.json");
+const DATASET_V1_PATH = path.join(ROOT_DIR, "evaluation_dataset.json");
+const DATASET_V2_PATH = path.join(ROOT_DIR, "evaluation_dataset_v2.json");
+
+function sha1Short(text: string): string {
+  return crypto.createHash("sha1").update(text).digest("hex").slice(0, 12);
+}
+
+function parseCsv(content: string): Record<string, string>[] {
+  const rows: string[][] = [];
+  let currentRow: string[] = [];
+  let currentField = "";
+  let inQuotes = false;
+
+  for (let i = 0; i < content.length; i++) {
+    const ch = content[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (content[i + 1] === '"') {
+          currentField += '"';
+          i++;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        currentField += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ",") {
+      currentRow.push(currentField);
+      currentField = "";
+    } else if (ch === "\n") {
+      currentRow.push(currentField);
+      rows.push(currentRow);
+      currentRow = [];
+      currentField = "";
+    } else if (ch !== "\r") {
+      currentField += ch;
+    }
+  }
+  if (currentField.length > 0 || currentRow.length > 0) {
+    currentRow.push(currentField);
+    rows.push(currentRow);
+  }
+  if (rows.length < 2) return [];
+  const headers = rows[0];
+  return rows
+    .slice(1)
+    .filter((r) => r.length === headers.length && r.some((cell) => cell.trim() !== ""))
+    .map((r) => {
+      const obj: Record<string, string> = {};
+      headers.forEach((h, idx) => {
+        obj[h] = r[idx] ?? "";
+      });
+      return obj;
+    });
+}
+
+function formatCellValue(value: unknown): string {
+  if (value === null || value === undefined) return "—";
+  if (typeof value === "number" && Number.isInteger(value)) return String(value);
+  return cleanPdfText(String(value));
+}
+
+function rowsToMarkdown(title: string, headers: string[], rows: string[][]): string {
+  const lines: string[] = [`Таблица: ${title}`, ""];
+  if (headers.length === 0) {
+    lines.push("Пустая таблица.");
+    return lines.join("\n");
+  }
+  lines.push(headers.join(" | "));
+  lines.push(headers.map(() => "---").join(" | "));
+  for (const row of rows) {
+    lines.push(row.map((c) => c || "—").join(" | "));
+  }
+  return lines.join("\n");
+}
+
+function formatCuratedTableData(data: Record<string, unknown>): {
+  markdown: string;
+  structured_rows: StructuredRows;
+} {
+  const title = cleanPdfText(String(data.table_title || data.title || "Без подписи"));
+  if (Array.isArray(data.samples)) {
+    const samples = data.samples as Array<{
+      sample?: string;
+      measurements?: Array<{
+        cycle?: number;
+        flow_rate_ml_min?: number;
+        h2_vol_percent?: number;
+        conversion_percent?: number;
+      }>;
+    }>;
+    if (samples.length === 0) {
+      return { markdown: rowsToMarkdown(title, [], []), structured_rows: { headers: [], rows: [] } };
+    }
+    const firstMeasurements = samples[0].measurements ?? [];
+    const conditions = firstMeasurements.map((m) => ({
+      cycle: m.cycle,
+      flow: m.flow_rate_ml_min,
+      h2: m.h2_vol_percent,
+      key: `${m.cycle}|${m.flow_rate_ml_min}|${m.h2_vol_percent}`,
+    }));
+    const headers = [
+      "Образец",
+      ...conditions.map((c) => `Цикл ${c.cycle}; ${c.flow} мл/мин; H₂ ${c.h2}%`),
+    ];
+    const tableRows: string[][] = [];
+    for (const sample of samples) {
+      const byCond = new Map<string, number | undefined>();
+      for (const m of sample.measurements ?? []) {
+        byCond.set(`${m.cycle}|${m.flow_rate_ml_min}|${m.h2_vol_percent}`, m.conversion_percent);
+      }
+      const rowValues = conditions.map((c) => {
+        const val = byCond.get(c.key);
+        return val !== undefined && val !== null ? `${formatCellValue(val)}%` : "—";
+      });
+      tableRows.push([cleanPdfText(sample.sample || "—"), ...rowValues]);
+    }
+    const md =
+      rowsToMarkdown(title, headers, tableRows) +
+      "\n\nРасход — мл/мин; концентрация H₂ — об.%; конверсия — %.";
+    return { markdown: md, structured_rows: { headers, rows: tableRows } };
+  }
+
+  const rows = data.rows as Array<Record<string, unknown>> | undefined;
+  const columns = data.columns as string[] | undefined;
+  if (Array.isArray(rows) && rows.length > 0) {
+    const headers =
+      Array.isArray(columns) && columns.length > 0
+        ? columns.map((c) => cleanPdfText(String(c)))
+        : Object.keys(rows[0]).map((k) => cleanPdfText(k));
+    const rawColKeys = data.column_keys as string[] | undefined;
+    const firstRowKeys = Object.keys(rows[0]);
+    const columnKeys =
+      Array.isArray(rawColKeys) && rawColKeys.length === headers.length
+        ? rawColKeys
+        : firstRowKeys.length === headers.length
+        ? firstRowKeys
+        : headers;
+    const tableRows: string[][] = rows.map((row) =>
+      columnKeys.map((k) => formatCellValue(row[k]))
+    );
+    return {
+      markdown: rowsToMarkdown(title, headers, tableRows),
+      structured_rows: { headers, rows: tableRows },
+    };
+  }
+
+  return { markdown: rowsToMarkdown(title, [], []), structured_rows: { headers: [], rows: [] } };
+}
+
+function cleanDoclingCell(cell: string): string {
+  return cleanPdfText(
+    cell
+      .replace(/\uFFFD1/g, "⁻¹")
+      .replace(/\uFFFD/g, "")
+      .replace(/\s+/g, " ")
+      .trim()
+  );
+}
+
+function parseDoclingMarkdownTable(
+  rawMd: string,
+  fallbackCaption: string
+): {
+  title: string;
+  headers: string[];
+  rows: string[][];
+  issues: string[];
+  passed: boolean;
+} {
+  const lines = rawMd.split(/\r?\n/).map((l) => l.trim());
+  const nonEmpty = lines.filter(Boolean);
+  const tableStart = nonEmpty.findIndex((l) => l.startsWith("|") && l.includes("|"));
+
+  let title = cleanDoclingCell(fallbackCaption);
+  if (!title && tableStart > 0) {
+    title = cleanDoclingCell(nonEmpty.slice(0, tableStart).join(" "));
+  }
+  if (!title) title = "Таблица без подписи";
+
+  if (tableStart === -1) {
+    return {
+      title,
+      headers: [],
+      rows: [],
+      issues: ["Не найдена структура Markdown-таблицы"],
+      passed: false,
+    };
+  }
+
+  const parsePipeLine = (line: string): string[] => {
+    const trimmed = line.replace(/^\|/, "").replace(/\|$/, "");
+    return trimmed.split("|").map((c) => cleanDoclingCell(c));
+  };
+
+  const tableLines = nonEmpty.slice(tableStart).filter((l) => l.startsWith("|"));
+  const headers = parsePipeLine(tableLines[0] ?? "");
+  const dataLines = tableLines.slice(1).filter((l) => !/^\|[\s:-]+\|$/.test(l) && !/^[|\s:-]+$/.test(l));
+  const rows = dataLines.map(parsePipeLine);
+
+  const issues: string[] = [];
+  if (rawMd.includes("\uFFFD")) {
+    issues.push("Исходник содержал повреждённые символы кодировки (U+FFFD)");
+  }
+  if (headers.length < 2) {
+    issues.push("Слишком мало столбцов (< 2)");
+  }
+  if (rows.length < 2) {
+    issues.push("Слишком мало строк данных (< 2): возможный ложноположительный фрагмент");
+  }
+  if (headers.some((h) => h.length > 95)) {
+    issues.push("Заголовок столбца содержит слившийся текст подписи или раздела");
+  }
+  if (headers.some((h) => /\b\d+\.\d+\.\d+\./.test(h)) || rows.some((r) => r.some((c) => /\b\d+\.\d+\.\d+\./.test(c)))) {
+    issues.push("Обнаружен захват заголовка соседнего раздела статьи");
+  }
+  if (!/table\s*\d+|таблиц/i.test(title)) {
+    issues.push("Отсутствует явная подпись вида Table N (возможный фрагмент таблицы)");
+  }
+  const inconsistentRows = rows.filter((r) => r.length !== headers.length).length;
+  if (inconsistentRows > 0) {
+    issues.push(`Несовпадение числа столбцов в ${inconsistentRows} строках`);
+  }
+
+  const passed = issues.length === 0;
+  return { title, headers, rows, issues, passed };
+}
+
+function extractTableIdFromTitle(title: string, fallbackIdx: number): string {
+  const m = title.match(/\b(Table\s*\d+)\b/i);
+  if (m) return m[1].replace(/\s+/g, " ").replace(/^table/i, "Table");
+  return `AutoTable ${fallbackIdx}`;
+}
+
+function detectSectionTitle(text: string, fallbackSection: string): string {
+  const lines = text.split(/\r?\n/);
+  for (const line of lines) {
+    const clean = line.trim();
+    if (/^(?:\d+(?:\.\d+)*\.?\s+[A-Z][A-Za-z0-9\s,'()-]{4,80}|Abstract|Introduction|Conclusions?|Experimental|Results(?:\s+and\s+discussion)?)$/i.test(clean)) {
+      return clean;
+    }
+  }
+  return fallbackSection;
+}
+
+function splitIntoSemanticPassages(
+  pageText: string,
+  targetChars = 950,
+  overlapChars = 140
+): Array<{ text: string; section_title: string }> {
+  const cleaned = cleanPdfText(pageText);
+  if (!cleaned) return [];
+
+  // Split into natural paragraphs or sentence blocks
+  const paragraphs = cleaned
+    .split(/\n{2,}/)
+    .map((p) => p.replace(/\s*\n\s*/g, " ").replace(/\s+/g, " ").trim())
+    .filter((p) => p.length > 0);
+
+  // If PDF text uses single newlines heavily without double newlines, fall back to sentence grouping
+  const units: string[] = [];
+  for (const para of paragraphs) {
+    if (para.length <= targetChars) {
+      units.push(para);
+    } else {
+      const sentences = para.split(/(?<=[.!?])\s+(?=[A-ZА-ЯЁ0-9([])/);
+      for (const s of sentences) {
+        const st = s.trim();
+        if (st) units.push(st);
+      }
+    }
+  }
+
+  const passages: Array<{ text: string; section_title: string }> = [];
+  let currentSection = "Основной текст";
+  let buffer = "";
+
+  for (const unit of units) {
+    const maybeSection = detectSectionTitle(unit, "");
+    if (maybeSection && unit.length < 110) {
+      currentSection = maybeSection;
+    }
+
+    if (buffer.length > 0 && buffer.length + 1 + unit.length > targetChars) {
+      passages.push({ text: buffer.trim(), section_title: currentSection });
+      const tail = buffer.slice(Math.max(0, buffer.length - overlapChars));
+      const spaceIdx = tail.indexOf(" ");
+      const overlap = spaceIdx > 0 ? tail.slice(spaceIdx + 1) : tail;
+      buffer = overlap ? `${overlap} ${unit}` : unit;
+    } else {
+      buffer = buffer ? `${buffer} ${unit}` : unit;
+    }
+  }
+
+  if (buffer.trim().length > 0) {
+    passages.push({ text: buffer.trim(), section_title: currentSection });
+  }
+
+  return passages;
+}
+
+function extractFigureCaptionsFromPage(
+  sourceId: string,
+  fileName: string,
+  pagePdf: number,
+  pageText: string,
+  docRole: string,
+  isUploaded: boolean
+): EvidenceBlock[] {
+  const cleaned = cleanPdfText(pageText);
+  const blocks: EvidenceBlock[] = [];
+  const seenFig = new Set<string>();
+
+  // Match figure captions like "Figure 6. (a) Hydrogen..." or "Fig. 8 (a) ..."
+  const regex = /(?:^|\n)\s*((?:Fig(?:ure)?\.?\s*\d+[a-z]?)(?:\s*[.:]\s*|\s+)[^\n]{15,420}(?:\n(?![A-Z0-9]+\.\s|\d+\.\d+|Table\s*\d+|Fig)[^\n]{10,220})?)/gim;
+  for (const match of cleaned.matchAll(regex)) {
+    const rawCaption = match[1].replace(/\s+/g, " ").trim();
+    const idMatch = rawCaption.match(/^(Fig(?:ure)?\.?\s*\d+[a-z]?)/i);
+    if (!idMatch) continue;
+    const figNumMatch = idMatch[1].match(/\d+[a-z]?/i);
+    const figId = figNumMatch ? `Fig. ${figNumMatch[0]}` : idMatch[1];
+
+    // Skip inline narrative citations like "Figure 6 shows..." when a dedicated caption also exists or keep short description
+    const isNarrativeRef = /^Fig(?:ure)?\.?\s*\d+[a-z]?\s+(?:shows|presents|displays|illustrates|depicts|compares|summarizes|gives|is|are|was|were)\b/i.test(
+      rawCaption
+    );
+    const dedupKey = `${sourceId}:${pagePdf}:${figId.toLowerCase()}`;
+    if (seenFig.has(dedupKey)) continue;
+    if (isNarrativeRef && rawCaption.length < 90) continue;
+
+    seenFig.add(dedupKey);
+    const blockId = `${sourceId}_p${String(pagePdf).padStart(3, "0")}_fig_${figId.replace(/[^a-z0-9]/gi, "")}`;
+    blocks.push({
+      block_id: blockId,
+      content_hash: sha1Short(rawCaption),
+      block_type: "figure_caption",
+      source_id: sourceId,
+      file_name: fileName,
+      page_pdf: pagePdf,
+      section_title: "Подпись к рисунку",
+      title: `${figId} (${sourceId}, PDF p. ${pagePdf})`,
+      figure_id: figId,
+      text: rawCaption,
+      normalized_text: normalizeForIndexing(rawCaption),
+      document_role: docRole,
+      is_user_uploaded: isUploaded,
+      extraction_method: isNarrativeRef ? "narrative_figure_context" : "caption_pattern",
+      quality_status: isNarrativeRef ? "figure_context" : "figure_caption",
+    });
+  }
+
+  return blocks;
+}
+
+async function extractPagesWithPdfJs(buffer: Buffer): Promise<Array<{ page_pdf: number; text: string; needs_ocr: boolean }>> {
+  const loadingTask = pdfjsLib.getDocument({
+    data: new Uint8Array(buffer),
+    useSystemFonts: true,
+    disableFontFace: true,
+  });
+  const doc = await loadingTask.promise;
+  const pages: Array<{ page_pdf: number; text: string; needs_ocr: boolean }> = [];
+
+  for (let p = 1; p <= doc.numPages; p++) {
+    const page = await doc.getPage(p);
+    const textContent = await page.getTextContent();
+    const items = textContent.items as Array<{ str?: string; transform?: number[] }>;
+
+    // Group items by Y coordinate (line reconstruction) then sort X ascending
+    const lineBuckets: Array<{ y: number; items: Array<{ x: number; str: string }> }> = [];
+    for (const item of items) {
+      const str = item.str ?? "";
+      if (!str) continue;
+      const x = item.transform?.[4] ?? 0;
+      const y = item.transform?.[5] ?? 0;
+      const bucket = lineBuckets.find((b) => Math.abs(b.y - y) <= 3.5);
+      if (bucket) {
+        bucket.items.push({ x, str });
+      } else {
+        lineBuckets.push({ y, items: [{ x, str }] });
+      }
+    }
+
+    lineBuckets.sort((a, b) => b.y - a.y);
+    const lines = lineBuckets.map((b) => {
+      b.items.sort((a, bItem) => a.x - bItem.x);
+      return b.items.map((it) => it.str).join(" ").replace(/\s+/g, " ").trim();
+    });
+
+    const pageText = cleanPdfText(lines.filter(Boolean).join("\n"));
+    pages.push({
+      page_pdf: p,
+      text: pageText,
+      needs_ocr: pageText.replace(/\s+/g, "").length < 120,
+    });
+  }
+  await doc.cleanup();
+  await loadingTask.destroy();
+  return pages;
+}
+
+export class EvidenceStore {
+  public legacyChunks: RawChunk[] = [];
+  public sources: SourceMeta[] = [];
+  public pages = new Map<string, PageContent>();
+  public blocks: EvidenceBlock[] = [];
+  public tableBlocks: EvidenceBlock[] = [];
+  public figureBlocks: EvidenceBlock[] = [];
+  public textBlocks: EvidenceBlock[] = [];
+  public datasetV1: Record<string, unknown> = {};
+  public datasetV2: Record<string, unknown> = {};
+  public benchmarkSummary: Record<string, unknown> = {};
+  public contextFormatSummary: Record<string, unknown> = {};
+  public structuredGenV2Summary: Record<string, unknown> = {};
+
+  constructor() {
+    this.reload();
+  }
+
+  public reload(): void {
+    this.legacyChunks = this.loadRawChunks();
+    const baseSources = this.loadBaseSources();
+    const uploadedDocs = this.loadUploadedDocs();
+
+    this.sources = [...baseSources, ...uploadedDocs.map((u) => u.source)];
+    const roleMap = new Map(this.sources.map((s) => [s.source_id, s.role || "corpus"]));
+
+    // 1. Reconstruct base pages from chunks.jsonl and repair encodings
+    this.pages = this.buildBasePages(this.legacyChunks);
+    for (const uDoc of uploadedDocs) {
+      for (const p of uDoc.pages) {
+        const key = `${uDoc.source.source_id}:${p.page_pdf}`;
+        this.pages.set(key, {
+          key,
+          source_id: uDoc.source.source_id,
+          page_pdf: p.page_pdf,
+          file_name: uDoc.source.local_filename,
+          text: p.text,
+          raw_text: p.text,
+          char_count: p.text.length,
+          needs_ocr: p.needs_ocr,
+        });
+      }
+    }
+
+    // 2. Build clean semantic text_chunk blocks + figure_caption blocks
+    const textBlocks: EvidenceBlock[] = [];
+    const figureBlocks: EvidenceBlock[] = [];
+
+    for (const page of this.pages.values()) {
+      const role = roleMap.get(page.source_id) ?? "corpus";
+      const isUploaded = uploadedDocs.some((u) => u.source.source_id === page.source_id);
+
+      const passages = splitIntoSemanticPassages(page.text);
+      passages.forEach((p, idx) => {
+        const blockId = `${page.source_id}_p${String(page.page_pdf).padStart(3, "0")}_b${String(idx + 1).padStart(3, "0")}`;
+        textBlocks.push({
+          block_id: blockId,
+          content_hash: sha1Short(p.text),
+          block_type: "text_chunk",
+          source_id: page.source_id,
+          file_name: page.file_name,
+          page_pdf: page.page_pdf,
+          section_title: p.section_title,
+          title: `${page.source_id} · PDF p. ${page.page_pdf} · ${p.section_title}`,
+          text: p.text,
+          normalized_text: normalizeForIndexing(p.text),
+          document_role: role,
+          is_user_uploaded: isUploaded,
+          extraction_method: isUploaded ? "pdfjs_layout_semantic_chunk" : "reconstructed_semantic_chunk",
+          quality_status: page.needs_ocr ? "low_text_density" : "clean",
+        });
+      });
+
+      const figs = extractFigureCaptionsFromPage(
+        page.source_id,
+        page.file_name,
+        page.page_pdf,
+        page.text,
+        role,
+        isUploaded
+      );
+      figureBlocks.push(...figs);
+    }
+
+    // Also include Gemini-extracted figure captions from uploaded docs if not already matched
+    for (const uDoc of uploadedDocs) {
+      for (const fig of uDoc.figures) {
+        const dup = figureBlocks.find(
+          (f) =>
+            f.source_id === uDoc.source.source_id &&
+            f.page_pdf === fig.page_pdf &&
+            f.figure_id?.toLowerCase() === fig.figure_id.toLowerCase()
+        );
+        if (!dup && fig.caption.trim()) {
+          figureBlocks.push({
+            block_id: `${uDoc.source.source_id}_p${String(fig.page_pdf).padStart(3, "0")}_fig_${fig.figure_id.replace(/[^a-z0-9]/gi, "")}`,
+            content_hash: sha1Short(fig.caption),
+            block_type: "figure_caption",
+            source_id: uDoc.source.source_id,
+            file_name: uDoc.source.local_filename,
+            page_pdf: fig.page_pdf,
+            section_title: "Подпись к рисунку",
+            title: `${fig.figure_id} (${uDoc.source.source_id}, PDF p. ${fig.page_pdf})`,
+            figure_id: fig.figure_id,
+            text: cleanPdfText(fig.caption),
+            normalized_text: normalizeForIndexing(fig.caption),
+            document_role: uDoc.source.role || "uploaded",
+            is_user_uploaded: true,
+            extraction_method: "gemini_multimodal_pdf",
+            quality_status: "figure_caption",
+          });
+        }
+      }
+    }
+
+    // 3. Load curated tables + all 18 Docling tables + uploaded PDF tables
+    const tableBlocks = this.loadAllTables(roleMap, uploadedDocs);
+
+    this.textBlocks = textBlocks;
+    this.figureBlocks = figureBlocks;
+    this.tableBlocks = tableBlocks;
+    this.blocks = [...textBlocks, ...tableBlocks, ...figureBlocks];
+
+    this.datasetV1 = this.readJsonSafe(DATASET_V1_PATH);
+    this.datasetV2 = this.readJsonSafe(DATASET_V2_PATH);
+    this.benchmarkSummary = this.readJsonSafe(path.join(REPORTS_DIR, "retrieval_benchmark_unified.json"));
+    this.contextFormatSummary = this.readJsonSafe(path.join(REPORTS_DIR, "context_format_official_summary.json"));
+    this.structuredGenV2Summary = this.readJsonSafe(path.join(REPORTS_DIR, "structured_generation_v2_evaluation.json"));
+  }
+
+  private readJsonSafe(filePath: string): Record<string, unknown> {
+    if (!fs.existsSync(filePath)) return {};
+    const raw = fs.readFileSync(filePath, "utf-8").replace(/^\uFEFF/, "");
+    return JSON.parse(raw) as Record<string, unknown>;
+  }
+
+  private loadRawChunks(): RawChunk[] {
+    if (!fs.existsSync(CHUNKS_PATH)) return [];
+    const raw = fs.readFileSync(CHUNKS_PATH, "utf-8");
+    const list: RawChunk[] = [];
+    for (const line of raw.split(/\r?\n/)) {
+      if (!line.trim()) continue;
+      const chunk = JSON.parse(line) as RawChunk;
+      if (chunk.text && chunk.text.trim()) {
+        list.push(chunk);
+      }
+    }
+    return list;
+  }
+
+  private loadBaseSources(): SourceMeta[] {
+    if (!fs.existsSync(SOURCES_CSV_PATH)) return [];
+    const raw = fs.readFileSync(SOURCES_CSV_PATH, "utf-8").replace(/^\uFEFF/, "");
+    return parseCsv(raw).map((r) => ({
+      ...(r as unknown as SourceMeta),
+      is_user_uploaded: false,
+    }));
+  }
+
+  private loadUploadedDocs(): UploadedDocRecord[] {
+    if (!fs.existsSync(UPLOAD_MANIFEST_PATH)) return [];
+    try {
+      const raw = fs.readFileSync(UPLOAD_MANIFEST_PATH, "utf-8");
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? (parsed as UploadedDocRecord[]) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  private saveUploadedDocs(docs: UploadedDocRecord[]): void {
+    fs.mkdirSync(UPLOAD_PDF_DIR, { recursive: true });
+    fs.writeFileSync(UPLOAD_MANIFEST_PATH, JSON.stringify(docs, null, 2), "utf-8");
+  }
+
+  private buildBasePages(chunks: RawChunk[]): Map<string, PageContent> {
+    const grouped = new Map<string, RawChunk[]>();
+    for (const c of chunks) {
+      const key = `${c.source_id}:${c.page_pdf}`;
+      const list = grouped.get(key) ?? [];
+      list.push(c);
+      grouped.set(key, list);
+    }
+
+    const pages = new Map<string, PageContent>();
+    for (const [key, pageChunks] of grouped.entries()) {
+      pageChunks.sort((a, b) => a.chunk_index_on_page - b.chunk_index_on_page);
+      let fullText = "";
+      let currentEnd = 0;
+      for (const ch of pageChunks) {
+        if (fullText.length === 0) {
+          fullText = ch.text;
+          currentEnd = ch.char_end;
+        } else {
+          const overlap = Math.max(0, currentEnd - ch.char_start);
+          const slice = overlap < ch.text.length ? ch.text.slice(overlap) : "";
+          fullText += slice;
+          currentEnd = Math.max(currentEnd, ch.char_end);
+        }
+      }
+      const first = pageChunks[0];
+      const cleaned = cleanPdfText(fullText);
+      pages.set(key, {
+        key,
+        source_id: first.source_id,
+        page_pdf: Number(first.page_pdf),
+        file_name: first.file_name,
+        text: cleaned,
+        raw_text: fullText.trim(),
+        char_count: cleaned.length,
+        needs_ocr: cleaned.replace(/\s+/g, "").length < 120,
+      });
+    }
+    return pages;
+  }
+
+  private loadAllTables(
+    roleMap: Map<string, string>,
+    uploadedDocs: UploadedDocRecord[]
+  ): EvidenceBlock[] {
+    const byTableKey = new Map<string, EvidenceBlock>();
+    const sourceFileMap = new Map(this.sources.map((s) => [s.source_id, s.local_filename]));
+
+    // A. Load curated structured tables first (highest precedence when validated)
+    if (fs.existsSync(REPORTS_DIR)) {
+      const files = fs
+        .readdirSync(REPORTS_DIR)
+        .filter((f) => /^table.*_structured\.json$/i.test(f))
+        .sort();
+
+      for (const file of files) {
+        const fullPath = path.join(REPORTS_DIR, file);
+        const data = this.readJsonSafe(fullPath);
+        const sourceId = data.source_id as string | undefined;
+        const page = data.pdf_page as number | undefined;
+        const tableId = data.table_id as string | undefined;
+        if (!sourceId || page === undefined || !tableId) continue;
+
+        const { markdown, structured_rows } = formatCuratedTableData(data);
+        const validation = (data.validation as { passed?: boolean } | undefined) ?? {};
+        const title = cleanPdfText(String(data.table_title || data.title || "Без подписи"));
+        const tableKey = `${sourceId}:p${Number(page)}:${tableId}`;
+        const validationPassed = validation.passed ?? true;
+        const fullText = `${tableId} ${title}\n${markdown}`;
+
+        byTableKey.set(tableKey, {
+          block_id: `tbl_${sourceId}_p${Number(page)}_${tableId.replace(/\s+/g, "_")}`,
+          content_hash: sha1Short(fullText),
+          block_type: "table",
+          source_id: sourceId,
+          file_name: String(data.source_file || data.pdf_file || sourceFileMap.get(sourceId) || ""),
+          page_pdf: Number(page),
+          section_title: `Таблица (${tableId})`,
+          title,
+          table_id: tableId,
+          table_key: tableKey,
+          text: fullText,
+          normalized_text: normalizeForIndexing(fullText),
+          markdown,
+          structured_rows,
+          validation_passed: validationPassed,
+          validation_issues: validation.passed === true ? [] : ["Курируемая схема: внешняя ячейковая перекрёстная сверка не запускалась"],
+          extraction_method: String(data.extraction_method || "Curated JSON"),
+          quality_status: "curated",
+          limitations: Array.isArray(data.limitations) ? data.limitations.map(String) : [],
+          json_path: path.relative(ROOT_DIR, fullPath),
+          document_role: roleMap.get(sourceId) ?? "corpus",
+          is_user_uploaded: false,
+        });
+      }
+    }
+
+    // B. Load all 18 Docling-extracted tables from A01..A08
+    if (fs.existsSync(DOCLING_DIR)) {
+      const subdirs = fs
+        .readdirSync(DOCLING_DIR)
+        .filter((d) => /^A\d+$/i.test(d))
+        .sort();
+
+      for (const dir of subdirs) {
+        const reportPath = path.join(DOCLING_DIR, dir, `${dir}_report.json`);
+        if (!fs.existsSync(reportPath)) continue;
+        const report = this.readJsonSafe(reportPath) as unknown as DoclingDocReport;
+        for (const entry of report.tables ?? []) {
+          const mdRel = entry.table_markdown_file.replace(/\\/g, "/");
+          const mdPath = path.join(ROOT_DIR, mdRel);
+          if (!fs.existsSync(mdPath)) continue;
+
+          const rawMd = fs.readFileSync(mdPath, "utf-8");
+          const parsed = parseDoclingMarkdownTable(rawMd, entry.caption || "");
+          const pagePdf = entry.pdf_pages_1_based?.[0] ?? 1;
+          const tableId = extractTableIdFromTitle(parsed.title, entry.table_index_in_docling);
+          const tableKey = `${entry.source_id}:p${pagePdf}:${tableId}`;
+
+          // Do not overwrite curated validated tables with raw Docling outputs (e.g. A02 Table 2!)
+          if (byTableKey.has(tableKey)) continue;
+
+          const markdown = rowsToMarkdown(parsed.title, parsed.headers, parsed.rows);
+          const fullText = `${tableId} ${parsed.title}\n${markdown}`;
+
+          byTableKey.set(tableKey, {
+            block_id: `tbl_${entry.source_id}_p${pagePdf}_${tableId.replace(/\s+/g, "_")}`,
+            content_hash: sha1Short(fullText),
+            block_type: "table",
+            source_id: entry.source_id,
+            file_name: sourceFileMap.get(entry.source_id) || "",
+            page_pdf: pagePdf,
+            section_title: `Таблица (${tableId})`,
+            title: parsed.title,
+            table_id: tableId,
+            table_key: tableKey,
+            text: fullText,
+            normalized_text: normalizeForIndexing(fullText),
+            markdown,
+            structured_rows: { headers: parsed.headers, rows: parsed.rows },
+            validation_passed: parsed.passed,
+            validation_issues: parsed.issues,
+            extraction_method: "Docling + Automated Structural Validator",
+            quality_status: parsed.passed ? "auto_validated" : "auto_flagged",
+            limitations: parsed.passed
+              ? ["Автоматическое извлечение Docling; структурные проверки пройдены."]
+              : parsed.issues,
+            json_path: mdRel,
+            document_role: roleMap.get(entry.source_id) ?? "corpus",
+            is_user_uploaded: false,
+          });
+        }
+      }
+    }
+
+    // C. Load tables from user-uploaded PDFs
+    for (const uDoc of uploadedDocs) {
+      for (const tbl of uDoc.tables) {
+        const tableKey = `${uDoc.source.source_id}:p${tbl.page_pdf}:${tbl.table_id}`;
+        const markdown = rowsToMarkdown(tbl.title, tbl.headers, tbl.rows);
+        const fullText = `${tbl.table_id} ${tbl.title}\n${markdown}`;
+        const passed = tbl.headers.length >= 2 && tbl.rows.length >= 1;
+        byTableKey.set(tableKey, {
+          block_id: `tbl_${uDoc.source.source_id}_p${tbl.page_pdf}_${tbl.table_id.replace(/\s+/g, "_")}`,
+          content_hash: sha1Short(fullText),
+          block_type: "table",
+          source_id: uDoc.source.source_id,
+          file_name: uDoc.source.local_filename,
+          page_pdf: tbl.page_pdf,
+          section_title: `Таблица (${tbl.table_id})`,
+          title: tbl.title,
+          table_id: tbl.table_id,
+          table_key: tableKey,
+          text: fullText,
+          normalized_text: normalizeForIndexing(fullText),
+          markdown,
+          structured_rows: { headers: tbl.headers, rows: tbl.rows },
+          validation_passed: passed,
+          validation_issues: passed ? [] : ["Недостаточно строк/столбцов"],
+          extraction_method: tbl.extraction_method,
+          quality_status: "uploaded_extracted",
+          limitations: [],
+          document_role: uDoc.source.role || "uploaded",
+          is_user_uploaded: true,
+        });
+      }
+    }
+
+    return Array.from(byTableKey.values()).sort((a, b) =>
+      a.source_id.localeCompare(b.source_id) || a.page_pdf - b.page_pdf
+    );
+  }
+
+  public getPdfPath(sourceId: string): string | null {
+    const src = this.sources.find((s) => s.source_id.toUpperCase() === sourceId.toUpperCase());
+    if (!src) return null;
+    const uploadCandidate = path.join(UPLOAD_PDF_DIR, src.local_filename);
+    if (fs.existsSync(uploadCandidate)) return uploadCandidate;
+    const corpusCandidate = path.join(ROOT_DIR, "corpus", "data", "pdf", src.local_filename);
+    if (fs.existsSync(corpusCandidate)) return corpusCandidate;
+    return null;
+  }
+
+  public async ingestUploadedPdf(params: {
+    originalName: string;
+    buffer: Buffer;
+    title?: string;
+    role?: string;
+  }): Promise<{
+    source: SourceMeta;
+    pages_extracted: number;
+    ocr_pages: number[];
+    tables_extracted: number;
+    figures_extracted: number;
+    blocks_added: number;
+    used_gemini_multimodal: boolean;
+  }> {
+    const uploadedDocs = this.loadUploadedDocs();
+    const existingNums = uploadedDocs
+      .map((d) => Number(d.source.source_id.replace(/^U/i, "")))
+      .filter((n) => Number.isFinite(n));
+    const nextNum = existingNums.length > 0 ? Math.max(...existingNums) + 1 : 1;
+    const sourceId = `U${String(nextNum).padStart(2, "0")}`;
+
+    const safeFileName = `${sourceId}_${path.basename(params.originalName).replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+    fs.mkdirSync(UPLOAD_PDF_DIR, { recursive: true });
+    fs.writeFileSync(path.join(UPLOAD_PDF_DIR, safeFileName), params.buffer);
+
+    let pages = await extractPagesWithPdfJs(params.buffer);
+    const ocrPagesDetected = pages.filter((p) => p.needs_ocr).map((p) => p.page_pdf);
+    let tables: UploadedDocRecord["tables"] = [];
+    let figures: UploadedDocRecord["figures"] = [];
+    let docTitle = params.title?.trim() || path.basename(params.originalName, ".pdf");
+    let usedGeminiMultimodal = false;
+
+    // If Gemini API is configured and PDF is <= 18 MB, use multimodal Gemini for layout OCR + table/figure extraction
+    if (isGeminiConfigured() && params.buffer.length <= 18 * 1024 * 1024) {
+      try {
+        const extracted = await generateStructuredObject<{
+          document_title?: string;
+          pages?: Array<{ page_pdf: number; ocr_or_clean_text: string }>;
+          tables?: Array<{
+            page_pdf: number;
+            table_id: string;
+            title: string;
+            headers: string[];
+            rows: string[][];
+          }>;
+          figures?: Array<{
+            page_pdf: number;
+            figure_id: string;
+            caption: string;
+          }>;
+        }>({
+          systemInstruction:
+            "Ты — научный парсер PDF-документов. Извлеки метаданные, точные таблицы (без объединения ячеек разных столбцов, сохраняя <, >, ± и единицы) и подписи к рисункам. Если в документе есть сканированные страницы без текстового слоя, выполни точный OCR.",
+          contents: {
+            parts: [
+              {
+                inlineData: {
+                  mimeType: "application/pdf",
+                  data: params.buffer.toString("base64"),
+                },
+              },
+              {
+                text:
+                  ocrPagesDetected.length > 0
+                    ? `Обрати особое внимание на сканированные страницы (${ocrPagesDetected.join(", ")}), выполни для них OCR в поле pages. Также извлеки все таблицы и подписи рисунков с точными номерами PDF-страниц (1-based).`
+                    : "Извлеки заголовок документа, все таблицы (заголовки и строки точно как в PDF) и подписи к рисункам с 1-based номерами страниц.",
+              },
+            ],
+          },
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              document_title: { type: Type.STRING },
+              pages: {
+                type: Type.ARRAY,
+                items: {
+                  type: Type.OBJECT,
+                  properties: {
+                    page_pdf: { type: Type.INTEGER },
+                    ocr_or_clean_text: { type: Type.STRING },
+                  },
+                },
+              },
+              tables: {
+                type: Type.ARRAY,
+                items: {
+                  type: Type.OBJECT,
+                  properties: {
+                    page_pdf: { type: Type.INTEGER },
+                    table_id: { type: Type.STRING },
+                    title: { type: Type.STRING },
+                    headers: { type: Type.ARRAY, items: { type: Type.STRING } },
+                    rows: {
+                      type: Type.ARRAY,
+                      items: { type: Type.ARRAY, items: { type: Type.STRING } },
+                    },
+                  },
+                },
+              },
+              figures: {
+                type: Type.ARRAY,
+                items: {
+                  type: Type.OBJECT,
+                  properties: {
+                    page_pdf: { type: Type.INTEGER },
+                    figure_id: { type: Type.STRING },
+                    caption: { type: Type.STRING },
+                  },
+                },
+              },
+            },
+          },
+          thinkingLevel: ThinkingLevel.LOW,
+        });
+
+        usedGeminiMultimodal = true;
+        if (extracted.document_title?.trim()) {
+          docTitle = extracted.document_title.trim();
+        }
+        if (Array.isArray(extracted.pages)) {
+          for (const gp of extracted.pages) {
+            const target = pages.find((p) => p.page_pdf === gp.page_pdf);
+            if (target && gp.ocr_or_clean_text?.trim() && target.needs_ocr) {
+              target.text = cleanPdfText(gp.ocr_or_clean_text);
+              target.needs_ocr = false;
+            }
+          }
+        }
+        if (Array.isArray(extracted.tables)) {
+          tables = extracted.tables
+            .filter((t) => Array.isArray(t.headers) && Array.isArray(t.rows) && t.rows.length > 0)
+            .map((t, idx) => ({
+              page_pdf: Math.max(1, Number(t.page_pdf || 1)),
+              table_id: t.table_id?.trim() || `Table ${idx + 1}`,
+              title: cleanPdfText(t.title || `Table ${idx + 1}`),
+              headers: t.headers.map((h) => cleanPdfText(String(h))),
+              rows: t.rows.map((r) => r.map((c) => cleanPdfText(String(c)))),
+              extraction_method: "Gemini Multimodal PDF Table Extractor",
+            }));
+        }
+        if (Array.isArray(extracted.figures)) {
+          figures = extracted.figures
+            .filter((f) => f.caption?.trim())
+            .map((f, idx) => ({
+              page_pdf: Math.max(1, Number(f.page_pdf || 1)),
+              figure_id: f.figure_id?.trim() || `Fig. ${idx + 1}`,
+              caption: cleanPdfText(f.caption),
+            }));
+        }
+      } catch (err) {
+        console.warn("Gemini multimodal ingestion skipped:", err);
+      }
+    }
+
+    const source: SourceMeta = {
+      source_id: sourceId,
+      short_name: docTitle.slice(0, 48),
+      local_filename: safeFileName,
+      title: docTitle,
+      authors: "Загруженный документ",
+      year: String(new Date().getFullYear()),
+      publication: "Пользовательский корпус",
+      doi: "—",
+      url: "",
+      access: "local_upload",
+      role: params.role?.trim() || "uploaded",
+      notes:
+        ocrPagesDetected.length > 0 && !usedGeminiMultimodal
+          ? `Обнаружены страницы с низкой плотностью текста (OCR не выполнен без GEMINI_API_KEY): ${ocrPagesDetected.join(", ")}`
+          : usedGeminiMultimodal
+          ? "Индексировано через pdfjs-dist + Gemini мультимодальный парсер таблиц/рисунков/OCR."
+          : "Индексировано через pdfjs-dist (текстовый слой).",
+      is_user_uploaded: true,
+      ocr_pages: ocrPagesDetected,
+      ingestion_method: usedGeminiMultimodal ? "pdfjs_plus_gemini_multimodal" : "pdfjs_layout",
+    };
+
+    uploadedDocs.push({ source, pages, tables, figures });
+    this.saveUploadedDocs(uploadedDocs);
+    this.reload();
+
+    const blocksAdded = this.blocks.filter((b) => b.source_id === sourceId).length;
+    return {
+      source,
+      pages_extracted: pages.length,
+      ocr_pages: ocrPagesDetected,
+      tables_extracted: tables.length,
+      figures_extracted: figures.length,
+      blocks_added: blocksAdded,
+      used_gemini_multimodal: usedGeminiMultimodal,
+    };
+  }
+
+  public deleteUploadedDoc(sourceId: string): boolean {
+    const uploadedDocs = this.loadUploadedDocs();
+    const target = uploadedDocs.find((d) => d.source.source_id.toUpperCase() === sourceId.toUpperCase());
+    if (!target) return false;
+
+    const pdfPath = path.join(UPLOAD_PDF_DIR, target.source.local_filename);
+    if (fs.existsSync(pdfPath)) {
+      fs.unlinkSync(pdfPath);
+    }
+    const next = uploadedDocs.filter((d) => d.source.source_id.toUpperCase() !== sourceId.toUpperCase());
+    this.saveUploadedDocs(next);
+    this.reload();
+    return true;
+  }
+}

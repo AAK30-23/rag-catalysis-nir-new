@@ -1,0 +1,1600 @@
+import React, { useEffect, useRef, useState } from "react";
+import {
+  AlertTriangle,
+  BarChart3,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Cpu,
+  Database,
+  FileSearch,
+  FlaskConical,
+  Play,
+  Search,
+  ShieldAlert,
+  ShieldCheck,
+  Trash2,
+  Upload,
+} from "lucide-react";
+import { EvidenceDrawer } from "./components/EvidenceDrawer";
+import { MarkdownEvidenceView } from "./components/MarkdownEvidenceView";
+import type {
+  AnswerResponse,
+  BenchmarkResponse,
+  CleanBlockHit,
+  CorpusResponse,
+  DocumentPageInspectionResponse,
+  IngestPdfResponse,
+  LiveBenchmarkReport,
+  SearchResponse,
+  SelectedEvidenceItem,
+} from "./types";
+
+type TabId = "qa" | "search" | "corpus" | "inspector" | "benchmark";
+
+const PRESET_QUESTIONS = [
+  {
+    id: "U03_DIAG",
+    label: "U03_DIAG: Эффективные металлы (A04 p. 17)",
+    question:
+      "Какие металлы наиболее эффективны для каталитического сжигания водорода и какова их типичная загрузка?",
+  },
+  {
+    id: "T07",
+    label: "T07: Состав газа SOFC (A02 Table 2)",
+    question:
+      "Согласно таблице 2 исследования влияния активного металла на сжигание отходящего газа SOFC, укажи состав (а) модельной смеси отходящего газа и (б) потока на входе в реактор для N₂, H₂, NH₃, H₂O и O₂.",
+  },
+  {
+    id: "T09",
+    label: "T09: Знак <100°C и light-off (A02 Table 3)",
+    question:
+      "Сравни по таблице 3 исследования отходящего газа SOFC температуры light-off (T при 50% конверсии) для H₂ и NH₃ у катализаторов Pt/Al₂O₃ и Pd/Al₂O₃.",
+  },
+  {
+    id: "T04",
+    label: "T04: Таблица 4 Arzac p. 11 (69% → 53%)",
+    question:
+      "Какая конверсия указана для катализатора 0.5Pt/pine-freeze drying при смеси 1 об.% H₂/воздух и расходах 200 и 600 мл/мин? Рассчитай изменение в процентных пунктах.",
+  },
+  {
+    id: "T14",
+    label: "T14: BTEX Pd/Al₂O₃ (A06 p. 6)",
+    question:
+      "Для бензола, толуола, этилбензола и ксилола извлеки температуры light-off, указанные для свежего и отработанного Pd/Al₂O₃ в статье о совместном сжигании ароматических VOC с водородом.",
+  },
+  {
+    id: "U01_ABSTAIN",
+    label: "U01_ABSTAIN: Отказ на отсутствии данных",
+    question:
+      "Какая температура начала окисления CO (T50) указана для катализатора Au/CeO2 при давлении 10 бар в исследовании Weissenberger?",
+  },
+];
+
+function pct(val: number | undefined): string {
+  if (val === undefined || Number.isNaN(val)) return "—";
+  return `${(val * 100).toFixed(1)}%`;
+}
+
+export default function App() {
+  const [activeTab, setActiveTab] = useState<TabId>("qa");
+  const [corpus, setCorpus] = useState<CorpusResponse | null>(null);
+  const [benchmark, setBenchmark] = useState<BenchmarkResponse | null>(null);
+
+  // Q&A state
+  const [question, setQuestion] = useState(PRESET_QUESTIONS[0].question);
+  const [pipelineMode, setPipelineMode] = useState<"clean_hybrid_reranked" | "legacy_baseline">(
+    "clean_hybrid_reranked"
+  );
+  const [topBlocks, setTopBlocks] = useState(8);
+  const [topTables, setTopTables] = useState(3);
+  const [minRelevanceScore, setMinRelevanceScore] = useState(0.22);
+  const [contextOnly, setContextOnly] = useState(false);
+  const [qaLoading, setQaLoading] = useState(false);
+  const [qaResult, setQaResult] = useState<AnswerResponse | null>(null);
+  const [qaError, setQaError] = useState<string | null>(null);
+  const [showRawContext, setShowRawContext] = useState(false);
+
+  // Embedding index action state
+  const [indexingEmbeddings, setIndexingEmbeddings] = useState(false);
+  const [embeddingMsg, setEmbeddingMsg] = useState<string | null>(null);
+
+  // Search lab state
+  const [searchQuery, setSearchQuery] = useState(
+    "Какие металлы наиболее эффективны для каталитического сжигания водорода?"
+  );
+  const [searchUseLlmRerank, setSearchUseLlmRerank] = useState(false);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [searchResult, setSearchResult] = useState<SearchResponse | null>(null);
+  const [searchError, setSearchError] = useState<string | null>(null);
+
+  // Corpus & Upload state
+  const [corpusSourceFilter, setCorpusSourceFilter] = useState("ALL");
+  const [corpusBlockView, setCorpusBlockView] = useState<"tables" | "figures">("tables");
+  const [uploadingPdf, setUploadingPdf] = useState(false);
+  const [uploadReport, setUploadReport] = useState<IngestPdfResponse | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  // PDF & Page Inspector state
+  const [inspectSourceId, setInspectSourceId] = useState("A01");
+  const [inspectPagePdf, setInspectPagePdf] = useState(9);
+  const [inspectData, setInspectData] = useState<DocumentPageInspectionResponse | null>(null);
+  const [inspectLoading, setInspectLoading] = useState(false);
+
+  // Evidence Drawer state
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerTarget, setDrawerTarget] = useState<{
+    sourceId: string;
+    pagePdf: number;
+    tableId: string | null;
+  } | null>(null);
+  const [drawerPageData, setDrawerPageData] = useState<DocumentPageInspectionResponse | null>(null);
+  const [drawerLoading, setDrawerLoading] = useState(false);
+
+  // Live Benchmark runner state
+  const [benchmarkSplit, setBenchmarkSplit] = useState<
+    "all" | "dev" | "blind_test" | "diagnostic_controls"
+  >("all");
+  const [liveBenchLoading, setLiveBenchLoading] = useState(false);
+  const [liveBenchReport, setLiveBenchReport] = useState<LiveBenchmarkReport | null>(null);
+  const [liveBenchError, setLiveBenchError] = useState<string | null>(null);
+
+  const loadCorpus = async () => {
+    try {
+      const r = await fetch("/api/corpus");
+      if (r.ok) {
+        const data = (await r.json()) as CorpusResponse;
+        setCorpus(data);
+      }
+    } catch {
+      // Ignore transient load error
+    }
+  };
+
+  useEffect(() => {
+    loadCorpus();
+    fetch("/api/benchmark")
+      .then((r) => r.json())
+      .then((data: BenchmarkResponse) => setBenchmark(data))
+      .catch(() => {});
+  }, []);
+
+  const loadInspectionPage = async (sourceId: string, pagePdf: number) => {
+    setInspectLoading(true);
+    try {
+      const r = await fetch(`/api/document/${encodeURIComponent(sourceId)}/page/${pagePdf}`);
+      if (r.ok) {
+        const data = (await r.json()) as DocumentPageInspectionResponse;
+        setInspectData(data);
+      }
+    } finally {
+      setInspectLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (activeTab === "inspector") {
+      loadInspectionPage(inspectSourceId, inspectPagePdf);
+    }
+  }, [activeTab, inspectSourceId, inspectPagePdf]);
+
+  const runAnswer = async (overrideQuestion?: string) => {
+    const q = (overrideQuestion ?? question).trim();
+    if (!q) return;
+    if (overrideQuestion) {
+      setQuestion(overrideQuestion);
+      setActiveTab("qa");
+    }
+    setQaLoading(true);
+    setQaError(null);
+    try {
+      const resp = await fetch("/api/answer", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          question: q,
+          topBlocks,
+          topTables,
+          minRelevanceScore,
+          contextOnly,
+          mode: pipelineMode,
+        }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || "Ошибка запроса");
+      setQaResult(data as AnswerResponse);
+    } catch (err) {
+      setQaError(err instanceof Error ? err.message : "Ошибка выполнения RAG");
+    } finally {
+      setQaLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    runAnswer(PRESET_QUESTIONS[0].question);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const runSearch = async () => {
+    const q = searchQuery.trim();
+    if (!q) return;
+    setSearchLoading(true);
+    setSearchError(null);
+    try {
+      const resp = await fetch("/api/search", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          query: q,
+          topK: 8,
+          useLlmRerank: searchUseLlmRerank,
+          minRelevanceScore,
+        }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || "Ошибка поиска");
+      setSearchResult(data as SearchResponse);
+    } catch (err) {
+      setSearchError(err instanceof Error ? err.message : "Ошибка поиска");
+    } finally {
+      setSearchLoading(false);
+    }
+  };
+
+  const handleUploadPdf = async (file: File) => {
+    setUploadingPdf(true);
+    setUploadError(null);
+    setUploadReport(null);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const resp = await fetch("/api/ingest/pdf", {
+        method: "POST",
+        body: formData,
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || "Ошибка загрузки PDF");
+      setUploadReport(data as IngestPdfResponse);
+      await loadCorpus();
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : "Не удалось обработать PDF");
+    } finally {
+      setUploadingPdf(false);
+    }
+  };
+
+  const handleDeleteUploadedDoc = async (sourceId: string) => {
+    const resp = await fetch(`/api/corpus/document/${encodeURIComponent(sourceId)}`, {
+      method: "DELETE",
+    });
+    if (resp.ok) {
+      await loadCorpus();
+    }
+  };
+
+  const handleIndexEmbeddings = async () => {
+    setIndexingEmbeddings(true);
+    setEmbeddingMsg(null);
+    try {
+      const resp = await fetch("/api/index/embeddings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ maxBlocks: 160 }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || "Ошибка индексации");
+      setEmbeddingMsg(
+        `Проиндексировано сейчас: ${data.embedded_now}, всего кэш: ${data.cached_total}/${data.total_blocks}`
+      );
+      await loadCorpus();
+    } catch (err) {
+      setEmbeddingMsg(err instanceof Error ? err.message : "Ошибка индексации");
+    } finally {
+      setIndexingEmbeddings(false);
+    }
+  };
+
+  const openCitationDrawer = async (
+    sourceId: string,
+    pagePdf: number,
+    tableId: string | null
+  ) => {
+    setDrawerTarget({ sourceId, pagePdf, tableId });
+    setDrawerOpen(true);
+    setDrawerLoading(true);
+    setDrawerPageData(null);
+    try {
+      const r = await fetch(`/api/document/${encodeURIComponent(sourceId)}/page/${pagePdf}`);
+      if (r.ok) {
+        setDrawerPageData((await r.json()) as DocumentPageInspectionResponse);
+      }
+    } finally {
+      setDrawerLoading(false);
+    }
+  };
+
+  const jumpToInspector = (sourceId: string, pagePdf: number) => {
+    setInspectSourceId(sourceId);
+    setInspectPagePdf(pagePdf);
+    setActiveTab("inspector");
+  };
+
+  const runLiveBenchmark = async () => {
+    setLiveBenchLoading(true);
+    setLiveBenchError(null);
+    try {
+      const resp = await fetch("/api/benchmark/run", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ split: benchmarkSplit }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || "Ошибка запуска бенчмарка");
+      setLiveBenchReport(data as LiveBenchmarkReport);
+    } catch (err) {
+      setLiveBenchError(err instanceof Error ? err.message : "Ошибка бенчмарка");
+    } finally {
+      setLiveBenchLoading(false);
+    }
+  };
+
+  const matchedDrawerBlock: SelectedEvidenceItem | null =
+    drawerTarget && qaResult
+      ? qaResult.manifest.selected_blocks.find(
+          (b) =>
+            b.source_id.toUpperCase() === drawerTarget.sourceId.toUpperCase() &&
+            b.page_pdf === drawerTarget.pagePdf &&
+            (!drawerTarget.tableId ||
+              (b.table_id ?? "").toLowerCase() === drawerTarget.tableId.toLowerCase())
+        ) ?? null
+      : null;
+
+  const filteredTables = (corpus?.tables ?? []).filter(
+    (t) => corpusSourceFilter === "ALL" || t.source_id === corpusSourceFilter
+  );
+  const filteredFigures = (corpus?.figures ?? []).filter(
+    (f) => corpusSourceFilter === "ALL" || f.source_id === corpusSourceFilter
+  );
+
+  const navTabs: Array<{ id: TabId; label: string; icon: React.ReactNode }> = [
+    { id: "qa", label: "Вопрос–Ответ", icon: <FlaskConical className="h-4 w-4" /> },
+    { id: "search", label: "Лаборатория поиска", icon: <Search className="h-4 w-4" /> },
+    { id: "corpus", label: "Корпус и таблицы", icon: <Database className="h-4 w-4" /> },
+    { id: "inspector", label: "Инспекция PDF", icon: <FileSearch className="h-4 w-4" /> },
+    { id: "benchmark", label: "Бенчмарк", icon: <BarChart3 className="h-4 w-4" /> },
+  ];
+
+  const selectedSourceInfo = corpus?.sources.find((s) => s.source_id === inspectSourceId);
+  const availablePages = selectedSourceInfo?.available_pages ?? [1];
+
+  return (
+    <div className="min-h-screen bg-[#F8FAFC] text-slate-900">
+      {/* Single 1-row 3-zone Workbench Header */}
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3">
+          <div className="flex items-center gap-3">
+            <div className="flex h-8 w-8 items-center justify-center rounded-md border border-slate-300 bg-slate-900 text-white">
+              <FlaskConical className="h-4 w-4" />
+            </div>
+            <div>
+              <h1 className="text-sm font-semibold tracking-tight text-slate-950">
+                Catalysis RAG Workbench
+              </h1>
+              <p className="font-mono text-[11px] text-slate-500 tabular-nums">
+                {corpus
+                  ? `${corpus.stats.pdf_count} статей · ${corpus.stats.chunk_count} блоков · ${corpus.stats.table_count} таблиц`
+                  : "Загрузка индекса корпуса..."}
+              </p>
+            </div>
+          </div>
+
+          <nav className="hidden items-center gap-1 lg:flex">
+            {navTabs.map((tab) => {
+              const active = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium transition ${
+                    active
+                      ? "bg-slate-900 text-white"
+                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                  }`}
+                >
+                  {tab.icon}
+                  {tab.label}
+                </button>
+              );
+            })}
+          </nav>
+
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab("corpus");
+              setTimeout(() => fileInputRef.current?.click(), 80);
+            }}
+            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-blue-700 px-3.5 py-1.5 text-xs font-medium text-white shadow-xs transition hover:bg-blue-800"
+          >
+            <Upload className="h-3.5 w-3.5" />
+            Загрузить PDF
+          </button>
+        </div>
+
+        {/* Mobile/tablet secondary nav */}
+        <div className="flex gap-1 overflow-x-auto border-t border-slate-100 px-4 py-1.5 lg:hidden">
+          {navTabs.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium ${
+                activeTab === tab.id
+                  ? "bg-slate-900 text-white"
+                  : "text-slate-600 hover:bg-slate-100"
+              }`}
+            >
+              {tab.icon}
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-7xl px-5 py-6">
+        {/* ================= TAB 1: QUESTION & ANSWERING ================= */}
+        {activeTab === "qa" && (
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            {/* Left column: Query Workbench & Pipeline Controls */}
+            <aside className="space-y-4 lg:col-span-4">
+              <div className="rounded-lg border border-slate-200 bg-white p-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    Запрос к научному корпусу
+                  </h2>
+                  <span className="font-mono text-[11px] text-slate-500">
+                    {corpus?.gemini_configured ? "Gemini API активен" : "Extractive / Local"}
+                  </span>
+                </div>
+
+                <textarea
+                  value={question}
+                  onChange={(e) => setQuestion(e.target.value)}
+                  rows={4}
+                  placeholder="Введите вопрос о катализаторах, конверсии H₂, составе газа или условиях эксперимента..."
+                  className="mt-2.5 w-full rounded-md border border-slate-300 bg-slate-50/50 p-2.5 text-sm text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none"
+                />
+
+                <div className="mt-3 flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    disabled={qaLoading}
+                    onClick={() => runAnswer()}
+                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-md bg-blue-700 px-4 py-2 text-xs font-medium text-white transition hover:bg-blue-800 disabled:opacity-50"
+                  >
+                    <Play className="h-3.5 w-3.5" />
+                    {qaLoading ? "Поиск и верификация..." : "Выполнить RAG-запрос"}
+                  </button>
+                </div>
+
+                <div className="mt-4 space-y-3 border-t border-slate-100 pt-3">
+                  <div>
+                    <label className="block text-[11px] font-medium text-slate-600">
+                      Архитектура конвейера
+                    </label>
+                    <div className="mt-1 grid grid-cols-2 gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setPipelineMode("clean_hybrid_reranked")}
+                        className={`rounded border px-2 py-1.5 text-left text-[11px] font-medium ${
+                          pipelineMode === "clean_hybrid_reranked"
+                            ? "border-blue-600 bg-blue-50 text-blue-800"
+                            : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                        }`}
+                      >
+                        Clean Hybrid v2
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPipelineMode("legacy_baseline")}
+                        className={`rounded border px-2 py-1.5 text-left text-[11px] font-medium ${
+                          pipelineMode === "legacy_baseline"
+                            ? "border-amber-600 bg-amber-50 text-amber-900"
+                            : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                        }`}
+                      >
+                        Legacy Baseline
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2">
+                    <div>
+                      <label className="block text-[11px] text-slate-500">Блоки</label>
+                      <input
+                        type="number"
+                        min={2}
+                        max={16}
+                        value={topBlocks}
+                        onChange={(e) => setTopBlocks(Number(e.target.value))}
+                        className="mt-0.5 w-full rounded border border-slate-300 px-2 py-1 font-mono text-xs tabular-nums"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] text-slate-500">Таблицы</label>
+                      <input
+                        type="number"
+                        min={0}
+                        max={6}
+                        value={topTables}
+                        onChange={(e) => setTopTables(Number(e.target.value))}
+                        className="mt-0.5 w-full rounded border border-slate-300 px-2 py-1 font-mono text-xs tabular-nums"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] text-slate-500">Порог gate</label>
+                      <input
+                        type="number"
+                        step={0.05}
+                        min={0}
+                        max={0.9}
+                        value={minRelevanceScore}
+                        onChange={(e) => setMinRelevanceScore(Number(e.target.value))}
+                        className="mt-0.5 w-full rounded border border-slate-300 px-2 py-1 font-mono text-xs tabular-nums"
+                      />
+                    </div>
+                  </div>
+
+                  <label className="flex items-center gap-2 text-xs text-slate-700">
+                    <input
+                      type="checkbox"
+                      checked={contextOnly}
+                      onChange={(e) => setContextOnly(e.target.checked)}
+                      className="rounded border-slate-300"
+                    />
+                    Только собрать доказательный контекст (без генерации)
+                  </label>
+                </div>
+              </div>
+
+              {/* Preset diagnostic & benchmark queries */}
+              <div className="rounded-lg border border-slate-200 bg-white p-4">
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Контрольные и аудиторские сценарии
+                </h3>
+                <div className="mt-2.5 space-y-1.5">
+                  {PRESET_QUESTIONS.map((preset) => (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => runAnswer(preset.question)}
+                      className="block w-full rounded-md border border-slate-200 bg-slate-50/50 px-3 py-2 text-left text-xs text-slate-800 transition hover:border-blue-300 hover:bg-blue-50/40"
+                    >
+                      <span className="font-medium text-slate-900">{preset.label}</span>
+                      <span className="mt-0.5 block truncate text-[11px] text-slate-500">
+                        {preset.question}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Embedding Cache Status */}
+              {corpus && (
+                <div className="rounded-lg border border-slate-200 bg-white p-4">
+                  <div className="flex items-center justify-between">
+                    <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      <Cpu className="h-3.5 w-3.5" />
+                      Векторный индекс
+                    </h3>
+                    <span className="font-mono text-[11px] text-slate-600 tabular-nums">
+                      {corpus.embeddings.cached_blocks}/{corpus.embeddings.total_blocks} (
+                      {pct(corpus.embeddings.coverage_ratio)})
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                    {corpus.gemini_configured
+                      ? "Доступны плотные эмбеддинги gemini-embedding-2 с кэшированием по content_hash."
+                      : "GEMINI_API_KEY не задан — семантический канал работает на локальном subword/word TF-IDF (local_subword_tfidf)."}
+                  </p>
+                  {corpus.gemini_configured && corpus.embeddings.coverage_ratio < 1 && (
+                    <button
+                      type="button"
+                      disabled={indexingEmbeddings}
+                      onClick={handleIndexEmbeddings}
+                      className="mt-2.5 w-full rounded border border-blue-300 bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-800 hover:bg-blue-100 disabled:opacity-50"
+                    >
+                      {indexingEmbeddings
+                        ? "Генерация gemini-embedding-2..."
+                        : "Доиндексировать блоки (gemini-embedding-2)"}
+                    </button>
+                  )}
+                  {embeddingMsg && (
+                    <p className="mt-1.5 font-mono text-[11px] text-slate-600">{embeddingMsg}</p>
+                  )}
+                </div>
+              )}
+            </aside>
+
+            {/* Right column: Grounded Answer + Multi-level Verification + Evidence Manifest */}
+            <section className="space-y-4 lg:col-span-8">
+              {qaError && (
+                <div className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-xs text-rose-800">
+                  <AlertTriangle className="mr-1.5 inline h-4 w-4" />
+                  {qaError}
+                </div>
+              )}
+
+              {qaResult && (
+                <>
+                  {/* Main Answer Panel */}
+                  <div className="rounded-lg border border-slate-200 bg-white p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
+                        <span className="font-semibold text-slate-900">
+                          Режим: {qaResult.manifest.pipeline_mode}
+                        </span>
+                        <span>·</span>
+                        <span className="font-mono">{qaResult.model}</span>
+                        <span>·</span>
+                        <span className="font-mono">{qaResult.manifest.semantic_backend}</span>
+                        <span>·</span>
+                        <span className="font-mono tabular-nums">{qaResult.elapsed_seconds} с</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setShowRawContext((v) => !v)}
+                        className="rounded border border-slate-200 px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-50"
+                      >
+                        {showRawContext ? "Скрыть промпт-контекст" : `Контекст (${qaResult.manifest.context_chars} симв.)`}
+                      </button>
+                    </div>
+
+                    {qaResult.notices.length > 0 && (
+                      <div className="mt-3 rounded border border-amber-200 bg-amber-50/70 px-3 py-2 text-xs text-amber-900">
+                        {qaResult.notices.map((n, idx) => (
+                          <p key={idx}>{n}</p>
+                        ))}
+                      </div>
+                    )}
+
+                    <div className="mt-4">
+                      {qaResult.answer ? (
+                        <MarkdownEvidenceView
+                          text={qaResult.answer}
+                          onCitationClick={openCitationDrawer}
+                        />
+                      ) : (
+                        <p className="text-xs text-slate-500">
+                          Включён режим context-only: ответ модели не генерировался.
+                        </p>
+                      )}
+                    </div>
+
+                    {showRawContext && (
+                      <pre className="mt-4 max-h-80 overflow-auto rounded-md border border-slate-200 bg-slate-950 p-3.5 font-mono text-[11px] leading-relaxed text-slate-100">
+                        {qaResult.context_markdown}
+                      </pre>
+                    )}
+                  </div>
+
+                  {/* Multi-level Verification Panel */}
+                  {qaResult.verification && (
+                    <div className="rounded-lg border border-slate-200 bg-white p-5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-600">
+                          {qaResult.verification.overall_status === "pass" ? (
+                            <ShieldCheck className="h-4 w-4 text-emerald-600" />
+                          ) : (
+                            <ShieldAlert className="h-4 w-4 text-amber-600" />
+                          )}
+                          Многоуровневая верификация достоверности
+                        </h3>
+                        <span
+                          className={`rounded px-2 py-0.5 font-mono text-[11px] font-semibold uppercase ${
+                            qaResult.verification.overall_status === "pass"
+                              ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200"
+                              : qaResult.verification.overall_status === "warning"
+                              ? "bg-amber-50 text-amber-800 ring-1 ring-amber-200"
+                              : "bg-rose-50 text-rose-700 ring-1 ring-rose-200"
+                          }`}
+                        >
+                          {qaResult.verification.overall_status}
+                        </span>
+                      </div>
+
+                      <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                        <div className="rounded border border-slate-200 bg-slate-50/50 p-2.5">
+                          <div className="text-[11px] text-slate-500">Цитаты в источниках</div>
+                          <div className="mt-0.5 font-mono text-sm font-semibold text-slate-900 tabular-nums">
+                            {qaResult.verification.citation_count} ·{" "}
+                            {qaResult.verification.all_citations_in_retrieved_evidence ? "OK" : "ERR"}
+                          </div>
+                        </div>
+                        <div className="rounded border border-slate-200 bg-slate-50/50 p-2.5">
+                          <div className="text-[11px] text-slate-500">Строки без ссылок</div>
+                          <div className="mt-0.5 font-mono text-sm font-semibold text-slate-900 tabular-nums">
+                            {qaResult.verification.lines_without_citations.length}
+                          </div>
+                        </div>
+                        <div className="rounded border border-slate-200 bg-slate-50/50 p-2.5">
+                          <div className="text-[11px] text-slate-500">Числа (неподтв./знаки)</div>
+                          <div className="mt-0.5 font-mono text-sm font-semibold text-slate-900 tabular-nums">
+                            {qaResult.verification.numeric_issues_count} /{" "}
+                            {qaResult.verification.numeric_checks.length}
+                          </div>
+                        </div>
+                        <div className="rounded border border-slate-200 bg-slate-50/50 p-2.5">
+                          <div className="text-[11px] text-slate-500">Семантический аудит</div>
+                          <div className="mt-0.5 font-mono text-xs font-semibold text-slate-900">
+                            {qaResult.verification.semantic_audit.status}
+                          </div>
+                        </div>
+                      </div>
+
+                      {qaResult.verification.inequality_warnings.length > 0 && (
+                        <div className="mt-3 rounded border border-rose-200 bg-rose-50 p-2.5 text-xs text-rose-800">
+                          {qaResult.verification.inequality_warnings.map((w, i) => (
+                            <p key={i}>{w}</p>
+                          ))}
+                        </div>
+                      )}
+
+                      {qaResult.verification.lines_without_citations.length > 0 && (
+                        <div className="mt-3 rounded border border-amber-200 bg-amber-50/60 p-2.5 text-xs text-amber-900">
+                          <p className="font-medium">
+                            Строки (включая строки таблиц) без явной ссылки [Source, PDF p. N]:
+                          </p>
+                          <ul className="mt-1 list-disc pl-4 font-mono text-[11px]">
+                            {qaResult.verification.lines_without_citations.slice(0, 5).map((l) => (
+                              <li key={l.line}>
+                                стр. {l.line}: {l.text}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Retrieved & Gated Evidence Blocks */}
+                  <div className="rounded-lg border border-slate-200 bg-white p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+                        Отобранные блоки доказательств ({qaResult.manifest.selected_blocks.length})
+                      </h3>
+                      <span className="font-mono text-[11px] text-slate-500 tabular-nums">
+                        Reranker: {qaResult.manifest.reranker_backend} · Отсеяно таблиц gate:{" "}
+                        {qaResult.manifest.rejected_tables_count}
+                      </span>
+                    </div>
+
+                    {qaResult.manifest.bridged_terms.length > 0 && (
+                      <p className="mt-1.5 font-mono text-[11px] text-slate-500">
+                        Двуязычные научные корни (domain-general):{" "}
+                        {qaResult.manifest.bridged_terms.join(", ")}
+                      </p>
+                    )}
+
+                    {qaResult.manifest.selected_blocks.length === 0 ? (
+                      <p className="mt-3 text-xs text-slate-500">
+                        Ни один фрагмент не прошёл порог релевантности ({minRelevanceScore}).
+                      </p>
+                    ) : (
+                      <div className="mt-3 divide-y divide-slate-100 rounded-md border border-slate-200">
+                        {qaResult.manifest.selected_blocks.map((blk) => (
+                          <div
+                            key={blk.block_id}
+                            className="flex flex-col justify-between gap-2 p-3 hover:bg-slate-50/70 sm:flex-row sm:items-start"
+                          >
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-x-2 text-xs">
+                                <span className="font-mono font-semibold text-slate-900">
+                                  #{blk.rank} {blk.source_id} · PDF p. {blk.page_pdf}
+                                  {blk.table_id ? ` · ${blk.table_id}` : ""}
+                                </span>
+                                <span className="text-slate-400">·</span>
+                                <span className="font-mono text-[11px] text-slate-600">
+                                  {blk.block_type}
+                                </span>
+                                <span className="text-slate-400">·</span>
+                                <span className="font-mono text-[11px] text-slate-500 tabular-nums">
+                                  rerank {blk.rerank_score.toFixed(3)} (BM25 #{blk.bm25_rank ?? "—"},
+                                  Sem #{blk.semantic_rank ?? "—"})
+                                </span>
+                              </div>
+                              <p className="mt-1 text-xs font-medium text-slate-800">{blk.title}</p>
+                              <p className="mt-1 text-xs leading-relaxed text-slate-600 line-clamp-2">
+                                {blk.snippet}
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                openCitationDrawer(
+                                  blk.source_id,
+                                  blk.page_pdf,
+                                  blk.table_id ?? null
+                                )
+                              }
+                              className="shrink-0 rounded border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-blue-700 hover:border-blue-300 hover:bg-blue-50"
+                            >
+                              Инспектировать
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </>
+              )}
+            </section>
+          </div>
+        )}
+
+        {/* ================= TAB 2: RETRIEVAL LAB ================= */}
+        {activeTab === "search" && (
+          <div className="space-y-5">
+            <div className="rounded-lg border border-slate-200 bg-white p-5">
+              <h2 className="text-sm font-semibold text-slate-900">
+                Сравнительная лаборатория поиска: Raw BM25 vs Legacy 39-Rule Overfitted vs Clean Hybrid v2
+              </h2>
+              <p className="mt-1 text-xs text-slate-600">
+                Диагностика качества ранжирования без подгонки словарей под тестовые вопросы (попробуйте например запрос «эффективные металлы» для A04 p. 17).
+              </p>
+
+              <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && runSearch()}
+                  className="flex-1 rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
+                />
+                <label className="inline-flex items-center gap-2 rounded-md border border-slate-200 px-3 py-2 text-xs text-slate-700">
+                  <input
+                    type="checkbox"
+                    checked={searchUseLlmRerank}
+                    onChange={(e) => setSearchUseLlmRerank(e.target.checked)}
+                  />
+                  Stage-2 Gemini Cross-Rerank
+                </label>
+                <button
+                  type="button"
+                  disabled={searchLoading}
+                  onClick={runSearch}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-md bg-blue-700 px-4 py-2 text-xs font-medium text-white hover:bg-blue-800 disabled:opacity-50"
+                >
+                  <Search className="h-3.5 w-3.5" />
+                  {searchLoading ? "Поиск..." : "Сравнить ранжирование"}
+                </button>
+              </div>
+
+              {searchError && (
+                <p className="mt-2 text-xs text-rose-700">{searchError}</p>
+              )}
+
+              {searchResult && (
+                <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-slate-100 pt-3 font-mono text-[11px] text-slate-600">
+                  <span>Semantic: {searchResult.semantic_backend}</span>
+                  <span>·</span>
+                  <span>Reranker: {searchResult.reranker_backend}</span>
+                  <span>·</span>
+                  <span>
+                    General bridged terms:{" "}
+                    {searchResult.bridged_terms.length > 0
+                      ? searchResult.bridged_terms.join(", ")
+                      : "—"}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {searchResult && (
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-4">
+                {/* Col 1: BM25 Raw */}
+                <div className="rounded-lg border border-slate-200 bg-white p-4">
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    1. Legacy BM25 Raw (страницы)
+                  </h3>
+                  <div className="mt-3 space-y-2">
+                    {searchResult.bm25_raw.map((hit) => (
+                      <div
+                        key={hit.chunk_id}
+                        className="rounded border border-slate-200 p-2.5 text-xs"
+                      >
+                        <div className="flex justify-between font-mono font-semibold text-slate-900">
+                          <span>
+                            #{hit.rank} {hit.source_id} · p. {hit.page_pdf}
+                          </span>
+                          <span className="tabular-nums">{hit.score.toFixed(2)}</span>
+                        </div>
+                        <p className="mt-1 text-[11px] text-slate-600 line-clamp-3">{hit.text}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Col 2: Legacy 39-rule Overfitted BM25 */}
+                <div className="rounded-lg border border-amber-200 bg-white p-4">
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-amber-800">
+                    2. Legacy 39-Rule Overfitted BM25
+                  </h3>
+                  <div className="mt-3 space-y-2">
+                    {searchResult.bm25_overfitted_legacy.map((hit) => (
+                      <div
+                        key={hit.chunk_id}
+                        className="rounded border border-amber-100 bg-amber-50/30 p-2.5 text-xs"
+                      >
+                        <div className="flex justify-between font-mono font-semibold text-slate-900">
+                          <span>
+                            #{hit.rank} {hit.source_id} · p. {hit.page_pdf}
+                          </span>
+                          <span className="tabular-nums">{hit.score.toFixed(2)}</span>
+                        </div>
+                        <p className="mt-1 text-[11px] text-slate-600 line-clamp-3">{hit.text}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Col 3: Clean Hybrid v2 Blocks */}
+                <div className="rounded-lg border border-blue-200 bg-white p-4">
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-blue-800">
+                    3. Clean Hybrid v2 (блоки + rerank)
+                  </h3>
+                  <div className="mt-3 space-y-2">
+                    {searchResult.clean_hybrid_v2.map((hit: CleanBlockHit) => (
+                      <div
+                        key={hit.block_id}
+                        onClick={() =>
+                          openCitationDrawer(hit.source_id, hit.page_pdf, hit.table_id ?? null)
+                        }
+                        className="cursor-pointer rounded border border-blue-100 bg-blue-50/30 p-2.5 text-xs transition hover:border-blue-300"
+                      >
+                        <div className="flex justify-between font-mono font-semibold text-slate-900">
+                          <span>
+                            #{hit.rank} {hit.source_id} · p. {hit.page_pdf}
+                          </span>
+                          <span className="tabular-nums">{hit.rerank_score.toFixed(3)}</span>
+                        </div>
+                        <div className="mt-0.5 font-mono text-[10px] text-slate-500">
+                          {hit.block_type} · {hit.passed_gate ? "gate: PASS" : "gate: LOW"}
+                        </div>
+                        <p className="mt-1 text-[11px] text-slate-700 line-clamp-3">{hit.text}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Col 4: Gated Tables */}
+                <div className="rounded-lg border border-teal-200 bg-white p-4">
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-teal-800">
+                    4. Gated Validated Tables
+                  </h3>
+                  <div className="mt-3 space-y-2">
+                    {searchResult.table_hits.length === 0 ? (
+                      <p className="rounded border border-slate-200 bg-slate-50 p-3 text-xs text-slate-500">
+                        Таблицы отсеяны порогом релевантности (предотвращена слепая подмешка нерелевантных таблиц).
+                      </p>
+                    ) : (
+                      searchResult.table_hits.map((t) => (
+                        <div
+                          key={t.block_id}
+                          onClick={() =>
+                            openCitationDrawer(t.source_id, t.page_pdf, t.table_id ?? null)
+                          }
+                          className="cursor-pointer rounded border border-teal-100 bg-teal-50/30 p-2.5 text-xs transition hover:border-teal-300"
+                        >
+                          <div className="flex justify-between font-mono font-semibold text-slate-900">
+                            <span>
+                              {t.source_id} · p. {t.page_pdf} · {t.table_id}
+                            </span>
+                            <span className="tabular-nums">{t.rerank_score.toFixed(3)}</span>
+                          </div>
+                          <p className="mt-1 text-[11px] font-medium text-slate-800 line-clamp-2">
+                            {t.title}
+                          </p>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ================= TAB 3: CORPUS, PDF UPLOAD & ALL TABLES ================= */}
+        {activeTab === "corpus" && corpus && (
+          <div className="space-y-6">
+            {/* Incremental PDF Ingestion Card */}
+            <section className="rounded-lg border border-slate-200 bg-white p-5">
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                  <h2 className="text-sm font-semibold text-slate-900">
+                    Загрузка и индексация нового научного PDF-документа
+                  </h2>
+                  <p className="mt-1 text-xs text-slate-600">
+                    Выполняется постраничная Y/X-реконструкция (pdfjs-dist), семантическое разбиение на блоки и детекция сканированных страниц (OCR + извлечение таблиц/подписей через gemini-4-hydrogen при наличии GEMINI_API_KEY).
+                  </p>
+                </div>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="application/pdf,.pdf"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) handleUploadPdf(f);
+                    e.target.value = "";
+                  }}
+                />
+                <button
+                  type="button"
+                  disabled={uploadingPdf}
+                  onClick={() => fileInputRef.current?.click()}
+                  className="inline-flex items-center gap-2 rounded-md bg-blue-700 px-4 py-2 text-xs font-medium text-white hover:bg-blue-800 disabled:opacity-50"
+                >
+                  <Upload className="h-3.5 w-3.5" />
+                  {uploadingPdf ? "Обработка и индексация..." : "Выбрать PDF до 25 МБ"}
+                </button>
+              </div>
+
+              {uploadError && (
+                <p className="mt-3 rounded border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800">
+                  {uploadError}
+                </p>
+              )}
+
+              {uploadReport && (
+                <div className="mt-3 rounded border border-emerald-200 bg-emerald-50/70 p-3 text-xs text-emerald-900">
+                  <CheckCircle2 className="mr-1.5 inline h-4 w-4 text-emerald-700" />
+                  Добавлен источник <strong className="font-mono">{uploadReport.source.source_id}</strong> (
+                  {uploadReport.source.title}): страниц {uploadReport.pages_extracted}, блоков{" "}
+                  {uploadReport.blocks_added}, таблиц {uploadReport.tables_extracted}, рисунков{" "}
+                  {uploadReport.figures_extracted}, OCR-страниц{" "}
+                  {uploadReport.ocr_pages.length > 0 ? uploadReport.ocr_pages.join(", ") : "0"}.
+                </div>
+              )}
+            </section>
+
+            {/* Sources Registry */}
+            <section className="rounded-lg border border-slate-200 bg-white p-5">
+              <h2 className="text-sm font-semibold text-slate-900">
+                Реестр источников ({corpus.sources.length})
+              </h2>
+              <div className="mt-3 overflow-x-auto">
+                <table className="min-w-full divide-y divide-slate-200 text-xs">
+                  <thead className="bg-slate-50 text-left text-slate-600">
+                    <tr>
+                      <th className="px-3 py-2 font-semibold">ID</th>
+                      <th className="px-3 py-2 font-semibold">Название и авторы</th>
+                      <th className="px-3 py-2 font-semibold">Роль</th>
+                      <th className="px-3 py-2 font-semibold">Стр. / Блоки / Табл.</th>
+                      <th className="px-3 py-2 font-semibold">Действия</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {corpus.sources.map((src) => (
+                      <tr key={src.source_id} className="hover:bg-slate-50/70">
+                        <td className="px-3 py-2.5 font-mono font-semibold text-slate-900">
+                          {src.source_id}
+                        </td>
+                        <td className="px-3 py-2.5">
+                          <div className="font-medium text-slate-900">{src.title}</div>
+                          <div className="text-[11px] text-slate-500">
+                            {src.authors} ({src.year}) · {src.local_filename}
+                          </div>
+                        </td>
+                        <td className="px-3 py-2.5 font-mono text-[11px] text-slate-600">
+                          {src.role}
+                        </td>
+                        <td className="px-3 py-2.5 font-mono text-slate-700 tabular-nums">
+                          {src.page_count} · {src.chunk_count} · {src.table_count}
+                        </td>
+                        <td className="px-3 py-2.5">
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                jumpToInspector(src.source_id, src.available_pages[0] ?? 1)
+                              }
+                              className="rounded border border-slate-200 px-2 py-1 text-[11px] font-medium text-blue-700 hover:bg-blue-50"
+                            >
+                              Инспекция
+                            </button>
+                            {src.is_user_uploaded && (
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteUploadedDoc(src.source_id)}
+                                title="Удалить загруженный документ"
+                                className="rounded border border-rose-200 p-1 text-rose-700 hover:bg-rose-50"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            {/* Tables & Figure Captions Explorer */}
+            <section className="rounded-lg border border-slate-200 bg-white p-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setCorpusBlockView("tables")}
+                    className={`rounded-md px-3 py-1.5 text-xs font-medium ${
+                      corpusBlockView === "tables"
+                        ? "bg-slate-900 text-white"
+                        : "border border-slate-200 text-slate-700 hover:bg-slate-50"
+                    }`}
+                  >
+                    Все таблицы ({corpus.stats.table_count} · валидировано{" "}
+                    {corpus.stats.validated_table_count})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCorpusBlockView("figures")}
+                    className={`rounded-md px-3 py-1.5 text-xs font-medium ${
+                      corpusBlockView === "figures"
+                        ? "bg-slate-900 text-white"
+                        : "border border-slate-200 text-slate-700 hover:bg-slate-50"
+                    }`}
+                  >
+                    Подписи рисунков ({corpus.stats.figure_count})
+                  </button>
+                </div>
+
+                <select
+                  value={corpusSourceFilter}
+                  onChange={(e) => setCorpusSourceFilter(e.target.value)}
+                  className="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-800"
+                >
+                  <option value="ALL">Все источники ({corpus.sources.length})</option>
+                  {corpus.sources.map((s) => (
+                    <option key={s.source_id} value={s.source_id}>
+                      {s.source_id} — {s.short_name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {corpusBlockView === "tables" ? (
+                <div className="mt-4 space-y-4">
+                  {filteredTables.map((tbl) => (
+                    <div
+                      key={tbl.block_id}
+                      className="rounded-md border border-slate-200 bg-slate-50/40 p-4"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <div className="font-mono text-xs font-semibold text-slate-900">
+                            {tbl.source_id} · PDF p. {tbl.page_pdf} · {tbl.table_id}
+                          </div>
+                          <div className="mt-0.5 text-xs font-medium text-slate-800">
+                            {tbl.title}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2 font-mono text-[11px]">
+                          <span className="text-slate-500">{tbl.extraction_method}</span>
+                          <span
+                            className={`rounded px-2 py-0.5 font-semibold ${
+                              tbl.validation_passed !== false
+                                ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200"
+                                : "bg-amber-50 text-amber-800 ring-1 ring-amber-200"
+                            }`}
+                          >
+                            {tbl.validation_passed !== false ? "VALIDATED" : "FLAGGED"}
+                          </span>
+                        </div>
+                      </div>
+
+                      {tbl.validation_issues.length > 0 && (
+                        <div className="mt-2 rounded border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] text-amber-900">
+                          Замечания структурного валидатора: {tbl.validation_issues.join("; ")}
+                        </div>
+                      )}
+
+                      {tbl.structured_rows.headers.length > 0 && (
+                        <div className="mt-3 overflow-x-auto rounded border border-slate-200 bg-white">
+                          <table className="min-w-full divide-y divide-slate-200 text-xs">
+                            <thead className="bg-slate-50">
+                              <tr>
+                                {tbl.structured_rows.headers.map((h, i) => (
+                                  <th key={i} className="px-2.5 py-1.5 text-left font-semibold text-slate-700">
+                                    {h}
+                                  </th>
+                                ))}
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-100">
+                              {tbl.structured_rows.rows.slice(0, 12).map((r, rIdx) => (
+                                <tr key={rIdx}>
+                                  {r.map((cell, cIdx) => (
+                                    <td key={cIdx} className="px-2.5 py-1.5 font-mono text-[11px] text-slate-800 tabular-nums">
+                                      {cell}
+                                    </td>
+                                  ))}
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+                  {filteredFigures.map((fig) => (
+                    <div
+                      key={fig.block_id}
+                      className="rounded-md border border-slate-200 bg-slate-50/40 p-3.5 text-xs"
+                    >
+                      <div className="flex justify-between font-mono font-semibold text-slate-900">
+                        <span>
+                          {fig.source_id} · PDF p. {fig.page_pdf} · {fig.figure_id}
+                        </span>
+                        <span className="text-[11px] font-normal text-slate-500">
+                          {fig.extraction_method}
+                        </span>
+                      </div>
+                      <p className="mt-1.5 leading-relaxed text-slate-700">{fig.text}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+          </div>
+        )}
+
+        {/* ================= TAB 4: PDF & PAGE INSPECTOR ================= */}
+        {activeTab === "inspector" && (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white p-4">
+              <div className="flex flex-wrap items-center gap-3">
+                <select
+                  value={inspectSourceId}
+                  onChange={(e) => {
+                    const nextSrc = e.target.value;
+                    setInspectSourceId(nextSrc);
+                    const info = corpus?.sources.find((s) => s.source_id === nextSrc);
+                    setInspectPagePdf(info?.available_pages[0] ?? 1);
+                  }}
+                  className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-900"
+                >
+                  {(corpus?.sources ?? []).map((s) => (
+                    <option key={s.source_id} value={s.source_id}>
+                      {s.source_id} — {s.short_name}
+                    </option>
+                  ))}
+                </select>
+
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const idx = availablePages.indexOf(inspectPagePdf);
+                      if (idx > 0) setInspectPagePdf(availablePages[idx - 1]);
+                    }}
+                    className="rounded border border-slate-200 p-1.5 hover:bg-slate-50"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <select
+                    value={inspectPagePdf}
+                    onChange={(e) => setInspectPagePdf(Number(e.target.value))}
+                    className="rounded border border-slate-300 px-2.5 py-1.5 font-mono text-xs tabular-nums"
+                  >
+                    {availablePages.map((p) => (
+                      <option key={p} value={p}>
+                        PDF стр. {p}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const idx = availablePages.indexOf(inspectPagePdf);
+                      if (idx >= 0 && idx < availablePages.length - 1) {
+                        setInspectPagePdf(availablePages[idx + 1]);
+                      }
+                    }}
+                    className="rounded border border-slate-200 p-1.5 hover:bg-slate-50"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+
+              {selectedSourceInfo && (
+                <div className="text-xs text-slate-500">
+                  {selectedSourceInfo.title}
+                </div>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+              {/* Left: Reconstructed clean text + extracted blocks */}
+              <div className="space-y-4 lg:col-span-6">
+                <div className="rounded-lg border border-slate-200 bg-white p-4">
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    Индексированные блоки страницы {inspectSourceId} p. {inspectPagePdf}
+                  </h3>
+                  {inspectLoading ? (
+                    <p className="mt-4 text-xs text-slate-500">Загрузка...</p>
+                  ) : inspectData?.blocks && inspectData.blocks.length > 0 ? (
+                    <div className="mt-3 space-y-3">
+                      {inspectData.blocks.map((b) => (
+                        <div key={b.block_id} className="rounded border border-slate-200 bg-slate-50/50 p-3">
+                          <div className="flex justify-between font-mono text-[11px] text-slate-600">
+                            <span className="font-semibold text-slate-900">{b.title}</span>
+                            <span>{b.block_type}</span>
+                          </div>
+                          <pre className="mt-2 whitespace-pre-wrap font-mono text-xs leading-relaxed text-slate-800">
+                            {b.markdown || b.text}
+                          </pre>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="mt-4 text-xs text-slate-500">Блоков на данной странице нет.</p>
+                  )}
+                </div>
+              </div>
+
+              {/* Right: Embedded PDF Preview */}
+              <div className="rounded-lg border border-slate-200 bg-white p-4 lg:col-span-6">
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Оригинальный PDF-документ
+                </h3>
+                {inspectData?.has_pdf_file || selectedSourceInfo?.has_pdf_file ? (
+                  <iframe
+                    key={`${inspectSourceId}-${inspectPagePdf}`}
+                    title={`PDF ${inspectSourceId}`}
+                    src={`/api/pdf/${encodeURIComponent(inspectSourceId)}#page=${inspectPagePdf}`}
+                    className="mt-3 h-[720px] w-full rounded border border-slate-200 bg-slate-100"
+                  />
+                ) : (
+                  <div className="mt-3 rounded-md border border-amber-200 bg-amber-50/60 p-5 text-xs leading-relaxed text-amber-900">
+                    Исходный бинарный PDF для источника <strong className="font-mono">{inspectSourceId}</strong> отсутствует в локальном каталоге{" "}
+                    <code className="font-mono">corpus/data/pdf/</code> (обзор доступен в текстовых фрагментах{" "}
+                    <code className="font-mono">chunks.jsonl</code> и извлечённых таблицах Docling слева).
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ================= TAB 5: LIVE BENCHMARK & AUDITED V2 SUITE ================= */}
+        {activeTab === "benchmark" && (
+          <div className="space-y-6">
+            {/* Live Reproducible Benchmark Runner */}
+            <section className="rounded-lg border border-slate-200 bg-white p-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-sm font-semibold text-slate-900">
+                    Воспроизводимый живой бенчмарк (Audited Evaluation Dataset v2)
+                  </h2>
+                  <p className="mt-1 text-xs text-slate-600">
+                    Честное сравнение Raw BM25, Legacy 39-rule Overfitted BM25 и Clean Hybrid v2 по выверенным золотым страницам и таблицам (включая исправление T04 Table 4 → p. 11, blind_test и контроль U03_DIAG).
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <select
+                    value={benchmarkSplit}
+                    onChange={(e) =>
+                      setBenchmarkSplit(
+                        e.target.value as "all" | "dev" | "blind_test" | "diagnostic_controls"
+                      )
+                    }
+                    className="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium"
+                  >
+                    <option value="all">Все T01–T15 (15 кейсов)</option>
+                    <option value="dev">Split: dev (8 кейсов)</option>
+                    <option value="blind_test">Split: blind_test (7 кейсов)</option>
+                    <option value="diagnostic_controls">Контроль: diagnostic_controls</option>
+                  </select>
+                  <button
+                    type="button"
+                    disabled={liveBenchLoading}
+                    onClick={runLiveBenchmark}
+                    className="inline-flex items-center gap-1.5 rounded-md bg-blue-700 px-4 py-1.5 text-xs font-medium text-white hover:bg-blue-800 disabled:opacity-50"
+                  >
+                    <Play className="h-3.5 w-3.5" />
+                    {liveBenchLoading ? "Запуск..." : "Запустить оценку сейчас"}
+                  </button>
+                </div>
+              </div>
+
+              {liveBenchError && (
+                <p className="mt-3 text-xs text-rose-700">{liveBenchError}</p>
+              )}
+
+              {liveBenchReport && (
+                <div className="mt-4 space-y-5 border-t border-slate-100 pt-4">
+                  <div className="flex flex-wrap gap-x-4 text-xs text-slate-500">
+                    <span>Split: {liveBenchReport.split_filter}</span>
+                    <span>·</span>
+                    <span>Semantic: {liveBenchReport.semantic_backend}</span>
+                    <span>·</span>
+                    <span className="font-mono tabular-nums">
+                      Таблицы Hit@1: {pct(liveBenchReport.table_retrieval_summary.hit_at_1)} · Hit@3:{" "}
+                      {pct(liveBenchReport.table_retrieval_summary.hit_at_3)} · MRR:{" "}
+                      {liveBenchReport.table_retrieval_summary.mrr.toFixed(3)}
+                    </span>
+                  </div>
+
+                  <div className="overflow-x-auto rounded border border-slate-200">
+                    <table className="min-w-full divide-y divide-slate-200 text-xs">
+                      <thead className="bg-slate-50 text-left text-slate-600">
+                        <tr>
+                          <th className="px-3 py-2 font-semibold">Метод</th>
+                          <th className="px-3 py-2 font-semibold">Кейсы</th>
+                          <th className="px-3 py-2 font-semibold">S@1</th>
+                          <th className="px-3 py-2 font-semibold">S@3</th>
+                          <th className="px-3 py-2 font-semibold">S@5</th>
+                          <th className="px-3 py-2 font-semibold">S@10</th>
+                          <th className="px-3 py-2 font-semibold">MRR@5</th>
+                          <th className="px-3 py-2 font-semibold">nDCG@5</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 font-mono tabular-nums">
+                        {liveBenchReport.summary_by_method.map((row) => (
+                          <tr key={row.method} className="hover:bg-slate-50">
+                            <td className="px-3 py-2 font-sans font-medium text-slate-900">
+                              {row.method}
+                            </td>
+                            <td className="px-3 py-2">{row.cases_evaluated}</td>
+                            <td className="px-3 py-2">{pct(row.success_at_1)}</td>
+                            <td className="px-3 py-2">{pct(row.success_at_3)}</td>
+                            <td className="px-3 py-2">{pct(row.success_at_5)}</td>
+                            <td className="px-3 py-2">{pct(row.success_at_10)}</td>
+                            <td className="px-3 py-2">{row.mrr_at_5.toFixed(3)}</td>
+                            <td className="px-3 py-2">{row.ndcg_at_5.toFixed(3)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <div className="overflow-x-auto rounded border border-slate-200">
+                    <table className="min-w-full divide-y divide-slate-200 text-xs">
+                      <thead className="bg-slate-50 text-left text-slate-600">
+                        <tr>
+                          <th className="px-3 py-2 font-semibold">ID / Split</th>
+                          <th className="px-3 py-2 font-semibold">Золотые страницы</th>
+                          <th className="px-3 py-2 font-semibold">BM25 Raw</th>
+                          <th className="px-3 py-2 font-semibold">Overfitted 39</th>
+                          <th className="px-3 py-2 font-semibold">Clean Hybrid v2</th>
+                          <th className="px-3 py-2 font-semibold">Table Rank</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 font-mono text-[11px] tabular-nums">
+                        {liveBenchReport.per_case.map((c) => (
+                          <tr key={c.id} className="hover:bg-slate-50">
+                            <td className="px-3 py-2">
+                              <span className="font-semibold text-slate-900">{c.id}</span>{" "}
+                              <span className="text-slate-500">({c.split})</span>
+                            </td>
+                            <td className="px-3 py-2 text-slate-700">
+                              {c.gold_pages.map((g) => `${g.source_id}:p${g.page_pdf}`).join(", ")}
+                            </td>
+                            <td className="px-3 py-2">{c.ranks.bm25_raw ?? "miss"}</td>
+                            <td className="px-3 py-2">{c.ranks.legacy_overfitted_bm25 ?? "miss"}</td>
+                            <td
+                              className={`px-3 py-2 font-semibold ${
+                                c.ranks.clean_hybrid_v2 !== null && c.ranks.clean_hybrid_v2 <= 3
+                                  ? "text-emerald-700"
+                                  : "text-amber-700"
+                              }`}
+                            >
+                              {c.ranks.clean_hybrid_v2 ?? "miss"}
+                            </td>
+                            <td className="px-3 py-2">{c.gold_table_rank ?? "—"}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+            </section>
+
+            {/* Dataset v2 Reference & Archived Historical Baseline Audit */}
+            {benchmark && (
+              <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+                <div className="rounded-lg border border-slate-200 bg-white p-5">
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    Архивный аудит генерации (до исправлений, qwen2.5:3b)
+                  </h3>
+                  <p className="mt-1 text-xs text-slate-600">
+                    Исторические замеры репозитория (фиксируются как точка отсчёта: 1/5 full pass на T02–T10 в structured_generation_v2 и переобученные словари в retrieval_benchmark_unified).
+                  </p>
+                  {benchmark.structured_gen_v2?.summary && (
+                    <div className="mt-3 grid grid-cols-3 gap-2 font-mono text-xs tabular-nums">
+                      <div className="rounded border border-slate-200 p-2.5">
+                        <div className="text-[11px] text-slate-500">Valid JSON</div>
+                        <div className="font-semibold">
+                          {benchmark.structured_gen_v2.summary.valid_json}/
+                          {benchmark.structured_gen_v2.summary.runs}
+                        </div>
+                      </div>
+                      <div className="rounded border border-slate-200 p-2.5">
+                        <div className="text-[11px] text-slate-500">Full Pass</div>
+                        <div className="font-semibold text-amber-700">
+                          {benchmark.structured_gen_v2.summary.full_passes}/
+                          {benchmark.structured_gen_v2.summary.runs}
+                        </div>
+                      </div>
+                      <div className="rounded border border-slate-200 p-2.5">
+                        <div className="text-[11px] text-slate-500">Mean Time</div>
+                        <div className="font-semibold">
+                          {benchmark.structured_gen_v2.summary.mean_elapsed_seconds}s
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="rounded-lg border border-slate-200 bg-white p-5">
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    Реестр кейсов Audited v2 ({benchmark.dataset_v2?.cases?.length ?? 0})
+                  </h3>
+                  <div className="mt-3 max-h-72 space-y-2 overflow-y-auto pr-1">
+                    {(benchmark.dataset_v2?.cases ?? []).map((tc) => (
+                      <div
+                        key={tc.id}
+                        className="flex items-start justify-between gap-2 rounded border border-slate-200 p-2.5 text-xs"
+                      >
+                        <div className="min-w-0">
+                          <div className="font-mono text-[11px] font-semibold text-slate-900">
+                            {tc.id} · {tc.split} · {tc.expected_behavior}
+                          </div>
+                          <p className="mt-0.5 text-[11px] text-slate-600 line-clamp-2">
+                            {tc.question}
+                          </p>
+                          {tc.audit_note && (
+                            <p className="mt-0.5 text-[10px] text-blue-700">{tc.audit_note}</p>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => runAnswer(tc.question)}
+                          className="shrink-0 rounded border border-slate-200 px-2 py-1 text-[11px] font-medium text-blue-700 hover:bg-blue-50"
+                        >
+                          Проверить
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </main>
+
+      <EvidenceDrawer
+        isOpen={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        target={drawerTarget}
+        matchedSelectedBlock={matchedDrawerBlock}
+        pageInspection={drawerPageData}
+        loading={drawerLoading}
+        onInspectPdf={jumpToInspector}
+      />
+    </div>
+  );
+}

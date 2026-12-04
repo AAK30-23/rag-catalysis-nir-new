@@ -1,0 +1,42 @@
+[
+  {
+    "case_id": "T02",
+    "table_key": "A01:p9:Table 3",
+    "rendering_mode": "one_sample_cycle",
+    "context_path": "reports\\structured_context_v2_T02.md",
+    "context_characters": 733,
+    "expected_answer_included": false
+  },
+  {
+    "case_id": "T03",
+    "table_key": "A01:p9:Table 3",
+    "rendering_mode": "one_sample_condition_cycles",
+    "context_path": "reports\\structured_context_v2_T03.md",
+    "context_characters": 639,
+    "expected_answer_included": false
+  },
+  {
+    "case_id": "T07",
+    "table_key": "A02:p4:Table 2",
+    "rendering_mode": "gas_composition",
+    "context_path": "reports\\structured_context_v2_T07.md",
+    "context_characters": 721,
+    "expected_answer_included": false
+  },
+  {
+    "case_id": "T09",
+    "table_key": "A02:p9:Table 3",
+    "rendering_mode": "selected_catalysts",
+    "context_path": "reports\\structured_context_v2_T09.md",
+    "context_characters": 526,
+    "expected_answer_included": false
+  },
+  {
+    "case_id": "T10",
+    "table_key": "A02:p9:Table 3",
+    "rendering_mode": "all_catalysts_h2_only",
+    "context_path": "reports\\structured_context_v2_T10.md",
+    "context_characters": 616,
+    "expected_answer_included": false
+  }
+]

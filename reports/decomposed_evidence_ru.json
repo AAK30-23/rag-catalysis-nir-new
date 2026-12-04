@@ -1,0 +1,420 @@
+{
+  "experiment": "Single query versus source-wise decomposition",
+  "top_k_values": [
+    5,
+    10,
+    20
+  ],
+  "gold_evidence_pages": {
+    "T11": [
+      {
+        "source_id": "A05",
+        "page_pdf": 1
+      },
+      {
+        "source_id": "A05",
+        "page_pdf": 6
+      },
+      {
+        "source_id": "A07",
+        "page_pdf": 1
+      },
+      {
+        "source_id": "A07",
+        "page_pdf": 10
+      },
+      {
+        "source_id": "A08",
+        "page_pdf": 1
+      },
+      {
+        "source_id": "A08",
+        "page_pdf": 7
+      },
+      {
+        "source_id": "A08",
+        "page_pdf": 9
+      }
+    ],
+    "T15": [
+      {
+        "source_id": "A01",
+        "page_pdf": 2
+      },
+      {
+        "source_id": "A01",
+        "page_pdf": 3
+      },
+      {
+        "source_id": "A01",
+        "page_pdf": 9
+      },
+      {
+        "source_id": "A01",
+        "page_pdf": 10
+      },
+      {
+        "source_id": "A02",
+        "page_pdf": 4
+      },
+      {
+        "source_id": "A02",
+        "page_pdf": 9
+      }
+    ]
+  },
+  "results": [
+    {
+      "id": "T11",
+      "methods": {
+        "bm25_with_query_expansion": {
+          "single_query": {
+            "page_ranks": {
+              "A05/p1": 12,
+              "A05/p6": 61,
+              "A07/p1": 36,
+              "A07/p10": 8,
+              "A08/p1": 41,
+              "A08/p7": 5,
+              "A08/p9": 3
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 0.2857,
+                "found": 2,
+                "total": 7
+              },
+              "evidence_recall_at_10": {
+                "recall": 0.4286,
+                "found": 3,
+                "total": 7
+              },
+              "evidence_recall_at_20": {
+                "recall": 0.5714,
+                "found": 4,
+                "total": 7
+              }
+            }
+          },
+          "decomposed_by_source": {
+            "page_ranks": {
+              "A05/p1": 1,
+              "A05/p6": 25,
+              "A07/p1": 19,
+              "A07/p10": 20,
+              "A08/p1": 33,
+              "A08/p7": 2,
+              "A08/p9": 9
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 0.2857,
+                "found": 2,
+                "total": 7
+              },
+              "evidence_recall_at_10": {
+                "recall": 0.4286,
+                "found": 3,
+                "total": 7
+              },
+              "evidence_recall_at_20": {
+                "recall": 0.7143,
+                "found": 5,
+                "total": 7
+              }
+            }
+          }
+        },
+        "semantic": {
+          "single_query": {
+            "page_ranks": {
+              "A05/p1": 1,
+              "A05/p6": 8,
+              "A07/p1": 20,
+              "A07/p10": 64,
+              "A08/p1": 5,
+              "A08/p7": 54,
+              "A08/p9": 7
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 0.2857,
+                "found": 2,
+                "total": 7
+              },
+              "evidence_recall_at_10": {
+                "recall": 0.5714,
+                "found": 4,
+                "total": 7
+              },
+              "evidence_recall_at_20": {
+                "recall": 0.7143,
+                "found": 5,
+                "total": 7
+              }
+            }
+          },
+          "decomposed_by_source": {
+            "page_ranks": {
+              "A05/p1": 19,
+              "A05/p6": 33,
+              "A07/p1": 7,
+              "A07/p10": 76,
+              "A08/p1": 17,
+              "A08/p7": 43,
+              "A08/p9": 12
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 0.0,
+                "found": 0,
+                "total": 7
+              },
+              "evidence_recall_at_10": {
+                "recall": 0.1429,
+                "found": 1,
+                "total": 7
+              },
+              "evidence_recall_at_20": {
+                "recall": 0.5714,
+                "found": 4,
+                "total": 7
+              }
+            }
+          }
+        },
+        "hybrid_rrf_5_1": {
+          "single_query": {
+            "page_ranks": {
+              "A05/p1": 6,
+              "A05/p6": 48,
+              "A07/p1": 34,
+              "A07/p10": 12,
+              "A08/p1": 33,
+              "A08/p7": 7,
+              "A08/p9": 2
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 0.1429,
+                "found": 1,
+                "total": 7
+              },
+              "evidence_recall_at_10": {
+                "recall": 0.4286,
+                "found": 3,
+                "total": 7
+              },
+              "evidence_recall_at_20": {
+                "recall": 0.5714,
+                "found": 4,
+                "total": 7
+              }
+            }
+          },
+          "decomposed_by_source": {
+            "page_ranks": {
+              "A05/p1": 3,
+              "A05/p6": 23,
+              "A07/p1": 13,
+              "A07/p10": 21,
+              "A08/p1": 29,
+              "A08/p7": 4,
+              "A08/p9": 8
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 0.2857,
+                "found": 2,
+                "total": 7
+              },
+              "evidence_recall_at_10": {
+                "recall": 0.4286,
+                "found": 3,
+                "total": 7
+              },
+              "evidence_recall_at_20": {
+                "recall": 0.5714,
+                "found": 4,
+                "total": 7
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "T15",
+      "methods": {
+        "bm25_with_query_expansion": {
+          "single_query": {
+            "page_ranks": {
+              "A01/p2": 20,
+              "A01/p3": 4,
+              "A01/p9": 34,
+              "A01/p10": 12,
+              "A02/p4": 1,
+              "A02/p9": 74
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 0.3333,
+                "found": 2,
+                "total": 6
+              },
+              "evidence_recall_at_10": {
+                "recall": 0.3333,
+                "found": 2,
+                "total": 6
+              },
+              "evidence_recall_at_20": {
+                "recall": 0.6667,
+                "found": 4,
+                "total": 6
+              }
+            }
+          },
+          "decomposed_by_source": {
+            "page_ranks": {
+              "A01/p2": 7,
+              "A01/p3": 3,
+              "A01/p9": 25,
+              "A01/p10": 9,
+              "A02/p4": 2,
+              "A02/p9": 6
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 0.3333,
+                "found": 2,
+                "total": 6
+              },
+              "evidence_recall_at_10": {
+                "recall": 0.8333,
+                "found": 5,
+                "total": 6
+              },
+              "evidence_recall_at_20": {
+                "recall": 0.8333,
+                "found": 5,
+                "total": 6
+              }
+            }
+          }
+        },
+        "semantic": {
+          "single_query": {
+            "page_ranks": {
+              "A01/p2": 12,
+              "A01/p3": 4,
+              "A01/p9": 37,
+              "A01/p10": 56,
+              "A02/p4": 16,
+              "A02/p9": 31
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 0.1667,
+                "found": 1,
+                "total": 6
+              },
+              "evidence_recall_at_10": {
+                "recall": 0.1667,
+                "found": 1,
+                "total": 6
+              },
+              "evidence_recall_at_20": {
+                "recall": 0.5,
+                "found": 3,
+                "total": 6
+              }
+            }
+          },
+          "decomposed_by_source": {
+            "page_ranks": {
+              "A01/p2": 8,
+              "A01/p3": 2,
+              "A01/p9": 121,
+              "A01/p10": 116,
+              "A02/p4": 1,
+              "A02/p9": 80
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 0.3333,
+                "found": 2,
+                "total": 6
+              },
+              "evidence_recall_at_10": {
+                "recall": 0.5,
+                "found": 3,
+                "total": 6
+              },
+              "evidence_recall_at_20": {
+                "recall": 0.5,
+                "found": 3,
+                "total": 6
+              }
+            }
+          }
+        },
+        "hybrid_rrf_5_1": {
+          "single_query": {
+            "page_ranks": {
+              "A01/p2": 15,
+              "A01/p3": 3,
+              "A01/p9": 32,
+              "A01/p10": 14,
+              "A02/p4": 1,
+              "A02/p9": 69
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 0.3333,
+                "found": 2,
+                "total": 6
+              },
+              "evidence_recall_at_10": {
+                "recall": 0.3333,
+                "found": 2,
+                "total": 6
+              },
+              "evidence_recall_at_20": {
+                "recall": 0.6667,
+                "found": 4,
+                "total": 6
+              }
+            }
+          },
+          "decomposed_by_source": {
+            "page_ranks": {
+              "A01/p2": 4,
+              "A01/p3": 3,
+              "A01/p9": 33,
+              "A01/p10": 14,
+              "A02/p4": 2,
+              "A02/p9": 10
+            },
+            "metrics": {
+              "evidence_recall_at_5": {
+                "recall": 0.5,
+                "found": 3,
+                "total": 6
+              },
+              "evidence_recall_at_10": {
+                "recall": 0.6667,
+                "found": 4,
+                "total": 6
+              },
+              "evidence_recall_at_20": {
+                "recall": 0.8333,
+                "found": 5,
+                "total": 6
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

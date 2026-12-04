@@ -1,0 +1,51 @@
+{
+  "source_id": "A08",
+  "input_pdf": "corpus\\data\\pdf\\A08_Munsif_2024_PtCo_H2_driven_onsite_heating.pdf",
+  "docling_status": "ConversionStatus.SUCCESS",
+  "page_count_in_docling": 13,
+  "table_count": 1,
+  "tables": [
+    {
+      "source_id": "A08",
+      "table_index_in_docling": 1,
+      "docling_ref": "#/tables/0",
+      "pdf_pages_1_based": [
+        11
+      ],
+      "provenance_bboxes": [
+        {
+          "l": 34.995317150090365,
+          "t": 545.581943896151,
+          "r": 559.1587335086284,
+          "b": 441.3294520786312,
+          "coord_origin": "BOTTOMLEFT"
+        }
+      ],
+      "caption": "Table 1. Vapor pressures and heat of combustion for various VOCs, and the nominal concentrations and calorific values of mixtures of VOCs and air in different compositions.",
+      "grid_rows": 6,
+      "grid_columns": 9,
+      "dataframe_shape_rows_cols": [
+        4,
+        9
+      ],
+      "dataframe_columns": [
+        "Chemical.Hydrogen",
+        "Vapor Pressure ◦C,.(20 kPa) 286",
+        "Heat of Combustion (25 ◦C,.kJ/mol)",
+        "Nominal Concentration (%).10% Vapor",
+        "Nominal Concentration (%).20% Vapor",
+        "Nominal Concentration (%).30% Vapor",
+        "Calorific Value (kJ/m 3 ).10% Vapor",
+        "Calorific Value (kJ/m 3 ).20% Vapor",
+        "Calorific Value (kJ/m 3 ).30% Vapor"
+      ],
+      "table_markdown_file": "data_processed\\docling_trial\\tables\\A08_table_001.md",
+      "table_csv_file": "data_processed\\docling_trial\\tables\\A08_table_001.csv",
+      "csv_export_error": null,
+      "table_markdown_preview": "Table 1. Vapor pressures and heat of combustion for various VOCs, and the nominal concentrations and calorific values of mixtures of VOCs and air in different compositions.\n\n| Chemical - Hydrogen   |   Vapor Pressure ◦C, - (20 kPa) 286 |   Heat of Combustion (25 ◦C, - kJ/mol) |   Nominal Concentration (%) - 10% Vapor |   Nominal Concentration (%) - 20% Vapor |   Nominal Concentration (%) - 30% Vapor |   Calorific Value (kJ/m 3 ) - 10% Vapor |   Calorific Value (kJ/m 3 ) - 20% Vapor |   Calorific Value (kJ/m 3 ) - 30% Vapor |\n|-----------------------|-------------------------------------|----------------------------------------|-----------------------------------------|-----------------------------------------|-----------------------------------------|-----------------------------------------|-----------------------------------------|-----------------------------------------|\n| Benzene               |                                  10 |                                   3263 |                                    0.99 |                                    1.98 |                                    2.99 |                                  1435.2 |                                    2284"
+    }
+  ],
+  "conversion_errors": [],
+  "markdown_output": "data_processed\\docling_trial\\A08\\A08_docling.md",
+  "docling_json_output": "data_processed\\docling_trial\\A08\\A08_docling.json"
+}

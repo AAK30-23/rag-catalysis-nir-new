@@ -1,0 +1,557 @@
+{
+  "schema_version": "0.1",
+  "catalog_type": "structured_pdf_tables",
+  "table_count": 3,
+  "tables": [
+    {
+      "table_key": "A01:p9:Table 3",
+      "source": {
+        "source_id": "A01",
+        "file_name": "A01_Arzac_2016_SiC_monoliths.pdf",
+        "pdf_page": 9
+      },
+      "table": {
+        "table_id": "Table 3",
+        "title": "Steady state conversion for the studied catalysts as a function of the H2/air mixture flowrate, H2 concentration and cycle number",
+        "data_type": "sample_measurements",
+        "row_count": 7,
+        "measurement_count": 56,
+        "columns": null
+      },
+      "rows": [
+        {
+          "sample": "0.25Pt/pine-aqueous",
+          "measurements": [
+            {
+              "cycle": 1,
+              "flow_rate_ml_min": 200,
+              "h2_vol_percent": 3,
+              "conversion_percent": 100
+            },
+            {
+              "cycle": 1,
+              "flow_rate_ml_min": 400,
+              "h2_vol_percent": 3,
+              "conversion_percent": 100
+            },
+            {
+              "cycle": 1,
+              "flow_rate_ml_min": 1000,
+              "h2_vol_percent": 3,
+              "conversion_percent": 100
+            },
+            {
+              "cycle": 1,
+              "flow_rate_ml_min": 1000,
+              "h2_vol_percent": 4,
+              "conversion_percent": 100
+            },
+            {
+              "cycle": 2,
+              "flow_rate_ml_min": 200,
+              "h2_vol_percent": 3,
+              "conversion_percent": 100
+            },
+            {
+              "cycle": 2,
+              "flow_rate_ml_min": 400,
+              "h2_vol_percent": 3,
+              "conversion_percent": 100
+            },
+            {
+              "cycle": 2,
+              "flow_rate_ml_min": 1000,
+              "h2_vol_percent": 3,
+              "conversion_percent": 100
+            },
+            {
+              "cycle": 2,
+              "flow_rate_ml_min": 1000,
+              "h2_vol_percent": 4,
+              "conversion_percent": 100
+            }
+          ]
+        },
+        {
+          "sample": "0.5Pt/pine-aqueous",
+          "measurements": [
+            {
+              "cycle": 1,
+              "flow_rate_ml_min": 200,
+              "h2_vol_percent": 3,
+              "conversion_percent": 100
+            },
+            {
+              "cycle": 1,
+              "flow_rate_ml_min": 400,
+              "h2_vol_percent": 3,
+              "conversion_percent": 100
+            },
+            {
+              "cycle": 1,
+              "flow_rate_ml_min": 1000,
+              "h2_vol_percent": 3,
+              "conversion_percent": 100
+            },
+            {
+              "cycle": 1,
+              "flow_rate_ml_min": 1000,
+              "h2_vol_percent": 4,
+              "conversion_percent": 100
+            },
+            {
+              "cycle": 2,
+              "flow_rate_ml_min": 200,
+              "h2_vol_percent": 3,
+              "conversion_percent": 100
+            },
+            {
+              "cycle": 2,
+              "flow_rate_ml_min": 400,
+              "h2_vol_percent": 3,
+              "conversion_percent": 100
+            },
+            {
+              "cycle": 2,
+              "flow_rate_ml_min": 1000,
+              "h2_vol_percent": 3,
+              "conversion_percent": 96
+            },
+            {
+              "cycle": 2,
+              "flow_rate_ml_min": 1000,
+              "h2_vol_percent": 4,
+              "conversion_percent": 96
+            }
+          ]
+        },
+        {
+          "sample": "0.5Pt/pine-freeze drying",
+          "measurements": [
+            {
+              "cycle": 1,
+              "flow_rate_ml_min": 200,
+              "h2_vol_percent": 3,
+              "conversion_percent": 97
+            },
+            {
+              "cycle": 1,
+              "flow_rate_ml_min": 400,
+              "h2_vol_percent": 3,
+              "conversion_percent": 100
+            },
+            {
+              "cycle": 1,
+              "flow_rate_ml_min": 1000,
+              "h2_vol_percent": 3,
+              "conversion_percent": 100
+            },
+            {
+              "cycle": 1,
+              "flow_rate_ml_min": 1000,
+              "h2_vol_percent": 4,
+              "conversion_percent": 100
+            },
+            {
+              "cycle": 2,
+              "flow_rate_ml_min": 200,
+              "h2_vol_percent": 3,
+              "conversion_percent": 97
+            },
+            {
+              "cycle": 2,
+              "flow_rate_ml_min": 400,
+              "h2_vol_percent": 3,
+              "conversion_percent": 100
+            },
+            {
+              "cycle": 2,
+              "flow_rate_ml_min": 1000,
+              "h2_vol_percent": 3,
+              "conversion_percent": 100
+            },
+            {
+              "cycle": 2,
+              "flow_rate_ml_min": 1000,
+              "h2_vol_percent": 4,
+              "conversion_percent": 100
+            }
+          ]
+        },
+        {
+          "sample": "0.5Pt/pine-ethanolic",
+          "measurements": [
+            {
+              "cycle": 1,
+              "flow_rate_ml_min": 200,
+              "h2_vol_percent": 3,
+              "conversion_percent": 100
+            },
+            {
+              "cycle": 1,
+              "flow_rate_ml_min": 400,
+              "h2_vol_percent": 3,
+              "conversion_percent": 100
+            },
+            {
+              "cycle": 1,
+              "flow_rate_ml_min": 1000,
+              "h2_vol_percent": 3,
+              "conversion_percent": 100
+            },
+            {
+              "cycle": 1,
+              "flow_rate_ml_min": 1000,
+              "h2_vol_percent": 4,
+              "conversion_percent": 100
+            },
+            {
+              "cycle": 2,
+              "flow_rate_ml_min": 200,
+              "h2_vol_percent": 3,
+              "conversion_percent": 95
+            },
+            {
+              "cycle": 2,
+              "flow_rate_ml_min": 400,
+              "h2_vol_percent": 3,
+              "conversion_percent": 100
+            },
+            {
+              "cycle": 2,
+              "flow_rate_ml_min": 1000,
+              "h2_vol_percent": 3,
+              "conversion_percent": 100
+            },
+            {
+              "cycle": 2,
+              "flow_rate_ml_min": 1000,
+              "h2_vol_percent": 4,
+              "conversion_percent": 100
+            }
+          ]
+        },
+        {
+          "sample": "0.5Pt/sapele-freeze drying",
+          "measurements": [
+            {
+              "cycle": 1,
+              "flow_rate_ml_min": 200,
+              "h2_vol_percent": 3,
+              "conversion_percent": 96
+            },
+            {
+              "cycle": 1,
+              "flow_rate_ml_min": 400,
+              "h2_vol_percent": 3,
+              "conversion_percent": 95
+            },
+            {
+              "cycle": 1,
+              "flow_rate_ml_min": 1000,
+              "h2_vol_percent": 3,
+              "conversion_percent": 100
+            },
+            {
+              "cycle": 1,
+              "flow_rate_ml_min": 1000,
+              "h2_vol_percent": 4,
+              "conversion_percent": 100
+            },
+            {
+              "cycle": 2,
+              "flow_rate_ml_min": 200,
+              "h2_vol_percent": 3,
+              "conversion_percent": 96
+            },
+            {
+              "cycle": 2,
+              "flow_rate_ml_min": 400,
+              "h2_vol_percent": 3,
+              "conversion_percent": 96
+            },
+            {
+              "cycle": 2,
+              "flow_rate_ml_min": 1000,
+              "h2_vol_percent": 3,
+              "conversion_percent": 100
+            },
+            {
+              "cycle": 2,
+              "flow_rate_ml_min": 1000,
+              "h2_vol_percent": 4,
+              "conversion_percent": 100
+            }
+          ]
+        },
+        {
+          "sample": "1.5Pt/sapele-aqueous",
+          "measurements": [
+            {
+              "cycle": 1,
+              "flow_rate_ml_min": 200,
+              "h2_vol_percent": 3,
+              "conversion_percent": 99
+            },
+            {
+              "cycle": 1,
+              "flow_rate_ml_min": 400,
+              "h2_vol_percent": 3,
+              "conversion_percent": 99
+            },
+            {
+              "cycle": 1,
+              "flow_rate_ml_min": 1000,
+              "h2_vol_percent": 3,
+              "conversion_percent": 99
+            },
+            {
+              "cycle": 1,
+              "flow_rate_ml_min": 1000,
+              "h2_vol_percent": 4,
+              "conversion_percent": 100
+            },
+            {
+              "cycle": 2,
+              "flow_rate_ml_min": 200,
+              "h2_vol_percent": 3,
+              "conversion_percent": 99
+            },
+            {
+              "cycle": 2,
+              "flow_rate_ml_min": 400,
+              "h2_vol_percent": 3,
+              "conversion_percent": 100
+            },
+            {
+              "cycle": 2,
+              "flow_rate_ml_min": 1000,
+              "h2_vol_percent": 3,
+              "conversion_percent": 100
+            },
+            {
+              "cycle": 2,
+              "flow_rate_ml_min": 1000,
+              "h2_vol_percent": 4,
+              "conversion_percent": 100
+            }
+          ]
+        },
+        {
+          "sample": "0.5Pt/MDF-freeze drying",
+          "measurements": [
+            {
+              "cycle": 1,
+              "flow_rate_ml_min": 200,
+              "h2_vol_percent": 3,
+              "conversion_percent": 95
+            },
+            {
+              "cycle": 1,
+              "flow_rate_ml_min": 400,
+              "h2_vol_percent": 3,
+              "conversion_percent": 100
+            },
+            {
+              "cycle": 1,
+              "flow_rate_ml_min": 1000,
+              "h2_vol_percent": 3,
+              "conversion_percent": 100
+            },
+            {
+              "cycle": 1,
+              "flow_rate_ml_min": 1000,
+              "h2_vol_percent": 4,
+              "conversion_percent": 100
+            },
+            {
+              "cycle": 2,
+              "flow_rate_ml_min": 200,
+              "h2_vol_percent": 3,
+              "conversion_percent": 100
+            },
+            {
+              "cycle": 2,
+              "flow_rate_ml_min": 400,
+              "h2_vol_percent": 3,
+              "conversion_percent": 100
+            },
+            {
+              "cycle": 2,
+              "flow_rate_ml_min": 1000,
+              "h2_vol_percent": 3,
+              "conversion_percent": 100
+            },
+            {
+              "cycle": 2,
+              "flow_rate_ml_min": 1000,
+              "h2_vol_percent": 4,
+              "conversion_percent": 100
+            }
+          ]
+        }
+      ],
+      "provenance": {
+        "source_json": "table3_A01_structured.json",
+        "extraction_method": "PyMuPDF word coordinates with manually configured horizontal column centers",
+        "limitations": [
+          "Prototype for this specific table and PDF page",
+          "Column coordinates are manually configured",
+          "Not yet validated for other tables or documents"
+        ],
+        "validation": null,
+        "test_cases_checked": [
+          "T02",
+          "T03"
+        ]
+      }
+    },
+    {
+      "table_key": "A02:p4:Table 2",
+      "source": {
+        "source_id": "A02",
+        "file_name": "A02_Weissenberger_2022_active_metal_SOFC_offgas.pdf",
+        "pdf_page": 4
+      },
+      "table": {
+        "table_id": "Table 2",
+        "title": "Composition of the model off-gas surrogate and feed gas used for the catalytic tests",
+        "data_type": "gas_composition_by_component",
+        "row_count": 5,
+        "measurement_count": null,
+        "columns": [
+          "Component",
+          "SOFC Off-Gas Surrogate",
+          "Reactor Feed"
+        ]
+      },
+      "rows": [
+        {
+          "component": "N2",
+          "sofc_offgas_surrogate": "25%",
+          "reactor_feed": "56.8%"
+        },
+        {
+          "component": "H2",
+          "sofc_offgas_surrogate": "15%",
+          "reactor_feed": "5.9%"
+        },
+        {
+          "component": "NH3",
+          "sofc_offgas_surrogate": "100 ppm",
+          "reactor_feed": "35.8 ppm"
+        },
+        {
+          "component": "H2O",
+          "sofc_offgas_surrogate": "60%",
+          "reactor_feed": "23.9%"
+        },
+        {
+          "component": "O2",
+          "sofc_offgas_surrogate": "-",
+          "reactor_feed": "13.2%"
+        }
+      ],
+      "provenance": {
+        "source_json": "table2_A02_structured.json",
+        "extraction_method": "PDF word coordinates; manually selected row and column ranges",
+        "limitations": [
+          "Coordinate ranges are tailored to Table 2 in this particular PDF.",
+          "Control values were transcribed manually and are not an independent OCR reference."
+        ],
+        "validation": {
+          "checked_cells": 15,
+          "matched_cells": 15,
+          "passed": true,
+          "errors": []
+        },
+        "test_cases_checked": [
+          "T07"
+        ]
+      }
+    },
+    {
+      "table_key": "A02:p9:Table 3",
+      "source": {
+        "source_id": "A02",
+        "file_name": "A02_Weissenberger_2022_active_metal_SOFC_offgas.pdf",
+        "pdf_page": 9
+      },
+      "table": {
+        "table_id": "Table 3",
+        "title": "Comparison of the catalytic performance of different metal-based catalysts tested in this study",
+        "data_type": "catalyst_light_off_temperatures",
+        "row_count": 8,
+        "measurement_count": null,
+        "columns": null
+      },
+      "rows": [
+        {
+          "catalyst": "Pt/Al2O3",
+          "h2_light_off_t50_c": "<100 °C",
+          "nh3_light_off_t50_c": 125,
+          "pdf_page": 9
+        },
+        {
+          "catalyst": "Pd/Al2O3",
+          "h2_light_off_t50_c": 178,
+          "nh3_light_off_t50_c": 214,
+          "pdf_page": 9
+        },
+        {
+          "catalyst": "Rh/Al2O3",
+          "h2_light_off_t50_c": 243,
+          "nh3_light_off_t50_c": 244,
+          "pdf_page": 9
+        },
+        {
+          "catalyst": "Ru/Al2O3",
+          "h2_light_off_t50_c": 303,
+          "nh3_light_off_t50_c": 266,
+          "pdf_page": 9
+        },
+        {
+          "catalyst": "Ir/Al2O3",
+          "h2_light_off_t50_c": 267,
+          "nh3_light_off_t50_c": 275,
+          "pdf_page": 9
+        },
+        {
+          "catalyst": "Ni/Al2O3",
+          "h2_light_off_t50_c": 183,
+          "nh3_light_off_t50_c": 177,
+          "pdf_page": 9
+        },
+        {
+          "catalyst": "Fe/Al2O3",
+          "h2_light_off_t50_c": 257,
+          "nh3_light_off_t50_c": 254,
+          "pdf_page": 9
+        },
+        {
+          "catalyst": "Cu/Al2O3",
+          "h2_light_off_t50_c": 412,
+          "nh3_light_off_t50_c": 419,
+          "pdf_page": 9
+        }
+      ],
+      "provenance": {
+        "source_json": "table3_A02_structured.json",
+        "extraction_method": "PyMuPDF word coordinates; catalyst labels determine row positions and horizontal regions determine temperature columns",
+        "limitations": [
+          "Prototype for this table in A02",
+          "Column ranges are based on coordinates observed in this PDF",
+          "Must be checked on other documents before generalization"
+        ],
+        "validation": null,
+        "test_cases_checked": []
+      }
+    }
+  ],
+  "notes": [
+    "Original row values are preserved without conversion.",
+    "Extraction methods and limitations are recorded per table.",
+    "This catalog supplements chunks.jsonl; it does not replace it.",
+    "Missing validation metadata does not imply successful validation."
+  ]
+}

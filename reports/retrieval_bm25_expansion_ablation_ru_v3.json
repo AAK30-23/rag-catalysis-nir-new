@@ -1,0 +1,111 @@
+{
+  "experiment": "BM25 query expansion ablation",
+  "top_k": 5,
+  "metrics": {
+    "bm25_raw": {
+      "hit_at_5": 0.6923,
+      "mrr_at_5": 0.5449,
+      "hits": 9,
+      "total": 13
+    },
+    "bm25_expanded": {
+      "hit_at_5": 1.0,
+      "mrr_at_5": 0.791,
+      "hits": 13,
+      "total": 13
+    }
+  },
+  "results": [
+    {
+      "id": "T01",
+      "source": "A04",
+      "page": 17,
+      "raw_bm25_rank": null,
+      "expanded_bm25_rank": 1
+    },
+    {
+      "id": "T02",
+      "source": "A01",
+      "page": 9,
+      "raw_bm25_rank": 1,
+      "expanded_bm25_rank": 1
+    },
+    {
+      "id": "T03",
+      "source": "A01",
+      "page": 9,
+      "raw_bm25_rank": 1,
+      "expanded_bm25_rank": 1
+    },
+    {
+      "id": "T04",
+      "source": "A01",
+      "page": 10,
+      "raw_bm25_rank": 3,
+      "expanded_bm25_rank": 3
+    },
+    {
+      "id": "T05",
+      "source": "A01",
+      "page": 10,
+      "raw_bm25_rank": 7,
+      "expanded_bm25_rank": 5
+    },
+    {
+      "id": "T06",
+      "source": "A01",
+      "page": 9,
+      "raw_bm25_rank": 4,
+      "expanded_bm25_rank": 4
+    },
+    {
+      "id": "T07",
+      "source": "A02",
+      "page": 4,
+      "raw_bm25_rank": 2,
+      "expanded_bm25_rank": 1
+    },
+    {
+      "id": "T08",
+      "source": "A02",
+      "page": 3,
+      "raw_bm25_rank": 1,
+      "expanded_bm25_rank": 1
+    },
+    {
+      "id": "T09",
+      "source": "A02",
+      "page": 9,
+      "raw_bm25_rank": 1,
+      "expanded_bm25_rank": 1
+    },
+    {
+      "id": "T10",
+      "source": "A02",
+      "page": 9,
+      "raw_bm25_rank": 1,
+      "expanded_bm25_rank": 2
+    },
+    {
+      "id": "T12",
+      "source": "A03",
+      "page": 3,
+      "raw_bm25_rank": 1,
+      "expanded_bm25_rank": 1
+    },
+    {
+      "id": "T13",
+      "source": "A03",
+      "page": 6,
+      "raw_bm25_rank": null,
+      "expanded_bm25_rank": 1
+    },
+    {
+      "id": "T14",
+      "source": "A06",
+      "page": 6,
+      "raw_bm25_rank": 8,
+      "expanded_bm25_rank": 1
+    }
+  ]
+}

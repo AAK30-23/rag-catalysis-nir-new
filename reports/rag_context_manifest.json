@@ -1,0 +1,226 @@
+[
+  {
+    "id": "T11",
+    "strategy": "bm25_decomposed",
+    "selected_pages": [
+      {
+        "source_id": "A05",
+        "page_pdf": 1,
+        "rank": 1,
+        "context_rank": 1
+      },
+      {
+        "source_id": "A08",
+        "page_pdf": 7,
+        "rank": 2,
+        "context_rank": 2
+      },
+      {
+        "source_id": "A06",
+        "page_pdf": 1,
+        "rank": 3,
+        "context_rank": 3
+      },
+      {
+        "source_id": "A05",
+        "page_pdf": 2,
+        "rank": 4,
+        "context_rank": 4
+      },
+      {
+        "source_id": "A08",
+        "page_pdf": 2,
+        "rank": 5,
+        "context_rank": 5
+      },
+      {
+        "source_id": "A08",
+        "page_pdf": 8,
+        "rank": 6,
+        "context_rank": 6
+      },
+      {
+        "source_id": "A07",
+        "page_pdf": 16,
+        "rank": 7,
+        "context_rank": 7
+      },
+      {
+        "source_id": "A06",
+        "page_pdf": 2,
+        "rank": 8,
+        "context_rank": 8
+      },
+      {
+        "source_id": "A08",
+        "page_pdf": 9,
+        "rank": 9,
+        "context_rank": 9
+      },
+      {
+        "source_id": "A06",
+        "page_pdf": 8,
+        "rank": 10,
+        "context_rank": 10
+      },
+      {
+        "source_id": "A07",
+        "page_pdf": 15,
+        "rank": 11,
+        "context_rank": 11
+      },
+      {
+        "source_id": "A08",
+        "page_pdf": 4,
+        "rank": 12,
+        "context_rank": 12
+      },
+      {
+        "source_id": "A06",
+        "page_pdf": 5,
+        "rank": 13,
+        "context_rank": 13
+      },
+      {
+        "source_id": "A08",
+        "page_pdf": 6,
+        "rank": 14,
+        "context_rank": 14
+      },
+      {
+        "source_id": "A05",
+        "page_pdf": 12,
+        "rank": 15,
+        "context_rank": 15
+      },
+      {
+        "source_id": "A06",
+        "page_pdf": 7,
+        "rank": 16,
+        "context_rank": 16
+      },
+      {
+        "source_id": "A05",
+        "page_pdf": 10,
+        "rank": 17,
+        "context_rank": 17
+      },
+      {
+        "source_id": "A05",
+        "page_pdf": 7,
+        "rank": 18,
+        "context_rank": 18
+      },
+      {
+        "source_id": "A07",
+        "page_pdf": 1,
+        "rank": 19,
+        "context_rank": 19
+      },
+      {
+        "source_id": "A07",
+        "page_pdf": 10,
+        "rank": 20,
+        "context_rank": 20
+      }
+    ],
+    "context_path": "D:\\Настя\\Магистратура\\1 семестр\\НИР\\rag_nir_step1\\reports\\rag_context_T11.md"
+  },
+  {
+    "id": "T15",
+    "strategy": "bm25_decomposed",
+    "selected_pages": [
+      {
+        "source_id": "A03",
+        "page_pdf": 6,
+        "rank": 1,
+        "context_rank": 1
+      },
+      {
+        "source_id": "A02",
+        "page_pdf": 4,
+        "rank": 2,
+        "context_rank": 2
+      },
+      {
+        "source_id": "A01",
+        "page_pdf": 3,
+        "rank": 3,
+        "context_rank": 3
+      },
+      {
+        "source_id": "A01",
+        "page_pdf": 8,
+        "rank": 4,
+        "context_rank": 4
+      },
+      {
+        "source_id": "A02",
+        "page_pdf": 6,
+        "rank": 5,
+        "context_rank": 5
+      },
+      {
+        "source_id": "A02",
+        "page_pdf": 9,
+        "rank": 6,
+        "context_rank": 6
+      },
+      {
+        "source_id": "A01",
+        "page_pdf": 2,
+        "rank": 7,
+        "context_rank": 7
+      },
+      {
+        "source_id": "A03",
+        "page_pdf": 3,
+        "rank": 8,
+        "context_rank": 8
+      },
+      {
+        "source_id": "A01",
+        "page_pdf": 10,
+        "rank": 9,
+        "context_rank": 9
+      },
+      {
+        "source_id": "A04",
+        "page_pdf": 11,
+        "rank": 10,
+        "context_rank": 10
+      },
+      {
+        "source_id": "A03",
+        "page_pdf": 2,
+        "rank": 11,
+        "context_rank": 11
+      },
+      {
+        "source_id": "A01",
+        "page_pdf": 11,
+        "rank": 12,
+        "context_rank": 12
+      },
+      {
+        "source_id": "A07",
+        "page_pdf": 2,
+        "rank": 13,
+        "context_rank": 13
+      },
+      {
+        "source_id": "A02",
+        "page_pdf": 5,
+        "rank": 14,
+        "context_rank": 14
+      },
+      {
+        "source_id": "A03",
+        "page_pdf": 1,
+        "rank": 15,
+        "context_rank": 15
+      }
+    ],
+    "context_path": "D:\\Настя\\Магистратура\\1 семестр\\НИР\\rag_nir_step1\\reports\\rag_context_T15.md"
+  }
+]

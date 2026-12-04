@@ -1,0 +1,80 @@
+{
+  "source_id": "A03",
+  "input_pdf": "corpus\\data\\pdf\\A03_Weissenberger_2025_support_SOFC_offgas.pdf",
+  "docling_status": "ConversionStatus.SUCCESS",
+  "page_count_in_docling": 16,
+  "table_count": 2,
+  "tables": [
+    {
+      "source_id": "A03",
+      "table_index_in_docling": 1,
+      "docling_ref": "#/tables/0",
+      "pdf_pages_1_based": [
+        3
+      ],
+      "provenance_bboxes": [
+        {
+          "l": 165.44181850950508,
+          "t": 527.7325304664739,
+          "r": 559.6405693543709,
+          "b": 408.6823199955811,
+          "coord_origin": "BOTTOMLEFT"
+        }
+      ],
+      "caption": "Table 1. Catalyst characterisation data.",
+      "grid_rows": 7,
+      "grid_columns": 4,
+      "dataframe_shape_rows_cols": [
+        6,
+        4
+      ],
+      "dataframe_columns": [
+        "Catalyst",
+        "Metal Concentration (XRF)/wt.%",
+        "BET Surface Area/m 2 g-1",
+        "Particle Size (TEM)/nm"
+      ],
+      "table_markdown_file": "data_processed\\docling_trial\\tables\\A03_table_001.md",
+      "table_csv_file": "data_processed\\docling_trial\\tables\\A03_table_001.csv",
+      "csv_export_error": null,
+      "table_markdown_preview": "Table 1. Catalyst characterisation data.\n\n| Catalyst   | Metal Concentration (XRF)/wt.%   |   BET Surface Area/m 2 g-1 | Particle Size (TEM)/nm   |\n|------------|----------------------------------|----------------------------|--------------------------|\n| Pt/Al2O3   | 4.82 ± 0.14                      |                      150.2 | 2.35                     |\n| Pt/SiO2    | 4.68 ± 0.14                      |                       90.4 | 2.37                     |\n| Pt/TiO2    | 4.81 ± 0.14                      |                       36.4 | 1.36                     |\n| Ir/Al2O3   | 4.98 ± 0.15                      |                      151.6 | >6                       |\n| Ir/SiO2    | 4.80 ± 0.14                      |                       87.0 | 3.72                     |\n| Ir/TiO2    | 5.37 ± 0.16                      |                       36.9 | 1.60                     |"
+    },
+    {
+      "source_id": "A03",
+      "table_index_in_docling": 2,
+      "docling_ref": "#/tables/1",
+      "pdf_pages_1_based": [
+        5
+      ],
+      "provenance_bboxes": [
+        {
+          "l": 165.35141332741551,
+          "t": 398.88864722861246,
+          "r": 560.578393576398,
+          "b": 178.3611560660247,
+          "coord_origin": "BOTTOMLEFT"
+        }
+      ],
+      "caption": "",
+      "grid_rows": 2,
+      "grid_columns": 4,
+      "dataframe_shape_rows_cols": [
+        1,
+        4
+      ],
+      "dataframe_columns": [
+        "Catalyst increase in signal at 550 ◦C.",
+        "Metal Concentra- tion (XRF)/wt.%",
+        "BET Surface Area/m 2 g -1",
+        "Particle Size (TEM)/nm"
+      ],
+      "table_markdown_file": "data_processed\\docling_trial\\tables\\A03_table_002.md",
+      "table_csv_file": "data_processed\\docling_trial\\tables\\A03_table_002.csv",
+      "csv_export_error": null,
+      "table_markdown_preview": "| Catalyst increase in signal at 550 ◦C.                                                                                                                                                                                                   | Metal Concentra- tion (XRF)/wt.%                                                                                                                                                                                                | BET Surface Area/m 2 g -1                                                                                                      | Particle Size (TEM)/nm                                                                                                                 |\n|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------"
+    }
+  ],
+  "conversion_errors": [],
+  "markdown_output": "data_processed\\docling_trial\\A03\\A03_docling.md",
+  "docling_json_output": "data_processed\\docling_trial\\A03\\A03_docling.json"
+}

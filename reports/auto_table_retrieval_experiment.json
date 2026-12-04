@@ -1,0 +1,1056 @@
+{
+  "experiment": "Automatic structured-table retrieval with controlled PDF-text vs table-context generation",
+  "dataset_version": "draft-v0.1",
+  "model": "qwen2.5:3b",
+  "model_options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_predict": 280,
+    "num_ctx": 4096
+  },
+  "table_catalog_count": 3,
+  "official_cases": [
+    "T02",
+    "T03",
+    "T07",
+    "T09",
+    "T10"
+  ],
+  "retrieval_method": "BM25 over full rendered catalog tables; generic lexical expansion from search_hybrid",
+  "table_retrieval_top1_hits": 5,
+  "table_retrieval_top1_total": 5,
+  "retrieval_results": {
+    "T02": {
+      "question": "Какая конверсия H₂ указана в таблице 3 статьи Arzac et al. для образца 0.25Pt/pine-aqueous в первом цикле при расходах 200, 400 и 1000 мл/мин с 3 об.% H₂, а также при 1000 мл/мин с 4 об.% H₂? Представь результат таблицей.",
+      "expanded_query": "Какая конверсия H2 указана в таблице 3 статьи Arzac et al. для образца 0.25Pt/pine-aqueous в первом цикле при расходах 200, 400 и 1000 мл/мин с 3 об.% H2, а также при 1000 мл/мин с 4 об.% H2? Представь результат таблицей. conversion first cycle cycle 1 flow rate flowrate table sample",
+      "expected_table_key_for_scoring_only": "A01:p9:Table 3",
+      "top1_table_key": "A01:p9:Table 3",
+      "top1_correct": true,
+      "ranked_tables": [
+        {
+          "rank": 1,
+          "score": 22.626167,
+          "table_key": "A01:p9:Table 3",
+          "source_id": "A01",
+          "page_pdf": 9,
+          "table_id": "Table 3"
+        },
+        {
+          "rank": 2,
+          "score": 2.596886,
+          "table_key": "A02:p9:Table 3",
+          "source_id": "A02",
+          "page_pdf": 9,
+          "table_id": "Table 3"
+        },
+        {
+          "rank": 3,
+          "score": 1.14029,
+          "table_key": "A02:p4:Table 2",
+          "source_id": "A02",
+          "page_pdf": 4,
+          "table_id": "Table 2"
+        }
+      ]
+    },
+    "T03": {
+      "question": "Для катализатора 0.5Pt/pine-aqueous при расходе 1000 мл/мин и 4 об.% H₂ как изменилась конверсия между первым и вторым циклом по таблице 3 статьи Arzac et al.? Укажи оба значения и изменение в процентных пунктах.",
+      "expanded_query": "Для катализатора 0.5Pt/pine-aqueous при расходе 1000 мл/мин и 4 об.% H2 как изменилась конверсия между первым и вторым циклом по таблице 3 статьи Arzac et al.? Укажи оба значения и изменение в процентных пунктах. conversion catalyst flow rate flowrate table value result",
+      "expected_table_key_for_scoring_only": "A01:p9:Table 3",
+      "top1_table_key": "A01:p9:Table 3",
+      "top1_correct": true,
+      "ranked_tables": [
+        {
+          "rank": 1,
+          "score": 14.855279,
+          "table_key": "A01:p9:Table 3",
+          "source_id": "A01",
+          "page_pdf": 9,
+          "table_id": "Table 3"
+        },
+        {
+          "rank": 2,
+          "score": 4.342229,
+          "table_key": "A02:p9:Table 3",
+          "source_id": "A02",
+          "page_pdf": 9,
+          "table_id": "Table 3"
+        },
+        {
+          "rank": 3,
+          "score": 1.14029,
+          "table_key": "A02:p4:Table 2",
+          "source_id": "A02",
+          "page_pdf": 4,
+          "table_id": "Table 2"
+        }
+      ]
+    },
+    "T07": {
+      "question": "Согласно таблице 2 исследования влияния активного металла на сжигание отходящего газа SOFC, укажи состав (а) модельной смеси отходящего газа и (б) потока на входе в реактор для N₂, H₂, NH₃, H₂O и O₂.",
+      "expanded_query": "Согласно таблице 2 исследования влияния активного металла на сжигание отходящего газа SOFC, укажи состав (а) модельной смеси отходящего газа и (б) потока на входе в реактор для N2, H2, NH3, H2O и O2. gas mixture feed composition inlet feed reactor off-gas surrogate table active activity metal metals combustion CHC",
+      "expected_table_key_for_scoring_only": "A02:p4:Table 2",
+      "top1_table_key": "A02:p4:Table 2",
+      "top1_correct": true,
+      "ranked_tables": [
+        {
+          "rank": 1,
+          "score": 18.224043,
+          "table_key": "A02:p4:Table 2",
+          "source_id": "A02",
+          "page_pdf": 4,
+          "table_id": "Table 2"
+        },
+        {
+          "rank": 2,
+          "score": 3.443325,
+          "table_key": "A02:p9:Table 3",
+          "source_id": "A02",
+          "page_pdf": 9,
+          "table_id": "Table 3"
+        },
+        {
+          "rank": 3,
+          "score": 2.071851,
+          "table_key": "A01:p9:Table 3",
+          "source_id": "A01",
+          "page_pdf": 9,
+          "table_id": "Table 3"
+        }
+      ]
+    },
+    "T09": {
+      "question": "Сравни по таблице 3 исследования отходящего газа SOFC температуры light-off (T при 50% конверсии) для H₂ и NH₃ у катализаторов Pt/Al₂O₃ и Pd/Al₂O₃.",
+      "expanded_query": "Сравни по таблице 3 исследования отходящего газа SOFC температуры light-off (T при 50% конверсии) для H2 и NH3 у катализаторов Pt/Al2O3 и Pd/Al2O3. conversion catalyst gas mixture feed off-gas surrogate compare table temperature",
+      "expected_table_key_for_scoring_only": "A02:p9:Table 3",
+      "top1_table_key": "A02:p9:Table 3",
+      "top1_correct": true,
+      "ranked_tables": [
+        {
+          "rank": 1,
+          "score": 14.299063,
+          "table_key": "A02:p9:Table 3",
+          "source_id": "A02",
+          "page_pdf": 9,
+          "table_id": "Table 3"
+        },
+        {
+          "rank": 2,
+          "score": 9.442224,
+          "table_key": "A02:p4:Table 2",
+          "source_id": "A02",
+          "page_pdf": 4,
+          "table_id": "Table 2"
+        },
+        {
+          "rank": 3,
+          "score": 3.702576,
+          "table_key": "A01:p9:Table 3",
+          "source_id": "A01",
+          "page_pdf": 9,
+          "table_id": "Table 3"
+        }
+      ]
+    },
+    "T10": {
+      "question": "У каких катализаторов в таблице 3 исследования отходящего газа SOFC самая низкая и самая высокая температура light-off H₂ при 50% конверсии? Укажи соответствующие значения.",
+      "expanded_query": "У каких катализаторов в таблице 3 исследования отходящего газа SOFC самая низкая и самая высокая температура light-off H2 при 50% конверсии? Укажи соответствующие значения. conversion catalyst gas mixture feed off-gas surrogate table temperature value result",
+      "expected_table_key_for_scoring_only": "A02:p9:Table 3",
+      "top1_table_key": "A02:p9:Table 3",
+      "top1_correct": true,
+      "ranked_tables": [
+        {
+          "rank": 1,
+          "score": 9.419082,
+          "table_key": "A02:p9:Table 3",
+          "source_id": "A02",
+          "page_pdf": 9,
+          "table_id": "Table 3"
+        },
+        {
+          "rank": 2,
+          "score": 8.589375,
+          "table_key": "A02:p4:Table 2",
+          "source_id": "A02",
+          "page_pdf": 4,
+          "table_id": "Table 2"
+        },
+        {
+          "rank": 3,
+          "score": 2.586077,
+          "table_key": "A01:p9:Table 3",
+          "source_id": "A01",
+          "page_pdf": 9,
+          "table_id": "Table 3"
+        }
+      ]
+    }
+  },
+  "generation_run_requested": true,
+  "generation_results": [
+    {
+      "case_id": "T02",
+      "variant": "plain_pdf_text_control",
+      "evidence_characters": 804,
+      "elapsed_seconds": 22.95,
+      "variant_metadata": {
+        "page_context": {
+          "source_id": "A01",
+          "pdf_page": 9,
+          "pdf_path": "D:\\Настя\\Магистратура\\1 семестр\\НИР\\rag_nir_step1\\corpus\\data\\pdf\\A01_Arzac_2016_SiC_monoliths.pdf",
+          "clip": [
+            40.0,
+            375.0,
+            540.0,
+            615.0
+          ],
+          "raw_text_characters": 731
+        }
+      },
+      "retrieved_table_keys": [
+        "A01:p9:Table 3"
+      ],
+      "raw_answer": "{\n  \"status\": \"success\",\n  \"conversion_percent\": [100, 100, 100, 100, 100, 100, 100, 100],\n  \"citation\": {\n    \"source_id\": \"A01\",\n    \"pdf_page\": \"9\",\n    \"table_id\": \"3\"\n  }\n}",
+      "parsed_answer": {
+        "status": "success",
+        "conversion_percent": [
+          100,
+          100,
+          100,
+          100,
+          100,
+          100,
+          100,
+          100
+        ],
+        "citation": {
+          "source_id": "A01",
+          "pdf_page": "9",
+          "table_id": "3"
+        }
+      },
+      "evaluation": {
+        "valid_json": true,
+        "numeric_correct": false,
+        "citation_correct": true,
+        "correct_items": 4,
+        "total_items": 4,
+        "item_details": [
+          {
+            "item": "condition_1",
+            "actual": 100,
+            "expected": "100%",
+            "correct": true
+          },
+          {
+            "item": "condition_2",
+            "actual": 100,
+            "expected": "100%",
+            "correct": true
+          },
+          {
+            "item": "condition_3",
+            "actual": 100,
+            "expected": "100%",
+            "correct": true
+          },
+          {
+            "item": "condition_4",
+            "actual": 100,
+            "expected": "100%",
+            "correct": true
+          }
+        ],
+        "overall_pass": false
+      },
+      "prompt_eval_count": 726,
+      "eval_count": 88,
+      "prompt": "You extract factual values from scientific papers.\nUse only the provided evidence. Do not guess or use outside knowledge.\nReturn valid JSON only; no Markdown or commentary.\nPreserve units, table-column meanings, component names, percentage-point signs, and inequalities from the evidence. If the evidence does not contain the answer, say so in status and do not invent values.\n\nQUESTION:\nКакая конверсия H₂ указана в таблице 3 статьи Arzac et al. для образца 0.25Pt/pine-aqueous в первом цикле при расходах 200, 400 и 1000 мл/мин с 3 об.% H₂, а также при 1000 мл/мин с 4 об.% H₂? Представь результат таблицей.\n\nOUTPUT REQUIREMENTS:\nReturn JSON only with keys status, conversion_percent and citation. conversion_percent must be a four-number array ordered as requested in the question. citation must contain source_id, pdf_page, and table_id.\n\nEVIDENCE:\nSource ID: A01\nPDF page: 9\nRaw PDF text extracted from the page/region:\n\nTable 3\nSteady state conversion for the studied catalysts as a function of the H2/air mixture ﬂowrate, H2 concentration and cycle number\nSample\n% conversion\nCycle 1\nCycle 2\n200 ml min\u00011\n400 ml min\u00011\n1000 ml min\u00011\n1000 ml min\u00011\n200 ml min\u00011\n400 ml min\u00011\n1000 ml min\u00011\n1000 ml mi\n3% H2 v/v\n3% H2 v/v\n3% H2 v/v\n4% H2 v/v\n3% H2 v/v\n3% H2 v/v\n3% H2 v/v\n4% H2 v/v\n0.25Pt/pine-\naqueous\n100\n100\n100\n100\n100\n100\n100\n100\n0.5Pt/pine-\naqueous\n100\n100\n100\n100\n100\n100\n96\n96\n0.5Pt/pine-\nfreeze drying\n97\n100\n100\n100\n97\n100\n100\n100\n0.5Pt/pine-\nethanolic\n100\n100\n100\n100\n95\n100\n100\n100\n0.5Pt/sapele-\nfreeze drying\n96\n95\n100\n100\n96\n96\n100\n100\n1.5Pt/sapele-\naqueous\n99\n99\n99\n100\n99\n100\n100\n100\n0.5Pt/MDF-\nfreeze drying\n95\n100\n100\n100\n100\n100\n100\n100"
+    },
+    {
+      "case_id": "T02",
+      "variant": "automatic_top1_structured_table",
+      "evidence_characters": 2834,
+      "elapsed_seconds": 43.038,
+      "variant_metadata": {
+        "retrieved_table_keys": [
+          "A01:p9:Table 3"
+        ],
+        "retrieval_top1_correct": true
+      },
+      "retrieved_table_keys": [
+        "A01:p9:Table 3"
+      ],
+      "raw_answer": "{\n  \"status\": \"success\",\n  \"conversion_percent\": [100, 100, 100, 100],\n  \"citation\": {\n    \"source_id\": \"A01\",\n    \"pdf_page\": \"9\",\n    \"table_id\": \"Table 3\"\n  }\n}",
+      "parsed_answer": {
+        "status": "success",
+        "conversion_percent": [
+          100,
+          100,
+          100,
+          100
+        ],
+        "citation": {
+          "source_id": "A01",
+          "pdf_page": "9",
+          "table_id": "Table 3"
+        }
+      },
+      "evaluation": {
+        "valid_json": true,
+        "numeric_correct": true,
+        "citation_correct": true,
+        "correct_items": 4,
+        "total_items": 4,
+        "item_details": [
+          {
+            "item": "condition_1",
+            "actual": 100,
+            "expected": "100%",
+            "correct": true
+          },
+          {
+            "item": "condition_2",
+            "actual": 100,
+            "expected": "100%",
+            "correct": true
+          },
+          {
+            "item": "condition_3",
+            "actual": 100,
+            "expected": "100%",
+            "correct": true
+          },
+          {
+            "item": "condition_4",
+            "actual": 100,
+            "expected": "100%",
+            "correct": true
+          }
+        ],
+        "overall_pass": true
+      },
+      "prompt_eval_count": 1864,
+      "eval_count": 70,
+      "prompt": "You extract factual values from scientific papers.\nUse only the provided evidence. Do not guess or use outside knowledge.\nReturn valid JSON only; no Markdown or commentary.\nPreserve units, table-column meanings, component names, percentage-point signs, and inequalities from the evidence. If the evidence does not contain the answer, say so in status and do not invent values.\n\nQUESTION:\nКакая конверсия H₂ указана в таблице 3 статьи Arzac et al. для образца 0.25Pt/pine-aqueous в первом цикле при расходах 200, 400 и 1000 мл/мин с 3 об.% H₂, а также при 1000 мл/мин с 4 об.% H₂? Представь результат таблицей.\n\nOUTPUT REQUIREMENTS:\nReturn JSON only with keys status, conversion_percent and citation. conversion_percent must be a four-number array ordered as requested in the question. citation must contain source_id, pdf_page, and table_id.\n\nEVIDENCE:\nAutomatically retrieved structured table evidence.\nOnly tables returned by the query-based retrieval stage are included.\n\nSource ID: A01\nPDF page: 9\nTable ID: Table 3\nTable key: A01:p9:Table 3\nTitle: Steady state conversion for the studied catalysts as a function of the H2/air mixture flowrate, H2 concentration and cycle number\nData type: sample_measurements\n\nSample | Cycle | Flow rate (mL/min) | H2 concentration (vol.%) | H2 conversion (%)\n0.25Pt/pine-aqueous | 1 | 200 | 3 | 100\n0.25Pt/pine-aqueous | 1 | 400 | 3 | 100\n0.25Pt/pine-aqueous | 1 | 1000 | 3 | 100\n0.25Pt/pine-aqueous | 1 | 1000 | 4 | 100\n0.25Pt/pine-aqueous | 2 | 200 | 3 | 100\n0.25Pt/pine-aqueous | 2 | 400 | 3 | 100\n0.25Pt/pine-aqueous | 2 | 1000 | 3 | 100\n0.25Pt/pine-aqueous | 2 | 1000 | 4 | 100\n0.5Pt/pine-aqueous | 1 | 200 | 3 | 100\n0.5Pt/pine-aqueous | 1 | 400 | 3 | 100\n0.5Pt/pine-aqueous | 1 | 1000 | 3 | 100\n0.5Pt/pine-aqueous | 1 | 1000 | 4 | 100\n0.5Pt/pine-aqueous | 2 | 200 | 3 | 100\n0.5Pt/pine-aqueous | 2 | 400 | 3 | 100\n0.5Pt/pine-aqueous | 2 | 1000 | 3 | 96\n0.5Pt/pine-aqueous | 2 | 1000 | 4 | 96\n0.5Pt/pine-freeze drying | 1 | 200 | 3 | 97\n0.5Pt/pine-freeze drying | 1 | 400 | 3 | 100\n0.5Pt/pine-freeze drying | 1 | 1000 | 3 | 100\n0.5Pt/pine-freeze drying | 1 | 1000 | 4 | 100\n0.5Pt/pine-freeze drying | 2 | 200 | 3 | 97\n0.5Pt/pine-freeze drying | 2 | 400 | 3 | 100\n0.5Pt/pine-freeze drying | 2 | 1000 | 3 | 100\n0.5Pt/pine-freeze drying | 2 | 1000 | 4 | 100\n0.5Pt/pine-ethanolic | 1 | 200 | 3 | 100\n0.5Pt/pine-ethanolic | 1 | 400 | 3 | 100\n0.5Pt/pine-ethanolic | 1 | 1000 | 3 | 100\n0.5Pt/pine-ethanolic | 1 | 1000 | 4 | 100\n0.5Pt/pine-ethanolic | 2 | 200 | 3 | 95\n0.5Pt/pine-ethanolic | 2 | 400 | 3 | 100\n0.5Pt/pine-ethanolic | 2 | 1000 | 3 | 100\n0.5Pt/pine-ethanolic | 2 | 1000 | 4 | 100\n0.5Pt/sapele-freeze drying | 1 | 200 | 3 | 96\n0.5Pt/sapele-freeze drying | 1 | 400 | 3 | 95\n0.5Pt/sapele-freeze drying | 1 | 1000 | 3 | 100\n0.5Pt/sapele-freeze drying | 1 | 1000 | 4 | 100\n0.5Pt/sapele-freeze drying | 2 | 200 | 3 | 96\n0.5Pt/sapele-freeze drying | 2 | 400 | 3 | 96\n0.5Pt/sapele-freeze drying | 2 | 1000 | 3 | 100\n0.5Pt/sapele-freeze drying | 2 | 1000 | 4 | 100\n1.5Pt/sapele-aqueous | 1 | 200 | 3 | 99\n1.5Pt/sapele-aqueous | 1 | 400 | 3 | 99\n1.5Pt/sapele-aqueous | 1 | 1000 | 3 | 99\n1.5Pt/sapele-aqueous | 1 | 1000 | 4 | 100\n1.5Pt/sapele-aqueous | 2 | 200 | 3 | 99\n1.5Pt/sapele-aqueous | 2 | 400 | 3 | 100\n1.5Pt/sapele-aqueous | 2 | 1000 | 3 | 100\n1.5Pt/sapele-aqueous | 2 | 1000 | 4 | 100\n0.5Pt/MDF-freeze drying | 1 | 200 | 3 | 95\n0.5Pt/MDF-freeze drying | 1 | 400 | 3 | 100\n0.5Pt/MDF-freeze drying | 1 | 1000 | 3 | 100\n0.5Pt/MDF-freeze drying | 1 | 1000 | 4 | 100\n0.5Pt/MDF-freeze drying | 2 | 200 | 3 | 100\n0.5Pt/MDF-freeze drying | 2 | 400 | 3 | 100\n0.5Pt/MDF-freeze drying | 2 | 1000 | 3 | 100\n0.5Pt/MDF-freeze drying | 2 | 1000 | 4 | 100"
+    },
+    {
+      "case_id": "T03",
+      "variant": "automatic_top1_structured_table",
+      "evidence_characters": 2834,
+      "elapsed_seconds": 46.934,
+      "variant_metadata": {
+        "retrieved_table_keys": [
+          "A01:p9:Table 3"
+        ],
+        "retrieval_top1_correct": true
+      },
+      "retrieved_table_keys": [
+        "A01:p9:Table 3"
+      ],
+      "raw_answer": "{\n  \"status\": \"success\",\n  \"cycle_1_conversion_percent\": \"100\",\n  \"cycle_2_conversion_percent\": \"96\",\n  \"change_percentage_points\": \"-4\",\n  \"citation\": {\n    \"source_id\": \"A01\",\n    \"pdf_page\": \"9\",\n    \"table_id\": \"Table 3\"\n  }\n}",
+      "parsed_answer": {
+        "status": "success",
+        "cycle_1_conversion_percent": "100",
+        "cycle_2_conversion_percent": "96",
+        "change_percentage_points": "-4",
+        "citation": {
+          "source_id": "A01",
+          "pdf_page": "9",
+          "table_id": "Table 3"
+        }
+      },
+      "evaluation": {
+        "valid_json": true,
+        "numeric_correct": true,
+        "citation_correct": true,
+        "correct_items": 3,
+        "total_items": 3,
+        "item_details": [
+          {
+            "item": "cycle_1_conversion_percent",
+            "actual": "100",
+            "expected": "100%",
+            "correct": true
+          },
+          {
+            "item": "cycle_2_conversion_percent",
+            "actual": "96",
+            "expected": "96%",
+            "correct": true
+          },
+          {
+            "item": "change_percentage_points",
+            "actual": "-4",
+            "expected": -4,
+            "correct": true
+          }
+        ],
+        "overall_pass": true
+      },
+      "prompt_eval_count": 1863,
+      "eval_count": 79,
+      "prompt": "You extract factual values from scientific papers.\nUse only the provided evidence. Do not guess or use outside knowledge.\nReturn valid JSON only; no Markdown or commentary.\nPreserve units, table-column meanings, component names, percentage-point signs, and inequalities from the evidence. If the evidence does not contain the answer, say so in status and do not invent values.\n\nQUESTION:\nДля катализатора 0.5Pt/pine-aqueous при расходе 1000 мл/мин и 4 об.% H₂ как изменилась конверсия между первым и вторым циклом по таблице 3 статьи Arzac et al.? Укажи оба значения и изменение в процентных пунктах.\n\nOUTPUT REQUIREMENTS:\nReturn JSON only with keys status, cycle_1_conversion_percent, cycle_2_conversion_percent, change_percentage_points, and citation. The signed change is Cycle 2 minus Cycle 1, in percentage points. citation must contain source_id, pdf_page, and table_id.\n\nEVIDENCE:\nAutomatically retrieved structured table evidence.\nOnly tables returned by the query-based retrieval stage are included.\n\nSource ID: A01\nPDF page: 9\nTable ID: Table 3\nTable key: A01:p9:Table 3\nTitle: Steady state conversion for the studied catalysts as a function of the H2/air mixture flowrate, H2 concentration and cycle number\nData type: sample_measurements\n\nSample | Cycle | Flow rate (mL/min) | H2 concentration (vol.%) | H2 conversion (%)\n0.25Pt/pine-aqueous | 1 | 200 | 3 | 100\n0.25Pt/pine-aqueous | 1 | 400 | 3 | 100\n0.25Pt/pine-aqueous | 1 | 1000 | 3 | 100\n0.25Pt/pine-aqueous | 1 | 1000 | 4 | 100\n0.25Pt/pine-aqueous | 2 | 200 | 3 | 100\n0.25Pt/pine-aqueous | 2 | 400 | 3 | 100\n0.25Pt/pine-aqueous | 2 | 1000 | 3 | 100\n0.25Pt/pine-aqueous | 2 | 1000 | 4 | 100\n0.5Pt/pine-aqueous | 1 | 200 | 3 | 100\n0.5Pt/pine-aqueous | 1 | 400 | 3 | 100\n0.5Pt/pine-aqueous | 1 | 1000 | 3 | 100\n0.5Pt/pine-aqueous | 1 | 1000 | 4 | 100\n0.5Pt/pine-aqueous | 2 | 200 | 3 | 100\n0.5Pt/pine-aqueous | 2 | 400 | 3 | 100\n0.5Pt/pine-aqueous | 2 | 1000 | 3 | 96\n0.5Pt/pine-aqueous | 2 | 1000 | 4 | 96\n0.5Pt/pine-freeze drying | 1 | 200 | 3 | 97\n0.5Pt/pine-freeze drying | 1 | 400 | 3 | 100\n0.5Pt/pine-freeze drying | 1 | 1000 | 3 | 100\n0.5Pt/pine-freeze drying | 1 | 1000 | 4 | 100\n0.5Pt/pine-freeze drying | 2 | 200 | 3 | 97\n0.5Pt/pine-freeze drying | 2 | 400 | 3 | 100\n0.5Pt/pine-freeze drying | 2 | 1000 | 3 | 100\n0.5Pt/pine-freeze drying | 2 | 1000 | 4 | 100\n0.5Pt/pine-ethanolic | 1 | 200 | 3 | 100\n0.5Pt/pine-ethanolic | 1 | 400 | 3 | 100\n0.5Pt/pine-ethanolic | 1 | 1000 | 3 | 100\n0.5Pt/pine-ethanolic | 1 | 1000 | 4 | 100\n0.5Pt/pine-ethanolic | 2 | 200 | 3 | 95\n0.5Pt/pine-ethanolic | 2 | 400 | 3 | 100\n0.5Pt/pine-ethanolic | 2 | 1000 | 3 | 100\n0.5Pt/pine-ethanolic | 2 | 1000 | 4 | 100\n0.5Pt/sapele-freeze drying | 1 | 200 | 3 | 96\n0.5Pt/sapele-freeze drying | 1 | 400 | 3 | 95\n0.5Pt/sapele-freeze drying | 1 | 1000 | 3 | 100\n0.5Pt/sapele-freeze drying | 1 | 1000 | 4 | 100\n0.5Pt/sapele-freeze drying | 2 | 200 | 3 | 96\n0.5Pt/sapele-freeze drying | 2 | 400 | 3 | 96\n0.5Pt/sapele-freeze drying | 2 | 1000 | 3 | 100\n0.5Pt/sapele-freeze drying | 2 | 1000 | 4 | 100\n1.5Pt/sapele-aqueous | 1 | 200 | 3 | 99\n1.5Pt/sapele-aqueous | 1 | 400 | 3 | 99\n1.5Pt/sapele-aqueous | 1 | 1000 | 3 | 99\n1.5Pt/sapele-aqueous | 1 | 1000 | 4 | 100\n1.5Pt/sapele-aqueous | 2 | 200 | 3 | 99\n1.5Pt/sapele-aqueous | 2 | 400 | 3 | 100\n1.5Pt/sapele-aqueous | 2 | 1000 | 3 | 100\n1.5Pt/sapele-aqueous | 2 | 1000 | 4 | 100\n0.5Pt/MDF-freeze drying | 1 | 200 | 3 | 95\n0.5Pt/MDF-freeze drying | 1 | 400 | 3 | 100\n0.5Pt/MDF-freeze drying | 1 | 1000 | 3 | 100\n0.5Pt/MDF-freeze drying | 1 | 1000 | 4 | 100\n0.5Pt/MDF-freeze drying | 2 | 200 | 3 | 100\n0.5Pt/MDF-freeze drying | 2 | 400 | 3 | 100\n0.5Pt/MDF-freeze drying | 2 | 1000 | 3 | 100\n0.5Pt/MDF-freeze drying | 2 | 1000 | 4 | 100"
+    },
+    {
+      "case_id": "T03",
+      "variant": "plain_pdf_text_control",
+      "evidence_characters": 804,
+      "elapsed_seconds": 26.541,
+      "variant_metadata": {
+        "page_context": {
+          "source_id": "A01",
+          "pdf_page": 9,
+          "pdf_path": "D:\\Настя\\Магистратура\\1 семестр\\НИР\\rag_nir_step1\\corpus\\data\\pdf\\A01_Arzac_2016_SiC_monoliths.pdf",
+          "clip": [
+            40.0,
+            375.0,
+            540.0,
+            615.0
+          ],
+          "raw_text_characters": 731
+        }
+      },
+      "retrieved_table_keys": [
+        "A01:p9:Table 3"
+      ],
+      "raw_answer": "{\n  \"status\": \"found\",\n  \"cycle_1_conversion_percent\": [\n    100,\n    100,\n    100,\n    100,\n    100,\n    100,\n    96,\n    96,\n    97\n  ],\n  \"cycle_2_conversion_percent\": [\n    100,\n    100,\n    100,\n    96,\n    100,\n    100,\n    96,\n    95,\n    100\n  ],\n  \"change_percentage_points\": -4,\n  \"citation\": {\n    \"source_id\": \"A01\",\n    \"pdf_page\": \"9\",\n    \"table_id\": \"3\"\n  }\n}",
+      "parsed_answer": {
+        "status": "found",
+        "cycle_1_conversion_percent": [
+          100,
+          100,
+          100,
+          100,
+          100,
+          100,
+          96,
+          96,
+          97
+        ],
+        "cycle_2_conversion_percent": [
+          100,
+          100,
+          100,
+          96,
+          100,
+          100,
+          96,
+          95,
+          100
+        ],
+        "change_percentage_points": -4,
+        "citation": {
+          "source_id": "A01",
+          "pdf_page": "9",
+          "table_id": "3"
+        }
+      },
+      "evaluation": {
+        "valid_json": true,
+        "numeric_correct": false,
+        "citation_correct": true,
+        "correct_items": 2,
+        "total_items": 3,
+        "item_details": [
+          {
+            "item": "cycle_1_conversion_percent",
+            "actual": [
+              100,
+              100,
+              100,
+              100,
+              100,
+              100,
+              96,
+              96,
+              97
+            ],
+            "expected": "100%",
+            "correct": true
+          },
+          {
+            "item": "cycle_2_conversion_percent",
+            "actual": [
+              100,
+              100,
+              100,
+              96,
+              100,
+              100,
+              96,
+              95,
+              100
+            ],
+            "expected": "96%",
+            "correct": false
+          },
+          {
+            "item": "change_percentage_points",
+            "actual": -4,
+            "expected": -4,
+            "correct": true
+          }
+        ],
+        "overall_pass": false
+      },
+      "prompt_eval_count": 725,
+      "eval_count": 176,
+      "prompt": "You extract factual values from scientific papers.\nUse only the provided evidence. Do not guess or use outside knowledge.\nReturn valid JSON only; no Markdown or commentary.\nPreserve units, table-column meanings, component names, percentage-point signs, and inequalities from the evidence. If the evidence does not contain the answer, say so in status and do not invent values.\n\nQUESTION:\nДля катализатора 0.5Pt/pine-aqueous при расходе 1000 мл/мин и 4 об.% H₂ как изменилась конверсия между первым и вторым циклом по таблице 3 статьи Arzac et al.? Укажи оба значения и изменение в процентных пунктах.\n\nOUTPUT REQUIREMENTS:\nReturn JSON only with keys status, cycle_1_conversion_percent, cycle_2_conversion_percent, change_percentage_points, and citation. The signed change is Cycle 2 minus Cycle 1, in percentage points. citation must contain source_id, pdf_page, and table_id.\n\nEVIDENCE:\nSource ID: A01\nPDF page: 9\nRaw PDF text extracted from the page/region:\n\nTable 3\nSteady state conversion for the studied catalysts as a function of the H2/air mixture ﬂowrate, H2 concentration and cycle number\nSample\n% conversion\nCycle 1\nCycle 2\n200 ml min\u00011\n400 ml min\u00011\n1000 ml min\u00011\n1000 ml min\u00011\n200 ml min\u00011\n400 ml min\u00011\n1000 ml min\u00011\n1000 ml mi\n3% H2 v/v\n3% H2 v/v\n3% H2 v/v\n4% H2 v/v\n3% H2 v/v\n3% H2 v/v\n3% H2 v/v\n4% H2 v/v\n0.25Pt/pine-\naqueous\n100\n100\n100\n100\n100\n100\n100\n100\n0.5Pt/pine-\naqueous\n100\n100\n100\n100\n100\n100\n96\n96\n0.5Pt/pine-\nfreeze drying\n97\n100\n100\n100\n97\n100\n100\n100\n0.5Pt/pine-\nethanolic\n100\n100\n100\n100\n95\n100\n100\n100\n0.5Pt/sapele-\nfreeze drying\n96\n95\n100\n100\n96\n96\n100\n100\n1.5Pt/sapele-\naqueous\n99\n99\n99\n100\n99\n100\n100\n100\n0.5Pt/MDF-\nfreeze drying\n95\n100\n100\n100\n100\n100\n100\n100"
+    },
+    {
+      "case_id": "T07",
+      "variant": "plain_pdf_text_control",
+      "evidence_characters": 3993,
+      "elapsed_seconds": 37.324,
+      "variant_metadata": {
+        "page_context": {
+          "source_id": "A02",
+          "pdf_page": 4,
+          "pdf_path": "D:\\Настя\\Магистратура\\1 семестр\\НИР\\rag_nir_step1\\corpus\\data\\pdf\\A02_Weissenberger_2022_active_metal_SOFC_offgas.pdf",
+          "clip": null,
+          "raw_text_characters": 3920
+        }
+      },
+      "retrieved_table_keys": [
+        "A02:p4:Table 2"
+      ],
+      "raw_answer": "{\n  \"answer\": {\n    \"SOFC_offgas_surrogate\": {\n      \"N2\": \"56.8% N2\",\n      \"H2\": \"5.9% H2\",\n      \"NH3\": \"35.8 ppm NH3\",\n      \"H2O\": \"23.9% H2O\",\n      \"O2\": \"13.2% O2\"\n    },\n    \"reactor_feed\": {\n      \"N2\": \"56.8% N2\",\n      \"H2\": \"5.9% H2\",\n      \"NH3\": \"35.8 ppm NH3\",\n      \"H2O\": \"23.9% H2O\",\n      \"O2\": \"13.2% O2\"\n    }\n  },\n  \"citation\": {\n    \"source_id\": \"A02\",\n    \"pdf_page\": \"4\",\n    \"table_id\": \"2\"\n  }\n}",
+      "parsed_answer": {
+        "answer": {
+          "SOFC_offgas_surrogate": {
+            "N2": "56.8% N2",
+            "H2": "5.9% H2",
+            "NH3": "35.8 ppm NH3",
+            "H2O": "23.9% H2O",
+            "O2": "13.2% O2"
+          },
+          "reactor_feed": {
+            "N2": "56.8% N2",
+            "H2": "5.9% H2",
+            "NH3": "35.8 ppm NH3",
+            "H2O": "23.9% H2O",
+            "O2": "13.2% O2"
+          }
+        },
+        "citation": {
+          "source_id": "A02",
+          "pdf_page": "4",
+          "table_id": "2"
+        }
+      },
+      "evaluation": {
+        "valid_json": true,
+        "numeric_correct": false,
+        "citation_correct": true,
+        "correct_items": 0,
+        "total_items": 10,
+        "item_details": [
+          {
+            "item": "SOFC_offgas_surrogate.N2",
+            "actual": "56.8% N2",
+            "expected": "25%",
+            "correct": false
+          },
+          {
+            "item": "SOFC_offgas_surrogate.H2",
+            "actual": "5.9% H2",
+            "expected": "15%",
+            "correct": false
+          },
+          {
+            "item": "SOFC_offgas_surrogate.NH3",
+            "actual": "35.8 ppm NH3",
+            "expected": "100 ppm",
+            "correct": false
+          },
+          {
+            "item": "SOFC_offgas_surrogate.H2O",
+            "actual": "23.9% H2O",
+            "expected": "60%",
+            "correct": false
+          },
+          {
+            "item": "SOFC_offgas_surrogate.O2",
+            "actual": "13.2% O2",
+            "expected": "not added / —",
+            "correct": false
+          },
+          {
+            "item": "reactor_feed.N2",
+            "actual": "56.8% N2",
+            "expected": "56.8%",
+            "correct": false
+          },
+          {
+            "item": "reactor_feed.H2",
+            "actual": "5.9% H2",
+            "expected": "5.9%",
+            "correct": false
+          },
+          {
+            "item": "reactor_feed.NH3",
+            "actual": "35.8 ppm NH3",
+            "expected": "35.8 ppm",
+            "correct": false
+          },
+          {
+            "item": "reactor_feed.H2O",
+            "actual": "23.9% H2O",
+            "expected": "23.9%",
+            "correct": false
+          },
+          {
+            "item": "reactor_feed.O2",
+            "actual": "13.2% O2",
+            "expected": "13.2%",
+            "correct": false
+          }
+        ],
+        "overall_pass": false
+      },
+      "prompt_eval_count": 968,
+      "eval_count": 206,
+      "prompt": "You extract factual values from scientific papers.\nUse only the provided evidence. Do not guess or use outside knowledge.\nReturn valid JSON only; no Markdown or commentary.\nPreserve units, table-column meanings, component names, percentage-point signs, and inequalities from the evidence. If the evidence does not contain the answer, say so in status and do not invent values.\n\nQUESTION:\nСогласно таблице 2 исследования влияния активного металла на сжигание отходящего газа SOFC, укажи состав (а) модельной смеси отходящего газа и (б) потока на входе в реактор для N₂, H₂, NH₃, H₂O и O₂.\n\nOUTPUT REQUIREMENTS:\nReturn JSON only with top-level keys answer and citation. Under answer, provide SOFC_offgas_surrogate and reactor_feed. Under each, provide N2, H2, NH3, H2O and O2 as strings with units where appropriate. Preserve a dash. citation must contain source_id, pdf_page, and table_id.\n\nEVIDENCE:\nSource ID: A02\nPDF page: 4\nRaw PDF text extracted from the page/region:\n\nCatalysts 2022, 12, 1186                                                                                                          4 of 14\n\n\n\n\n\n                              Figure 1. TEM micrographs of the different catalysts.\n\n                                 In case of Pt, Pd, Rh, Ru and Ir-based catalysts, the particles of the active metal phase\n                             are well dispersed over the support and can be seen easily due to their high molecular\n                        mass and thus high contrast. The average crystallite diameters can be found in Table 1. The\n                  CuO particles are hard to see and distinguish from the Al2O3 support, which made the\n                        measurement of a particle size distribution impractical. For the Ni and Fe-based catalysts,\n                           only a small numbers of large particles of the active phase could be seen on the TEM images.\n\n                                   2.2. Catalytic Tests\n\n                           The evaluation of the catalytic activity was carried out under identical conditions\n                          applying a surrogate of ammonia SOFC off-gas with a composition as shown in Table 2.\n                          For the presented studies, the off-gas surrogate composition was chosen according to\n                           simulation results. For the simulation, the presumption was made that the off-gas will\n                           not be recycled in the SOFC, thus still contains a relative high concentration of hydrogen.\n                             Since the off-gas is not recycled, no separation of the water in the off-gas by condensation is\n                              necessary. Hence, the water content in the off-gas surrogate is very high. The model off-gas\n                      was mixed with air using an air-to-fuel ratio λ = 4 and then fed into the reactor.\n\n\n                             Table 2. Composition of the model off-gas surrogate and feed gas used for the catalytic tests.\n\n                                Component         SOFC Off-Gas Surrogate            Reactor Feed\n\n                                   N2                     25%                        56.8%\n                                   H2                     15%                        5.9%\n                              NH3                       100 ppm                        35.8 ppm\n                              H2O                     60%                        23.9%\n                                    O2                                          -                         13.2%\n\n\n                                   2.2.1. Noble Metal Catalysts\n\n                           The noble metals platinum, palladium, rhodium, ruthenium and iridium supported\n                        on Al2O3 were tested as catalysts for the ammonia SOFC off-gas combustion. The hydrogen\n                        and ammonia concentrations as observed for different reaction temperatures are shown in\n                            Figure 2. Differences in low temperature activity of the catalysts tested are obvious.\n                              For all tested noble metal-based catalysts, the hydrogen and ammonia conversions\n                             increase with increasing reaction temperature and reach complete conversion at about\n                           400 ◦C latest. The lowest light off temperatures for hydrogen and ammonia are evident for\n                             the platinum catalyst, with full conversion of hydrogen at 150 ◦C and ammonia at 200 ◦C,\n                               respectively. The palladium-based catalyst shows a slightly reduced low temperature\n                                   activity, reaching full conversion of hydrogen at 200 ◦C and ammonia 400 ◦C. The rhodium\n                       and iridium-based catalysts display comparable low temperature activity and reach full"
+    },
+    {
+      "case_id": "T07",
+      "variant": "automatic_top1_structured_table",
+      "evidence_characters": 655,
+      "elapsed_seconds": 23.465,
+      "variant_metadata": {
+        "retrieved_table_keys": [
+          "A02:p4:Table 2"
+        ],
+        "retrieval_top1_correct": true
+      },
+      "retrieved_table_keys": [
+        "A02:p4:Table 2"
+      ],
+      "raw_answer": "{\n  \"answer\": {\n    \"SOFC_offgas_surrogate\": {\n      \"N2\": \"56.8% N2\",\n      \"H2\": \"5.9% H2\",\n      \"NH3\": \"35.8 ppm NH3\",\n      \"H2O\": \"23.9% H2O\",\n      \"O2\": \"O2 dash\"\n    },\n    \"reactor_feed\": {\n      \"N2\": \"56.8% N2\",\n      \"H2\": \"5.9% H2\",\n      \"NH3\": \"35.8 ppm NH3\",\n      \"H2O\": \"23.9% H2O\",\n      \"O2\": \"13.2% O2\"\n    }\n  },\n  \"citation\": {\n    \"source_id\": \"A02\",\n    \"pdf_page\": \"4\",\n    \"table_id\": \"Table 2\"\n  }\n}",
+      "parsed_answer": {
+        "answer": {
+          "SOFC_offgas_surrogate": {
+            "N2": "56.8% N2",
+            "H2": "5.9% H2",
+            "NH3": "35.8 ppm NH3",
+            "H2O": "23.9% H2O",
+            "O2": "O2 dash"
+          },
+          "reactor_feed": {
+            "N2": "56.8% N2",
+            "H2": "5.9% H2",
+            "NH3": "35.8 ppm NH3",
+            "H2O": "23.9% H2O",
+            "O2": "13.2% O2"
+          }
+        },
+        "citation": {
+          "source_id": "A02",
+          "pdf_page": "4",
+          "table_id": "Table 2"
+        }
+      },
+      "evaluation": {
+        "valid_json": true,
+        "numeric_correct": false,
+        "citation_correct": true,
+        "correct_items": 0,
+        "total_items": 10,
+        "item_details": [
+          {
+            "item": "SOFC_offgas_surrogate.N2",
+            "actual": "56.8% N2",
+            "expected": "25%",
+            "correct": false
+          },
+          {
+            "item": "SOFC_offgas_surrogate.H2",
+            "actual": "5.9% H2",
+            "expected": "15%",
+            "correct": false
+          },
+          {
+            "item": "SOFC_offgas_surrogate.NH3",
+            "actual": "35.8 ppm NH3",
+            "expected": "100 ppm",
+            "correct": false
+          },
+          {
+            "item": "SOFC_offgas_surrogate.H2O",
+            "actual": "23.9% H2O",
+            "expected": "60%",
+            "correct": false
+          },
+          {
+            "item": "SOFC_offgas_surrogate.O2",
+            "actual": "O2 dash",
+            "expected": "not added / —",
+            "correct": false
+          },
+          {
+            "item": "reactor_feed.N2",
+            "actual": "56.8% N2",
+            "expected": "56.8%",
+            "correct": false
+          },
+          {
+            "item": "reactor_feed.H2",
+            "actual": "5.9% H2",
+            "expected": "5.9%",
+            "correct": false
+          },
+          {
+            "item": "reactor_feed.NH3",
+            "actual": "35.8 ppm NH3",
+            "expected": "35.8 ppm",
+            "correct": false
+          },
+          {
+            "item": "reactor_feed.H2O",
+            "actual": "23.9% H2O",
+            "expected": "23.9%",
+            "correct": false
+          },
+          {
+            "item": "reactor_feed.O2",
+            "actual": "13.2% O2",
+            "expected": "13.2%",
+            "correct": false
+          }
+        ],
+        "overall_pass": false
+      },
+      "prompt_eval_count": 463,
+      "eval_count": 204,
+      "prompt": "You extract factual values from scientific papers.\nUse only the provided evidence. Do not guess or use outside knowledge.\nReturn valid JSON only; no Markdown or commentary.\nPreserve units, table-column meanings, component names, percentage-point signs, and inequalities from the evidence. If the evidence does not contain the answer, say so in status and do not invent values.\n\nQUESTION:\nСогласно таблице 2 исследования влияния активного металла на сжигание отходящего газа SOFC, укажи состав (а) модельной смеси отходящего газа и (б) потока на входе в реактор для N₂, H₂, NH₃, H₂O и O₂.\n\nOUTPUT REQUIREMENTS:\nReturn JSON only with top-level keys answer and citation. Under answer, provide SOFC_offgas_surrogate and reactor_feed. Under each, provide N2, H2, NH3, H2O and O2 as strings with units where appropriate. Preserve a dash. citation must contain source_id, pdf_page, and table_id.\n\nEVIDENCE:\nAutomatically retrieved structured table evidence.\nOnly tables returned by the query-based retrieval stage are included.\n\nSource ID: A02\nPDF page: 4\nTable ID: Table 2\nTable key: A02:p4:Table 2\nTitle: Composition of the model off-gas surrogate and feed gas used for the catalytic tests\nData type: gas_composition_by_component\n\nComponent | SOFC Off-Gas Surrogate | Reactor Feed\nN2 | 25% | 56.8%\nH2 | 15% | 5.9%\nNH3 | 100 ppm | 35.8 ppm\nH2O | 60% | 23.9%\nO2 | - | 13.2%\n\nNH3 is reported in ppm where specified by the source; other gas components are volume percentages.\nA dash for O2 in the surrogate column means no O2 was added / the source reports a dash."
+    },
+    {
+      "case_id": "T09",
+      "variant": "automatic_top1_structured_table",
+      "evidence_characters": 670,
+      "elapsed_seconds": 22.094,
+      "variant_metadata": {
+        "retrieved_table_keys": [
+          "A02:p9:Table 3"
+        ],
+        "retrieval_top1_correct": true
+      },
+      "retrieved_table_keys": [
+        "A02:p9:Table 3"
+      ],
+      "raw_answer": "{\n  \"status\": \"OK\",\n  \"results\": {\n    \"Pt/Al2O3\": {\n      \"H2_T50_C\": \"<100 °C\",\n      \"NH3_T50_C\": \"125 °C\"\n    },\n    \"Pd/Al2O3\": {\n      \"H2_T50_C\": \"178 °C\",\n      \"NH3_T50_C\": \"214 °C\"\n    }\n  },\n  \"citation\": {\n    \"source_id\": \"A02\",\n    \"pdf_page\": \"9\",\n    \"table_id\": \"Table 3\"\n  }\n}",
+      "parsed_answer": {
+        "status": "OK",
+        "results": {
+          "Pt/Al2O3": {
+            "H2_T50_C": "<100 °C",
+            "NH3_T50_C": "125 °C"
+          },
+          "Pd/Al2O3": {
+            "H2_T50_C": "178 °C",
+            "NH3_T50_C": "214 °C"
+          }
+        },
+        "citation": {
+          "source_id": "A02",
+          "pdf_page": "9",
+          "table_id": "Table 3"
+        }
+      },
+      "evaluation": {
+        "valid_json": true,
+        "numeric_correct": true,
+        "citation_correct": true,
+        "correct_items": 4,
+        "total_items": 4,
+        "item_details": [
+          {
+            "item": "Pt/Al2O3.H2_T50_C",
+            "actual": "<100 °C",
+            "expected": "<100 °C",
+            "correct": true
+          },
+          {
+            "item": "Pt/Al2O3.NH3_T50_C",
+            "actual": "125 °C",
+            "expected": "125 °C",
+            "correct": true
+          },
+          {
+            "item": "Pd/Al2O3.H2_T50_C",
+            "actual": "178 °C",
+            "expected": "178 °C",
+            "correct": true
+          },
+          {
+            "item": "Pd/Al2O3.NH3_T50_C",
+            "actual": "214 °C",
+            "expected": "214 °C",
+            "correct": true
+          }
+        ],
+        "overall_pass": true
+      },
+      "prompt_eval_count": 529,
+      "eval_count": 141,
+      "prompt": "You extract factual values from scientific papers.\nUse only the provided evidence. Do not guess or use outside knowledge.\nReturn valid JSON only; no Markdown or commentary.\nPreserve units, table-column meanings, component names, percentage-point signs, and inequalities from the evidence. If the evidence does not contain the answer, say so in status and do not invent values.\n\nQUESTION:\nСравни по таблице 3 исследования отходящего газа SOFC температуры light-off (T при 50% конверсии) для H₂ и NH₃ у катализаторов Pt/Al₂O₃ и Pd/Al₂O₃.\n\nOUTPUT REQUIREMENTS:\nReturn JSON only with keys status, results and citation. Under results, include Pt/Al2O3 and Pd/Al2O3; for each give H2_T50_C and NH3_T50_C. Preserve inequalities such as <100; do not turn them into exact 100. citation must contain source_id, pdf_page, and table_id.\n\nEVIDENCE:\nAutomatically retrieved structured table evidence.\nOnly tables returned by the query-based retrieval stage are included.\n\nSource ID: A02\nPDF page: 9\nTable ID: Table 3\nTable key: A02:p9:Table 3\nTitle: Comparison of the catalytic performance of different metal-based catalysts tested in this study\nData type: catalyst_light_off_temperatures\n\nCatalyst | H2 light-off T50 (degree C) | NH3 light-off T50 (degree C)\nPt/Al2O3 | <100 °C | 125\nPd/Al2O3 | 178 | 214\nRh/Al2O3 | 243 | 244\nRu/Al2O3 | 303 | 266\nIr/Al2O3 | 267 | 275\nNi/Al2O3 | 183 | 177\nFe/Al2O3 | 257 | 254\nCu/Al2O3 | 412 | 419\n\nT50 is the light-off temperature at 50% conversion. Preserve inequalities such as <100."
+    },
+    {
+      "case_id": "T09",
+      "variant": "plain_pdf_text_control",
+      "evidence_characters": 570,
+      "elapsed_seconds": 21.367,
+      "variant_metadata": {
+        "page_context": {
+          "source_id": "A02",
+          "pdf_page": 9,
+          "pdf_path": "D:\\Настя\\Магистратура\\1 семестр\\НИР\\rag_nir_step1\\corpus\\data\\pdf\\A02_Weissenberger_2022_active_metal_SOFC_offgas.pdf",
+          "clip": [
+            160.0,
+            170.0,
+            560.0,
+            330.0
+          ],
+          "raw_text_characters": 497
+        }
+      },
+      "retrieved_table_keys": [
+        "A02:p9:Table 3"
+      ],
+      "raw_answer": "{\n  \"status\": \"success\",\n  \"results\": {\n    \"Pt/Al2O3\": {\n      \"H2_T50_C\": \"<100\",\n      \"NH3_T50_C\": \"160.3\"\n    },\n    \"Pd/Al2O3\": {\n      \"H2_T50_C\": \"178\",\n      \"NH3_T50_C\": \"135.9\"\n    }\n  },\n  \"citation\": {\n    \"source_id\": \"A02\",\n    \"pdf_page\": \"9\",\n    \"table_id\": \"3\"\n  }\n}",
+      "parsed_answer": {
+        "status": "success",
+        "results": {
+          "Pt/Al2O3": {
+            "H2_T50_C": "<100",
+            "NH3_T50_C": "160.3"
+          },
+          "Pd/Al2O3": {
+            "H2_T50_C": "178",
+            "NH3_T50_C": "135.9"
+          }
+        },
+        "citation": {
+          "source_id": "A02",
+          "pdf_page": "9",
+          "table_id": "3"
+        }
+      },
+      "evaluation": {
+        "valid_json": true,
+        "numeric_correct": false,
+        "citation_correct": true,
+        "correct_items": 2,
+        "total_items": 4,
+        "item_details": [
+          {
+            "item": "Pt/Al2O3.H2_T50_C",
+            "actual": "<100",
+            "expected": "<100 °C",
+            "correct": true
+          },
+          {
+            "item": "Pt/Al2O3.NH3_T50_C",
+            "actual": "160.3",
+            "expected": "125 °C",
+            "correct": false
+          },
+          {
+            "item": "Pd/Al2O3.H2_T50_C",
+            "actual": "178",
+            "expected": "178 °C",
+            "correct": true
+          },
+          {
+            "item": "Pd/Al2O3.NH3_T50_C",
+            "actual": "135.9",
+            "expected": "214 °C",
+            "correct": false
+          }
+        ],
+        "overall_pass": false
+      },
+      "prompt_eval_count": 625,
+      "eval_count": 135,
+      "prompt": "You extract factual values from scientific papers.\nUse only the provided evidence. Do not guess or use outside knowledge.\nReturn valid JSON only; no Markdown or commentary.\nPreserve units, table-column meanings, component names, percentage-point signs, and inequalities from the evidence. If the evidence does not contain the answer, say so in status and do not invent values.\n\nQUESTION:\nСравни по таблице 3 исследования отходящего газа SOFC температуры light-off (T при 50% конверсии) для H₂ и NH₃ у катализаторов Pt/Al₂O₃ и Pd/Al₂O₃.\n\nOUTPUT REQUIREMENTS:\nReturn JSON only with keys status, results and citation. Under results, include Pt/Al2O3 and Pd/Al2O3; for each give H2_T50_C and NH3_T50_C. Preserve inequalities such as <100; do not turn them into exact 100. citation must contain source_id, pdf_page, and table_id.\n\nEVIDENCE:\nSource ID: A02\nPDF page: 9\nRaw PDF text extracted from the page/region:\n\nTable 3.\nComparison of the catalytic performance of different metal-based catalysts tested in\nthis study.\nCatalyst\nH2 Light-Off\nTX=50%\nNH3 Light-Off\nTX=50%\nLowest SNOx at\nXNH3> 98%\nS NOx at 600 ◦C\nPt/Al2O3\n<100\n125\n81.1 (200 ◦C)\n160.3\nPd/Al2O3\n178\n214\n117.2 (400 ◦C)\n135.9\nRh/Al2O3\n243\n244\n113.6 (400 ◦C)\n102.9\nRu/Al2O3\n303\n266\n90.2 (400 ◦C)\n116.4\nIr/Al2O3\n267\n275\n63.1 (400 ◦C)\n120.3\nNi/Al2O3\n183\n177\n51.4 (300 ◦C)\n110.7\nFe/Al2O3\n257\n254\n115.0 (600 ◦C)\n115.0\nCu/Al2O3\n412\n419\n109.6 (600 ◦C)\n109.6"
+    },
+    {
+      "case_id": "T10",
+      "variant": "plain_pdf_text_control",
+      "evidence_characters": 570,
+      "elapsed_seconds": 22.22,
+      "variant_metadata": {
+        "page_context": {
+          "source_id": "A02",
+          "pdf_page": 9,
+          "pdf_path": "D:\\Настя\\Магистратура\\1 семестр\\НИР\\rag_nir_step1\\corpus\\data\\pdf\\A02_Weissenberger_2022_active_metal_SOFC_offgas.pdf",
+          "clip": [
+            160.0,
+            170.0,
+            560.0,
+            330.0
+          ],
+          "raw_text_characters": 497
+        }
+      },
+      "retrieved_table_keys": [
+        "A02:p9:Table 3"
+      ],
+      "raw_answer": "{\n  \"status\": \"found\",\n  \"lowest\": {\n    \"catalyst\": \"Ni/Al2O3\",\n    \"H2_T50_C\": \"183\"\n  },\n  \"highest\": {\n    \"catalyst\": \"Rh/Al2O3\",\n    \"H2_T50_C\": \"243\"\n  },\n  \"citation\": {\n    \"source_id\": \"A02\",\n    \"pdf_page\": \"9\",\n    \"table_id\": \"3\"\n  }\n}",
+      "parsed_answer": {
+        "status": "found",
+        "lowest": {
+          "catalyst": "Ni/Al2O3",
+          "H2_T50_C": "183"
+        },
+        "highest": {
+          "catalyst": "Rh/Al2O3",
+          "H2_T50_C": "243"
+        },
+        "citation": {
+          "source_id": "A02",
+          "pdf_page": "9",
+          "table_id": "3"
+        }
+      },
+      "evaluation": {
+        "valid_json": true,
+        "numeric_correct": false,
+        "citation_correct": true,
+        "correct_items": 0,
+        "total_items": 4,
+        "item_details": [
+          {
+            "item": "lowest.catalyst",
+            "actual": "Ni/Al2O3",
+            "expected": "Pt/Al2O3",
+            "correct": false
+          },
+          {
+            "item": "lowest.T50",
+            "actual": "183",
+            "expected": "<100 °C",
+            "correct": false
+          },
+          {
+            "item": "highest.catalyst",
+            "actual": "Rh/Al2O3",
+            "expected": "Cu/Al2O3",
+            "correct": false
+          },
+          {
+            "item": "highest.T50",
+            "actual": "243",
+            "expected": "412 °C",
+            "correct": false
+          }
+        ],
+        "overall_pass": false
+      },
+      "prompt_eval_count": 601,
+      "eval_count": 113,
+      "prompt": "You extract factual values from scientific papers.\nUse only the provided evidence. Do not guess or use outside knowledge.\nReturn valid JSON only; no Markdown or commentary.\nPreserve units, table-column meanings, component names, percentage-point signs, and inequalities from the evidence. If the evidence does not contain the answer, say so in status and do not invent values.\n\nQUESTION:\nУ каких катализаторов в таблице 3 исследования отходящего газа SOFC самая низкая и самая высокая температура light-off H₂ при 50% конверсии? Укажи соответствующие значения.\n\nOUTPUT REQUIREMENTS:\nReturn JSON only with keys status, lowest, highest and citation. lowest and highest must each contain catalyst and H2_T50_C. Compare only the H2 light-off T50 column; preserve inequalities such as <100. citation must contain source_id, pdf_page, and table_id.\n\nEVIDENCE:\nSource ID: A02\nPDF page: 9\nRaw PDF text extracted from the page/region:\n\nTable 3.\nComparison of the catalytic performance of different metal-based catalysts tested in\nthis study.\nCatalyst\nH2 Light-Off\nTX=50%\nNH3 Light-Off\nTX=50%\nLowest SNOx at\nXNH3> 98%\nS NOx at 600 ◦C\nPt/Al2O3\n<100\n125\n81.1 (200 ◦C)\n160.3\nPd/Al2O3\n178\n214\n117.2 (400 ◦C)\n135.9\nRh/Al2O3\n243\n244\n113.6 (400 ◦C)\n102.9\nRu/Al2O3\n303\n266\n90.2 (400 ◦C)\n116.4\nIr/Al2O3\n267\n275\n63.1 (400 ◦C)\n120.3\nNi/Al2O3\n183\n177\n51.4 (300 ◦C)\n110.7\nFe/Al2O3\n257\n254\n115.0 (600 ◦C)\n115.0\nCu/Al2O3\n412\n419\n109.6 (600 ◦C)\n109.6"
+    },
+    {
+      "case_id": "T10",
+      "variant": "automatic_top1_structured_table",
+      "evidence_characters": 670,
+      "elapsed_seconds": 17.484,
+      "variant_metadata": {
+        "retrieved_table_keys": [
+          "A02:p9:Table 3"
+        ],
+        "retrieval_top1_correct": true
+      },
+      "retrieved_table_keys": [
+        "A02:p9:Table 3"
+      ],
+      "raw_answer": "{\n  \"status\": \"found\",\n  \"lowest\": {\n    \"catalyst\": \"Pt/Al2O3\",\n    \"H2_T50_C\": \"<100 °C\"\n  },\n  \"highest\": {\n    \"catalyst\": \"Ni/Al2O3\",\n    \"H2_T50_C\": \"183 °C\"\n  },\n  \"citation\": {\n    \"source_id\": \"A02\",\n    \"pdf_page\": \"9\",\n    \"table_id\": \"Table 3\"\n  }\n}",
+      "parsed_answer": {
+        "status": "found",
+        "lowest": {
+          "catalyst": "Pt/Al2O3",
+          "H2_T50_C": "<100 °C"
+        },
+        "highest": {
+          "catalyst": "Ni/Al2O3",
+          "H2_T50_C": "183 °C"
+        },
+        "citation": {
+          "source_id": "A02",
+          "pdf_page": "9",
+          "table_id": "Table 3"
+        }
+      },
+      "evaluation": {
+        "valid_json": true,
+        "numeric_correct": false,
+        "citation_correct": true,
+        "correct_items": 2,
+        "total_items": 4,
+        "item_details": [
+          {
+            "item": "lowest.catalyst",
+            "actual": "Pt/Al2O3",
+            "expected": "Pt/Al2O3",
+            "correct": true
+          },
+          {
+            "item": "lowest.T50",
+            "actual": "<100 °C",
+            "expected": "<100 °C",
+            "correct": true
+          },
+          {
+            "item": "highest.catalyst",
+            "actual": "Ni/Al2O3",
+            "expected": "Cu/Al2O3",
+            "correct": false
+          },
+          {
+            "item": "highest.T50",
+            "actual": "183 °C",
+            "expected": "412 °C",
+            "correct": false
+          }
+        ],
+        "overall_pass": false
+      },
+      "prompt_eval_count": 505,
+      "eval_count": 119,
+      "prompt": "You extract factual values from scientific papers.\nUse only the provided evidence. Do not guess or use outside knowledge.\nReturn valid JSON only; no Markdown or commentary.\nPreserve units, table-column meanings, component names, percentage-point signs, and inequalities from the evidence. If the evidence does not contain the answer, say so in status and do not invent values.\n\nQUESTION:\nУ каких катализаторов в таблице 3 исследования отходящего газа SOFC самая низкая и самая высокая температура light-off H₂ при 50% конверсии? Укажи соответствующие значения.\n\nOUTPUT REQUIREMENTS:\nReturn JSON only with keys status, lowest, highest and citation. lowest and highest must each contain catalyst and H2_T50_C. Compare only the H2 light-off T50 column; preserve inequalities such as <100. citation must contain source_id, pdf_page, and table_id.\n\nEVIDENCE:\nAutomatically retrieved structured table evidence.\nOnly tables returned by the query-based retrieval stage are included.\n\nSource ID: A02\nPDF page: 9\nTable ID: Table 3\nTable key: A02:p9:Table 3\nTitle: Comparison of the catalytic performance of different metal-based catalysts tested in this study\nData type: catalyst_light_off_temperatures\n\nCatalyst | H2 light-off T50 (degree C) | NH3 light-off T50 (degree C)\nPt/Al2O3 | <100 °C | 125\nPd/Al2O3 | 178 | 214\nRh/Al2O3 | 243 | 244\nRu/Al2O3 | 303 | 266\nIr/Al2O3 | 267 | 275\nNi/Al2O3 | 183 | 177\nFe/Al2O3 | 257 | 254\nCu/Al2O3 | 412 | 419\n\nT50 is the light-off temperature at 50% conversion. Preserve inequalities such as <100."
+    }
+  ],
+  "limitations": [
+    "The catalog currently contains only three pre-structured tables.",
+    "Expected table IDs are used only for scoring, not for table selection.",
+    "The PDF-text control uses a previously inspected source-page region; page retrieval itself is not evaluated in this experiment.",
+    "The structured-table variant includes the entire retrieved table, not question-specific row filtering.",
+    "Only five table-focused questions are included; results are exploratory."
+  ],
+  "generation_summary": {
+    "plain_pdf_text_control": {
+      "runs": 5,
+      "numeric_correct_cases": 0,
+      "citations_correct": 5,
+      "valid_json": 5,
+      "full_passes": 0,
+      "correct_items": 8,
+      "total_items": 25,
+      "mean_seconds": 26.08,
+      "median_seconds": 22.95
+    },
+    "automatic_top1_structured_table": {
+      "runs": 5,
+      "numeric_correct_cases": 3,
+      "citations_correct": 5,
+      "valid_json": 5,
+      "full_passes": 3,
+      "correct_items": 13,
+      "total_items": 25,
+      "mean_seconds": 30.603,
+      "median_seconds": 23.465
+    }
+  }
+}

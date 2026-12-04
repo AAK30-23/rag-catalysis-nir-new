@@ -1,0 +1,8 @@
+{
+  "name": "Catalysis RAG Workbench",
+  "description": "Hybrid BM25, dense semantic, and reranked evidence-grounded RAG workbench for scientific catalysis publications with multimodal PDF ingestion and multi-level verification.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "source_id": "A02",
+  "source_file": "A02_Weissenberger_2022_active_metal_SOFC_offgas.pdf",
+  "pdf_page": 9,
+  "table_id": "Table 3",
+  "table_title": "Comparison of the catalytic performance of different metal-based catalysts tested in this study",
+  "extraction_method": "PyMuPDF word coordinates; catalyst labels determine row positions and horizontal regions determine temperature columns",
+  "limitations": [
+    "Prototype for this table in A02",
+    "Column ranges are based on coordinates observed in this PDF",
+    "Must be checked on other documents before generalization"
+  ],
+  "rows": [
+    {
+      "catalyst": "Pt/Al2O3",
+      "h2_light_off_t50_c": "<100 °C",
+      "nh3_light_off_t50_c": 125,
+      "pdf_page": 9
+    },
+    {
+      "catalyst": "Pd/Al2O3",
+      "h2_light_off_t50_c": 178,
+      "nh3_light_off_t50_c": 214,
+      "pdf_page": 9
+    },
+    {
+      "catalyst": "Rh/Al2O3",
+      "h2_light_off_t50_c": 243,
+      "nh3_light_off_t50_c": 244,
+      "pdf_page": 9
+    },
+    {
+      "catalyst": "Ru/Al2O3",
+      "h2_light_off_t50_c": 303,
+      "nh3_light_off_t50_c": 266,
+      "pdf_page": 9
+    },
+    {
+      "catalyst": "Ir/Al2O3",
+      "h2_light_off_t50_c": 267,
+      "nh3_light_off_t50_c": 275,
+      "pdf_page": 9
+    },
+    {
+      "catalyst": "Ni/Al2O3",
+      "h2_light_off_t50_c": 183,
+      "nh3_light_off_t50_c": 177,
+      "pdf_page": 9
+    },
+    {
+      "catalyst": "Fe/Al2O3",
+      "h2_light_off_t50_c": 257,
+      "nh3_light_off_t50_c": 254,
+      "pdf_page": 9
+    },
+    {
+      "catalyst": "Cu/Al2O3",
+      "h2_light_off_t50_c": 412,
+      "nh3_light_off_t50_c": 419,
+      "pdf_page": 9
+    }
+  ]
+}

@@ -1,0 +1,172 @@
+{
+  "experiment": "A02 Table 3 context-format comparison v2",
+  "created_at_utc": "2026-10-25T20:48:37.171646+00:00",
+  "model": "qwen2.5:3b",
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_predict": 180,
+    "num_ctx": 4096
+  },
+  "answer_values_instructions": false,
+  "design": "T09 and T10; expected answers are used only by the evaluator, not included in prompts. Compares raw PDF text with structured table evidence using the same model and options.",
+  "limitations": [
+    "Only two questions from one table.",
+    "The table extraction uses coordinate rules specific to A02.",
+    "Runtime estimates are exploratory and need repeated trials."
+  ],
+  "summary": {
+    "plain_pdf_text": {
+      "runs": 2,
+      "numeric_correct": 0,
+      "citations_correct": 0,
+      "full_passes": 0,
+      "mean_seconds": 26.12
+    },
+    "compact_structured_table": {
+      "runs": 2,
+      "numeric_correct": 2,
+      "citations_correct": 0,
+      "full_passes": 0,
+      "mean_seconds": 21.262
+    }
+  },
+  "results": [
+    {
+      "case_id": "T09",
+      "context_variant": "plain_pdf_text",
+      "evidence_characters": 546,
+      "prompt_characters": 1396,
+      "elapsed_seconds": 31.933,
+      "raw_answer": "{\n  \"status\": \"success\",\n  \"results\": {\n    \"Pt/Al2O3\": {\n      \"H2_T50_C\": \"<100\",\n      \"NH3_T50_C\": \"160.3\"\n    },\n    \"Pd/Al2O3\": {\n      \"H2_T50_C\": \"178\",\n      \"NH3_T50_C\": \"135.9\"\n    }\n  },\n  \"citation\": {\n    \"source_id\": \"A02\",\n    \"pdf_page\": \"9\",\n    \"table_id\": \"3\"\n  }\n}",
+      "parsed_answer": {
+        "status": "success",
+        "results": {
+          "Pt/Al2O3": {
+            "H2_T50_C": "<100",
+            "NH3_T50_C": "160.3"
+          },
+          "Pd/Al2O3": {
+            "H2_T50_C": "178",
+            "NH3_T50_C": "135.9"
+          }
+        },
+        "citation": {
+          "source_id": "A02",
+          "pdf_page": "9",
+          "table_id": "3"
+        }
+      },
+      "evaluation": {
+        "valid_json": true,
+        "numeric_correct": false,
+        "citation_correct": false,
+        "overall_pass": false
+      },
+      "prompt_eval_count": 617,
+      "eval_count": 135,
+      "prompt": "You extract factual values from a scientific paper.\nUse only the evidence provided. Do not guess or invent data.\nReturn valid JSON only, without Markdown or explanations.\nKeep units and inequality signs faithful to the evidence.\nThe citation must identify the source, PDF page and table supporting the answer.\n\nQUESTION:\nСравни по таблице 3 исследования отходящего газа SOFC температуры light-off (T при 50% конверсии) для H₂ и NH₃ у катализаторов Pt/Al₂O₃ и Pd/Al₂O₃.\n\nReturn a JSON object with keys status, results and citation. Under results, include the catalysts Pt/Al2O3 and Pd/Al2O3. For each catalyst provide H2_T50_C and NH3_T50_C. Use the values from the appropriate rows and columns. A threshold such as <100 must remain a threshold, not become an exact value. The citation object must contain source_id, pdf_page and table_id.\n\nEVIDENCE:\nSource: A02, PDF page 9, Table 3.\nRaw PDF text:\n\nTable 3.\nComparison of the catalytic performance of different metal-based catalysts tested in\nthis study.\nCatalyst\nH2 Light-Off\nTX=50%\nNH3 Light-Off\nTX=50%\nLowest SNOx at\nXNH3> 98%\nS NOx at 600 ◦C\nPt/Al2O3\n<100\n125\n81.1 (200 ◦C)\n160.3\nPd/Al2O3\n178\n214\n117.2 (400 ◦C)\n135.9\nRh/Al2O3\n243\n244\n113.6 (400 ◦C)\n102.9\nRu/Al2O3\n303\n266\n90.2 (400 ◦C)\n116.4\nIr/Al2O3\n267\n275\n63.1 (400 ◦C)\n120.3\nNi/Al2O3\n183\n177\n51.4 (300 ◦C)\n110.7\nFe/Al2O3\n257\n254\n115.0 (600 ◦C)\n115.0\nCu/Al2O3\n412\n419\n109.6 (600 ◦C)\n109.6"
+    },
+    {
+      "case_id": "T09",
+      "context_variant": "compact_structured_table",
+      "evidence_characters": 442,
+      "prompt_characters": 1292,
+      "elapsed_seconds": 19.975,
+      "raw_answer": "{\n  \"status\": \"success\",\n  \"results\": {\n    \"Pt/Al2O3\": {\n      \"H2_T50_C\": \"<100 °C\",\n      \"NH3_T50_C\": \"125 °C\"\n    },\n    \"Pd/Al2O3\": {\n      \"H2_T50_C\": \"178 °C\",\n      \"NH3_T50_C\": \"214 °C\"\n    }\n  },\n  \"citation\": {\n    \"source_id\": \"A02\",\n    \"pdf_page\": \"9\",\n    \"table_id\": \"3\"\n  }\n}",
+      "parsed_answer": {
+        "status": "success",
+        "results": {
+          "Pt/Al2O3": {
+            "H2_T50_C": "<100 °C",
+            "NH3_T50_C": "125 °C"
+          },
+          "Pd/Al2O3": {
+            "H2_T50_C": "178 °C",
+            "NH3_T50_C": "214 °C"
+          }
+        },
+        "citation": {
+          "source_id": "A02",
+          "pdf_page": "9",
+          "table_id": "3"
+        }
+      },
+      "evaluation": {
+        "valid_json": true,
+        "numeric_correct": true,
+        "citation_correct": false,
+        "overall_pass": false
+      },
+      "prompt_eval_count": 479,
+      "eval_count": 139,
+      "prompt": "You extract factual values from a scientific paper.\nUse only the evidence provided. Do not guess or invent data.\nReturn valid JSON only, without Markdown or explanations.\nKeep units and inequality signs faithful to the evidence.\nThe citation must identify the source, PDF page and table supporting the answer.\n\nQUESTION:\nСравни по таблице 3 исследования отходящего газа SOFC температуры light-off (T при 50% конверсии) для H₂ и NH₃ у катализаторов Pt/Al₂O₃ и Pd/Al₂O₃.\n\nReturn a JSON object with keys status, results and citation. Under results, include the catalysts Pt/Al2O3 and Pd/Al2O3. For each catalyst provide H2_T50_C and NH3_T50_C. Use the values from the appropriate rows and columns. A threshold such as <100 must remain a threshold, not become an exact value. The citation object must contain source_id, pdf_page and table_id.\n\nEVIDENCE:\nSource: A02, PDF page 9, Table 3.\nThe light-off temperatures are defined at 50% conversion.\nH2 and NH3 are separate columns; do not interchange them.\nPreserve inequalities such as <100.\n\n| Catalyst | H2_T50_C | NH3_T50_C |\n|---|---:|---:|\n| Pt/Al2O3 | <100 °C | 125 |\n| Pd/Al2O3 | 178 | 214 |\n| Rh/Al2O3 | 243 | 244 |\n| Ru/Al2O3 | 303 | 266 |\n| Ir/Al2O3 | 267 | 275 |\n| Ni/Al2O3 | 183 | 177 |\n| Fe/Al2O3 | 257 | 254 |\n| Cu/Al2O3 | 412 | 419 |"
+    },
+    {
+      "case_id": "T10",
+      "context_variant": "compact_structured_table",
+      "evidence_characters": 442,
+      "prompt_characters": 1335,
+      "elapsed_seconds": 22.549,
+      "raw_answer": "{\n  \"status\": \"success\",\n  \"lowest\": {\n    \"catalyst\": \"Pt/Al2O3\",\n    \"H2_T50_C\": \"<100 °C\"\n  },\n  \"highest\": {\n    \"catalyst\": \"Cu/Al2O3\",\n    \"H2_T50_C\": \"412 °C\"\n  },\n  \"citation\": {\n    \"source_id\": \"A02\",\n    \"pdf_page\": \"9\",\n    \"table_id\": \"3\"\n  }\n}",
+      "parsed_answer": {
+        "status": "success",
+        "lowest": {
+          "catalyst": "Pt/Al2O3",
+          "H2_T50_C": "<100 °C"
+        },
+        "highest": {
+          "catalyst": "Cu/Al2O3",
+          "H2_T50_C": "412 °C"
+        },
+        "citation": {
+          "source_id": "A02",
+          "pdf_page": "9",
+          "table_id": "3"
+        }
+      },
+      "evaluation": {
+        "valid_json": true,
+        "numeric_correct": true,
+        "citation_correct": false,
+        "overall_pass": false
+      },
+      "prompt_eval_count": 467,
+      "eval_count": 117,
+      "prompt": "You extract factual values from a scientific paper.\nUse only the evidence provided. Do not guess or invent data.\nReturn valid JSON only, without Markdown or explanations.\nKeep units and inequality signs faithful to the evidence.\nThe citation must identify the source, PDF page and table supporting the answer.\n\nQUESTION:\nУ каких катализаторов в таблице 3 исследования отходящего газа SOFC самая низкая и самая высокая температура light-off H₂ при 50% конверсии? Укажи соответствующие значения.\n\nFind the lowest and highest light-off temperatures in the H2 Light-Off T_X=50% column across the table. Return a JSON object with keys status, lowest, highest and citation. Each of lowest and highest must contain catalyst and H2_T50_C. Preserve any inequality in the source. The citation object must contain source_id, pdf_page and table_id. Do not use the NH3 column for these extrema.\n\nEVIDENCE:\nSource: A02, PDF page 9, Table 3.\nThe light-off temperatures are defined at 50% conversion.\nH2 and NH3 are separate columns; do not interchange them.\nPreserve inequalities such as <100.\n\n| Catalyst | H2_T50_C | NH3_T50_C |\n|---|---:|---:|\n| Pt/Al2O3 | <100 °C | 125 |\n| Pd/Al2O3 | 178 | 214 |\n| Rh/Al2O3 | 243 | 244 |\n| Ru/Al2O3 | 303 | 266 |\n| Ir/Al2O3 | 267 | 275 |\n| Ni/Al2O3 | 183 | 177 |\n| Fe/Al2O3 | 257 | 254 |\n| Cu/Al2O3 | 412 | 419 |"
+    },
+    {
+      "case_id": "T10",
+      "context_variant": "plain_pdf_text",
+      "evidence_characters": 546,
+      "prompt_characters": 1439,
+      "elapsed_seconds": 20.307,
+      "raw_answer": "```json\n{\n  \"status\": \"success\",\n  \"lowest\": {\n    \"catalyst\": \"Ni/Al2O3\",\n    \"H2_T50_C\": \"183\"\n  },\n  \"highest\": {\n    \"catalyst\": \"Pt/Al2O3\",\n    \"H2_T50_C\": \"125\"\n  },\n  \"citation\": {\n    \"source_id\": \"A02\",\n    \"pdf_page\": \"9\",\n    \"table_id\": \"3\"\n  }\n}\n```",
+      "parsed_answer": {
+        "status": "success",
+        "lowest": {
+          "catalyst": "Ni/Al2O3",
+          "H2_T50_C": "183"
+        },
+        "highest": {
+          "catalyst": "Pt/Al2O3",
+          "H2_T50_C": "125"
+        },
+        "citation": {
+          "source_id": "A02",
+          "pdf_page": "9",
+          "table_id": "3"
+        }
+      },
+      "evaluation": {
+        "valid_json": true,
+        "numeric_correct": false,
+        "citation_correct": false,
+        "overall_pass": false
+      },
+      "prompt_eval_count": 605,
+      "eval_count": 117,
+      "prompt": "You extract factual values from a scientific paper.\nUse only the evidence provided. Do not guess or invent data.\nReturn valid JSON only, without Markdown or explanations.\nKeep units and inequality signs faithful to the evidence.\nThe citation must identify the source, PDF page and table supporting the answer.\n\nQUESTION:\nУ каких катализаторов в таблице 3 исследования отходящего газа SOFC самая низкая и самая высокая температура light-off H₂ при 50% конверсии? Укажи соответствующие значения.\n\nFind the lowest and highest light-off temperatures in the H2 Light-Off T_X=50% column across the table. Return a JSON object with keys status, lowest, highest and citation. Each of lowest and highest must contain catalyst and H2_T50_C. Preserve any inequality in the source. The citation object must contain source_id, pdf_page and table_id. Do not use the NH3 column for these extrema.\n\nEVIDENCE:\nSource: A02, PDF page 9, Table 3.\nRaw PDF text:\n\nTable 3.\nComparison of the catalytic performance of different metal-based catalysts tested in\nthis study.\nCatalyst\nH2 Light-Off\nTX=50%\nNH3 Light-Off\nTX=50%\nLowest SNOx at\nXNH3> 98%\nS NOx at 600 ◦C\nPt/Al2O3\n<100\n125\n81.1 (200 ◦C)\n160.3\nPd/Al2O3\n178\n214\n117.2 (400 ◦C)\n135.9\nRh/Al2O3\n243\n244\n113.6 (400 ◦C)\n102.9\nRu/Al2O3\n303\n266\n90.2 (400 ◦C)\n116.4\nIr/Al2O3\n267\n275\n63.1 (400 ◦C)\n120.3\nNi/Al2O3\n183\n177\n51.4 (300 ◦C)\n110.7\nFe/Al2O3\n257\n254\n115.0 (600 ◦C)\n115.0\nCu/Al2O3\n412\n419\n109.6 (600 ◦C)\n109.6"
+    }
+  ]
+}
