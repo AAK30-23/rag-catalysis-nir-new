@@ -4,7 +4,7 @@ import path from "node:path";
 import { createServer as createViteServer } from "vite";
 import { runLiveRetrievalBenchmark } from "./server/evaluator";
 import { EvidenceStore } from "./server/evidenceStore";
-import { isGeminiConfigured } from "./server/geminiClient";
+import { formatGeminiErrorMessage, isGeminiConfigured } from "./server/geminiClient";
 import { RagPipeline } from "./server/ragPipeline";
 import { HybridRetriever } from "./server/retrieval";
 import { expandLegacyOverfittedQuery } from "./server/textNormalization";
@@ -249,8 +249,7 @@ async function startServer() {
         ...result,
       });
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Ошибка индексации эмбеддингов";
-      res.status(502).json({ error: msg });
+      res.status(502).json({ error: formatGeminiErrorMessage(err) });
     }
   });
 
@@ -314,8 +313,7 @@ async function startServer() {
         table_hits: cleanOut.table_hits.map(formatBlockHit),
       });
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Ошибка выполнения поиска";
-      res.status(502).json({ error: msg });
+      res.status(502).json({ error: formatGeminiErrorMessage(err) });
     }
   });
 
@@ -339,8 +337,7 @@ async function startServer() {
       });
       res.json(result);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Ошибка обработки вопроса";
-      res.status(502).json({ error: msg });
+      res.status(502).json({ error: formatGeminiErrorMessage(err) });
     }
   });
 
