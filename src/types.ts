@@ -64,7 +64,7 @@ export interface FigureBlockInfo {
 
 export interface CorpusResponse {
   llm_backend: {
-    mode: "cloud" | "ollama" | "extractive";
+    mode: "cloud" | "extractive";
     model: string | null;
   };
   embeddings_available: boolean;
@@ -107,7 +107,7 @@ export interface VerificationReport {
   numeric_issues_count: number;
   inequality_warnings: string[];
   semantic_audit: {
-    status: "llm_verified" | "ollama_verified" | "deterministic_only" | "skipped";
+    status: "llm_verified" | "deterministic_only" | "skipped";
     is_faithful: boolean | null;
     cross_source_mixing: boolean | null;
     abstained: boolean;
@@ -156,7 +156,6 @@ export interface AnswerResponse {
   question: string;
   generation_method:
     | "cloud_llm"
-    | "local_ollama"
     | "extractive_evidence_synthesis"
     | "context_only"
     | "abstention_low_relevance";

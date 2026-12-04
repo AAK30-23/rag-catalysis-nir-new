@@ -4,7 +4,6 @@ import {
   ThinkingLevel,
 } from "./geminiClient";
 import type { EvidenceBlock, EvidenceStore } from "./evidenceStore";
-import { generateOllamaText, getOllamaStatus } from "./ollamaClient";
 import { type BlockSearchHit, HybridRetriever } from "./retrieval";
 import { expandGeneralScientificQuery, tokenizeNormalized } from "./textNormalization";
 import { type VerificationReport, verifyGroundedAnswer } from "./verifier";
@@ -49,7 +48,6 @@ export interface RagAnswerResult {
   question: string;
   generation_method:
     | "cloud_llm"
-    | "local_ollama"
     | "extractive_evidence_synthesis"
     | "context_only"
     | "abstention_low_relevance";
@@ -335,7 +333,6 @@ export class RagPipeline {
       topBlocks?: number;
       topTables?: number;
       contextOnly?: boolean;
-      fastExtractive?: boolean;
       mode?: "clean_hybrid_reranked" | "legacy_baseline";
       minRelevanceScore?: number;
     } = {}
@@ -399,43 +396,14 @@ export class RagPipeline {
       "(4) Если в фрагментах нет ответа на вопрос или спрашивается о катализаторе/веществе, отсутствующем в контексте, напиши прямо: «В предоставленных фрагментах корпуса недостаточно данных для ответа на этот вопрос.» и не выдумывай факты.";
     const userPrompt = `ВОПРОС:\n${question}\n\nДОКАЗАТЕЛЬСТВА:\n${contextMarkdown}`;
 
-    const ollamaStatus =
-      !isGeminiConfigured() && !options.fastExtractive ? await getOllamaStatus() : null;
-
-    if (options.fastExtractive) {
-      answerText = this.buildExtractiveFallback(question, selectedBlocks);
-      generationMethod = "extractive_evidence_synthesis";
-      usedModel = "extractive-fast (<0.1с)";
-      notices.push(
-        "Включён быстрый экстрактивный режим: показаны верифицированные таблицы и фрагменты без ожидания LLM."
-      );
-    } else if (isGeminiConfigured()) {
+    if (isGeminiConfigured()) {
       answerText = await generateGroundedText({
         systemInstruction: systemPrompt,
         userPrompt,
         thinkingLevel: ThinkingLevel.LOW,
       });
       generationMethod = "cloud_llm";
-      usedModel = "облачная LLM";
-    } else if (ollamaStatus && ollamaStatus.available && ollamaStatus.model) {
-      // Cap prompt size for local CPU Ollama so generation finishes quickly (~10-25s instead of minutes)
-      const compactPrompt = `ВОПРОС:\n${question}\n\nДОКАЗАТЕЛЬСТВА:\n${contextMarkdown.slice(0, 4800)}`;
-      try {
-        answerText = await generateOllamaText({
-          model: ollamaStatus.model,
-          systemInstruction: systemPrompt,
-          userPrompt: compactPrompt,
-        });
-        generationMethod = "local_ollama";
-        usedModel = `Ollama (${ollamaStatus.model})`;
-      } catch {
-        answerText = this.buildExtractiveFallback(question, selectedBlocks);
-        generationMethod = "extractive_evidence_synthesis";
-        usedModel = "extractive-synthesis (таймаут Ollama)";
-        notices.push(
-          `Локальная модель Ollama (${ollamaStatus.model}) не успела ответить за 45 с — применён мгновенный экстрактивный синтез.`
-        );
-      }
+      usedModel = "LLM API (нейросетевой синтез)";
     } else {
       answerText = this.buildExtractiveFallback(question, selectedBlocks);
       generationMethod = "extractive_evidence_synthesis";
@@ -449,7 +417,7 @@ export class RagPipeline {
       question,
       answer: answerText,
       selectedBlocks,
-      runSemanticJudge: isGeminiConfigured(), // Avoid doubling CPU latency with a 2nd Ollama call
+      runSemanticJudge: isGeminiConfigured(),
     });
 
     return {

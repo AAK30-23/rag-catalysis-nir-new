@@ -40,7 +40,7 @@ export function cleanPdfText(raw: string): string {
     .replace(/\u0004/g, "°")
     .replace(/\u0005/g, "×")
     .replace(/\u0006/g, "±")
-    .replace(/◦\s*C/g, "°C")
+    .replace(/[•◦]\s*C\b/g, "°C")
     .replace(/([a-zA-Z])-\r?\n([a-zA-Z])/g, "$1$2")
     .replace(/\u00A0/g, " ")
     .replace(/&amp;/g, "&")
@@ -90,7 +90,7 @@ const TOKEN_PATTERN = /[a-z0-9]+(?:[./-][a-z0-9]+)*|[а-яё]+|[0-9]+(?:\.[0-9]+
  * NOT benchmark-specific phrasing like "surrogate", "review", or "BTEX".
  */
 const GENERAL_SCIENCE_ROOTS: Array<[RegExp, string[]]> = [
-  [/^катализ/i, ["catalysis", "catalytic"]],
+  [/^катали[зт]/i, ["catalysis", "catalytic"]],
   [/^катализатор/i, ["catalyst", "catalysts"]],
   [/^водород/i, ["hydrogen", "h2"]],
   [/^аммиак/i, ["ammonia", "nh3"]],
@@ -112,7 +112,7 @@ const GENERAL_SCIENCE_ROOTS: Array<[RegExp, string[]]> = [
   [/^эффективн/i, ["efficient", "efficiency", "active", "activity"]],
   [/^стабильн/i, ["stability", "durable", "durability"]],
   [/^температур/i, ["temperature", "t50", "light-off"]],
-  [/^сжиган|^горен/i, ["combustion"]],
+  [/^сжиган|^дожиган|^горен/i, ["combustion", "oxidation", "afterburning"]],
   [/^окислен/i, ["oxidation"]],
   [/^загрузк|^содержани|^концентрац/i, ["loading", "concentration", "content", "wt%"]],
   [/^поверхност/i, ["surface", "area", "bet"]],

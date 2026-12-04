@@ -90,7 +90,6 @@ export default function App() {
   const [topTables, setTopTables] = useState(3);
   const [minRelevanceScore, setMinRelevanceScore] = useState(0.22);
   const [contextOnly, setContextOnly] = useState(false);
-  const [fastExtractive, setFastExtractive] = useState(false);
   const [qaLoading, setQaLoading] = useState(false);
   const [qaResult, setQaResult] = useState<AnswerResponse | null>(null);
   const [qaError, setQaError] = useState<string | null>(null);
@@ -199,7 +198,6 @@ export default function App() {
           topTables,
           minRelevanceScore,
           contextOnly,
-          fastExtractive,
           mode: pipelineMode,
         }),
       });
@@ -464,11 +462,9 @@ export default function App() {
                     Запрос к научному корпусу
                   </h2>
                   <span className="font-mono text-[11px] text-slate-500">
-                    {corpus?.llm_backend.mode === "ollama"
-                      ? `Ollama: ${corpus.llm_backend.model}`
-                      : corpus?.llm_backend.mode === "cloud"
-                      ? "LLM-синтез активен"
-                      : "Локальный экстрактивный режим"}
+                    {corpus?.llm_backend.mode === "cloud"
+                      ? "Нейросетевой синтез (API)"
+                      : "Автономный доказательный режим"}
                   </span>
                 </div>
 
@@ -568,16 +564,6 @@ export default function App() {
                       className="rounded border-slate-300"
                     />
                     Только собрать доказательный контекст (без генерации)
-                  </label>
-
-                  <label className="flex items-center gap-2 text-xs text-slate-700">
-                    <input
-                      type="checkbox"
-                      checked={fastExtractive}
-                      onChange={(e) => setFastExtractive(e.target.checked)}
-                      className="rounded border-slate-300"
-                    />
-                    Быстрый режим (&lt;0.1 с, пропустить локальную LLM)
                   </label>
                 </div>
               </div>
@@ -923,20 +909,26 @@ export default function App() {
                     1. Legacy BM25 Raw (страницы)
                   </h3>
                   <div className="mt-3 space-y-2">
-                    {searchResult.bm25_raw.map((hit) => (
-                      <div
-                        key={hit.chunk_id}
-                        className="rounded border border-slate-200 p-2.5 text-xs"
-                      >
-                        <div className="flex justify-between font-mono font-semibold text-slate-900">
-                          <span>
-                            #{hit.rank} {hit.source_id} · p. {hit.page_pdf}
-                          </span>
-                          <span className="tabular-nums">{hit.score.toFixed(2)}</span>
+                    {searchResult.bm25_raw.length === 0 ? (
+                      <p className="rounded border border-slate-200 bg-slate-50 p-3 text-xs leading-relaxed text-slate-500">
+                        0 совпадений: в исходном BM25 без двуязычного моста русскоязычный запрос не находит англоязычные статьи.
+                      </p>
+                    ) : (
+                      searchResult.bm25_raw.map((hit) => (
+                        <div
+                          key={hit.chunk_id}
+                          className="rounded border border-slate-200 p-2.5 text-xs"
+                        >
+                          <div className="flex justify-between font-mono font-semibold text-slate-900">
+                            <span>
+                              #{hit.rank} {hit.source_id} · p. {hit.page_pdf}
+                            </span>
+                            <span className="tabular-nums">{hit.score.toFixed(2)}</span>
+                          </div>
+                          <p className="mt-1 text-[11px] text-slate-600 line-clamp-3">{hit.text}</p>
                         </div>
-                        <p className="mt-1 text-[11px] text-slate-600 line-clamp-3">{hit.text}</p>
-                      </div>
-                    ))}
+                      ))
+                    )}
                   </div>
                 </div>
 

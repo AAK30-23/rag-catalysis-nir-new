@@ -441,13 +441,22 @@ export class HybridRetriever {
         entityPenalty -= 0.28;
       }
 
-      // Penalize flagged/corrupted tables so they do not crowd out validated tables or clean text
+      // Penalize flagged/corrupted tables and bibliography/References lists so real scientific passages rank first
       let typeBias = 0;
       if (block.block_type === "table") {
         if (block.validation_passed === false) typeBias -= 0.18;
         else if (wantsTable) typeBias += 0.08;
       } else if (block.block_type === "figure_caption" && wantsFigure) {
         typeBias += 0.14;
+      } else {
+        const crossRefCount = (block.text.match(/\[CrossRef\]/gi) ?? []).length;
+        const looksLikeReferences =
+          crossRefCount >= 2 ||
+          (/^\s*References\b/i.test(block.section_title) && crossRefCount >= 1) ||
+          (block.text.match(/\b(?:19|20)\d{2},\s*\d+,\s*\d+[–-]\d+/g) ?? []).length >= 3;
+        if (looksLikeReferences) {
+          typeBias -= 0.18;
+        }
       }
 
       const maxPossibleRrf = (bm25Weight + semWeight) / (rrfK + 1);

@@ -400,7 +400,8 @@ function splitIntoSemanticPassages(
 
   const passages: Array<{ text: string; section_title: string }> = [];
   let currentSection = "Основной текст";
-  let buffer = "";
+  let bufferUnits: string[] = [];
+  let bufferLen = 0;
 
   for (const unit of units) {
     const maybeSection = detectSectionTitle(unit, "");
@@ -408,19 +409,25 @@ function splitIntoSemanticPassages(
       currentSection = maybeSection;
     }
 
-    if (buffer.length > 0 && buffer.length + 1 + unit.length > targetChars) {
-      passages.push({ text: buffer.trim(), section_title: currentSection });
-      const tail = buffer.slice(Math.max(0, buffer.length - overlapChars));
-      const spaceIdx = tail.indexOf(" ");
-      const overlap = spaceIdx > 0 ? tail.slice(spaceIdx + 1) : tail;
-      buffer = overlap ? `${overlap} ${unit}` : unit;
+    if (bufferLen > 0 && bufferLen + 1 + unit.length > targetChars) {
+      passages.push({ text: bufferUnits.join(" ").trim(), section_title: currentSection });
+      // Keep the last complete sentence/unit as clean overlap if it fits within overlapChars
+      const lastUnit = bufferUnits[bufferUnits.length - 1] ?? "";
+      if (lastUnit.length > 0 && lastUnit.length <= overlapChars * 1.6) {
+        bufferUnits = [lastUnit, unit];
+        bufferLen = lastUnit.length + 1 + unit.length;
+      } else {
+        bufferUnits = [unit];
+        bufferLen = unit.length;
+      }
     } else {
-      buffer = buffer ? `${buffer} ${unit}` : unit;
+      bufferUnits.push(unit);
+      bufferLen += (bufferUnits.length > 1 ? 1 : 0) + unit.length;
     }
   }
 
-  if (buffer.trim().length > 0) {
-    passages.push({ text: buffer.trim(), section_title: currentSection });
+  if (bufferUnits.length > 0) {
+    passages.push({ text: bufferUnits.join(" ").trim(), section_title: currentSection });
   }
 
   return passages;

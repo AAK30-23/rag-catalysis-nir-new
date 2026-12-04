@@ -3,12 +3,20 @@ import { GoogleGenAI, ThinkingLevel, Type } from "@google/genai";
 export const GEMINI_TEXT_MODEL = "gemini-4-hydrogen";
 export const GEMINI_EMBED_MODEL = "gemini-embedding-2";
 
+function resolveGeminiApiKey(): string {
+  return (
+    process.env.GEMINI_API_KEY?.trim() ||
+    process.env.GEMINI_API_KEY_?.trim() ||
+    ""
+  );
+}
+
 export function isGeminiConfigured(): boolean {
-  return Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY.trim().length > 0);
+  return resolveGeminiApiKey().length > 0;
 }
 
 export function getGeminiClient(): GoogleGenAI {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  const apiKey = resolveGeminiApiKey();
   if (!apiKey) {
     throw new Error(
       "Переменная окружения GEMINI_API_KEY не задана."
