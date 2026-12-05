@@ -41,7 +41,7 @@ npm run embeddings:gemini:build
 REQUIRE_GEMINI_EMBEDDINGS=1 npm run benchmark:retrieval:dev:v3
 ```
 
-The embedding build requires a local `.env` or environment variable with `GEMINI_API_KEY`. Never commit the key or the generated embedding cache. The build fails if any evidence block lacks a valid 768-dimensional Gemini Embedding 2 vector. Local character-trigram fallback is not accepted as a dense embedding result.
+The embedding build requires a local `.env` or environment variable with `GEMINI_API_KEY`. Never commit the key or the generated embedding cache. The manual GitHub Actions workflow Gemini Dev v3 Experiments runs the real Embedding 2 indexing, strict dense retrieval and cloud answer benchmark. It requires a repository Actions secret named GEMINI_API_KEY. Its optional OCR input is separately enabled because it also consumes API credits. The workflow first creates the PDF.js manifest without a key, then reuses it so multimodal PDF ingestion is not repeated during embedding indexing. The build fails if any evidence block lacks a valid 768-dimensional Gemini Embedding 2 vector. Local character-trigram fallback is not accepted as a dense embedding result.
 
 Dev retrieval:
 ```bash
