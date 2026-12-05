@@ -337,6 +337,7 @@ export class RagPipeline {
       contextOnly?: boolean;
       mode?: "clean_hybrid_reranked" | "legacy_baseline";
       minRelevanceScore?: number;
+      runSemanticJudge?: boolean;
     } = {}
   ): Promise<RagAnswerResult> {
     const started = performance.now();
@@ -419,7 +420,7 @@ export class RagPipeline {
       question,
       answer: answerText,
       selectedBlocks,
-      runSemanticJudge: isGeminiConfigured(),
+      runSemanticJudge: options.runSemanticJudge ?? isGeminiConfigured(),
     });
 
     return {
