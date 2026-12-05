@@ -4,7 +4,7 @@ import {
   ThinkingLevel,
 } from "./geminiClient";
 import type { EvidenceBlock, EvidenceStore } from "./evidenceStore";
-import { type BlockSearchHit, HybridRetriever } from "./retrieval";
+import { type BlockSearchHit, HybridRetriever, extractChemicalAndEntityTokens } from "./retrieval";
 import { expandGeneralScientificQuery, tokenizeNormalized } from "./textNormalization";
 import { type VerificationReport, verifyGroundedAnswer } from "./verifier";
 
@@ -50,7 +50,8 @@ export interface RagAnswerResult {
     | "cloud_llm"
     | "extractive_evidence_synthesis"
     | "context_only"
-    | "abstention_low_relevance";
+    | "abstention_low_relevance"
+    | "abstention_unsupported_entity";
   model: string;
   elapsed_seconds: number;
   answer: string | null;
@@ -412,6 +413,39 @@ export class RagPipeline {
         manifest,
         context_markdown: contextMarkdown,
         notices: ["Все кандидаты отсеяны порогом релевантности (защита от галлюцинаций)."],
+      };
+    }
+
+    // Do not answer questions about a compound or exact pressure condition that is absent
+    // from the selected evidence. This prevents borrowing a nearby catalyst's values.
+    const queryEntities = extractChemicalAndEntityTokens(question);
+    const requestedFormulaEntities = queryEntities.filter((entity) => /[0-9]/.test(entity) || entity.includes("/"));
+    const evidenceText = selectedBlocks.map((block) => `${block.title} ${block.text}`).join(" ");
+    const compact = (value: string) => value.toLowerCase().replace(/[^a-zа-яё0-9.]/g, "");
+    const evidenceCompact = compact(evidenceText);
+    const missingFormulaEntities = requestedFormulaEntities.filter((entity) => !evidenceCompact.includes(compact(entity)));
+    const requestedBarConditions = question.match(/\\b\\d+(?:[.,]\\d+)?\\s*bar\\b/gi) || [];
+    const missingBarConditions = requestedBarConditions.filter((condition) => !evidenceCompact.includes(compact(condition)));
+
+    if (missingFormulaEntities.length > 0 || missingBarConditions.length > 0) {
+      const unsupported = [...missingFormulaEntities, ...missingBarConditions];
+      const abstentionMsg = `В выбранных фрагментах не найдено подтверждение для ${unsupported.join(", ")}. Недостаточно данных для достоверного ответа; значения других веществ, катализаторов или условий нельзя переносить на этот случай.`;
+      const verification = await verifyGroundedAnswer({
+        question,
+        answer: abstentionMsg,
+        selectedBlocks,
+        runSemanticJudge: false,
+      });
+      return {
+        question,
+        generation_method: "abstention_unsupported_entity",
+        model: "entity-and-condition-grounding-gate",
+        elapsed_seconds: Number(((performance.now() - started) / 1000).toFixed(3)),
+        answer: abstentionMsg,
+        verification,
+        manifest,
+        context_markdown: contextMarkdown,
+        notices: [`Не подтверждены сущности/условия: ${unsupported.join(", ")}.`],
       };
     }
 
