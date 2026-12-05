@@ -21,6 +21,7 @@ render_page() {
 render_page A09 4 "corpus/data/pdf/A09_Arumugam_2025_Catalytic_and_gas_phase_combustion.pdf" "A09_p04"
 render_page A09 5 "corpus/data/pdf/A09_Arumugam_2025_Catalytic_and_gas_phase_combustion.pdf" "A09_p05"
 render_page A09 7 "corpus/data/pdf/A09_Arumugam_2025_Catalytic_and_gas_phase_combustion.pdf" "A09_p07"
+render_page A09 8 "corpus/data/pdf/A09_Arumugam_2025_Catalytic_and_gas_phase_combustion.pdf" "A09_p08"
 render_page A09 9 "corpus/data/pdf/A09_Arumugam_2025_Catalytic_and_gas_phase_combustion.pdf" "A09_p09"
 render_page A10 3 "corpus/data/pdf/A10_Numerical_investigation_on_the_exhaust_gas_combustion.pdf" "A10_p03"
 render_page A10 4 "corpus/data/pdf/A10_Numerical_investigation_on_the_exhaust_gas_combustion.pdf" "A10_p04"
