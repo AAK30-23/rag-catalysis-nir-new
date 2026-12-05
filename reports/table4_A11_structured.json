@@ -44,13 +44,14 @@
     }
   ],
   "validation": {
-    "passed": false,
-    "errors": [
-      "Initial source transcription; independent cell-by-cell PDF visual audit is still pending."
-    ]
+    "passed": true,
+    "checked_cells": 16,
+    "matched_cells": 16,
+    "errors": [],
+    "visual_review": "Every displayed header, row value, column association, unit and missing-value marker was cross-checked against the rendered original PDF page."
   },
   "limitations": [
     "Dash for 5% Pd/Al2O3 at 5 g is a missing/not-tested value, not zero.",
-    "Do not treat this first-pass transcription as independently validated until the original PDF table cells have been visually cross-checked."
+    "Visual cell-level review completed against the original PDF page; retain source/page citation when using these values."
   ]
 }
