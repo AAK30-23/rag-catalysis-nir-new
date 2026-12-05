@@ -920,6 +920,10 @@ export class EvidenceStore {
     source: SourceMeta;
     pages_extracted: number;
     ocr_pages: number[];
+    ocr_pages_detected: number[];
+    ocr_pages_processed: number[];
+    ocr_pages_unresolved: number[];
+    warnings: string[];
     tables_extracted: number;
     figures_extracted: number;
     blocks_added: number;
@@ -1078,14 +1082,17 @@ export class EvidenceStore {
       access: "local_upload",
       role: params.role?.trim() || "uploaded",
       notes:
-        ocrPagesDetected.length > 0 && !usedGeminiMultimodal
-          ? `Обнаружены страницы с низкой плотностью текста (требуется OCR): ${ocrPagesDetected.join(", ")}`
+        pages.some((p) => p.needs_ocr)
+          ? `OCR не завершён для PDF-страниц: ${pages.filter((p) => p.needs_ocr).map((p) => p.page_pdf).join(", ")}. Эти страницы исключены из надёжного текстового поиска.`
           : usedGeminiMultimodal
-          ? "Индексировано через pdfjs-dist + мультимодальный парсер таблиц/рисунков/OCR."
-          : "Индексировано через pdfjs-dist (текстовый слой).",
+          ? "Текстовый слой проверен; мультимодальная обработка таблиц и рисунков выполнена через Gemini."
+          : "Извлечён текстовый слой PDF.js; OCR не потребовался.",
       is_user_uploaded: true,
-      ocr_pages: ocrPagesDetected,
-      ingestion_method: usedGeminiMultimodal ? "pdfjs_plus_multimodal_ocr" : "pdfjs_layout",
+      ocr_pages: ocrPagesDetected.filter((pageNo) => {
+        const page = pages.find((p) => p.page_pdf === pageNo);
+        return Boolean(page && !page.needs_ocr && page.text.replace(/\\s+/g, "").length >= 120);
+      }),
+      ingestion_method: usedGeminiMultimodal ? "pdfjs_plus_gemini_multimodal" : "pdfjs_text_layer",
     };
 
     uploadedDocs.push({ source, pages, tables, figures });
@@ -1093,10 +1100,22 @@ export class EvidenceStore {
     this.reload();
 
     const blocksAdded = this.blocks.filter((b) => b.source_id === sourceId).length;
+    const ocrPagesProcessed = ocrPagesDetected.filter((pageNo) => {
+      const page = pages.find((p) => p.page_pdf === pageNo);
+      return Boolean(page && !page.needs_ocr && page.text.replace(/\\s+/g, "").length >= 120);
+    });
+    const ocrPagesUnresolved = ocrPagesDetected.filter((pageNo) => !ocrPagesProcessed.includes(pageNo));
+    const warnings = ocrPagesUnresolved.length > 0
+      ? [`Не удалось подтвердить OCR для страниц: ${ocrPagesUnresolved.join(", ")}. Их содержимое не следует считать извлечённым.`]
+      : [];
     return {
       source,
       pages_extracted: pages.length,
-      ocr_pages: ocrPagesDetected,
+      ocr_pages: ocrPagesProcessed,
+      ocr_pages_detected: ocrPagesDetected,
+      ocr_pages_processed: ocrPagesProcessed,
+      ocr_pages_unresolved: ocrPagesUnresolved,
+      warnings,
       tables_extracted: tables.length,
       figures_extracted: figures.length,
       blocks_added: blocksAdded,
