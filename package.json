@@ -10,7 +10,8 @@
     "lint": "tsc --noEmit",
     "test": "tsx --test tests/evaluator.test.ts",
     "corpus:check": "tsx scripts/check-corpus.ts",
-    "benchmark:retrieval:dev": "tsx scripts/run-retrieval-benchmark.ts dev"
+    "benchmark:retrieval:dev": "tsx scripts/run-retrieval-benchmark.ts dev",
+    "smoke:test": "tsx scripts/smoke-test.ts"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",
