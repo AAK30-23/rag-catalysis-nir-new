@@ -3,6 +3,7 @@ import path from "node:path";
 import { EvidenceStore } from "../server/evidenceStore";
 
 async function main() {
+  process.env.SKIP_GEMINI_MULTIMODAL = "1";
   const expected = ["A09", "A10", "A11"];
   const store = new EvidenceStore();
   const ingestion = await store.ingestBaseCorpusPdfs();
