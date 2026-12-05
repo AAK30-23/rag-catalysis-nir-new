@@ -4,7 +4,7 @@ import {
   ThinkingLevel,
 } from "./geminiClient";
 import type { EvidenceBlock, EvidenceStore } from "./evidenceStore";
-import { type BlockSearchHit, HybridRetriever, extractChemicalAndEntityTokens } from "./retrieval";
+import { type BlockSearchHit, HybridRetriever } from "./retrieval";
 import { expandGeneralScientificQuery, tokenizeNormalized } from "./textNormalization";
 import { type VerificationReport, verifyGroundedAnswer } from "./verifier";
 
@@ -418,8 +418,11 @@ export class RagPipeline {
 
     // Do not answer questions about a compound or exact pressure condition that is absent
     // from the selected evidence. This prevents borrowing a nearby catalyst's values.
-    const queryEntities = extractChemicalAndEntityTokens(question);
-    const requestedFormulaEntities = queryEntities.filter((entity) => /[0-9]/.test(entity) || entity.includes("/"));
+    const requestedFormulaEntities = Array.from(new Set(
+      (question.match(/\\b(?:[A-Z][a-z]?\\d*)+(?:\\/(?:[A-Z][a-z]?\\d*)+)?\\b/gi) || [])
+        .filter((entity) => /[0-9]/.test(entity) || entity.includes("/"))
+        .map((entity) => entity.toLowerCase())
+    ));
     const evidenceText = selectedBlocks.map((block) => `${block.title} ${block.text}`).join(" ");
     const compact = (value: string) => value.toLowerCase().replace(/[^a-zа-яё0-9.]/g, "");
     const evidenceCompact = compact(evidenceText);
