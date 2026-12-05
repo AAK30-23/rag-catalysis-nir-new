@@ -566,7 +566,7 @@ export class HybridRetriever {
 
     return {
       hits: topPool.slice(0, topK),
-      table_hits: tablePool.slice(0, 4),
+      table_hits: wantsTable ? tablePool.slice(0, 4) : [],
       bridged_terms: bridgedTerms,
       semantic_backend: semanticBackend,
       reranker_backend: rerankerBackend,
