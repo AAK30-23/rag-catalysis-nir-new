@@ -59,7 +59,7 @@ npm run build
 npm run dev
 ```
 
-В интерфейсе открой вкладку «Бенчмарк» и запусти retrieval benchmark. API endpoint: `POST /api/benchmark/run`.
+В интерфейсе открой вкладку «Бенчмарк» и запусти retrieval benchmark. API endpoint: `POST /api/benchmark/run`. Для воспроизводимого локального Dev-прогона без UI используй `npm run benchmark:retrieval:dev`; JSON сохраняется в `reports/live_retrieval_benchmark_dev.json`.
 
 Для оценки сгенерированных ответов используется отдельный endpoint `POST /api/benchmark/answers`.
 
