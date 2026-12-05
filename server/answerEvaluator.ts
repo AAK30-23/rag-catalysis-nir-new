@@ -208,7 +208,7 @@ export function evaluateAnswerCase(
     ? testCase.gold_tables.every((t) => tableCitationKeys.includes(citationKey(t.source_id, t.page_pdf, t.table_id)))
     : null;
   const tableResponsePresent = testCase.gold_tables.length
-    ? /\|[^\n]+\|\s*\n\|?\s*:?-{3,}/.test(answer)
+    ? /^\s*\|?[^|\n]+(?:\|[^|\n]+)+\|?\s*\r?\n\s*\|?\s*:?-{3,}(?:\s*\|?\s*:?-{3,})+\|?\s*$/m.test(answer)
     : null;
 
   const tableAssertions = testCase.table_assertions ?? [];
