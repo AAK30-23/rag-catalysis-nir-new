@@ -118,3 +118,23 @@ Citation precision/recall проверяют соответствие source/pag
 - Загрузку новых PDF нужно отдельно проверять на сохранение после перезапуска, переиндексацию, OCR, сложные таблицы и ссылки на исходные страницы.
 
 Подробная инструкция по проверке — SUBMISSION_RUNBOOK.md. Сводка реализации и ограничений — FINAL_RESEARCH_REPORT.md.
+
+
+## Dev v3 evaluation (A09-A11)
+
+The new scientific development set is stored in `evaluation_dataset_v3.json` (24 answerable cases and 4 diagnostic abstention controls). It is separate from `evaluation_dataset_v2.json`; the frozen Blind Test v2 is not used for Dev v3 tuning.
+
+- Protocol and reproducible commands: [docs/DEV_V3_PROTOCOL.md](docs/DEV_V3_PROTOCOL.md)
+- Independent table review: [reports/table_validation_log.md](reports/table_validation_log.md)
+- UI manual checklist: [docs/UI_MANUAL_CHECKLIST.md](docs/UI_MANUAL_CHECKLIST.md)
+
+Local baseline commands:
+
+```bash
+npm run audit:corpus
+npm run benchmark:retrieval:dev:v3
+npm run benchmark:answers:dev:v3
+npm run audit:scan-fixture
+```
+
+The real Gemini Embedding 2, cloud-answer and optional Gemini OCR runs are available through the manual [Gemini Dev v3 Experiments workflow](.github/workflows/gemini-experiments.yml). It requires the repository Actions secret `GEMINI_API_KEY`.
