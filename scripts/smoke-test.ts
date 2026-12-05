@@ -124,7 +124,7 @@ async function main(): Promise<void> {
   uploadForm.append("file", new Blob([new Uint8Array(pdfBytes)], { type: "application/pdf" }), "smoke-copy.pdf");
   uploadForm.append("title", "Lifecycle smoke test copy");
   const uploadResponse = await fetch(`${baseUrl}/api/ingest/pdf`, { method: "POST", body: uploadForm });
-  assert.equal(uploadResponse.status, 200, `Valid PDF upload must succeed: ${await uploadResponse.text()}`);
+  if (!uploadResponse.ok) throw new Error(`Valid PDF upload failed (${uploadResponse.status}): ${await uploadResponse.text()}`);
   const upload = (await uploadResponse.json()) as {
     source: { source_id: string };
     pages_extracted: number;
