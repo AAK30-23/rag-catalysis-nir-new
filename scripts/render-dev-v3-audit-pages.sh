@@ -32,3 +32,14 @@ render_page A11 3 "corpus/data/pdf/A11_Impact_of_Catalyst_Quantity_on_Premixed_U
 render_page A11 4 "corpus/data/pdf/A11_Impact_of_Catalyst_Quantity_on_Premixed_Ultralean_Hydrogen.pdf" "A11_p04"
 render_page A11 10 "corpus/data/pdf/A11_Impact_of_Catalyst_Quantity_on_Premixed_Ultralean_Hydrogen.pdf" "A11_p10"
 render_page A11 11 "corpus/data/pdf/A11_Impact_of_Catalyst_Quantity_on_Premixed_Ultralean_Hydrogen.pdf" "A11_p11"
+
+# Build an image-only PDF from a real scientific page to exercise the scan/OCR path.
+if ! python3 -c "import PIL" >/dev/null 2>&1; then
+  python3 -m pip install --user pillow
+fi
+python3 - <<'PY'
+from PIL import Image
+image = Image.open("reports/visual_audit/A10_p03.png").convert("RGB")
+image.save("reports/visual_audit/A10_p03_scan_fixture.pdf", "PDF", resolution=140)
+print("Created raster-only OCR fixture from original A10 PDF p.3")
+PY
