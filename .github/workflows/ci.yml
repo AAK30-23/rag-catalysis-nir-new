@@ -54,7 +54,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: dev-v3-original-pdf-pages
-          path: reports/visual_audit/*.png
+          path: reports/visual_audit/*
 
       - name: Upload Dev v3 retrieval baseline
         if: always() && hashFiles('reports/live_retrieval_benchmark_dev_v3_dev.json') != ''
