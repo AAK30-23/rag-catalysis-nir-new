@@ -471,9 +471,10 @@ export class HybridRetriever {
 
       const maxPossibleRrf = (bm25Weight + semWeight) / (rrfK + 1);
       const normRrf = rrf / maxPossibleRrf;
+      const sourceIntentBonus = sourceFilter ? 0.24 : 0;
       const detScore = Math.max(
         0,
-        Math.min(1, 0.55 * normRrf + 0.30 * Math.min(1, coverage) + entityBonus + entityPenalty + typeBias)
+        Math.min(1, 0.55 * normRrf + 0.30 * Math.min(1, coverage) + entityBonus + entityPenalty + typeBias + sourceIntentBonus)
       );
 
       candidates.push({
@@ -558,7 +559,7 @@ export class HybridRetriever {
         const llmMatched = topPool.find((tp) => tp.block.block_id === c.block.block_id);
         return llmMatched ?? c;
       })
-      .filter((t) => t.passed_gate && (t.bm25_score === null || t.bm25_score >= 2.2) && (t.block.validation_passed !== false || t.block.quality_status === "provisional_curated"))
+      .filter((t) => t.passed_gate && (sourceFilter !== null || t.bm25_score === null || t.bm25_score >= 2.2) && (t.block.validation_passed !== false || t.block.quality_status === "provisional_curated"))
       .sort((a, b) => b.rerank_score - a.rerank_score);
 
     return {
