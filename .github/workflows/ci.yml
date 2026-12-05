@@ -32,3 +32,6 @@ jobs:
 
       - name: Build frontend
         run: npm run build
+
+      - name: Audit source PDF corpus
+        run: npm run corpus:check
