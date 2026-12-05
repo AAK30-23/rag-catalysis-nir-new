@@ -958,9 +958,7 @@ export class EvidenceStore {
     const sourceId = `U${String(nextNum).padStart(2, "0")}`;
 
     const safeFileName = `${sourceId}_${path.basename(params.originalName).replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-    fs.mkdirSync(UPLOAD_PDF_DIR, { recursive: true });
-    fs.writeFileSync(path.join(UPLOAD_PDF_DIR, safeFileName), params.buffer);
-
+    // Parse the PDF before persisting it so malformed files do not leave orphaned uploads.
     let pages = await extractPagesWithPdfJs(params.buffer);
     const ocrPagesDetected = pages.filter((p) => p.needs_ocr).map((p) => p.page_pdf);
     let tables: UploadedDocRecord["tables"] = [];
@@ -1113,8 +1111,17 @@ export class EvidenceStore {
       ingestion_method: usedGeminiMultimodal ? "pdfjs_plus_gemini_multimodal" : "pdfjs_text_layer",
     };
 
+    fs.mkdirSync(UPLOAD_PDF_DIR, { recursive: true });
+    const persistedPdfPath = path.join(UPLOAD_PDF_DIR, safeFileName);
+    fs.writeFileSync(persistedPdfPath, params.buffer);
+
     uploadedDocs.push({ source, pages, tables, figures });
-    this.saveUploadedDocs(uploadedDocs);
+    try {
+      this.saveUploadedDocs(uploadedDocs);
+    } catch (error) {
+      if (fs.existsSync(persistedPdfPath)) fs.unlinkSync(persistedPdfPath);
+      throw error;
+    }
     this.reload();
 
     const blocksAdded = this.blocks.filter((b) => b.source_id === sourceId).length;
