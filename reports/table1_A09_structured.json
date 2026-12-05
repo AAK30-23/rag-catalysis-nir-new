@@ -10,6 +10,7 @@
     "Cases",
     "Pressure (bar)",
     "Tin (K)",
+    "Uin at 1 bar (m/s)",
     "H2 (vol.%)",
     "CO (vol.%)",
     "CO2 (vol.%)",
@@ -20,6 +21,7 @@
     "cases",
     "pressure_bar",
     "tin_k",
+    "uin_at_1bar_m_s",
     "h2_vol_percent",
     "co_vol_percent",
     "co2_vol_percent",
@@ -34,7 +36,8 @@
       "h2_vol_percent": "2.52",
       "co_vol_percent": "0.63",
       "co2_vol_percent": "4.75",
-      "h2o_vol_percent": "36.43"
+      "h2o_vol_percent": "36.43",
+      "uin_at_1bar_m_s": "43.95"
     },
     {
       "group": "B",
@@ -44,7 +47,8 @@
       "h2_vol_percent": "2.66",
       "co_vol_percent": "1.14",
       "co2_vol_percent": "7.47",
-      "h2o_vol_percent": "30.56"
+      "h2o_vol_percent": "30.56",
+      "uin_at_1bar_m_s": "38.06"
     },
     {
       "group": "C",
@@ -54,7 +58,8 @@
       "h2_vol_percent": "2.74",
       "co_vol_percent": "1.53",
       "co2_vol_percent": "10.0",
-      "h2o_vol_percent": "25.70"
+      "h2o_vol_percent": "25.70",
+      "uin_at_1bar_m_s": "32.23"
     },
     {
       "group": "D",
@@ -64,7 +69,8 @@
       "h2_vol_percent": "2.10",
       "co_vol_percent": "11.20",
       "co2_vol_percent": "3.48",
-      "h2o_vol_percent": "37.70"
+      "h2o_vol_percent": "37.70",
+      "uin_at_1bar_m_s": "8.76"
     },
     {
       "group": "E",
@@ -74,7 +80,8 @@
       "h2_vol_percent": "2.27",
       "co_vol_percent": "11.51",
       "co2_vol_percent": "5.28",
-      "h2o_vol_percent": "25.70"
+      "h2o_vol_percent": "25.70",
+      "uin_at_1bar_m_s": "13.12"
     },
     {
       "group": "F",
@@ -84,7 +91,8 @@
       "h2_vol_percent": "2.24",
       "co_vol_percent": "12.90",
       "co2_vol_percent": "5.97",
-      "h2o_vol_percent": "20.63"
+      "h2o_vol_percent": "20.63",
+      "uin_at_1bar_m_s": "10.62"
     }
   ],
   "validation": {
