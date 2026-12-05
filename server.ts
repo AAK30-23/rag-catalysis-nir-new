@@ -22,6 +22,16 @@ async function startServer() {
   app.use(express.json({ limit: "4mb" }));
 
   const store = new EvidenceStore();
+  // Add manifest PDFs (A09-A11 and future sources) to the searchable corpus on startup.
+  // Keep ingestion deterministic and avoid unexpected multimodal API charges here.
+  const previousMultimodalSetting = process.env.RAG_DISABLE_MULTIMODAL_INGESTION;
+  process.env.RAG_DISABLE_MULTIMODAL_INGESTION = "1";
+  try {
+    await store.ingestBaseCorpusPdfs();
+  } finally {
+    if (previousMultimodalSetting === undefined) delete process.env.RAG_DISABLE_MULTIMODAL_INGESTION;
+    else process.env.RAG_DISABLE_MULTIMODAL_INGESTION = previousMultimodalSetting;
+  }
   const retriever = new HybridRetriever(store);
   const pipeline = new RagPipeline(store, retriever);
 
