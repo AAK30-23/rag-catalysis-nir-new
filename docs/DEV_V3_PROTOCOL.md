@@ -1,0 +1,56 @@
+# Dev v3 protocol
+
+## Scope and split isolation
+
+Dev v3 is a development dataset built around three additional scientific PDFs:
+- A09: Arumugam et al. (2025), SOFC off-gas combustion over Pt-coated channel surfaces, DOI 10.1016/j.combustflame.2025.114167.
+- A10: Yanyi et al. (2024), numerical SOFC exhaust-gas combustion in a catalytic multichannel burner, DOI 10.3389/fenrg.2024.1322956.
+- A11: Mondal et al. (2025), ultralean H2/air combustion in a packed-bed reactor, DOI 10.1021/acs.energyfuels.5c00576.
+
+A09 and A10 are directly relevant to SOFC off-gas; A11 is deliberately tagged adjacent because it studies a 2 vol.% H2/air feed rather than SOFC off-gas.
+
+The dataset contains 24 answerable Dev questions and 4 out-of-corpus abstention controls. It does not contain blind-test questions. The frozen `evaluation_dataset_v2.json` and its Blind Test v2 must not be used for tuning, error analysis, prompt changes or parameter selection.
+
+## Gold-label status
+
+The page references and primary values in `evaluation_dataset_v3.json` were transcribed from the original publisher-hosted PDFs and checked against their page-specific text. The dataset remains draft until local PDF.js extraction, table row/column associations and visual graph readings have been independently checked.
+
+The structured tables in `reports/table*_A09_structured.json`, `reports/table*_A10_structured.json` and `reports/table*_A11_structured.json` are provisional. Their `validation.passed` fields are intentionally false. Do not mark them validated merely because JSON parsing or retrieval succeeds.
+
+Figure-derived values in D3-19 and D3-20 are approximate visual readings, not exact tabulated measurements. Any evaluation of graph extraction must allow a documented tolerance and must not present these values as exact.
+
+## Corpus ingestion
+
+The source manifest is the authority for base corpus metadata. At server startup, `EvidenceStore.ingestBaseCorpusPdfs()` processes manifest PDFs that are not already represented by the legacy page corpus. The operation is idempotent using a SHA-256 file hash and stores extracted page text, optional Gemini OCR/table/figure output, and the source metadata in `data_processed/uploaded_docs/uploaded_manifest.json`.
+
+Without `GEMINI_API_KEY`, PDF.js text-layer extraction is available but scanned pages are only flagged for OCR review. With the key configured, the existing multimodal extraction path is attempted for PDFs up to 18 MB. Neither mode alone certifies table cell correctness.
+
+## Reproducible commands
+
+```bash
+npm install
+npm run lint
+npm test
+npm run audit:corpus
+npm run build
+```
+
+Gemini Embedding 2:
+```bash
+npm run embeddings:gemini:build
+REQUIRE_GEMINI_EMBEDDINGS=1 npm run benchmark:retrieval:dev:v3
+```
+
+The embedding build requires a local `.env` or environment variable with `GEMINI_API_KEY`. Never commit the key or the generated embedding cache. The build fails if any evidence block lacks a valid 768-dimensional Gemini Embedding 2 vector. Local character-trigram fallback is not accepted as a dense embedding result.
+
+Dev retrieval:
+```bash
+npm run benchmark:retrieval:dev:v3
+npm run benchmark:abstention:dev:v3
+```
+
+Reports are written under `reports/`. The retrieval benchmark does not evaluate answer factuality, table-cell exactness, citation support or calibrated abstention. Those require a separate answer benchmark.
+
+## CI
+
+The GitHub Actions workflow checks TypeScript, unit tests, PDF.js ingestion of A09-A11 and frontend build. CI does not call Gemini or spend API credits; dense embedding quality must be measured separately with the explicit command above.
