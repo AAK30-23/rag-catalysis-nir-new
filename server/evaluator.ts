@@ -57,6 +57,11 @@ export interface LiveBenchmarkReport {
     hit_at_3: number;
     mrr: number;
   };
+  abstention_controls: {
+    cases_total: number;
+    case_ids: string[];
+    note: string;
+  };
   per_case: Array<{
     id: string;
     split: string;
@@ -79,7 +84,7 @@ function pageMatch(hit: GoldPageRef, golds: GoldPageRef[]): boolean {
   );
 }
 
-function computePageMetrics(
+export function computePageMetrics(
   method: string,
   rankedLists: Array<{ gold: GoldPageRef[]; hits: GoldPageRef[] }>
 ): MethodEvalMetrics {
@@ -131,8 +136,11 @@ function computePageMetrics(
         dcg += 1 / Math.log2(i + 2);
       }
     }
+    const uniqueGold = new Set(
+      item.gold.map((g) => `${g.source_id.toUpperCase()}:${g.page_pdf}`)
+    );
     let idcg = 0;
-    for (let i = 0; i < Math.min(5, item.gold.length); i++) {
+    for (let i = 0; i < Math.min(5, uniqueGold.size); i++) {
       idcg += 1 / Math.log2(i + 2);
     }
     ndcg5 += idcg > 0 ? dcg / idcg : 0;
@@ -150,6 +158,13 @@ function computePageMetrics(
   };
 }
 
+export function selectBenchmarkCases(
+  cases: EvalCaseV2[],
+  splitFilter: "all" | "dev" | "blind_test" | "diagnostic_controls"
+): EvalCaseV2[] {
+  return cases.filter((testCase) => splitFilter === "all" || testCase.split === splitFilter);
+}
+
 export async function runLiveRetrievalBenchmark(
   _store: EvidenceStore,
   retriever: HybridRetriever,
@@ -159,12 +174,9 @@ export async function runLiveRetrievalBenchmark(
   const raw = fs.readFileSync(datasetPath, "utf-8");
   const dataset = JSON.parse(raw) as DatasetV2File;
 
-  const cases = dataset.cases.filter((c) => {
-    if (splitFilter === "all") return c.id.startsWith("T");
-    return c.split === splitFilter;
-  });
-
+  const cases = selectBenchmarkCases(dataset.cases, splitFilter);
   const answerable = cases.filter((c) => c.expected_behavior === "answer" && c.gold_pages.length > 0);
+  const abstentionCases = cases.filter((c) => c.expected_behavior === "abstain");
   const bm25RawLists: Array<{ gold: GoldPageRef[]; hits: GoldPageRef[] }> = [];
   const legacyLists: Array<{ gold: GoldPageRef[]; hits: GoldPageRef[] }> = [];
   const cleanLists: Array<{ gold: GoldPageRef[]; hits: GoldPageRef[] }> = [];
@@ -266,6 +278,11 @@ export async function runLiveRetrievalBenchmark(
       hit_at_1: tableCases > 0 ? Number((tableHit1 / tableCases).toFixed(4)) : 0,
       hit_at_3: tableCases > 0 ? Number((tableHit3 / tableCases).toFixed(4)) : 0,
       mrr: tableCases > 0 ? Number((tableMrr / tableCases).toFixed(4)) : 0,
+    },
+    abstention_controls: {
+      cases_total: abstentionCases.length,
+      case_ids: abstentionCases.map((c) => c.id),
+      note: "Контрольные кейсы перечислены, но retrieval benchmark не оценивает корректность отказа. Для этого нужен отдельный answer/abstention benchmark.",
     },
     per_case: perCase,
   };
