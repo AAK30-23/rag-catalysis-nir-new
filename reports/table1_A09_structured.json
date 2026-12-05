@@ -88,12 +88,13 @@
     }
   ],
   "validation": {
-    "passed": true,
-    "checked_cells": 48,
-    "matched_cells": 48,
-    "errors": []
+    "passed": false,
+    "errors": [
+      "Initial source transcription; independent cell-by-cell PDF visual audit is still pending."
+    ]
   },
   "limitations": [
-    "Group-level row representation preserves the original four-pressure sequence; do not treat the comma-separated Tin values as a single scalar."
+    "Group-level row representation preserves the original four-pressure sequence; do not treat the comma-separated Tin values as a single scalar.",
+    "Do not treat this first-pass transcription as independently validated until the original PDF table cells have been visually cross-checked."
   ]
 }
