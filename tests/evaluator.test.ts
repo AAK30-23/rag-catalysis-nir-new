@@ -136,3 +136,19 @@ test("A04 and all three added original PDFs are present in the repository corpus
     assert.equal(fs.existsSync(file), true, `Missing corpus PDF: ${file}`);
   }
 });
+
+test("Dev v3 gold pages stay within the three added PDFs and table refs have structured evidence", () => {
+  const dataset = JSON.parse(fs.readFileSync("evaluation_dataset_v3.json", "utf-8"));
+  const pageCounts: Record<string, number> = { A09: 11, A10: 11, A11: 13 };
+  for (const item of dataset.cases as Array<EvalCaseV2>) {
+    for (const page of item.gold_pages) {
+      assert.ok(page.source_id in pageCounts, `Unexpected Dev v3 source ${page.source_id}`);
+      assert.ok(page.page_pdf >= 1 && page.page_pdf <= pageCounts[page.source_id], `Invalid page reference in ${item.id}`);
+    }
+    for (const table of item.gold_tables) {
+      assert.ok(table.page_pdf >= 1 && table.page_pdf <= pageCounts[table.source_id]);
+      const expectedFile = `reports/${table.table_id.toLowerCase().replace(" ", "")}_${table.source_id}_structured.json`;
+      assert.equal(fs.existsSync(expectedFile), true, `Missing structured evidence: ${expectedFile}`);
+    }
+  }
+});
