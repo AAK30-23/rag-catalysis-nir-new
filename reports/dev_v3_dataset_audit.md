@@ -10,7 +10,7 @@
 
 | Case range | Source | PDF pages used | Evidence types |
 |---|---|---:|---|
-| D3-01–D3-08 | A09 | 4, 5, 7, 9 | Experimental conditions, XPS, catalytic conversion, low/high-FUR behavior, homogeneous ignition |
+| D3-01–D3-08 | A09 | 4, 5, 7, 8, 9 | Experimental conditions, XPS, catalytic conversion, low/high-FUR behavior, homogeneous ignition |
 | D3-09–D3-16 | A10 | 3, 4, 5, 7 | Feed composition, reactor geometry, validation table, grid, channel-resolved burnout |
 | D3-17–D3-24 | A11 | 2, 3, 4, 10, 11 | Catalyst samples, GHSV/residence, graph readings, kinetic constants, activation energy |
 
