@@ -8,6 +8,7 @@ on:
   pull_request:
     branches:
       - main
+      - work/rag-quality-hardening
 
 permissions:
   contents: read
@@ -34,7 +35,7 @@ jobs:
       - name: Run unit tests
         run: npm test
 
-      - name: Audit A09-A11 PDF ingestion
+      - name: Audit all A01-A11 original PDF pages
         run: npm run audit:corpus
 
       - name: Render original PDF pages for visual gold-label audit
