@@ -530,6 +530,12 @@ test("Dev v3 source routing, exact table selection, graph extraction and abstent
     assert.match(table3Answer.answer || "", /76.4/);
     assert.match(table3Answer.answer || "", /39.3/);
 
+    const proseConversion = await pipeline.buildFocusedContext(
+      "При каких условиях в статье Arumugam et al. возникало однородное газофазное горение и какие конверсии H2 и CO достигались примерно к x = 36 mm?",
+      { topBlocks: 10, topTables: 4 },
+    );
+    assert.ok(!proseConversion.selectedBlocks.some((block) => block.block_type === "table"));
+
     const graph = await pipeline.answerQuestion(
       "По Figure 11(b) статьи Mondal et al. оцени конверсию H2 при 5 LPM для 1.0% Pt/Al2O3 при загрузках 1, 2.5 и 5 g.",
       { topBlocks: 5, topTables: 2 },
