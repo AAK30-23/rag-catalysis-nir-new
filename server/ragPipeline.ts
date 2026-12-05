@@ -176,9 +176,12 @@ export class RagPipeline {
       };
     }
 
+    // Resolve an explicit source before retrieval so named-paper queries can inspect a wider candidate pool.
+    const sourceIntent = this.resolveSourceIntent(query);
+
     // Clean Hybrid v2 + Reranking + Relevance Gate
     const searchOut = await this.retriever.searchHybridBlocks(query, {
-      topK: Math.max(topBlocks + 4, 12),
+      topK: sourceIntent.size === 1 ? Math.max(topBlocks * 8, 48) : Math.max(topBlocks + 4, 12),
       useLlmRerank: isGeminiConfigured(),
       useGeminiEmbeddings: true,
       minRelevanceScore: options.minRelevanceScore ?? 0.22,
@@ -186,7 +189,6 @@ export class RagPipeline {
 
     // When a question explicitly names an author/source, use bibliographic metadata
     // as a general source-intent signal, not a per-question rule.
-    const sourceIntent = this.resolveSourceIntent(query);
     if (sourceIntent.size === 1) {
       // A single explicitly named paper is a hard source constraint. This prevents
       // a similarly worded table from another paper being used as the answer source.
