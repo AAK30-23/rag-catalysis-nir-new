@@ -39,7 +39,7 @@ npm run benchmark:answers:blind
 - benchmark:answers:controls — отдельная проверка diagnostic_controls, включая ожидаемые отказы.
 - smoke:test — runtime/API smoke test, включая загрузку PDF, перезапуск сервера и удаление загруженного файла.
 
-GitHub Actions дополнительно сохраняет артефакты corpus-audit-report, retrieval-benchmark-dev, answer-benchmark-dev и answer-benchmark-controls; также запускает runtime/API lifecycle smoke test. Последний полный успешный прогон — run #136: 17 unit tests и все шаги CI прошли. Последний подтверждённый corpus audit: 8/8 PDF, 130 страниц, нет пропущенных файлов и страниц, требующих OCR/low-text review.
+GitHub Actions дополнительно сохраняет артефакты corpus-audit-report, retrieval-benchmark-dev, answer-benchmark-dev и answer-benchmark-controls; также запускает runtime/API lifecycle smoke test. Последний полный успешный прогон — run #150: 17 unit tests, Dev/diagnostic benchmarks, runtime smoke и одноразовый Blind Test прошли. Последний подтверждённый corpus audit: 8/8 PDF, 130 страниц, нет пропущенных файлов и страниц, требующих OCR/low-text review.
 
 ## 3. Запуск приложения
 
