@@ -8,7 +8,10 @@
     "build": "vite build",
     "start": "tsx server.ts --prod",
     "lint": "tsc --noEmit",
-    "test": "tsx --test tests/evaluator.test.ts"
+    "test": "tsx --test tests/evaluator.test.ts",
+    "embeddings:gemini:build": "tsx scripts/build-gemini-embeddings.ts",
+    "benchmark:retrieval:dev:v3": "tsx scripts/run-retrieval-benchmark.ts dev",
+    "benchmark:abstention:dev:v3": "tsx scripts/run-retrieval-benchmark.ts diagnostic_controls"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",
