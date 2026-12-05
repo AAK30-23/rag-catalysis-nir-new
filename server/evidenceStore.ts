@@ -1121,8 +1121,6 @@ export class EvidenceStore {
   public async ingestBaseCorpusPdfs(): Promise<Array<{ source_id: string; pages_extracted: number; tables_extracted: number; figures_extracted: number; skipped: boolean }>> {
     const results: Array<{ source_id: string; pages_extracted: number; tables_extracted: number; figures_extracted: number; skipped: boolean }> = [];
     for (const source of this.loadBaseSources()) {
-      const alreadyIndexed = Array.from(this.pages.values()).some((page) => page.source_id.toUpperCase() === source.source_id.toUpperCase());
-      if (alreadyIndexed) continue;
       const pdfPath = path.join(ROOT_DIR, "corpus", "data", "pdf", source.local_filename);
       if (!fs.existsSync(pdfPath)) continue;
       const buffer = fs.readFileSync(pdfPath);
@@ -1132,6 +1130,8 @@ export class EvidenceStore {
         results.push({ source_id: source.source_id, pages_extracted: existing.pages.length, tables_extracted: existing.tables.length, figures_extracted: existing.figures.length, skipped: true });
         continue;
       }
+      const alreadyIndexed = Array.from(this.pages.values()).some((page) => page.source_id.toUpperCase() === source.source_id.toUpperCase());
+      if (alreadyIndexed && !existing) continue;
       const result = await this.ingestUploadedPdf({
         originalName: source.local_filename,
         buffer,
