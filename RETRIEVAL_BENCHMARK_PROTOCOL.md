@@ -13,7 +13,7 @@
 3. **BM25-only (clean)** — BM25 по тем же EvidenceBlocks, что используются гибридным поиском.
 4. **Semantic-only (clean)** — semantic channel по тем же EvidenceBlocks без BM25. Если Gemini embeddings недоступны, это диагностический character-trigram fallback, а не neural semantic retrieval.
 5. **Hybrid RRF** — объединение BM25 и Gemini dense semantic channel. Если плотные эмбеддинги не готовы или недоступны, основной hybrid-путь не подмешивает слабый trigram fallback и работает как BM25-only.
-6. **Hybrid + deterministic reranking** — экспериментальный opt-in вариант с дополнительными признаками (совпадение терминов/сущностей, тип блока, качество таблицы и т. д.). По умолчанию reranking выключен, пока не подтверждён выигрыш на Dev.
+6. **Hybrid + deterministic reranking** — основной production-кандидат с дополнительными признаками (совпадение терминов/сущностей, тип блока, качество таблицы и т. д.). Он включён по умолчанию после выигрыша на Dev ablation; окончательное решение требует однократной проверки на Blind Test после фиксации конфигурации.
 
 В основном hybrid semantic channel использует Gemini Embedding 2, если API настроен и покрытие кэша достигает установленного порога. Если dense backend недоступен, основной путь не сливает с BM25 локальную character-trigram близость, а отключает semantic channel и использует BM25. Отдельный semantic-only baseline всё ещё запускает character-trigram/subword TF-IDF для диагностического сравнения. Это не нейросетевая семантическая модель. Отчёт отдельно фиксирует backend hybrid-пути и semantic-only baseline.
 
