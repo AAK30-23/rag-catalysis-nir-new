@@ -58,10 +58,10 @@
       "key_facts": [
         "H2 2.52%",
         "CO 0.63%",
-        "CO2 4.75%",
-        "H2O 36.43%"
+        "H2O 4.75%",
+        "CO2 36.43%"
       ],
-      "audit_note": "Table 1, PDF p.4; значения Case A1."
+      "audit_note": "Table 1, PDF p.4; the original column order is H2, CO, H2O, CO2."
     },
     {
       "id": "D3-03",
@@ -382,13 +382,13 @@
       "gold_pages": [
         {
           "source_id": "A11",
-          "page_pdf": 3
+          "page_pdf": 4
         }
       ],
       "gold_tables": [
         {
           "source_id": "A11",
-          "page_pdf": 3,
+          "page_pdf": 4,
           "table_id": "Table 1"
         }
       ],
@@ -439,7 +439,7 @@
       "gold_pages": [
         {
           "source_id": "A11",
-          "page_pdf": 10
+          "page_pdf": 11
         }
       ],
       "gold_tables": [],
@@ -459,7 +459,7 @@
       "gold_pages": [
         {
           "source_id": "A11",
-          "page_pdf": 10
+          "page_pdf": 11
         }
       ],
       "gold_tables": [],
@@ -530,7 +530,7 @@
       "gold_pages": [
         {
           "source_id": "A11",
-          "page_pdf": 2
+          "page_pdf": 3
         }
       ],
       "gold_tables": [],
