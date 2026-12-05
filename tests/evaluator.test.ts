@@ -198,3 +198,16 @@ test("Explicit author metadata keeps named-paper evidence in the answer context"
   assert.ok(result.selectedBlocks.some((block) => block.source_id === "A09"));
   assert.ok(result.selectedBlocks.some((block) => block.source_id === "A09" && block.table_id === "Table 1"));
 });
+
+test("Unsupported catalyst formula is rejected instead of borrowing another catalyst's values", async () => {
+  process.env.SKIP_GEMINI_MULTIMODAL = "1";
+  const store = new EvidenceStore();
+  await store.ingestBaseCorpusPdfs();
+  const pipeline = new RagPipeline(store, new HybridRetriever(store));
+  const result = await pipeline.answerQuestion(
+    "Какая энергия активации Co3O4/SiC при загрузке 2.5 g указана в исследовании Mondal et al.?",
+    { topBlocks: 5, topTables: 3 },
+  );
+  assert.equal(result.generation_method, "abstention_unsupported_entity");
+  assert.match(result.answer || "", /Co3O4\\/SiC/);
+});
