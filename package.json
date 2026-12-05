@@ -15,7 +15,9 @@
     "benchmark:answers:dev": "tsx scripts/run-answer-benchmark.ts dev",
     "benchmark:answers:controls": "tsx scripts/run-answer-benchmark.ts diagnostic_controls",
     "benchmark:retrieval:blind": "tsx scripts/run-retrieval-benchmark.ts blind_test",
-    "benchmark:answers:blind": "tsx scripts/run-answer-benchmark.ts blind_test"
+    "benchmark:answers:blind": "tsx scripts/run-answer-benchmark.ts blind_test",
+    "benchmark:retrieval:dev:v3": "tsx scripts/run-retrieval-benchmark.ts dev evaluation_dataset_v3.json",
+    "benchmark:answers:dev:v3": "tsx scripts/run-answer-benchmark.ts dev evaluation_dataset_v3.json"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",
