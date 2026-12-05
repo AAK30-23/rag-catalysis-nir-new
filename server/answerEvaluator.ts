@@ -1,0 +1,276 @@
+import fs from "node:fs";
+import path from "node:path";
+import type { RagPipeline } from "./ragPipeline";
+
+export interface AnswerEvalCase {
+  id: string;
+  split: "dev" | "blind_test" | "diagnostic_controls";
+  difficulty: number;
+  question: string;
+  gold_pages: Array<{ source_id: string; page_pdf: number }>;
+  gold_tables: Array<{ source_id: string; page_pdf: number; table_id: string }>;
+  expected_behavior: "answer" | "abstain";
+  key_facts: string[];
+  // Optional audited row-level assertions. Each assertion must describe cells
+  // that belong to the same source table row; do not infer these from key_facts.
+  table_assertions?: Array<{
+    source_id: string;
+    page_pdf: number;
+    table_id: string;
+    required_cells: string[];
+  }>;
+}
+
+export interface FactCheck {
+  fact: string;
+  matched: boolean;
+  numeric: boolean;
+  unit: string | null;
+}
+
+export interface AnswerCaseResult {
+  id: string;
+  split: string;
+  expected_behavior: string;
+  actual_behavior: "answer" | "abstain";
+  correct_abstention: boolean | null;
+  key_fact_coverage: number | null;
+  numeric_fact_accuracy: number | null;
+  unit_preservation: number | null;
+  citation_precision: number;
+  citation_recall: number;
+  gold_table_cited: boolean | null;
+  table_response_present: boolean | null;
+  table_assertion_accuracy: number | null;
+  elapsed_seconds: number;
+  generation_method: string;
+  verification_status: string | null;
+  fact_checks: FactCheck[];
+  answer_excerpt: string;
+}
+
+export interface AnswerBenchmarkReport {
+  run_at: string;
+  split_filter: string;
+  dataset_version: string;
+  cases_total: number;
+  answerable_cases: number;
+  abstention_cases: number;
+  summary: {
+    answer_case_count: number;
+    mean_key_fact_coverage: number;
+    mean_numeric_fact_accuracy: number;
+    mean_unit_preservation: number;
+    mean_citation_precision: number;
+    mean_citation_recall: number;
+    gold_table_citation_rate: number | null;
+    table_response_rate: number | null;
+    table_assertion_accuracy: number | null;
+    abstention_case_count: number;
+    correct_abstention_rate: number | null;
+    false_answer_rate: number | null;
+    answerable_refusal_rate: number | null;
+    mean_elapsed_seconds: number;
+  };
+  limitations: string[];
+  per_case: AnswerCaseResult[];
+}
+
+const CITATION_RE = /\[([AU]\d+),\s*PDF\s*p\.\s*(\d+)(?:,\s*(Table\s*\d+|AutoTable\s*\d+|Fig\.?\s*\d+[a-z]?))?\]/gi;
+const ABSTENTION_RE = /недостаточно данных|недостаточно сведений|не найдено в (?:предоставленных )?фрагментах|отсутствует в корпусе|нет данных в корпусе|не могу достоверно ответить/i;
+const UNIT_RE = /(?:%|ppm|ppb|°\s*C|°C|мас\.%|об\.%|мл\/мин|ml\/min|м²\/г|m2\/g|нм|nm|бар|bar|wt\.%|vol\.%)/i;
+
+function normalizeText(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/₂/g, "2").replace(/₃/g, "3").replace(/₄/g, "4")
+    .replace(/γ/g, "gamma").replace(/α/g, "alpha")
+    .replace(/[−–—]/g, "-")
+    .replace(/,/g, ".")
+    .replace(/\\s+/g, " ")
+    .replace(/[^a-zа-яё0-9.%+/<>=±-]+/gi, " ")
+    .trim();
+}
+
+function containsFact(answer: string, fact: string): boolean {
+  const normalizedAnswer = normalizeText(answer);
+  const normalizedFact = normalizeText(fact);
+  if (!normalizedFact) return false;
+  // Exact normalized phrase matching avoids counting a bare number as a match
+  // inside a different number (e.g. 10 inside 100).
+  return normalizedAnswer.includes(normalizedFact);
+}
+
+function unique<T>(items: T[]): T[] {
+  return Array.from(new Set(items));
+}
+
+function round(value: number): number {
+  return Number(value.toFixed(4));
+}
+
+function isAbstention(answer: string): boolean {
+  if (!answer.trim()) return true;
+  return ABSTENTION_RE.test(answer) && !/\|[^\n]*\|/.test(answer);
+}
+
+function citationKey(source: string, page: number, table?: string | null): string {
+  return `${source.toUpperCase()}:${page}:${(table ?? "").replace(/\s+/g, " ").toLowerCase()}`;
+}
+
+export function evaluateAnswerCase(
+  testCase: AnswerEvalCase,
+  answer: string,
+  metadata: {
+    elapsed_seconds: number;
+    generation_method: string;
+    verification_status: string | null;
+  }
+): AnswerCaseResult {
+  const actualBehavior = isAbstention(answer) ? "abstain" : "answer";
+  const factChecks = testCase.key_facts.map((fact) => ({
+    fact,
+    matched: containsFact(answer, fact),
+    numeric: /\d/.test(fact),
+    unit: UNIT_RE.test(fact) ? (fact.match(UNIT_RE)?.[0] ?? null) : null,
+  }));
+  const answerFacts = factChecks.filter((item) => item.numeric);
+  const numericWithUnits = answerFacts.filter((item) => item.unit);
+  const citationMatches = Array.from(answer.matchAll(CITATION_RE));
+  const citedKeys = unique(citationMatches.map((m) => citationKey(m[1], Number(m[2]), m[3])));
+  const allowedPageKeys = new Set(testCase.gold_pages.map((p) => citationKey(p.source_id, p.page_pdf)));
+  const allowedTableKeys = new Set(testCase.gold_tables.map((t) => citationKey(t.source_id, t.page_pdf, t.table_id)));
+  const validCitations = citationMatches.filter((m) => {
+    const source = m[1];
+    const page = Number(m[2]);
+    const table = m[3] ?? null;
+    return table
+      ? allowedTableKeys.has(citationKey(source, page, table))
+      : allowedPageKeys.has(citationKey(source, page));
+  });
+  const expectedCitationKeys = unique([
+    ...testCase.gold_pages.map((p) => citationKey(p.source_id, p.page_pdf)),
+    ...testCase.gold_tables.map((t) => citationKey(t.source_id, t.page_pdf, t.table_id)),
+  ]);
+  const citedExpected = new Set(citedKeys.filter((key) => expectedCitationKeys.includes(key)));
+  const tableCitationKeys = citationMatches
+    .filter((m) => m[3] && /^table/i.test(m[3]))
+    .map((m) => citationKey(m[1], Number(m[2]), m[3]));
+  const goldTableCited = testCase.gold_tables.length
+    ? testCase.gold_tables.every((t) => tableCitationKeys.includes(citationKey(t.source_id, t.page_pdf, t.table_id)))
+    : null;
+  const tableResponsePresent = testCase.gold_tables.length
+    ? /\|[^\n]+\|\s*\n\|?\s*:?-{3,}/.test(answer)
+    : null;
+
+  const tableAssertions = testCase.table_assertions ?? [];
+  const tableAssertionMatches = tableAssertions.map((assertion) => {
+    const ref = `[${assertion.source_id}, PDF p. ${assertion.page_pdf}, ${assertion.table_id}]`;
+    const hasCitation = answer.toLowerCase().includes(ref.toLowerCase());
+    const sameLineEvidence = assertion.required_cells.every((cell) => containsFact(answer, cell));
+    return hasCitation && sameLineEvidence;
+  });
+
+  const expectedAbstain = testCase.expected_behavior === "abstain";
+  const correctAbstention = expectedAbstain ? actualBehavior === "abstain" : null;
+  const factCount = factChecks.length;
+  const numericCount = answerFacts.length;
+  const expectedUnitsCount = numericWithUnits.length;
+
+  return {
+    id: testCase.id,
+    split: testCase.split,
+    expected_behavior: testCase.expected_behavior,
+    actual_behavior: actualBehavior,
+    correct_abstention: correctAbstention,
+    key_fact_coverage: expectedAbstain || factCount === 0 ? null : round(factChecks.filter((f) => f.matched).length / factCount),
+    numeric_fact_accuracy: expectedAbstain || numericCount === 0 ? null : round(answerFacts.filter((f) => f.matched).length / numericCount),
+    unit_preservation: expectedAbstain || expectedUnitsCount === 0 ? null : round(numericWithUnits.filter((f) => f.matched).length / expectedUnitsCount),
+    citation_precision: citationMatches.length ? round(validCitations.length / citationMatches.length) : 0,
+    citation_recall: expectedCitationKeys.length ? round(citedExpected.size / expectedCitationKeys.length) : 0,
+    gold_table_cited: goldTableCited,
+    table_response_present: tableResponsePresent,
+    table_assertion_accuracy: tableAssertions.length
+      ? round(tableAssertionMatches.filter(Boolean).length / tableAssertions.length)
+      : null,
+    elapsed_seconds: metadata.elapsed_seconds,
+    generation_method: metadata.generation_method,
+    verification_status: metadata.verification_status,
+    fact_checks: factChecks,
+    answer_excerpt: answer.slice(0, 900),
+  };
+}
+
+function mean(values: Array<number | null>): number | null {
+  const valid = values.filter((v): v is number => v !== null && Number.isFinite(v));
+  return valid.length ? round(valid.reduce((sum, value) => sum + value, 0) / valid.length) : null;
+}
+
+export async function runAnswerBenchmark(
+  pipeline: RagPipeline,
+  splitFilter: "all" | "dev" | "blind_test" | "diagnostic_controls" = "dev"
+): Promise<AnswerBenchmarkReport> {
+  const datasetPath = path.join(process.cwd(), "evaluation_dataset_v2.json");
+  const dataset = JSON.parse(fs.readFileSync(datasetPath, "utf-8")) as {
+    dataset_version: string;
+    cases: AnswerEvalCase[];
+  };
+  const cases = dataset.cases.filter((item) => splitFilter === "all" || item.split === splitFilter);
+  const perCase: AnswerCaseResult[] = [];
+
+  // Sequential execution limits API bursts and makes latency accounting clearer.
+  for (const testCase of cases) {
+    const result = await pipeline.answerQuestion(testCase.question, {
+      topBlocks: 8,
+      topTables: 3,
+      mode: "clean_hybrid_reranked",
+      minRelevanceScore: 0.22,
+    });
+    perCase.push(evaluateAnswerCase(testCase, result.answer ?? "", {
+      elapsed_seconds: result.elapsed_seconds,
+      generation_method: result.generation_method,
+      verification_status: result.verification?.overall_status ?? null,
+    }));
+  }
+
+  const answerCases = perCase.filter((item) => item.expected_behavior === "answer");
+  const abstainCases = perCase.filter((item) => item.expected_behavior === "abstain");
+  const correctlyAbstained = abstainCases.filter((item) => item.correct_abstention === true).length;
+  const falselyAnswered = abstainCases.filter((item) => item.actual_behavior === "answer").length;
+  const answerableRefusals = answerCases.filter((item) => item.actual_behavior === "abstain").length;
+  const withGoldTables = answerCases.filter((item) => item.gold_table_cited !== null);
+
+  return {
+    run_at: new Date().toISOString(),
+    split_filter: splitFilter,
+    dataset_version: dataset.dataset_version,
+    cases_total: perCase.length,
+    answerable_cases: answerCases.length,
+    abstention_cases: abstainCases.length,
+    summary: {
+      answer_case_count: answerCases.length,
+      mean_key_fact_coverage: mean(answerCases.map((item) => item.key_fact_coverage)),
+      mean_numeric_fact_accuracy: mean(answerCases.map((item) => item.numeric_fact_accuracy)),
+      mean_unit_preservation: mean(answerCases.map((item) => item.unit_preservation)),
+      mean_citation_precision: mean(answerCases.map((item) => item.citation_precision)),
+      mean_citation_recall: mean(answerCases.map((item) => item.citation_recall)),
+      gold_table_citation_rate: withGoldTables.length ? mean(withGoldTables.map((item) => item.gold_table_cited ? 1 : 0)) : null,
+      table_response_rate: withGoldTables.length ? mean(withGoldTables.map((item) => item.table_response_present ? 1 : 0)) : null,
+      table_assertion_accuracy: mean(answerCases.map((item) => item.table_assertion_accuracy)),
+      abstention_case_count: abstainCases.length,
+      correct_abstention_rate: abstainCases.length ? round(correctlyAbstained / abstainCases.length) : null,
+      false_answer_rate: abstainCases.length ? round(falselyAnswered / abstainCases.length) : null,
+      answerable_refusal_rate: answerCases.length ? round(answerableRefusals / answerCases.length) : null,
+      mean_elapsed_seconds: mean(perCase.map((item) => item.elapsed_seconds)) ?? 0,
+    },
+    limitations: [
+      "Key facts and numeric tokens are matched deterministically against the existing key_facts strings; this is a transparent checklist, not a semantic correctness judge.",
+      "Unit preservation is measured only for units explicitly present in key_facts.",
+      "Table checks currently verify the expected table citation and whether a Markdown table was returned. They do not prove row/column/value association.",
+      "Row-level table_assertions are supported by the evaluator but the current dataset has not yet been independently annotated with them; table_assertion_accuracy is therefore null until audited annotations are added.",
+      "Citation precision/recall compares source, PDF page and table identifiers with the gold references; it does not prove that a citation semantically entails the adjacent sentence.",
+      "Run blind_test only after freezing a candidate configuration; use dev for iterative tuning."
+    ],
+    per_case: perCase,
+  };
+}
