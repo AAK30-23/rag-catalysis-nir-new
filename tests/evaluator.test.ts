@@ -458,7 +458,7 @@ test("figure caption extraction retains multiple continuation lines", () => {
       "(1): Mixture 200 ml min-1, 3% H2 v/v; (2): mixture 400 ml min-1, 3% H2 v/v.",
       "(3): Mixture 1000 ml min-1, 3% H2 v/v; (4): mixture 1000 ml min-1, 4% H2 v/v.",
       "Conclusion. This is the next paragraph and must not be part of the caption.",
-    ].join("\\n"),
+    ].join("\n"),
     "corpus",
     false
   );
