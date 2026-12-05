@@ -441,7 +441,7 @@ export class RagPipeline {
         const sentences = blk.text.split(/(?<=[.!?])\s+(?=[A-ZА-ЯЁ0-9])/);
         for (const s of sentences) {
           const clean = s.trim();
-          if (clean.length < 30 || clean.length > 460) continue;
+          if (clean.length < 30 || clean.length > 1200) continue;
           const sTokens = new Set(tokenizeNormalized(clean));
           let overlap = 0;
           for (const t of sTokens) {
