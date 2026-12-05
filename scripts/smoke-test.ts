@@ -115,6 +115,20 @@ async function main(): Promise<void> {
   assert.equal(search.clean_hybrid_v2[0].source_id, "A01");
   assert.equal(search.clean_hybrid_v2[0].page_pdf, 9);
 
+  const answerResponse = await fetch(`${baseUrl}/api/answer`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ question: "Какая конверсия H2 указана в таблице 3 для образца 0.25Pt/pine-aqueous?" }),
+  });
+  assert.equal(answerResponse.status, 200, "POST /api/answer must return 200");
+  const answer = (await answerResponse.json()) as {
+    answer: string | null;
+    generation_method: string;
+    manifest: { selected_blocks: unknown[] };
+  };
+  assert.ok(answer.answer);
+  assert.ok(answer.manifest.selected_blocks.length > 0);
+
   const invalidForm = new FormData();
   invalidForm.append("file", new Blob(["not a PDF"], { type: "application/pdf" }), "invalid.pdf");
   const invalidUpload = await fetch(`${baseUrl}/api/ingest/pdf`, { method: "POST", body: invalidForm });
@@ -163,6 +177,7 @@ async function main(): Promise<void> {
     corpus_pdfs: corpusBefore.stats.pdf_count,
     corpus_pages: corpusBefore.stats.unique_pages,
     search_top_hit: search.clean_hybrid_v2[0],
+    answer_generation_method: answer.generation_method,
     upload_source: sourceId,
     uploaded_pages: upload.pages_extracted,
     restart_persistence: true,
