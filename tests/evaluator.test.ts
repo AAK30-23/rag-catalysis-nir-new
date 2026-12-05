@@ -197,6 +197,11 @@ test("Explicit author metadata keeps named-paper evidence in the answer context"
   const result = await pipeline.buildFocusedContext(query, { topBlocks: 4, topTables: 2, minRelevanceScore: 0.18 });
   assert.ok(result.selectedBlocks.some((block) => block.source_id === "A09"));
   assert.ok(result.selectedBlocks.some((block) => block.source_id === "A09" && block.table_id === "Table 1"));
+  const proseResult = await pipeline.buildFocusedContext(
+    "Какие два состояния платины различаются по XPS в статье Arumugam et al.?",
+    { topBlocks: 4, topTables: 2, minRelevanceScore: 0.18 },
+  );
+  assert.ok(!proseResult.selectedBlocks.some((block) => block.block_type === "table"));
 });
 
 test("Unsupported catalyst formula is rejected instead of borrowing another catalyst's values", async () => {
