@@ -61,7 +61,7 @@ npm run benchmark:retrieval:dev:v3
 npm run benchmark:abstention:dev:v3
 ```
 
-Reports are written under `reports/`. The answer benchmark records deterministic key-fact coverage, citation support against selected evidence, verifier diagnostics and abstention success. Key-fact matching is a diagnostic rather than a semantic proof. If a Gemini key is configured, explicitly set `RUN_CLOUD_ANSWER_BENCHMARK=1` to permit cloud generation; set `RUN_SEMANTIC_JUDGE=1` only when a separate LLM verifier call is desired. The retrieval benchmark itself does not evaluate answer factuality, table-cell exactness, citation support or calibrated abstention.
+Reports are written under `reports/`. The answer benchmark records deterministic key-fact token coverage, numeric token coverage, citation support against selected evidence, verifier diagnostics and abstention success. Key-fact matching is a diagnostic rather than a semantic proof. If a Gemini key is configured, explicitly set `RUN_CLOUD_ANSWER_BENCHMARK=1` to permit cloud generation; set `RUN_SEMANTIC_JUDGE=1` only when a separate LLM verifier call is desired. The retrieval benchmark itself does not evaluate answer factuality, table-cell exactness, citation support or calibrated abstention.
 
 ## CI
 
