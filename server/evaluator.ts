@@ -87,7 +87,7 @@ function resolveSourceIntent(query: string, sources: SourceMeta[]): string[] {
   const tokenize = (value: string) =>
     new Set((value.toLowerCase().match(/[a-zа-яё0-9]+/gi) || []).filter((token) => token.length >= 4));
   const queryTokens = tokenize(query);
-  const explicitIds = new Set((query.match(/\\bA\\d{2}\\b/gi) || []).map((value) => value.toUpperCase()));
+  const explicitIds = new Set((query.match(/\bA\d{2}\b/gi) || []).map((value) => value.toUpperCase()));
   const stopWords = new Set(["with", "from", "into", "over", "under", "using", "study", "paper", "article", "research", "combustion", "catalytic", "hydrogen", "sofc"]);
   const matched = new Set<string>();
   for (const source of sources) {
