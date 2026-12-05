@@ -231,9 +231,8 @@ export function evaluateAnswerCase(
         })
       : false;
     const legacyRowMatch = assertion.required_cells?.length
-      ? markdownTables.some((table) => table.rows.some((row) =>
-          assertion.required_cells!.every((cell) => row.some((value) => containsFact(value, cell)))
-        ))
+      ? answer.split(/\r?\n/).some((line) => line.includes("|") &&
+          assertion.required_cells!.every((cell) => containsFact(line, cell)))
       : false;
     return hasCitation && (structuredMatch || legacyRowMatch);
   });
