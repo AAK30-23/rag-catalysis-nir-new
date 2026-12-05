@@ -9,7 +9,7 @@ Current branch: main
 
 | Direction | Status | Evidence / remaining acceptance check |
 |---|---|---|
-| CI and code quality | PASS for current commit | GitHub Actions run #34 passed dependency install, TypeScript type-check, unit tests and frontend build. |
+| CI and code quality | PASS (last audited commit) | GitHub Actions run #37 passed dependency install, TypeScript type-check, 12 unit tests, frontend build and the source PDF corpus audit. Newer retrieval-ablation changes are awaiting their own CI run. |
 | PDF ingestion | PARTIAL | Upload now checks the PDF signature, parses before persisting, and rolls back a persisted file if metadata save fails. Still needs end-to-end tests for valid, corrupt, encrypted, oversized, duplicate-name and multi-page PDFs. |
 | OCR | PARTIAL | OCR pages are now reported as detected / processed / unresolved; a page is not marked processed until usable text is returned. Current OCR relies on configured Gemini multimodal processing. No independent OCR engine/fallback has been validated on a representative scan set. |
 | Tables | PARTIAL | Row/column assertions are implemented and added for T02, T03, T07, T09 and T10. T08 and T12, other important tables, merged cells, multi-page tables and independent extraction accuracy still need auditing. |
