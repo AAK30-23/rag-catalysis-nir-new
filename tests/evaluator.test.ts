@@ -188,7 +188,7 @@ test("Explicit author metadata keeps named-paper evidence in the answer context"
   const store = new EvidenceStore();
   await store.ingestBaseCorpusPdfs();
   const pipeline = new RagPipeline(store, new HybridRetriever(store));
-  const query = "В каких четырёх значениях давления исследовалось каталитическое сжигание SOFC off-gas в работе Arumugam et al. (2025)?";
+  const query = "Из Table 1 статьи Arumugam et al. какие четыре значения давления использовались для SOFC off-gas?";
   const source = store.sources.find((item) => item.source_id === "A09");
   assert.ok(source);
   assert.match(source.authors, /Arumugam/i);
