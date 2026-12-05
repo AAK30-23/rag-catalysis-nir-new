@@ -401,3 +401,26 @@ test("uploaded-document manifest JSON is written atomically", () => {
     fs.rmSync(directory, { recursive: true, force: true });
   }
 });
+
+
+test("answer evaluator recognizes markdown tables without outer pipe characters", () => {
+  const result = evaluateAnswerCase({
+    id: "TABLE_FORMAT",
+    split: "dev",
+    question: "Show the catalyst table",
+    expected_behavior: "answer",
+    gold_pages: [{ source_id: "A01", page_pdf: 1 }],
+    gold_tables: [{ source_id: "A01", page_pdf: 1, table_id: "Table 1" }],
+    key_facts: [],
+  }, [
+    "Catalyst | Loading",
+    "--- | ---",
+    "Pt/Al2O3 | 5 wt.% [A01, PDF p. 1, Table 1]",
+  ].join("\\n"), {
+    elapsed_seconds: 0.01,
+    generation_method: "extractive_evidence_synthesis",
+    verification_status: "verified",
+  });
+  assert.equal(result.table_response_present, true);
+  assert.equal(result.gold_table_cited, true);
+});
