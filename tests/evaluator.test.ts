@@ -407,6 +407,7 @@ test("answer evaluator recognizes markdown tables without outer pipe characters"
   const result = evaluateAnswerCase({
     id: "TABLE_FORMAT",
     split: "dev",
+    difficulty: 1,
     question: "Show the catalyst table",
     expected_behavior: "answer",
     gold_pages: [{ source_id: "A01", page_pdf: 1 }],
