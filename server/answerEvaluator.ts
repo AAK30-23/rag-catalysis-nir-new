@@ -332,8 +332,8 @@ export async function runAnswerBenchmark(
     limitations: [
       "Key facts and numeric tokens are matched deterministically against the existing key_facts strings; this is a transparent checklist, not a semantic correctness judge.",
       "Unit preservation is measured only for units explicitly present in key_facts.",
-      "Table checks currently verify the expected table citation and whether a Markdown table was returned. They do not prove row/column/value association.",
-      "Row-level table_assertions are supported by the evaluator but the current dataset has not yet been independently annotated with them; table_assertion_accuracy is therefore null until audited annotations are added.",
+      "Basic table checks verify the expected table citation and whether a Markdown table was returned; they do not prove row/column/value association by themselves.",
+      "Row/column table_assertions are currently present for T02, T03, T07, T09 and T10 only. Other table cases remain unannotated, and all curated assertions still require an independent final audit against the original PDFs.",
       "Citation precision/recall compares source, PDF page and table identifiers with the gold references; it does not prove that a citation semantically entails the adjacent sentence.",
       "Run blind_test only after freezing a candidate configuration; use dev for iterative tuning."
     ],
