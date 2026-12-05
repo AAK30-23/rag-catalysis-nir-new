@@ -417,7 +417,7 @@ test("answer evaluator recognizes markdown tables without outer pipe characters"
     "Catalyst | Loading",
     "--- | ---",
     "Pt/Al2O3 | 5 wt.% [A01, PDF p. 1, Table 1]",
-  ].join("\\n"), {
+  ].join("\n"), {
     elapsed_seconds: 0.01,
     generation_method: "extractive_evidence_synthesis",
     verification_status: "verified",
