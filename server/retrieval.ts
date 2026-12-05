@@ -337,6 +337,7 @@ export class HybridRetriever {
       useBm25Channel?: boolean;
       useSemanticChannel?: boolean;
       useDeterministicRerank?: boolean;
+      allowLocalSemanticFallback?: boolean;
     } = {}
   ): Promise<{
     hits: BlockSearchHit[];
@@ -353,7 +354,9 @@ export class HybridRetriever {
     // 1. Lexical BM25 channel over all blocks
     const useBm25Channel = options.useBm25Channel ?? true;
     const useSemanticChannel = options.useSemanticChannel ?? true;
-    const useDeterministicRerank = options.useDeterministicRerank ?? true;
+    // Keep reranking opt-in until it demonstrates a gain on the frozen Dev benchmark.
+    const useDeterministicRerank = options.useDeterministicRerank ?? Boolean(options.useLlmRerank);
+    const allowLocalSemanticFallback = options.allowLocalSemanticFallback ?? !useBm25Channel;
     const bm25Raw = useBm25Channel
       ? searchBm25(uniqueQueryTokens, this.blockBm25Index, Math.min(80, this.store.blocks.length))
       : [];
@@ -368,7 +371,10 @@ export class HybridRetriever {
       isGeminiConfigured() &&
       status.coverage_ratio >= 0.85;
 
-    let semanticBackend: "gemini-embedding-2" | "local_subword_tfidf" | "disabled" = useSemanticChannel ? "local_subword_tfidf" : "disabled";
+    let semanticBackend: "gemini-embedding-2" | "local_subword_tfidf" | "disabled" =
+      !useSemanticChannel || (!canUseDense && !allowLocalSemanticFallback)
+        ? "disabled"
+        : "local_subword_tfidf";
     const semanticScored: Array<{ pos: number; score: number }> = [];
 
     if (canUseDense) {
@@ -386,9 +392,11 @@ export class HybridRetriever {
             const sim = entry ? denseCosine(qVec, entry.values) : 0;
             semanticScored.push({ pos, score: sim });
           }
+        } else {
+          semanticBackend = allowLocalSemanticFallback ? "local_subword_tfidf" : "disabled";
         }
       } catch {
-        // Fall through cleanly if embedding call fails during search comparison
+        semanticBackend = allowLocalSemanticFallback ? "local_subword_tfidf" : "disabled";
       }
     }
 
@@ -409,8 +417,9 @@ export class HybridRetriever {
 
     // 3. RRF Fusion (balanced 2:2 when dense neural embeddings active, 3.2:0.8 when local TF-IDF fallback)
     const rrfK = 60;
-    const bm25Weight = !useBm25Channel ? 0 : !useSemanticChannel ? 1 : semanticBackend === "gemini-embedding-2" ? 2.0 : 3.2;
-    const semWeight = !useSemanticChannel ? 0 : !useBm25Channel ? 1 : semanticBackend === "gemini-embedding-2" ? 2.0 : 0.8;
+    const semanticActive = semanticBackend !== "disabled";
+    const bm25Weight = !useBm25Channel ? 0 : !semanticActive ? 1 : semanticBackend === "gemini-embedding-2" ? 2.0 : 3.2;
+    const semWeight = !useSemanticChannel || !semanticActive ? 0 : !useBm25Channel ? 1 : semanticBackend === "gemini-embedding-2" ? 2.0 : 0.8;
 
     const candidatePositions = new Set<number>([...bm25RankMap.keys(), ...semRankMap.keys()]);
     const queryEntities = extractChemicalAndEntityTokens(query);
