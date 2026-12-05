@@ -181,7 +181,7 @@ export class RagPipeline {
       const requestedTableNumber = query.match(/(?:таблиц[а-я]*|table)\s*(\d+)/i)?.[1] ?? null;
       const requestedSample = query.match(/(0\.\d+\s*pt\s*\/\s*[a-z-]+)/i)?.[1]?.replace(/\s+/g, "").toLowerCase() ?? null;
       const tableRelevance = (block: EvidenceBlock): number => {
-        const content = `${block.table_id ?? ""} ${block.title} ${block.text} ${block.structured_rows?.rows.flat().join(" ") ?? ""}`.toLowerCase();
+        const content = `${block.table_id ?? ""} ${block.title} ${block.text} ${block.structured_rows?.headers.join(" ") ?? ""} ${block.structured_rows?.rows.flat().join(" ") ?? ""}`.toLowerCase();
         let score = 0;
         if (requestedTableNumber && new RegExp(`(?:table\\s*${requestedTableNumber}|таблиц\\s*${requestedTableNumber})`, "i").test(block.table_id ?? "")) score += 100;
         if (requestedSample && content.replace(/\s+/g, "").includes(requestedSample)) score += 20;
