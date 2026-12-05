@@ -288,6 +288,10 @@ export interface LiveBenchmarkReport {
     ranks: {
       bm25_raw: number | null;
       legacy_overfitted_bm25: number | null;
+      bm25_only: number | null;
+      semantic_only: number | null;
+      hybrid_rrf: number | null;
+      hybrid_reranked: number | null;
       clean_hybrid_v2: number | null;
     };
     top_clean_pages: Array<{ source_id: string; page_pdf: number }>;
