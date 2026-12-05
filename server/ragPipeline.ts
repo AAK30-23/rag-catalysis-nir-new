@@ -421,24 +421,24 @@ export class RagPipeline {
   }
 
   private buildFigureDerivedSummary(query: string, selectedBlocks: EvidenceBlock[]): string[] {
-    const flow = query.match(/\\b(\\d+(?:\\.\\d+)?)\\s*LPM\\b/i)?.[1];
-    const catalyst = query.match(/\\b\\d+(?:\\.\\d+)?%\\s*(?:Pt|Pd)\\s*\\/\\s*Al2O3\\b/i)?.[0];
-    const loadingClause = query.match(/(?:loadings?|загрузк[а-я]*)\\s+([^.;?]+)/i)?.[1] ?? "";
-    const loadings = Array.from(new Set((loadingClause.match(/\\d+(?:\\.\\d+)?/g) ?? []).map(Number)));
+    const flow = query.match(/\b(\d+(?:\.\d+)?)\s*LPM\b/i)?.[1];
+    const catalyst = query.match(/\b\d+(?:\.\d+)?%\s*(?:Pt|Pd)\s*\/\s*Al2O3\b/i)?.[0];
+    const loadingClause = query.match(/(?:loadings?|загрузк[а-я]*)\s+([^.;?]+)/i)?.[1] ?? "";
+    const loadings = Array.from(new Set((loadingClause.match(/\d+(?:\.\d+)?/g) ?? []).map(Number)));
     if (!flow || !catalyst || loadings.length === 0) return [];
 
-    const normalize = (value: string) => value.toLowerCase().replace(/\\s+/g, "").replace(/\\/g, "");
+    const normalize = (value: string) => value.toLowerCase().replace(/\s+/g, "").replace(/\/g, "");
     const results: string[] = [];
     for (const block of selectedBlocks.filter((item) => item.block_type === "figure_caption" && item.quality_status === "provisional_digitized")) {
       const catalystKey = normalize(catalyst);
-      const segments = block.text.split(/\\s+\\|\\s+/);
+      const segments = block.text.split(/\s+\|\s+/);
       for (const loading of loadings) {
         const match = segments.find((segment) => {
           const name = segment.split(":")[0] ?? "";
-          return normalize(name).includes(catalystKey) && new RegExp(`,\\s*${loading}(?:\\.0)?\\s*g\\b`, "i").test(name);
+          return normalize(name).includes(catalystKey) && new RegExp(`,\s*${loading}(?:\.0)?\s*g\b`, "i").test(name);
         });
         if (!match) continue;
-        const value = match.match(new RegExp(`(?:^|;\\s*)${flow}\\s*LPM:\\s*([0-9]+(?:\\.[0-9]+)?)\\s*%`, "i"))?.[1];
+        const value = match.match(new RegExp(`(?:^|;\s*)${flow}\s*LPM:\s*([0-9]+(?:\.[0-9]+)?)\s*%`, "i"))?.[1];
         if (value) results.push(`- Загрузка ${loading} г: примерно ${value}% конверсии H₂ при ${flow} LPM`);
       }
       if (results.length > 0) {
