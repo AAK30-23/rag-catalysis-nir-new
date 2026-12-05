@@ -429,9 +429,15 @@ export class RagPipeline {
     const missingFormulaEntities = requestedFormulaEntities.filter((entity) => !evidenceCompact.includes(compact(entity)));
     const requestedBarConditions = question.match(/\b\d+(?:[.,]\d+)?\s*bar\b/gi) || [];
     const missingBarConditions = requestedBarConditions.filter((condition) => !evidenceCompact.includes(compact(condition)));
+    const selectedTableText = selectedBlocks.filter((block) => block.block_type === "table").map((block) => block.text).join(" ");
+    const tableSpecificIntent = /таблиц|table|composition|состав смеси|feed composition|activation energy|энергия активации/i.test(question);
+    const tableCompact = compact(selectedTableText);
+    const missingFromSelectedTables = tableSpecificIntent && selectedTableText.length > 0
+      ? requestedFormulaEntities.filter((entity) => !tableCompact.includes(compact(entity)))
+      : [];
 
-    if (missingFormulaEntities.length > 0 || missingBarConditions.length > 0) {
-      const unsupported = [...missingFormulaEntities, ...missingBarConditions];
+    if (missingFormulaEntities.length > 0 || missingBarConditions.length > 0 || missingFromSelectedTables.length > 0) {
+      const unsupported = Array.from(new Set([...missingFormulaEntities, ...missingBarConditions, ...missingFromSelectedTables]));
       const abstentionMsg = `В выбранных фрагментах не найдено подтверждение для ${unsupported.join(", ")}. Недостаточно данных для достоверного ответа; значения других веществ, катализаторов или условий нельзя переносить на этот случай.`;
       const verification = await verifyGroundedAnswer({
         question,
