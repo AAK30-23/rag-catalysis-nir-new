@@ -162,7 +162,7 @@ function denseCosine(a: number[], b: number[]): number {
   return denom > 0 ? dot / denom : 0;
 }
 
-function extractChemicalAndEntityTokens(text: string): string[] {
+export function extractChemicalAndEntityTokens(text: string): string[] {
   const norm = normalizeForIndexing(text);
   const matches = norm.match(
     /\b(?:[A-Z][a-z]?(?:\d+)?(?:\/[A-Za-z0-9-]+)+|[0-9]+(?:\.[0-9]+)?\s*(?:Pt|Pd|Rh|Ru|Ir|Ni|Fe|Cu|Au|Co)[A-Za-z0-9/-]*|Table\s*\d+|Fig\.?\s*\d+|SOFC|VOCs?|BTEX|NH3|NOx|N2O|SiC|Al2O3|TiO2|SiO2|CeO2|ZrO2|Pt|Pd|Rh|Ru|Ir|Ni|Fe|Cu|Au)\b/gi
