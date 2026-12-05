@@ -1,105 +1,113 @@
 # Runbook: установка, проверка и демонстрация
 
-Инструкция относится к текущей TypeScript/React/Express версии репозитория. Старые команды Python, Ollama и ветки предыдущего проекта к этой версии не относятся.
+Инструкция относится к текущей TypeScript/React/Express версии репозитория. Старые команды Python и Ollama к этой версии не относятся.
 
-## 1. Чистая установка
+## 1. Требования и установка
 
 Требуется Node.js 20+ и npm.
 
-    npm install
+```powershell
+npm install
+Copy-Item .env.example .env
+```
 
-Создай локальный .env:
+Для генерации Gemini, плотных embeddings и Gemini multimodal extraction укажи GEMINI_API_KEY в локальном .env. Не добавляй .env в Git. Без ключа система работает в ограниченном режиме: BM25 + deterministic ranking; полноценная генерация и dense embeddings недоступны.
 
-    Copy-Item .env.example .env
+## 2. Проверки
 
-Укажи GEMINI_API_KEY и при необходимости PORT. Не добавляй .env в Git.
-
-## 2. Статические проверки
-
-    npm run lint
-    npm test
-    npm run build
+```powershell
+npm run lint
+npm test
+npm run build
+npm run corpus:check
+npm run benchmark:retrieval:dev
+```
 
 Назначение:
-- lint — проверка типов TypeScript через tsc --noEmit;
-- test — unit-тесты evaluator и выбора тестовых наборов;
-- build — production-сборка frontend через Vite.
+- lint — TypeScript type-check через tsc --noEmit;
+- test — unit-тесты retrieval, answer evaluator, OCR status, table assertions и atomic manifest persistence;
+- build — production-сборка frontend через Vite;
+- corpus:check — проверка PDF сигнатур, чтения PDF.js, числа страниц и текстовой плотности;
+- benchmark:retrieval:dev — воспроизводимый Dev retrieval ablation, JSON сохраняется в reports/live_retrieval_benchmark_dev.json.
 
-Сохрани полный вывод команд и commit SHA. Пока команды не выполнены в целевом окружении, статус сборки и тестов считается непроверенным.
+GitHub Actions дополнительно сохраняет артефакты corpus-audit-report и retrieval-benchmark-dev. Последний подтверждённый corpus audit: 8/8 PDF, 130 страниц, нет пропущенных файлов и страниц, требующих OCR/low-text review.
 
 ## 3. Запуск приложения
 
 Режим разработки:
 
-    npm run dev
+```powershell
+npm run dev
+```
 
 Production:
 
-    npm run build
-    npm start
+```powershell
+npm run build
+npm start
+```
 
 Открой адрес, который напечатает сервер. По умолчанию используется порт 3000.
 
-Без GEMINI_API_KEY приложение может перейти в ограниченный extractive/fallback режим. Для генерации Gemini, плотных embeddings и LLM-based reranking необходим рабочий API-ключ и доступность соответствующих моделей.
+## 4. Проверка API и интерфейса
 
-## 4. Проверка интерфейса
+Проверь:
+- GET /api/health — состояние сервера, корпус и embeddings;
+- GET /api/corpus — документы, страницы, таблицы и рисунки;
+- POST /api/search — retrieval и фактически использованные backends;
+- POST /api/answer — ответ с evidence и verification;
+- POST /api/benchmark/run — retrieval benchmark;
+- POST /api/benchmark/answers — end-to-end answer benchmark.
 
-Выполни вручную и запиши результат каждого шага:
-1. Открывается ли приложение без ошибок в терминале.
-2. Отображается ли текущий корпус.
-3. Открываются ли вкладки Q&A, Search Lab, Corpus, Inspector и Benchmark.
-4. Возвращает ли Search Lab результаты и показывает backend поиска.
-5. Отображаются ли source ID, PDF page и тип evidence у найденных блоков.
-6. Открывается ли просмотр страницы для источника с доступным оригинальным PDF.
-7. Возвращает ли Q&A ответ и evidence; отдельно проверь поведение без API-ключа.
-8. После загрузки тестового PDF появляется ли новый источник, его страницы и блоки.
-9. Сохраняется ли загруженный документ после перезапуска.
-10. После удаления пользовательского документа исчезают ли его блоки и результаты из индексов.
+В интерфейсе открой Q&A, Search Lab, Corpus, Inspector и Benchmark. Для каждого сценария сохрани результат и ошибки; наличие кнопки не является доказательством, что сценарий проверен.
 
-Не считай эти сценарии пройденными только потому, что соответствующие API routes или кнопки присутствуют в коде.
+## 5. Retrieval и интерпретация
 
-## 5. Корпус
+Основной retrieval:
+- BM25 по clean EvidenceBlocks;
+- Gemini Embedding 2 + RRF, если API настроен и покрытие dense embedding cache достаточно;
+- если dense embeddings недоступны, локальный character-trigram fallback не смешивается с BM25, а hybrid-путь работает как BM25;
+- deterministic multi-signal reranking включён по умолчанию после выигрыша на Dev ablation;
+- Gemini LLM reranking — дополнительный необязательный режим.
 
-В манифесте перечислены A01–A08, но в corpus/data/pdf/ сейчас отсутствует оригинальный PDF A04. Для воспроизводимой демонстрации восстанови оригинал A04 из указанного в sources_manifest.csv открытого источника либо явно исключи A04 из состава исходных PDF и тестов, которым требуется просмотр оригинала. Обработанные артефакты A04 не заменяют исходный PDF.
+Semantic-only benchmark при отсутствии Gemini может использовать character-trigram/subword TF-IDF. Это диагностический baseline, а не neural semantic retrieval.
 
-## 6. Benchmark
+Последний Dev ablation на 8 кейсах (без Gemini API):
+- BM25-only: MRR@5 0.8125, nDCG@5 0.8616;
+- semantic-only local trigram: MRR@5 0.5938, nDCG@5 0.6327;
+- hybrid RRF без reranking: MRR@5 0.8125, nDCG@5 0.8616;
+- hybrid + deterministic reranking: MRR@5 0.8750, nDCG@5 0.9077.
 
-В интерфейсе Benchmark или через POST /api/benchmark/run доступны фильтры all, dev, blind_test и diagnostic_controls.
+Эти числа относятся только к Dev и не являются end-to-end answer accuracy. Blind Test не запускай для настройки. После фиксации конфигурации выполни его один раз и сохрани отчет.
 
-all должен включать все кейсы датасета, а не только ID с префиксом T. Кейсы с expected_behavior=abstain не имеют gold pages и не входят в retrieval-метрики. Они перечисляются как контрольные случаи; качество отказа этим benchmark не измеряется.
+## 6. Проверка новых документов и lifecycle
 
-Текущие retrieval-метрики: Success@1/3/5/10, MRR@5, nDCG@5, отдельные Hit@1/3 и MRR для табличного retrieval.
+Выполни вручную:
+1. Загрузить валидный PDF.
+2. Проверить источник, страницы, текстовые блоки, таблицы, рисунки и предупреждения OCR.
+3. Выполнить поиск и Q&A по загруженному документу.
+4. Перезапустить сервер и проверить сохранность PDF и manifest.
+5. Удалить пользовательский документ.
+6. Убедиться, что PDF, metadata и evidence-блоки исчезли из корпуса и индексов.
+7. Повторно загрузить файл и убедиться, что не появляются дубликаты.
 
-Текущий benchmark сравнивает raw BM25, legacy expanded BM25 и clean hybrid retrieval. LLM reranking намеренно выключен в этом retrieval benchmark ради воспроизводимости. Поэтому результаты не доказывают влияние LLM reranking.
+Также отдельно проверить corrupt, encrypted, oversized, duplicate-name и multi-page PDF. Эти сценарии пока не считаются полностью закрытыми только по CI.
 
-## 7. Что требуется для полноценной оценки RAG
+## 7. Ограничения извлечения
 
-Следующий исследовательский этап — отдельный end-to-end answer benchmark на тех же фиксированных кейсах. Для answerable-кейсов нужно проверять:
-- покрытие ключевых фактов;
-- точность чисел, знаков, диапазонов и единиц;
-- правильность связи значения с объектом, строкой и столбцом таблицы;
-- корректность source/page/table citation;
-- groundedness утверждений относительно извлечённых evidence.
+- PDF.js извлекает текстовый слой, но не выполняет OCR сканов.
+- OCR через Gemini зависит от API и должен подтверждаться на сканах.
+- Таблицы требуют проверки строк, столбцов, объединённых ячеек и единиц.
+- Подпись к рисунку не равна извлечению осей, серий и числовых данных графика.
+- Verifier проверяет отдельные признаки, но не доказывает автоматически каждое научное утверждение.
 
-Для abstain-кейсов оценивай, отказалась ли система отвечать при отсутствии подтверждения. Результаты retrieval и answer evaluation нельзя смешивать в одну метрику без отдельного обоснования.
+## 8. Перед демонстрацией
 
-Сравнение вариантов reranking, OCR и vector storage — самостоятельные эксперименты. Не внедряй новую технологию без гипотезы и измерения.
-
-## 8. Фиксация результатов
-
-Для каждого прогона сохрани commit SHA, dataset name/version, split, параметры retrieval и reranking, backend embeddings, число кейсов, метрики, latency и API cost (если применимо), ошибки и пропуски.
-
-Blind test используй для итоговой проверки после выбора метода на dev. Не подбирай параметры многократно по blind test.
-
-## 9. Перед демонстрацией
-
-- [ ] npm run lint завершился успешно.
-- [ ] npm test завершился успешно.
-- [ ] npm run build завершился успешно.
-- [ ] Приложение запускается на чистом окружении.
+- [ ] npm run lint, npm test, npm run build завершились успешно.
+- [ ] npm run corpus:check завершился со статусом OK.
+- [ ] Приложение запускается на целевом окружении.
 - [ ] Проверены Q&A, Search Lab, Corpus, Inspector и Benchmark.
 - [ ] Проверена загрузка, перезапуск и удаление тестового PDF.
-- [ ] Состояние оригинального PDF A04 явно учтено.
-- [ ] Benchmark запущен с зафиксированной версией датасета.
-- [ ] Retrieval-результаты не названы end-to-end качеством RAG.
-- [ ] Все численные выводы подтверждаются сохранёнными результатами.
+- [ ] Retrieval и answer metrics представлены отдельно.
+- [ ] Blind Test запускается после фиксации конфигурации.
+- [ ] Все численные выводы подтверждаются сохранёнными JSON-отчётами.
