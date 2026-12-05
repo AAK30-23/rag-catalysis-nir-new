@@ -15,7 +15,7 @@ function normalize(value: string): string {
     .replace(/approximately|approx\.?|about|около|примерно/gi, "")
     .replace(/[\s,:;(){}]/g, "")
     .replace(/=/g, "")
-    .replace(/[^a-zа-яё0-9.%+<>≥≤±/\-]/gi, "");
+    .replace(/[^a-zа-яё0-9.%+<>≥≤±\/\-]/gi, "");
 }
 
 function citationAudit(answer: string, selected: Array<{ source_id: string; page_pdf: number; table_id?: string }>) {
