@@ -20,7 +20,7 @@
 - A10 Tables 1 and 2 — feed conditions and experiment/simulation validation.
 - A11 Tables 1–4 — catalyst samples, GHSV/residence time, reaction rate constants and activation energies.
 
-All new table JSON files deliberately retain `validation.passed=false` until the original PDF table cells have been independently checked visually. D3-19 and D3-20 contain approximate graph readings and must be scored with an explicit tolerance.
+A11 Figures 11 and 12 also have provisional numerical transcriptions stored in `reports/figure11_A11_structured.json` and `reports/figure12_A11_structured.json`; they are approximate visual readings with ±2 percentage-point provisional tolerance, not independently pixel-digitized.\n\nAll new table JSON files deliberately retain `validation.passed=false` until the original PDF table cells have been independently checked visually. D3-19 and D3-20 contain approximate graph readings and must be scored with an explicit tolerance.
 
 ## Remaining checks before freezing Dev v3
 
