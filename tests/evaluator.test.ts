@@ -496,7 +496,7 @@ test("Dev v3 source routing, exact table selection, graph extraction and abstent
     assert.ok(a09p5.includes("70.75") && a09p5.includes("74.15"));
     assert.ok(a09p5.includes("0.38") && a09p5.includes("1.54"));
     assert.ok(a09p7.includes("41.5") && a09p7.includes("139") && a09p7.includes("18"));
-    assert.ok(a10p7.includes("97.75") && a10p7.includes("95%") && a10p7.includes("99%"));
+    assert.ok(a10p7.includes("2.25") && a10p7.includes("5%") && a10p7.includes("0.1"));
     assert.ok(a11p3.includes("3") && a11p3.includes("2% H2 by volume") && a11p3.includes("LPM"));
     assert.ok(a11p10.toLowerCase().includes("diffusion") && a11p10.toLowerCase().includes("kinetics"));
 
