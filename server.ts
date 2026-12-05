@@ -192,11 +192,13 @@ async function startServer() {
       res.status(400).json({ error: "PDF-файл не передан (поле 'file')." });
       return;
     }
-    const isPdf =
-      file.mimetype === "application/pdf" ||
-      file.originalname.toLowerCase().endsWith(".pdf");
-    if (!isPdf) {
-      res.status(400).json({ error: "Поддерживается только загрузка файлов формата PDF." });
+    const hasPdfExtension = file.originalname.toLowerCase().endsWith(".pdf");
+    const hasPdfMimeType = file.mimetype === "application/pdf";
+    const hasPdfSignature = file.buffer.subarray(0, 5).toString("ascii") === "%PDF-";
+    if ((!hasPdfExtension && !hasPdfMimeType) || !hasPdfSignature) {
+      res.status(400).json({
+        error: "Файл не прошёл проверку формата PDF: проверь расширение, MIME-тип и сигнатуру файла.",
+      });
       return;
     }
 
