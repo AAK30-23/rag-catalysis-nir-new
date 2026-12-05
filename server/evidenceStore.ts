@@ -120,7 +120,9 @@ const CHUNKS_PATH = path.join(ROOT_DIR, "data_processed", "chunks.jsonl");
 const SOURCES_CSV_PATH = path.join(ROOT_DIR, "sources_manifest.csv");
 const REPORTS_DIR = path.join(ROOT_DIR, "reports");
 const DOCLING_DIR = path.join(ROOT_DIR, "data_processed", "docling_trial");
-const UPLOAD_DIR = path.join(ROOT_DIR, "data_processed", "uploaded_docs");
+const UPLOAD_DIR = process.env.RAG_UPLOAD_DIR?.trim()
+  ? path.resolve(process.env.RAG_UPLOAD_DIR)
+  : path.join(ROOT_DIR, "data_processed", "uploaded_docs");
 const UPLOAD_PDF_DIR = path.join(UPLOAD_DIR, "pdfs");
 const UPLOAD_MANIFEST_PATH = path.join(UPLOAD_DIR, "uploaded_manifest.json");
 const DATASET_V1_PATH = path.join(ROOT_DIR, "evaluation_dataset.json");
@@ -979,7 +981,11 @@ export class EvidenceStore {
     let usedGeminiMultimodal = false;
 
     // If Gemini API is configured and PDF is <= 18 MB, use multimodal Gemini for layout OCR + table/figure extraction
-    if (isGeminiConfigured() && params.buffer.length <= 18 * 1024 * 1024) {
+    if (
+      process.env.RAG_DISABLE_MULTIMODAL_INGESTION !== "1" &&
+      isGeminiConfigured() &&
+      params.buffer.length <= 18 * 1024 * 1024
+    ) {
       try {
         const extracted = await generateStructuredObject<{
           document_title?: string;
