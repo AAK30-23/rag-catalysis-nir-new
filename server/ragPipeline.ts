@@ -427,18 +427,19 @@ export class RagPipeline {
     const loadings = Array.from(new Set((loadingClause.match(/\d+(?:\.\d+)?/g) ?? []).map(Number)));
     if (!flow || !catalyst || loadings.length === 0) return [];
 
-    const normalize = (value: string) => value.toLowerCase().replace(/\s+/g, "").replace(/\/g, "");
-    const results: string[] = [];
+    const normalize = (value: string) => value.toLowerCase().replace(/\s+/g, "").replaceAll("/", "");
     for (const block of selectedBlocks.filter((item) => item.block_type === "figure_caption" && item.quality_status === "provisional_digitized")) {
       const catalystKey = normalize(catalyst);
       const segments = block.text.split(/\s+\|\s+/);
+      const results: string[] = [];
       for (const loading of loadings) {
         const match = segments.find((segment) => {
           const name = segment.split(":")[0] ?? "";
-          return normalize(name).includes(catalystKey) && new RegExp(`,\s*${loading}(?:\.0)?\s*g\b`, "i").test(name);
+          const loadingKey = `${loading}g`.replace(".0g", "g");
+          return normalize(name).includes(catalystKey) && normalize(name).includes(loadingKey);
         });
         if (!match) continue;
-        const value = match.match(new RegExp(`(?:^|;\s*)${flow}\s*LPM:\s*([0-9]+(?:\.[0-9]+)?)\s*%`, "i"))?.[1];
+        const value = match.match(new RegExp("(?:^|;)\\s*" + flow + "\\s*LPM:\\s*([0-9]+(?:\\.[0-9]+)?)\\s*%", "i"))?.[1];
         if (value) results.push(`- Загрузка ${loading} г: примерно ${value}% конверсии H₂ при ${flow} LPM`);
       }
       if (results.length > 0) {
