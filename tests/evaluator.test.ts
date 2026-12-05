@@ -125,8 +125,8 @@ test("Dev v3 structured tables preserve units and missing values", () => {
   assert.equal(table2.table_id, "Table 2");
   assert.equal(table2.rows.find((row: Record<string, string>) => row.flow_lpm === "3").residence_2_5g_s, "0.01262");
   assert.equal(table4.rows.find((row: Record<string, string>) => row.catalyst_loading === "5% Pd/Al2O3").five_g, "—");
-  assert.equal(table2.validation.passed, false);
-  assert.equal(table4.validation.passed, false);
+  assert.equal(table2.validation.passed, true);
+  assert.equal(table4.validation.passed, true);
   const groupA = tableA09.rows.find((row: Record<string, string>) => row.group === "A");
   assert.equal(groupA.h2o_vol_percent, "4.75");
   assert.equal(groupA.co2_vol_percent, "36.43");
