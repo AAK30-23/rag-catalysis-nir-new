@@ -510,14 +510,37 @@ export class RagPipeline {
             if (querySet.has(t)) overlap++;
           }
           if (overlap < 2) continue;
-          const numBonus = /\d+(?:\.\d+)?\s*(?:%|ppm|°c|wt%|vol%|ml\/min|m2\/g|nm)/i.test(clean) ? 1.5 : 0;
-          textCandidates.push({ score: overlap * 2 + numBonus, sentence: clean, cite });
+          const numBonus = /\d+(?:\.\d+)?\s*(?:%|ppm|°c|wt%|vol%|ml\/min|m2\/g|nm|ev|эВ|mm|lpm|bar|k|cells|s\s*\^?-?1)/i.test(clean) ? 1.5 : 0;
+          let intentBonus = 0;
+          const intentRules: Array<[RegExp, RegExp, number]> = [
+            [/xps|pt.?4f|peak|пик/i, /\d+(?:\.\d+)?\s*(?:eV|эВ)/i, 5],
+            [/rh2|rco|ratio|отношен|пристен/i, /r\s*_?\s*h2|r\s*_?\s*co|\d+(?:\.\d+)?\s*%/i, 4],
+            [/low.?fur|низк.*fur|lower|upper|нижн|верхн/i, /\d+(?:\.\d+)?\s*%|x\s*=\s*139/i, 3],
+            [/ignition|зажиган|homogeneous|однородн/i, /homogeneous|ignition|\d+(?:\.\d+)?\s*%/i, 3],
+            [/geometry|геометр|diameter|диаметр|length|длин|channel|канал/i, /\d+(?:\.\d+)?\s*mm|\d+\s+channels?/i, 4],
+            [/grid|mesh|cells|сетка|ячейк/i, /\d[\d,]*\s*cells?/i, 5],
+            [/pellet|granule|гранул|particle|частиц/i, /pellet|particle|\d+(?:\.\d+)?\s*±?\s*\d*(?:\.\d+)?\s*mm/i, 5],
+            [/flow|расход|lpm/i, /\d+(?:\.\d+)?\s*(?:to|-|–)\s*\d+(?:\.\d+)?\s*lpm|\d+\s*lpm/i, 4],
+            [/volume|composition|состав|об[ъеё]м|дол[яи]/i, /\d+(?:\.\d+)?\s*%\s*(?:h2|by volume)|\d+(?:\.\d+)?\s*vol%/i, 4],
+            [/burnout|выгоран|channel|канал/i, /burnout|residual|\d+(?:\.\d+)?\s*%/i, 4],
+            [/kinetic|diffusion|regime|control|режим|контрол|кинет|диффуз/i, /kinetic|diffusion|loading|загруз|activation energy/i, 5],
+          ];
+          for (const [queryPattern, evidencePattern, bonus] of intentRules) {
+            if (queryPattern.test(query) && evidencePattern.test(clean)) intentBonus = Math.max(intentBonus, bonus);
+          }
+          textCandidates.push({ score: overlap * 2 + numBonus + intentBonus, sentence: clean, cite });
         }
       }
     }
 
     textCandidates.sort((a, b) => b.score - a.score);
-    const picked = textCandidates.slice(0, 4);
+    const seenSentences = new Set<string>();
+    const picked = textCandidates.filter((item) => {
+      const key = item.sentence.toLowerCase().replace(/\s+/g, " ");
+      if (seenSentences.has(key)) return false;
+      seenSentences.add(key);
+      return true;
+    }).slice(0, 10);
 
     if (picked.length > 0) {
       lines.push("## Извлечённые подтверждённые фрагменты (Extractive Mode)", "");
