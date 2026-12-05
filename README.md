@@ -66,7 +66,8 @@ Production-проверка:
 - server/ragPipeline.ts — сбор контекста и генерация ответа.
 - server/verifier.ts — аудит источников, страниц и отдельных признаков согласованности ответа.
 - server/evaluator.ts — retrieval benchmark.
-- evaluation_dataset_v2.json — фиксированный набор тестовых кейсов.
+- evaluation_dataset_v2.json — прежний фиксированный набор, включая замороженный Blind Test v2.
+- evaluation_dataset_v3.json — расширенный Dev v3: 24 вопроса по A09–A11 и 4 контрольных вопроса для проверки отказа; статус draft до независимой проверки извлечения.
 - corpus/data/pdf/ — исходные PDF, доступные в репозитории.
 - data_processed/ — подготовленные данные и кэши.
 - reports/ — экспериментальные отчёты и артефакты.
@@ -79,7 +80,7 @@ evaluation_dataset_v2.json содержит 18 кейсов: 8 dev, 7 blind_test
 
 ## Что измеряет benchmark
 
-POST /api/benchmark/run запускает retrieval benchmark. Он сравнивает page retrieval для raw BM25, legacy expanded BM25 и clean hybrid retrieval; отдельно оценивается retrieval курируемых таблиц.
+POST /api/benchmark/run запускает retrieval benchmark. По умолчанию используется evaluation_dataset_v3.json и split=dev. Для явного выбора прежнего набора передай dataset_version=v2; запуск split=blind_test для v2 заблокирован в development endpoint. Скрипт scripts/run-retrieval-benchmark.ts также принимает только dev или diagnostic_controls. Benchmark сравнивает page retrieval для raw BM25, legacy expanded BM25 и clean hybrid retrieval; отдельно оценивается retrieval курируемых таблиц.
 
 Он не запускает генерацию и не оценивает end-to-end правильность ответа, цитат или отказа. Диагностические abstain-кейсы перечисляются в отчёте, но не превращаются в оценку качества отказа. Для полноценной оценки RAG нужен отдельный answer benchmark с проверкой ключевых фактов, структурированных значений, citation grounding и abstention.
 
@@ -91,7 +92,7 @@ POST /api/benchmark/run запускает retrieval benchmark. Он сравн�
 
 Не внедряй Cross-Encoder, отдельную vector DB, новый OCR или framework только ради наличия технологии. Сначала сформулируй альтернативы и сравни их на подходящем наборе.
 
-## Ограничения текущего прототипа
+## Команды Dev v3\n\n- `npm run lint` — проверка TypeScript.\n- `npm test` — unit tests, включая изоляцию Dev v3.\n- `npm run benchmark:retrieval:dev:v3` — retrieval benchmark только на Dev v3.\n- `npm run benchmark:abstention:dev:v3` — отдельный diagnostic retrieval прогон контрольных вопросов.\n- `npm run embeddings:gemini:build` — построение настоящих Gemini Embedding 2 для всего корпуса; требует GEMINI_API_KEY. Команда завершится ошибкой, если покрытие не достигнет 100%.\n\nСтруктурированные таблицы A09–A11 пока имеют `validation.passed=false`: это намеренная маркировка до независимой проверки каждой ячейки по PDF. Не снимай её только потому, что JSON успешно читается.\n\n## Ограничения текущего прототипа
 
 - PDF.js извлекает текстовый слой; сканированные страницы требуют отдельного OCR-механизма. Gemini multimodal extraction зависит от API и должна проходить контроль качества.
 - Извлечение таблиц и рисунков не доказано как универсальное на произвольных научных PDF. Подпись к графику не равна извлечённым числовым данным графика.
