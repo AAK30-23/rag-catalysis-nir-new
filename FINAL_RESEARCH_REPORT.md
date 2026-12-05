@@ -55,7 +55,20 @@ Gold-разметка включает ожидаемые страницы, та
 2. Подмешивание локального trigram-сигнала в hybrid ухудшало ранжирование в первом эксперименте. Поэтому при недоступности Gemini dense embeddings основной hybrid-путь отключает этот fallback и остаётся на BM25.
 3. После исправления fallback deterministic reranking повысил MRR@5 с 0.8125 до 0.8750 и nDCG@5 с 0.8616 до 0.9077 на Dev; он включён в основной pipeline.
 4. Это результат на восьми Dev-кейсах, а не доказательство превосходства на произвольных документах. Blind Test ещё не запускался и должен использоваться один раз после фиксации конфигурации.
-5. CI-прогон не проверяет Gemini Embedding 2, поскольку API ключ не передавался. Эффект настоящего dense semantic retrieval ещё нужно измерить отдельно. Отдельный answer benchmark и runtime lifecycle smoke test добавлены в CI; их первые результаты нужно интерпретировать отдельно от retrieval.
+5. CI-прогон не проверяет Gemini Embedding 2, поскольку API ключ не передавался. Эффект настоящего dense semantic retrieval ещё нужно измерить отдельно.
+
+### Одноразовый Blind Test v2
+
+После фиксации конфигурации выполнен один независимый прогон на 7 кейсах. Результат хуже Dev:
+
+| Метод | Success@5 | MRR@5 | nDCG@5 |
+|---|---:|---:|---:|
+| BM25-only clean | 0.8571 | 0.5476 | 0.4859 |
+| Hybrid + deterministic reranking | 0.7143 | 0.5000 | 0.4145 |
+
+Детерминированный reranker, улучшивший Dev, не обобщился на Blind Test. Gemini dense backend был отключён, поэтому это сравнение BM25 и текущего локального fallback/ранжирования, а не проверка Gemini embeddings.
+
+Blind Test v2 зафиксирован и не используется для настройки. Полный анализ: BLIND_TEST_ANALYSIS.md. Отдельный answer benchmark и runtime lifecycle smoke test добавлены в CI; их первые результаты нужно интерпретировать отдельно от retrieval.
 
 ## 5. Оценка ответов и evidence
 
@@ -77,7 +90,9 @@ Dev answer benchmark в CI run #136 выполнен на 8 answerable-кейс�
 
 Отдельный прогон Diagnostic Controls: 2/2 ожидаемых отказа корректны, false-answer rate = 0; один answerable control кейс имеет низкое покрытие фактов и требует отдельного аудита.
 
-Эти 100% относятся к автоматическому сопоставлению ответа с текущими key_facts и gold-ссылками в восьми Dev-кейсах. Это не LLM-as-a-judge, не семантическое доказательство entailment и не результат на новых документах. В отчёте сохраняются ограничения по покрытию таблиц и независимой проверке gold-разметки.
+Эти 100% относятся к автоматическому сопоставлению ответа с текущими key_facts и gold-ссылками в восьми Dev-кейсах. Это не LLM-as-a-judge, не семантическое доказательство entailment и не результат на новых документах.
+
+На одноразовом Blind Test v2 (7 кейсов) answer benchmark показал key-fact coverage 0.1786, numeric accuracy 0.1667, unit preservation 0, citation precision 0.2857, citation recall 0.1667, gold-table citation rate 0.3333 и table response rate 0.6667. Только T09 прошёл полные проверки. Это подтверждает, что текущие Dev-результаты не переносятся на новые вопросы.
 
 Детерминированные проверки key facts не доказывают семантическое следование каждого предложения из процитированного фрагмента. Для этого нужен отдельный аудит groundedness и unsupported claims.
 
@@ -96,6 +111,6 @@ Dev answer benchmark в CI run #136 выполнен на 8 answerable-кейс�
 
 ## 8. Корректный статус продукта
 
-Текущая версия — исследовательский веб-прототип с корпусом из восьми оригинальных PDF, BM25/hybrid retrieval, deterministic reranking, evidence-модулями, воспроизводимыми retrieval/answer benchmark runners и API lifecycle smoke test. GitHub Actions run #136 прошёл полностью: 17 unit tests, TypeScript, frontend build, PDF audit, runtime smoke, Dev retrieval, Dev answer и diagnostic abstention.
+Текущая версия — технически работающий исследовательский веб-прототип с корпусом из восьми оригинальных PDF, BM25/hybrid retrieval, deterministic reranking, evidence-модулями, воспроизводимыми benchmark runners и API lifecycle smoke test. GitHub Actions run #150 прошёл полностью: 18 unit tests, TypeScript, frontend build, PDF audit, runtime smoke, Dev retrieval/answer, diagnostic abstention и одноразовый Blind Test. Однако Blind Test v2 показал низкое обобщение: продукт пока нельзя представлять как высококачественную или готовую к промышленному использованию RAG-систему.
 
 Нельзя пока заявлять, что система полностью завершена, универсально извлекает графики и таблицы или доказала высокую end-to-end точность ответов. Для такого вывода остаются независимый Blind Test, проверка Gemini dense embeddings, полноценный аудит таблиц и графиков, OCR-тесты и lifecycle/runtime smoke tests.
