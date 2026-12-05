@@ -333,7 +333,7 @@ async function startServer() {
     try {
       const result = await pipeline.answerQuestion(question, {
         topBlocks: Number(req.body?.topBlocks ?? req.body?.topPages ?? 8),
-        topTables: Number(req.body?.topTables ?? 3),
+        topTables: Number(req.body?.topTables ?? 1),
         contextOnly: Boolean(req.body?.contextOnly ?? false),
         mode,
         minRelevanceScore: Number(req.body?.minRelevanceScore ?? 0.22),
