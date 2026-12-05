@@ -684,6 +684,78 @@ export class EvidenceStore {
       }
     }
 
+// Merge provisional numerical graph transcriptions into the matching figure evidence.
+    if (fs.existsSync(REPORTS_DIR)) {
+      const figureFiles = fs.readdirSync(REPORTS_DIR).filter((file) => /^figure.*_structured\.json$/i.test(file)).sort();
+      for (const file of figureFiles) {
+        const data = this.readJsonSafe(path.join(REPORTS_DIR, file));
+        const sourceId = String(data.source_id || "");
+        const pagePdf = Number(data.pdf_page || 0);
+        const figureId = String(data.figure_id || "");
+        if (!sourceId || pagePdf < 1 || !figureId || !Array.isArray(data.series)) continue;
+
+        const xAxis = data.x_axis as { label?: string; unit?: string; values?: number[] } | undefined;
+        const yAxis = data.y_axis as { label?: string; unit?: string } | undefined;
+        const seriesData = data.series as Array<{ name?: string; points?: number[] }>;
+        const xValues = Array.isArray(xAxis?.values) ? xAxis.values : [];
+        const xUnit = String(xAxis?.unit || "");
+        const yUnit = String(yAxis?.unit || "");
+        const seriesLines = seriesData.map((series) => {
+          const points = (series.points || []).map((value, index) =>
+            `${xValues[index] ?? index + 1} ${xUnit}: ${value} ${yUnit}`
+          );
+          return `${series.name || "Series"}: ${points.join("; ")}`;
+        });
+        const dataText = [
+          `${figureId}. ${String(data.caption || "")}`,
+          `Axes: ${String(xAxis?.label || "x")} (${xUnit}); ${String(yAxis?.label || "y")} (${yUnit}).`,
+          `Approximate digitized values: ${seriesLines.join(" | ")}`,
+          "These are approximate graph readings, not exact tabulated values.",
+        ].join("\n");
+
+        const figureNumber = figureId.match(/\d+/)?.[0];
+        const existing = figureBlocks.find((block) =>
+          block.source_id === sourceId &&
+          block.page_pdf === pagePdf &&
+          block.figure_id?.match(/\d+/)?.[0] === figureNumber
+        );
+        if (existing) {
+          existing.text = `${existing.text}\n${dataText}`;
+          existing.normalized_text = normalizeForIndexing(existing.text);
+          existing.content_hash = sha1Short(existing.text);
+          existing.title = `${figureId} · ${String(data.caption || existing.title)}`;
+          existing.extraction_method = "PDF text caption + provisional graph-data transcription";
+          existing.quality_status = "provisional_digitized";
+          existing.validation_passed = false;
+          existing.limitations = [
+            ...(existing.limitations || []),
+            "Approximate graph readings; independent pixel-level digitization is pending.",
+          ];
+        } else {
+          figureBlocks.push({
+            block_id: `figdata_${sourceId}_p${pagePdf}_${figureId.replace(/\s+/g, "_")}`,
+            content_hash: sha1Short(dataText),
+            block_type: "figure_caption",
+            source_id: sourceId,
+            file_name: String(data.source_file || this.sources.find((source) => source.source_id === sourceId)?.local_filename || ""),
+            page_pdf: pagePdf,
+            section_title: `График (${figureId})`,
+            title: `${figureId} · ${String(data.caption || "")}`,
+            figure_id: figureId,
+            text: dataText,
+            normalized_text: normalizeForIndexing(dataText),
+            document_role: roleMap.get(sourceId) ?? "corpus",
+            is_user_uploaded: false,
+            extraction_method: "provisional graph-data transcription",
+            quality_status: "provisional_digitized",
+            validation_passed: false,
+            limitations: ["Approximate graph readings; independent pixel-level digitization is pending."],
+          });
+        }
+      }
+    }
+
+    
     // 3. Load curated tables + all 18 Docling tables + uploaded PDF tables
     const tableBlocks = this.loadAllTables(roleMap, uploadedDocs);
 
