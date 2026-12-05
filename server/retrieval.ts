@@ -553,7 +553,7 @@ export class HybridRetriever {
         const llmMatched = topPool.find((tp) => tp.block.block_id === c.block.block_id);
         return llmMatched ?? c;
       })
-      .filter((t) => t.passed_gate && (t.bm25_score === null || t.bm25_score >= 2.2) && t.block.validation_passed !== false)
+      .filter((t) => t.passed_gate && (t.bm25_score === null || t.bm25_score >= 2.2) && (t.block.validation_passed !== false || t.block.quality_status === "provisional_curated"))
       .sort((a, b) => b.rerank_score - a.rerank_score);
 
     return {
