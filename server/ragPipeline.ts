@@ -381,7 +381,8 @@ export class RagPipeline {
       const first = values[0];
       const second = values[1];
       const delta = Number((second - first).toFixed(4));
-      const tableRef = block.table_id ? `, ${block.table_id}` : "";
+      const detectedTableId = `${block.title} ${block.section_title} ${block.text}`.match(/\btable\s*\d+\b/i)?.[0] ?? "";
+      const tableRef = block.table_id || detectedTableId ? `, ${block.table_id ?? detectedTableId}` : "";
       const citation = `[${block.source_id}, PDF p. ${block.page_pdf}${tableRef}]`;
       return [
         "Образец | Конверсия при 200 мл/мин | Конверсия при 600 мл/мин | Источник",
@@ -461,7 +462,7 @@ export class RagPipeline {
       for (const item of picked) {
         lines.push(`- ${item.sentence} ${item.cite}`);
       }
-    } else if (topTables.length === 0) {
+    } else if (topTables.length === 0 && flattenedTableSummaries.length === 0) {
       const top = selectedBlocks[0];
       lines.push(
         `Прямых совпадений предложений недостаточно; ближайший фрагмент: ${top.text.slice(0, 320)} [${top.source_id}, PDF p. ${top.page_pdf}].`
