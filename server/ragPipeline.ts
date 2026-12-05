@@ -187,6 +187,13 @@ export class RagPipeline {
     // When a question explicitly names an author/source, use bibliographic metadata
     // as a general source-intent signal, not a per-question rule.
     const sourceIntent = this.resolveSourceIntent(query);
+    if (sourceIntent.size === 1) {
+      // A single explicitly named paper is a hard source constraint. This prevents
+      // a similarly worded table from another paper being used as the answer source.
+      const [sourceId] = Array.from(sourceIntent);
+      searchOut.hits = searchOut.hits.filter((hit) => hit.block.source_id === sourceId);
+      searchOut.table_hits = searchOut.table_hits.filter((hit) => hit.block.source_id === sourceId);
+    }
     if (sourceIntent.size > 0) {
       for (const hit of [...searchOut.hits, ...searchOut.table_hits]) {
         if (sourceIntent.has(hit.block.source_id)) {
