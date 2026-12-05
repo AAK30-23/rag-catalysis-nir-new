@@ -35,7 +35,8 @@ render_page A11 11 "corpus/data/pdf/A11_Impact_of_Catalyst_Quantity_on_Premixed_
 
 # Build an image-only PDF from a real scientific page to exercise the scan/OCR path.
 if ! python3 -c "import PIL" >/dev/null 2>&1; then
-  python3 -m pip install --user pillow
+  sudo apt-get update
+  sudo apt-get install -y python3-pil
 fi
 python3 - <<'PY'
 from PIL import Image
