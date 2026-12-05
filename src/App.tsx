@@ -1600,7 +1600,9 @@ export default function App() {
                   <div className="flex flex-wrap gap-x-4 text-xs text-slate-500">
                     <span>Split: {liveBenchReport.split_filter}</span>
                     <span>·</span>
-                    <span>Semantic: {liveBenchReport.semantic_backend}</span>
+                    <span>Hybrid semantic: {liveBenchReport.semantic_backend}</span>
+                    <span>·</span>
+                    <span>Semantic-only baseline: {liveBenchReport.semantic_only_backend}</span>
                     <span>·</span>
                     <span className="font-mono tabular-nums">
                       Таблицы Hit@1: {pct(liveBenchReport.table_retrieval_summary.hit_at_1)} · Hit@3:{" "}
