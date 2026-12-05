@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import assert from "node:assert/strict";
 import test from "node:test";
-import { evaluateAnswerCase } from "../server/answerEvaluator";
+import { evaluateAnswerCase, parseMarkdownTables } from "../server/answerEvaluator";
 import { getOcrPageStatus } from "../server/evidenceStore";
 import {
   computePageMetrics,
@@ -294,6 +294,12 @@ test("table assertions validate values against the requested row and column head
       ],
     }],
   };
+  const markdown = "| Catalyst | H2 Light-Off TX=50% | NH3 Light-Off TX=50% |\n|---|---:|---:|\n| Pt/Al2O3 | <100 °C | 125 °C |";
+  const parsed = parseMarkdownTables(markdown);
+  assert.equal(parsed.length, 1);
+  assert.deepEqual(parsed[0].headers, ["Catalyst", "H2 Light-Off TX=50%", "NH3 Light-Off TX=50%"]);
+  assert.deepEqual(parsed[0].rows[0], ["Pt/Al2O3", "<100 °C", "125 °C"]);
+
   const matching = evaluateAnswerCase(testCase,
     "| Catalyst | H2 Light-Off TX=50% | NH3 Light-Off TX=50% |\n|---|---:|---:|\n| Pt/Al2O3 | <100 °C | 125 °C |\n\nИсточник: [A02, PDF p. 9, Table 3]", {
       elapsed_seconds: 1,
