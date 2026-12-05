@@ -282,9 +282,10 @@ function mean(values: Array<number | null>): number | null {
 
 export async function runAnswerBenchmark(
   pipeline: RagPipeline,
-  splitFilter: "all" | "dev" | "blind_test" | "diagnostic_controls" = "dev"
+  splitFilter: "all" | "dev" | "blind_test" | "diagnostic_controls" = "dev",
+  datasetFile = "evaluation_dataset_v2.json"
 ): Promise<AnswerBenchmarkReport> {
-  const datasetPath = path.join(process.cwd(), "evaluation_dataset_v2.json");
+  const datasetPath = path.resolve(process.cwd(), datasetFile);
   const dataset = JSON.parse(fs.readFileSync(datasetPath, "utf-8")) as {
     dataset_version: string;
     cases: AnswerEvalCase[];
