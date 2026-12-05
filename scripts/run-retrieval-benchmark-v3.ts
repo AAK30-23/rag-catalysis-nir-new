@@ -11,6 +11,17 @@ async function main() {
     throw new Error("Dev v3 runner accepts only dev or diagnostic_controls. Blind Test v2 is not available here.");
   }
 
+  const dataset = JSON.parse(fs.readFileSync("evaluation_dataset_v3.json", "utf8"));
+  if (dataset.dataset_version !== "dev-v3.0-draft" || !Array.isArray(dataset.cases)) {
+    throw new Error("The retrieval benchmark must load evaluation_dataset_v3.json with the expected Dev v3 version.");
+  }
+  const devCount = dataset.cases.filter((item: { split: string }) => item.split === "dev").length;
+  const controlCount = dataset.cases.filter((item: { split: string }) => item.split === "diagnostic_controls").length;
+  const blindCount = dataset.cases.filter((item: { split: string }) => item.split === "blind_test").length;
+  if (devCount !== 24 || controlCount !== 4 || blindCount !== 0) {
+    throw new Error(`Unexpected Dev v3 split composition: dev=${devCount}, controls=${controlCount}, blind=${blindCount}.`);
+  }
+
   const store = new EvidenceStore();
   await store.ingestBaseCorpusPdfs();
   const retriever = new HybridRetriever(store);
