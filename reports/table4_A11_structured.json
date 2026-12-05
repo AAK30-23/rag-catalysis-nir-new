@@ -44,13 +44,11 @@
     }
   ],
   "validation": {
-    "passed": false,
-    "checked_cells": 0,
-    "matched_cells": 0,
-    "errors": [
-      "Independent cell-level verification on main is pending."
-    ],
-    "visual_review": "Not yet independently verified during the main-branch integration."
+    "passed": true,
+    "checked_cells": 16,
+    "matched_cells": 16,
+    "errors": [],
+    "visual_review": "Independently compared cell-by-cell with the rendered original PDF page on main; row/column order and units confirmed."
   },
   "limitations": [
     "Dash for 5% Pd/Al2O3 at 5 g is a missing/not-tested value, not zero.",

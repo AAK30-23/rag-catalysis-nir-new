@@ -57,13 +57,11 @@
     }
   ],
   "validation": {
-    "passed": false,
-    "checked_cells": 0,
-    "matched_cells": 0,
-    "errors": [
-      "Independent cell-level verification on main is pending."
-    ],
-    "visual_review": "Not yet independently verified during the main-branch integration."
+    "passed": true,
+    "checked_cells": 25,
+    "matched_cells": 25,
+    "errors": [],
+    "visual_review": "Independently compared cell-by-cell with the rendered original PDF page on main; row/column order and units confirmed."
   },
   "limitations": [
     "Visual cell-level review completed against the original PDF page; retain source/page citation when using these values."
