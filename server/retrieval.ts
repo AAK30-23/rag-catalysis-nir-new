@@ -7,6 +7,7 @@ import {
   isGeminiConfigured,
   ThinkingLevel,
   Type,
+  GEMINI_EMBEDDING_DIMENSION,
 } from "./geminiClient";
 import type { EvidenceBlock, EvidenceStore, RawChunk } from "./evidenceStore";
 import {
@@ -57,6 +58,7 @@ export interface LegacyPageHit {
 
 interface EmbeddingCacheFile {
   model: string;
+  dimension?: number;
   vectors: Record<string, { content_hash: string; values: number[] }>;
 }
 
@@ -215,6 +217,7 @@ export class HybridRetriever {
   private saveEmbeddingCache(): void {
     const out: EmbeddingCacheFile = {
       model: "gemini-embedding-2",
+      dimension: GEMINI_EMBEDDING_DIMENSION,
       vectors: Object.fromEntries(this.denseVectors.entries()),
     };
     fs.mkdirSync(path.dirname(EMBED_CACHE_PATH), { recursive: true });
@@ -263,7 +266,7 @@ export class HybridRetriever {
       );
       const vectors = await embedTextsBatch(texts);
       batch.forEach((b, i) => {
-        if (vectors[i] && vectors[i].length > 0) {
+        if (vectors[i] && vectors[i].length === GEMINI_EMBEDDING_DIMENSION) {
           this.denseVectors.set(b.block_id, {
             content_hash: b.content_hash,
             values: vectors[i],
