@@ -49,6 +49,15 @@ function citationAudit(answer: string, selected: Array<{ source_id: string; page
 async function main() {
   process.env.RAG_DISABLE_MULTIMODAL_INGESTION = "1";
   const dataset = JSON.parse(fs.readFileSync("evaluation_dataset_v3.json", "utf8"));
+  if (dataset.dataset_version !== "dev-v3.0-draft" || !Array.isArray(dataset.cases)) {
+    throw new Error("The answer benchmark must load evaluation_dataset_v3.json with the expected Dev v3 version.");
+  }
+  const devCount = dataset.cases.filter((item: { split: string }) => item.split === "dev").length;
+  const controlCount = dataset.cases.filter((item: { split: string }) => item.split === "diagnostic_controls").length;
+  const blindCount = dataset.cases.filter((item: { split: string }) => item.split === "blind_test").length;
+  if (devCount !== 24 || controlCount !== 4 || blindCount !== 0) {
+    throw new Error(`Unexpected Dev v3 split composition: dev=${devCount}, controls=${controlCount}, blind=${blindCount}.`);
+  }
   const cases = dataset.cases.filter((item: { split: string }) => item.split === "dev" || item.split === "diagnostic_controls");
   const cloudConfigured = isGeminiConfigured();
   if (cloudConfigured && process.env.RUN_CLOUD_ANSWER_BENCHMARK !== "1") {
