@@ -5,6 +5,7 @@ import { HybridRetriever } from "../server/retrieval";
 import { runLiveRetrievalBenchmark } from "../server/evaluator";
 
 const split = process.argv[2] ?? "dev";
+const datasetFile = process.argv[3] ?? "evaluation_dataset_v2.json";
 if (split !== "dev" && split !== "blind_test" && split !== "diagnostic_controls" && split !== "all") {
   throw new Error("Split must be dev, blind_test, diagnostic_controls or all");
 }
@@ -12,14 +13,15 @@ if (split !== "dev" && split !== "blind_test" && split !== "diagnostic_controls"
 async function main() {
   const store = new EvidenceStore();
   const retriever = new HybridRetriever(store);
-  const report = await runLiveRetrievalBenchmark(store, retriever, split);
+  const report = await runLiveRetrievalBenchmark(store, retriever, split, datasetFile);
   const reportDir = path.join(process.cwd(), "reports");
   fs.mkdirSync(reportDir, { recursive: true });
-  const reportPath = path.join(reportDir, `live_retrieval_benchmark_${split}.json`);
+  const reportPath = path.join(reportDir, `live_retrieval_benchmark_${split}_${path.basename(datasetFile, ".json")}.json`);
   fs.writeFileSync(reportPath, JSON.stringify(report, null, 2), "utf8");
 
   console.log(JSON.stringify({
     report_path: path.relative(process.cwd(), reportPath),
+    dataset_file: datasetFile,
     split: report.split_filter,
     semantic_backend: report.semantic_backend,
     cases_total: report.cases_total,
