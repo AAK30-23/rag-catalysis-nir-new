@@ -460,7 +460,7 @@ function extractFigureCaptionsFromPage(
   const seenFig = new Set<string>();
 
   // Match figure captions like "Figure 6. (a) Hydrogen..." or "Fig. 8 (a) ..."
-  const regex = /(?:^|\n)\s*((?:Fig(?:ure)?\.?\s*\d+[a-z]?)(?:\s*[.:]\s*|\s+)[^\n]{15,420}(?:\n(?![A-Z0-9]+\.\s|\d+\.\d+|Table\s*\d+|Fig)[^\n]{10,220})?)/gim;
+  const regex = /(?:^|\n)\s*((?:Fig(?:ure)?\.?\s*\d+[a-z]?)(?:\s*[.:]\s*|\s+)[^\n]{15,700}(?:\n(?![A-Z0-9]+\.\s|\d+\.\d+|Table\s*\d+|Fig)[^\n]{10,500}){0,2})/gim;
   for (const match of cleaned.matchAll(regex)) {
     const rawCaption = match[1].replace(/\s+/g, " ").trim();
     const idMatch = rawCaption.match(/^(Fig(?:ure)?\.?\s*\d+[a-z]?)/i);
