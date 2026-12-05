@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import assert from "node:assert/strict";
 import test from "node:test";
+import { evaluateAnswerCase } from "../server/answerEvaluator";
 import {
   computePageMetrics,
   selectBenchmarkCases,
@@ -98,4 +99,92 @@ test("committed dataset has the expected case and split distribution", () => {
     dataset.cases.filter((item) => item.expected_behavior === "abstain").length,
     2,
   );
+});
+
+
+test("answer evaluator checks key facts, numeric units and gold citations", () => {
+  const result = evaluateAnswerCase({
+    id: "T-check",
+    split: "dev",
+    difficulty: 2,
+    question: "Test",
+    gold_pages: [{ source_id: "A01", page_pdf: 9 }],
+    gold_tables: [{ source_id: "A01", page_pdf: 9, table_id: "Table 3" }],
+    expected_behavior: "answer",
+    key_facts: ["Pt", "100%", "200 мл/мин"],
+  }, "Для Pt конверсия составила 100% при расходе 200 мл/мин [A01, PDF p. 9, Table 3].", {
+    elapsed_seconds: 1.2,
+    generation_method: "cloud_llm",
+    verification_status: "pass",
+  });
+
+  assert.equal(result.key_fact_coverage, 1);
+  assert.equal(result.numeric_fact_accuracy, 1);
+  assert.equal(result.unit_preservation, 1);
+  assert.equal(result.citation_precision, 1);
+  assert.equal(result.citation_recall, 1);
+  assert.equal(result.gold_table_cited, true);
+});
+
+test("answer evaluator separates correct abstention from false answer", () => {
+  const testCase = {
+    id: "U01_ABSTAIN",
+    split: "diagnostic_controls" as const,
+    difficulty: 3,
+    question: "Unknown fact",
+    gold_pages: [],
+    gold_tables: [],
+    expected_behavior: "abstain" as const,
+    key_facts: [],
+  };
+  const correct = evaluateAnswerCase(testCase,
+    "В предоставленных фрагментах корпуса недостаточно данных для ответа.", {
+      elapsed_seconds: 0.1,
+      generation_method: "abstention_low_relevance",
+      verification_status: "pass",
+    });
+  const falseAnswer = evaluateAnswerCase(testCase, "Температура составляет 250 °C.", {
+    elapsed_seconds: 1,
+    generation_method: "cloud_llm",
+    verification_status: "warning",
+  });
+
+  assert.equal(correct.actual_behavior, "abstain");
+  assert.equal(correct.correct_abstention, true);
+  assert.equal(falseAnswer.actual_behavior, "answer");
+  assert.equal(falseAnswer.correct_abstention, false);
+});
+
+test("table row assertions require cells and exact table citation on the same row", () => {
+  const testCase = {
+    id: "T-table",
+    split: "dev" as const,
+    difficulty: 3,
+    question: "Table",
+    gold_pages: [{ source_id: "A02", page_pdf: 4 }],
+    gold_tables: [{ source_id: "A02", page_pdf: 4, table_id: "Table 2" }],
+    expected_behavior: "answer" as const,
+    key_facts: [],
+    table_assertions: [{
+      source_id: "A02",
+      page_pdf: 4,
+      table_id: "Table 2",
+      required_cells: ["N2", "25%"],
+    }],
+  };
+  const matching = evaluateAnswerCase(testCase,
+    "| N2 | 25% | [A02, PDF p. 4, Table 2] |", {
+      elapsed_seconds: 1,
+      generation_method: "cloud_llm",
+      verification_status: "pass",
+    });
+  const mismatching = evaluateAnswerCase(testCase,
+    "| N2 | 15% |\n| H2 | 25% | [A02, PDF p. 4, Table 2]", {
+      elapsed_seconds: 1,
+      generation_method: "cloud_llm",
+      verification_status: "pass",
+    });
+
+  assert.equal(matching.table_assertion_accuracy, 1);
+  assert.equal(mismatching.table_assertion_accuracy, 0);
 });
