@@ -288,7 +288,7 @@ export async function runAnswerBenchmark(
   for (const testCase of cases) {
     const result = await pipeline.answerQuestion(testCase.question, {
       topBlocks: 8,
-      topTables: 3,
+      topTables: 1,
       mode: "clean_hybrid_reranked",
       minRelevanceScore: 0.22,
     });
