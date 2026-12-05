@@ -15,7 +15,7 @@ The dataset contains 24 answerable Dev questions and 4 out-of-corpus abstention 
 
 The page references and candidate gold values are a draft requiring independent verification against the original PDFs. PDF.js text extraction is not equivalent to visual verification. No table is treated as fully validated until row, column, unit and cell associations have been independently checked and recorded.
 
-Structured table extraction is provisional until an independent reviewer records cell-level checks against the original PDF pages. A machine-generated `validation.passed` flag alone is not accepted as independent validation. The current Dev v3 benchmark must report table results separately from prose retrieval.
+Seven structured tables have now passed independent visual cell-level comparison against their original PDF pages: A09 Table 1 (54 cells), A10 Tables 1-2 (47 cells), and A11 Tables 1-4 (136 cells), 237 cells total. The checks cover row/column associations, units and missing-value markers. See `reports/table_validation_log.md`. Other tables in A01-A11 remain outside this validation scope.
 
 Figure-derived values in D3-19 and D3-20 are approximate visual readings, not exact tabulated measurements. First-pass series transcriptions are stored in `reports/figure11_A11_structured.json` and `reports/figure12_A11_structured.json`, indexed into figure evidence with `quality_status=provisional_digitized`, and must not be presented as exact. Any evaluation of graph extraction must allow a documented ±2 percentage-point tolerance until independent pixel-level digitization is completed.
 
