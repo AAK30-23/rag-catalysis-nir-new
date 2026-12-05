@@ -2,6 +2,7 @@ import fs from "node:fs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { evaluateAnswerCase } from "../server/answerEvaluator";
+import { getOcrPageStatus } from "../server/evidenceStore";
 import {
   computePageMetrics,
   selectBenchmarkCases,
@@ -216,4 +217,27 @@ test("numeric facts are matched as complete values, not numeric substrings", () 
   });
   assert.equal(result.key_fact_coverage, 0);
   assert.equal(result.numeric_fact_accuracy, 0);
+});
+
+
+test("OCR status does not count detected but unresolved scan pages as processed", () => {
+  const status = getOcrPageStatus([
+    { page_pdf: 1, text: "Extracted text ".repeat(12), needs_ocr: false },
+    { page_pdf: 2, text: "", needs_ocr: true },
+    { page_pdf: 3, text: "Too short", needs_ocr: false },
+  ], [2, 3]);
+
+  assert.deepEqual(status.detected, [2, 3]);
+  assert.deepEqual(status.processed, []);
+  assert.deepEqual(status.unresolved, [2, 3]);
+});
+
+test("OCR status only marks pages processed when usable OCR text is present", () => {
+  const status = getOcrPageStatus([
+    { page_pdf: 2, text: "Recognized scanned page text ".repeat(8), needs_ocr: false },
+    { page_pdf: 4, text: "", needs_ocr: true },
+  ], [2, 4]);
+
+  assert.deepEqual(status.processed, [2]);
+  assert.deepEqual(status.unresolved, [4]);
 });
