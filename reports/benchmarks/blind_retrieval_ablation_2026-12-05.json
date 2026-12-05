@@ -1,0 +1,110 @@
+{
+  "run_at": "2026-12-05T17:53:11.313Z",
+  "ci_run_id": 47550312427,
+  "configuration_commit": "2bfc617a524a3fccc7637ac25e8907e18202ead1",
+  "dataset": "evaluation_dataset_v2.json",
+  "dataset_version": "audited-v2.0",
+  "split": "blind_test",
+  "cases_total": 7,
+  "answerable_cases": 7,
+  "semantic_backend": "disabled",
+  "summary_by_method": [
+    {
+      "method": "bm25_raw (legacy)",
+      "success_at_1": 0.1429,
+      "success_at_3": 0.4286,
+      "success_at_5": 0.4286,
+      "success_at_10": 0.4286,
+      "mrr_at_5": 0.2857,
+      "ndcg_at_5": 0.2753
+    },
+    {
+      "method": "bm25_overfitted_39rules (legacy)",
+      "success_at_1": 0.2857,
+      "success_at_3": 0.7143,
+      "success_at_5": 0.7143,
+      "success_at_10": 0.8571,
+      "mrr_at_5": 0.4762,
+      "ndcg_at_5": 0.4896
+    },
+    {
+      "method": "bm25_only (clean evidence blocks)",
+      "success_at_1": 0.4286,
+      "success_at_3": 0.5714,
+      "success_at_5": 0.8571,
+      "success_at_10": 1,
+      "mrr_at_5": 0.5476,
+      "ndcg_at_5": 0.4859
+    },
+    {
+      "method": "semantic_only (local subword fallback)",
+      "success_at_1": 0.1429,
+      "success_at_3": 0.2857,
+      "success_at_5": 0.5714,
+      "success_at_10": 0.5714,
+      "mrr_at_5": 0.2548,
+      "ndcg_at_5": 0.2736
+    },
+    {
+      "method": "hybrid_rrf (without reranking)",
+      "success_at_1": 0.4286,
+      "success_at_3": 0.5714,
+      "success_at_5": 0.8571,
+      "success_at_10": 1,
+      "mrr_at_5": 0.5476,
+      "ndcg_at_5": 0.4859
+    },
+    {
+      "method": "hybrid_deterministic_rerank",
+      "success_at_1": 0.4286,
+      "success_at_3": 0.4286,
+      "success_at_5": 0.7143,
+      "success_at_10": 1,
+      "mrr_at_5": 0.5,
+      "ndcg_at_5": 0.4145
+    }
+  ],
+  "per_case": [
+    {
+      "id": "T01",
+      "bm25_only": 6,
+      "hybrid_reranked": 9
+    },
+    {
+      "id": "T05",
+      "bm25_only": 4,
+      "hybrid_reranked": 4
+    },
+    {
+      "id": "T09",
+      "bm25_only": 1,
+      "hybrid_reranked": 1
+    },
+    {
+      "id": "T11",
+      "bm25_only": 4,
+      "hybrid_reranked": 4
+    },
+    {
+      "id": "T13",
+      "bm25_only": 1,
+      "hybrid_reranked": 1
+    },
+    {
+      "id": "T14",
+      "bm25_only": 3,
+      "hybrid_reranked": 6
+    },
+    {
+      "id": "T15",
+      "bm25_only": 1,
+      "hybrid_reranked": 1
+    }
+  ],
+  "limitations": [
+    "Gemini API was not configured; the dense semantic backend was disabled.",
+    "Only seven Blind Test cases were evaluated.",
+    "This frozen Blind Test v2 was run once and must not be used for tuning.",
+    "Deterministic reranking chosen on Dev did not generalize: MRR@5 and nDCG@5 were lower than BM25-only."
+  ]
+}
