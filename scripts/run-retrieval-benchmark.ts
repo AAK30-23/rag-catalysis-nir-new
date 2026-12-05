@@ -16,7 +16,8 @@ async function main() {
   const report = await runLiveRetrievalBenchmark(store, retriever, split, datasetFile);
   const reportDir = path.join(process.cwd(), "reports");
   fs.mkdirSync(reportDir, { recursive: true });
-  const reportPath = path.join(reportDir, `live_retrieval_benchmark_${split}_${path.basename(datasetFile, ".json")}.json`);
+  const datasetSuffix = datasetFile === "evaluation_dataset_v2.json" ? "" : `_${path.basename(datasetFile, ".json")}`;
+  const reportPath = path.join(reportDir, `live_retrieval_benchmark_${split}${datasetSuffix}.json`);
   fs.writeFileSync(reportPath, JSON.stringify(report, null, 2), "utf8");
 
   console.log(JSON.stringify({
