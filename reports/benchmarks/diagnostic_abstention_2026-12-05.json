@@ -1,0 +1,22 @@
+{
+  "run_at": "2026-12-05T17:49:04.575Z",
+  "ci_run_id": 47549940189,
+  "source_commit": "750abf3b976c777eee9b3ee9409b755d403ef6ac",
+  "dataset": "evaluation_dataset_v2.json",
+  "dataset_version": "audited-v2.0",
+  "split": "diagnostic_controls",
+  "cases_total": 3,
+  "answerable_cases": 1,
+  "abstention_cases": 2,
+  "summary": {
+    "correct_abstention_rate": 1,
+    "false_answer_rate": 0,
+    "answerable_refusal_rate": 0,
+    "answerable_case_key_fact_coverage": 0.25
+  },
+  "limitations": [
+    "Only two abstention controls were evaluated.",
+    "The answerable diagnostic control has low fact coverage and needs a separate audit.",
+    "These are deterministic checks against the current gold labels."
+  ]
+}
