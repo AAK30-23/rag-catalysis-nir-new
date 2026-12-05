@@ -88,7 +88,7 @@ export default function App() {
     "clean_hybrid_reranked"
   );
   const [topBlocks, setTopBlocks] = useState(8);
-  const [topTables, setTopTables] = useState(3);
+  const [topTables, setTopTables] = useState(1);
   const [minRelevanceScore, setMinRelevanceScore] = useState(0.22);
   const [contextOnly, setContextOnly] = useState(false);
   const [qaLoading, setQaLoading] = useState(false);
