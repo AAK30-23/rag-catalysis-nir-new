@@ -12,7 +12,8 @@
     "corpus:check": "tsx scripts/check-corpus.ts",
     "benchmark:retrieval:dev": "tsx scripts/run-retrieval-benchmark.ts dev",
     "smoke:test": "tsx scripts/smoke-test.ts",
-    "benchmark:answers:dev": "tsx scripts/run-answer-benchmark.ts dev"
+    "benchmark:answers:dev": "tsx scripts/run-answer-benchmark.ts dev",
+    "benchmark:answers:controls": "tsx scripts/run-answer-benchmark.ts diagnostic_controls"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",
