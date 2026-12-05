@@ -32,7 +32,7 @@ The repository's React application has five primary tabs. This checklist is for 
 - Confirm source selector lists A01-A11 and A04 is present.
 - Filter A09, A10 and A11 separately.
 - Check A09 Table 1, A10 Tables 1–2 and A11 Tables 1–4.
-- All first-pass tables must show FLAGGED, not VALIDATED, until independent cell audit is completed.
+- All seven A09-A11 structured tables must show VALIDATED; their cells, row/column associations, units and missing-value markers have been visually checked against the original PDFs.
 - Switch to figures; A11 Figures 11–12 must show APPROX · NOT VERIFIED.
 - Check the visible graph data includes axis labels, units and the flow-rate series.
 
