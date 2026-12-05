@@ -5,6 +5,7 @@ import { runLiveRetrievalBenchmark } from "../server/evaluator";
 import { HybridRetriever } from "../server/retrieval";
 
 async function main() {
+  process.env.SKIP_GEMINI_MULTIMODAL = "1";
   const split = process.argv[2] ?? "dev";
   if (split !== "dev" && split !== "diagnostic_controls") {
     throw new Error("Dev v3 runner accepts only dev or diagnostic_controls. Blind Test v2 is not available here.");
