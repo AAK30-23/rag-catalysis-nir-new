@@ -3,6 +3,7 @@ import multer from "multer";
 import path from "node:path";
 import { createServer as createViteServer } from "vite";
 import { runLiveRetrievalBenchmark } from "./server/evaluator";
+import { runAnswerBenchmark } from "./server/answerEvaluator";
 import { EvidenceStore } from "./server/evidenceStore";
 import { formatGeminiErrorMessage, isGeminiConfigured } from "./server/geminiClient";
 import { RagPipeline } from "./server/ragPipeline";
@@ -338,6 +339,24 @@ async function startServer() {
       res.json(result);
     } catch (err) {
       res.status(502).json({ error: formatGeminiErrorMessage(err) });
+    }
+  });
+
+  app.post("/api/benchmark/answers", async (req, res) => {
+    const splitRaw = String(req.body?.split ?? "dev");
+    const split: "all" | "dev" | "blind_test" | "diagnostic_controls" =
+      splitRaw === "all" ||
+      splitRaw === "blind_test" ||
+      splitRaw === "diagnostic_controls"
+        ? splitRaw
+        : "dev";
+
+    try {
+      const report = await runAnswerBenchmark(pipeline, split);
+      res.json(report);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Ошибка answer benchmark";
+      res.status(500).json({ error: msg });
     }
   });
 
