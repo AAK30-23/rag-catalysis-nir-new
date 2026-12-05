@@ -13,22 +13,22 @@ function normalize(value: string): string {
     .replace(/²/g, "2")
     .replace(/⁻¹/g, "-1")
     .replace(/approximately|approx\.?|about|около|примерно/gi, "")
-    .replace(/[\\s,:;(){}]/g, "")
+    .replace(/[\s,:;(){}]/g, "")
     .replace(/=/g, "")
     .replace(/[^a-zа-яё0-9.%+<>≥≤±/\-]/gi, "");
 }
 
 function citationAudit(answer: string, selected: Array<{ source_id: string; page_pdf: number; table_id?: string }>) {
-  const regex = /\\[([A-Z]\\d+),\\s*PDF\\s*p\\.\\s*(\\d+)(?:,\\s*(Table\\s*\\d+))?\\]/gi;
+  const regex = /\[([A-Z]\d+),\s*PDF\s*p\.\s*(\d+)(?:,\s*(Table\s*\d+))?\]/gi;
   const refs = Array.from(answer.matchAll(regex), (match) => ({
     source_id: match[1].toUpperCase(),
     page_pdf: Number(match[2]),
-    table_id: match[3]?.replace(/\\s+/g, " ").toLowerCase() ?? null,
+    table_id: match[3]?.replace(/\s+/g, " ").toLowerCase() ?? null,
   }));
   const unsupported = refs.filter((ref) => !selected.some((block) =>
     block.source_id.toUpperCase() === ref.source_id &&
     Number(block.page_pdf) === ref.page_pdf &&
-    (!ref.table_id || block.table_id?.replace(/\\s+/g, " ").toLowerCase() === ref.table_id)
+    (!ref.table_id || block.table_id?.replace(/\s+/g, " ").toLowerCase() === ref.table_id)
   ));
   return { citation_count: refs.length, citations_supported_by_selected_evidence: refs.length > 0 && unsupported.length === 0, unsupported_citations: unsupported };
 }
