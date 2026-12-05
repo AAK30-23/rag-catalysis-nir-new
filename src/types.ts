@@ -261,6 +261,7 @@ export interface LiveBenchmarkReport {
   run_at: string;
   split_filter: string;
   semantic_backend: string;
+  semantic_only_backend: string;
   cases_total: number;
   answerable_cases: number;
   summary_by_method: Array<{
