@@ -354,8 +354,9 @@ export class HybridRetriever {
     // 1. Lexical BM25 channel over all blocks
     const useBm25Channel = options.useBm25Channel ?? true;
     const useSemanticChannel = options.useSemanticChannel ?? true;
-    // Keep reranking opt-in until it demonstrates a gain on the frozen Dev benchmark.
-    const useDeterministicRerank = options.useDeterministicRerank ?? Boolean(options.useLlmRerank);
+    // Dev ablation after disabling the weak local semantic fallback: deterministic reranking improved MRR@5 and nDCG@5.
+    // Keep the switch explicit so the benchmark can still measure the no-rerank baseline.
+    const useDeterministicRerank = options.useDeterministicRerank ?? true;
     const allowLocalSemanticFallback = options.allowLocalSemanticFallback ?? !useBm25Channel;
     const bm25Raw = useBm25Channel
       ? searchBm25(uniqueQueryTokens, this.blockBm25Index, Math.min(80, this.store.blocks.length))
