@@ -13,7 +13,7 @@ The dataset contains 24 answerable Dev questions and 4 out-of-corpus abstention 
 
 ## Gold-label status
 
-The page references and primary values in `evaluation_dataset_v3.json` were transcribed from the original publisher-hosted PDFs and checked against their page-specific text. The dataset remains draft until local PDF.js extraction, table row/column associations and visual graph readings have been independently checked.
+The page references and primary values in `evaluation_dataset_v3.json` were cross-checked against the original rendered PDF pages. All A09-A11 pages have been extracted locally by PDF.js, and the seven structured tables have completed visual cell-level review. The dataset remains draft until retrieval/answer baselines are reviewed and graph values receive independent pixel-level digitization.
 
 The seven structured tables in `reports/table*_A09_structured.json`, `reports/table*_A10_structured.json` and `reports/table*_A11_structured.json` have been visually cross-checked against the original rendered PDF pages, including row/column associations, units and missing-value markers. Their `validation.passed` fields are true and record the number of checked cells. This validation is separate from OCR and graph digitization.
 
@@ -53,4 +53,4 @@ Reports are written under `reports/`. The answer benchmark records deterministic
 
 ## CI
 
-The GitHub Actions workflow checks TypeScript, unit tests, PDF.js ingestion of A09-A11 and frontend build. CI does not call Gemini or spend API credits; dense embedding quality must be measured separately with the explicit command above.
+The standard GitHub Actions workflow checks TypeScript, unit tests, PDF.js ingestion across A01-A11, renders original pages, verifies raster-only scan detection, runs local retrieval and answer baselines, and builds the frontend. It does not call Gemini or spend API credits. The separate manually dispatched Gemini Dev v3 Experiments workflow uses the repository secret GEMINI_API_KEY for real embeddings and cloud answers; the OCR call is an explicit optional input.
