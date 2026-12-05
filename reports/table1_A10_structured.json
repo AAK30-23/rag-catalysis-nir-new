@@ -1,0 +1,71 @@
+{
+  "source_id": "A10",
+  "source_file": "A10_Numerical_investigation_on_the_exhaust_gas_combustion.pdf",
+  "pdf_page": 3,
+  "table_id": "Table 1",
+  "table_title": "Mole fraction and inlet conditions of the SOFC exhaust-gas mixture",
+  "extraction_method": "Transcribed from original PDF Table 1",
+  "columns": [
+    "Parameter",
+    "Value",
+    "Unit"
+  ],
+  "column_keys": [
+    "parameter",
+    "value",
+    "unit"
+  ],
+  "rows": [
+    {
+      "parameter": "CO",
+      "value": "4.69",
+      "unit": "%"
+    },
+    {
+      "parameter": "H2",
+      "value": "7.90",
+      "unit": "%"
+    },
+    {
+      "parameter": "CO2",
+      "value": "29.39",
+      "unit": "%"
+    },
+    {
+      "parameter": "H2O",
+      "value": "49.12",
+      "unit": "%"
+    },
+    {
+      "parameter": "O2",
+      "value": "7.87",
+      "unit": "%"
+    },
+    {
+      "parameter": "N2",
+      "value": "1.03",
+      "unit": "%"
+    },
+    {
+      "parameter": "Tin",
+      "value": "548",
+      "unit": "K"
+    },
+    {
+      "parameter": "vin",
+      "value": "0.25",
+      "unit": "m/s"
+    },
+    {
+      "parameter": "Fuel/oxygen equivalence ratio Φ",
+      "value": "0.8",
+      "unit": "dimensionless"
+    }
+  ],
+  "validation": {
+    "passed": true,
+    "checked_cells": 27,
+    "matched_cells": 27,
+    "errors": []
+  }
+}
