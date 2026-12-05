@@ -91,7 +91,7 @@ Semantic-only benchmark при отсутствии Gemini может испол
 
 Последний answer benchmark (8 Dev-кейсов, extractive/no-Gemini режим): key fact coverage, numeric accuracy, unit preservation, citation precision/recall, gold-table citation rate, table response rate и row/column assertion accuracy — 1.00. Это детерминированные проверки по текущей gold-разметке, а не семантический judge. Diagnostic Controls: 2/2 ожидаемых отказа корректны, false-answer rate = 0. Один answerable diagnostic control пока имеет низкое покрытие и требует аудита.
 
-Blind Test не запускай для настройки. После фиксации конфигурации выполни его один раз и сохрани отчет.
+Blind Test не запускай для настройки. После фиксации конфигурации выполни retrieval и answer Blind Test один раз и сохрани отчёты. В GitHub Actions эти два шага запускаются только для commit message с маркером [run-blind-test]. Не повторяй запуск после просмотра результатов.
 
 ## 6. Проверка новых документов и lifecycle
 
