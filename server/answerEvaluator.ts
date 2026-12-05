@@ -93,7 +93,7 @@ function normalizeText(value: string): string {
 }
 
 function isNumericFact(fact: string): boolean {
-  return /^([<>≤≥±-]\\s*)?\\d+(?:[.,]\\d+)?(?:\\s*±\\s*\\d+(?:[.,]\\d+)?)?\\s*(%|ppm|ppb|°C|мас\\.%|об\\.%|мл\\/мин|ml\\/min|м²\\/г|m2\\/g|нм|nm|бар|bar|wt\\.%|vol\\.%)?$/i.test(fact.trim());
+  return /^([<>≤≥±-]\s*)?\d+(?:[.,]\d+)?(?:\s*±\s*\d+(?:[.,]\d+)?)?\s*(%|ppm|ppb|°C|мас\\.%|об\\.%|мл\\/мин|ml\\/min|м²\\/г|m2\\/g|нм|nm|бар|bar|wt\\.%|vol\\.%)?$/i.test(fact.trim());
 }
 
 function containsFact(answer: string, fact: string): boolean {
@@ -106,7 +106,7 @@ function containsFact(answer: string, fact: string): boolean {
       const before = index > 0 ? normalizedAnswer[index - 1] : "";
       const afterIndex = index + normalizedFact.length;
       const after = afterIndex < normalizedAnswer.length ? normalizedAnswer[afterIndex] : "";
-      const isDigitOrDecimal = (char: string) => /[\\d.]/.test(char);
+      const isDigitOrDecimal = (char: string) => /[\d.]/.test(char);
       if (!isDigitOrDecimal(before) && !isDigitOrDecimal(after)) return true;
       index = normalizedAnswer.indexOf(normalizedFact, index + 1);
     }
@@ -191,7 +191,7 @@ export function evaluateAnswerCase(
   const tableAssertionMatches = tableAssertions.map((assertion) => {
     const ref = `[${assertion.source_id}, PDF p. ${assertion.page_pdf}, ${assertion.table_id}]`;
     const hasCitation = answer.toLowerCase().includes(ref.toLowerCase());
-    const answerRows = answer.split(/\\r?\\n/).filter((line) => line.includes("|"));
+    const answerRows = answer.split(/\r?\n/).filter((line) => line.includes("|"));
     // Expected cells must co-occur in one row; citation may follow the table.
     const sameRow = answerRows.some((row) =>
       assertion.required_cells.every((cell) => containsFact(row, cell))
