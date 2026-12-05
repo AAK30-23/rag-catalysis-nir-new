@@ -342,7 +342,7 @@ export class RagPipeline {
           if (querySet.has(t)) overlap++;
         }
         if (overlap === 0) continue;
-        const numBonus = /\d+(?:\.\d+)?\s*(?:%|ppm|°c|wt%|vol%|ml\/min|m2\/g|nm)/i.test(clean) ? 1.5 : 0;
+        const numBonus = /\d+(?:\.\d+)?\s*(?:%|ppm|°?c|k|bar|atm|lpm|mm|g|s\^-1|kj\/mol|m\/s|m3\/s|m2\/g|nm|ev)/i.test(clean) ? 2.2 : /\d+(?:\.\d+)?/.test(clean) ? 0.6 : 0;
         textCandidates.push({ score: overlap * 2 + numBonus, sentence: clean, cite });
       }
     }
