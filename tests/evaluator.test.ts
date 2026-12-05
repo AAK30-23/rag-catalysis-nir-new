@@ -4,9 +4,9 @@ import path from "node:path";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { evaluateAnswerCase, parseMarkdownTables } from "../server/answerEvaluator";
-import { extractFigureCaptionsFromPage, getOcrPageStatus, writeJsonAtomically } from "../server/evidenceStore";
+import { EvidenceStore, extractFigureCaptionsFromPage, getOcrPageStatus, writeJsonAtomically } from "../server/evidenceStore";
 import { HybridRetriever } from "../server/retrieval";
-import type { EvidenceStore } from "../server/evidenceStore";
+import { RagPipeline } from "../server/ragPipeline";
 import {
   computePageMetrics,
   selectBenchmarkCases,
