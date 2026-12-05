@@ -338,6 +338,7 @@ export class HybridRetriever {
       useSemanticChannel?: boolean;
       useDeterministicRerank?: boolean;
       allowLocalSemanticFallback?: boolean;
+      sourceIds?: string[];
     } = {}
   ): Promise<{
     hits: BlockSearchHit[];
@@ -348,6 +349,7 @@ export class HybridRetriever {
   }> {
     const topK = Math.max(1, Math.min(30, options.topK ?? 12));
     const minRelevance = options.minRelevanceScore ?? 0.22;
+    const sourceFilter = options.sourceIds?.length ? new Set(options.sourceIds.map((id) => id.toUpperCase())) : null;
     const { tokens: queryTokens, bridgedTerms } = expandGeneralScientificQuery(query);
     const uniqueQueryTokens = Array.from(new Set(queryTokens));
 
@@ -359,7 +361,7 @@ export class HybridRetriever {
     const useDeterministicRerank = options.useDeterministicRerank ?? true;
     const allowLocalSemanticFallback = options.allowLocalSemanticFallback ?? !useBm25Channel;
     const bm25Raw = useBm25Channel
-      ? searchBm25(uniqueQueryTokens, this.blockBm25Index, Math.min(80, this.store.blocks.length))
+      ? searchBm25(uniqueQueryTokens, this.blockBm25Index, sourceFilter ? this.store.blocks.length : Math.min(80, this.store.blocks.length))
       : [];
     const bm25RankMap = new Map<number, { rank: number; score: number }>();
     bm25Raw.forEach((r, idx) => bm25RankMap.set(r.position, { rank: idx + 1, score: r.score }));
@@ -422,10 +424,12 @@ export class HybridRetriever {
     const bm25Weight = !useBm25Channel ? 0 : !semanticActive ? 1 : semanticBackend === "gemini-embedding-2" ? 2.0 : 3.2;
     const semWeight = !useSemanticChannel || !semanticActive ? 0 : !useBm25Channel ? 1 : semanticBackend === "gemini-embedding-2" ? 2.0 : 0.8;
 
-    const candidatePositions = new Set<number>([...bm25RankMap.keys(), ...semRankMap.keys()]);
+    const candidatePositions = sourceFilter
+      ? new Set<number>(this.store.blocks.map((block, index) => ({ block, index })).filter(({ block }) => sourceFilter.has(block.source_id.toUpperCase())).map(({ index }) => index))
+      : new Set<number>([...bm25RankMap.keys(), ...semRankMap.keys()]);
     const queryEntities = extractChemicalAndEntityTokens(query);
     const compoundCatalysts = queryEntities.filter((e) => e.includes("/"));
-    const wantsTable = /таблиц|table|сравн|значен|состав|конверс|загрузк|light-off/i.test(query);
+    const wantsTable = /таблиц|table/i.test(query) || (sourceFilter !== null && /composition|состав смеси|feed composition|GHSV|residence time|burnout|выгорани|rate constant|константа скорости|activation energy|энергия активации/i.test(query));
     const wantsFigure = /рисун|фигур|подпис|график|fig\.?|figure/i.test(query);
 
     const candidates: BlockSearchHit[] = [];
@@ -456,12 +460,12 @@ export class HybridRetriever {
 
       // Penalize missing explicit chemical entities / catalysts so unseen catalysts trigger abstention cleanly
       let entityPenalty = 0;
-      if (compoundCatalysts.length > 0) {
+      if (sourceFilter && block.block_type === "table") {
+        // Within an explicit paper scope, a table need not repeat every compound token from the question.
+      } else if (compoundCatalysts.length > 0) {
         const anyCompoundPresent = compoundCatalysts.some((ce) => blockTextLower.includes(ce));
-        if (!anyCompoundPresent) {
-          entityPenalty -= 0.68;
-        }
-      } else if (queryEntities.length > 0 && entityMatches === 0) {
+        if (!anyCompoundPresent) entityPenalty -= 0.68;
+      } else if (queryEntities.length > 0 && entityMatches === 0 && !(sourceFilter && block.block_type === "table")) {
         entityPenalty -= 0.28;
       }
 
@@ -485,8 +489,9 @@ export class HybridRetriever {
 
       const maxPossibleRrf = (bm25Weight + semWeight) / (rrfK + 1);
       const normRrf = rrf / maxPossibleRrf;
+      const sourceIntentBonus = sourceFilter ? (block.block_type === "table" ? (wantsTable ? 0.30 : 0.05) : 0.20) : 0;
       const detScore = useDeterministicRerank
-        ? Math.max(0, Math.min(1, 0.55 * normRrf + 0.30 * Math.min(1, coverage) + entityBonus + entityPenalty + typeBias))
+        ? Math.max(0, Math.min(1, 0.55 * normRrf + 0.30 * Math.min(1, coverage) + entityBonus + entityPenalty + typeBias + sourceIntentBonus))
         : Math.max(0, Math.min(1, normRrf));
 
       candidates.push({
@@ -503,7 +508,7 @@ export class HybridRetriever {
     }
 
     candidates.sort((a, b) => b.rerank_score - a.rerank_score || b.rrf_score - a.rrf_score);
-    let topPool = candidates.slice(0, Math.max(topK, 16));
+    let topPool = sourceFilter ? candidates : candidates.slice(0, Math.max(topK, 16));
     let rerankerBackend: "gemini-llm-reranker" | "deterministic_multi_signal" | "none" =
       useDeterministicRerank ? "deterministic_multi_signal" : "none";
 
@@ -571,7 +576,7 @@ export class HybridRetriever {
         const llmMatched = topPool.find((tp) => tp.block.block_id === c.block.block_id);
         return llmMatched ?? c;
       })
-      .filter((t) => t.passed_gate && (t.bm25_score === null || t.bm25_score >= 2.2) && t.block.validation_passed !== false)
+      .filter((t) => t.passed_gate && (sourceFilter !== null || t.bm25_score === null || t.bm25_score >= 2.2) && (t.block.validation_passed !== false || t.block.quality_status === "curated"))
       .sort((a, b) => b.rerank_score - a.rerank_score);
 
     return {
