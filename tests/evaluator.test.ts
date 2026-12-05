@@ -181,7 +181,7 @@ test("table row assertions allow a citation after the table but require cells in
     }],
   };
   const matching = evaluateAnswerCase(testCase,
-    "| N2 | 25% |\\n| H2 | 10% |\\n\\nИсточник: [A02, PDF p. 4, Table 2]", {
+    "| N2 | 25% |\n| H2 | 10% |\n\nИсточник: [A02, PDF p. 4, Table 2]", {
       elapsed_seconds: 1,
       generation_method: "cloud_llm",
       verification_status: "pass",
