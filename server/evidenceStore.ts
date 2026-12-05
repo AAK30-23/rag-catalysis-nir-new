@@ -592,7 +592,7 @@ export class EvidenceStore {
     const baseSources = this.loadBaseSources();
     const uploadedDocs = this.loadUploadedDocs();
 
-    this.sources = [...baseSources, ...uploadedDocs.map((u) => u.source)];
+    this.sources = [...baseSources, ...uploadedDocs.filter((u) => !baseSources.some((src) => src.source_id.toUpperCase() === u.source.source_id.toUpperCase())).map((u) => u.source)];
     const roleMap = new Map(this.sources.map((s) => [s.source_id, s.role || "corpus"]));
 
     // 1. Reconstruct base pages from chunks.jsonl and repair encodings

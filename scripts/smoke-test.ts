@@ -90,13 +90,13 @@ async function main(): Promise<void> {
     status: string; sources: number; total_blocks: number; table_blocks: number;
   };
   assert.equal(health.status, "ok");
-  assert.equal(health.sources, 8);
+  assert.equal(health.sources, 11);
   assert.ok(health.total_blocks > 0);
   assert.ok(health.table_blocks > 0);
 
   const corpusBefore = await getCorpus();
-  assert.equal(corpusBefore.stats.pdf_count, 8);
-  assert.equal(corpusBefore.stats.unique_pages, 130);
+  assert.equal(corpusBefore.stats.pdf_count, 11);
+  assert.equal(corpusBefore.stats.unique_pages, 165);
   assert.ok(corpusBefore.sources.every((source) => source.has_pdf_file));
 
   const searchResponse = await fetch(`${baseUrl}/api/search`, {
