@@ -36,7 +36,7 @@ npm run smoke:test
 - benchmark:answers:controls — отдельная проверка diagnostic_controls, включая ожидаемые отказы.
 - smoke:test — runtime/API smoke test, включая загрузку PDF, перезапуск сервера и удаление загруженного файла.
 
-GitHub Actions дополнительно сохраняет артефакты corpus-audit-report, retrieval-benchmark-dev и answer-benchmark-dev; также запускает runtime/API lifecycle smoke test. Последний подтверждённый corpus audit: 8/8 PDF, 130 страниц, нет пропущенных файлов и страниц, требующих OCR/low-text review.
+GitHub Actions дополнительно сохраняет артефакты corpus-audit-report, retrieval-benchmark-dev, answer-benchmark-dev и answer-benchmark-controls; также запускает runtime/API lifecycle smoke test. Последний полный успешный прогон — run #136: 17 unit tests и все шаги CI прошли. Последний подтверждённый corpus audit: 8/8 PDF, 130 страниц, нет пропущенных файлов и страниц, требующих OCR/low-text review.
 
 ## 3. Запуск приложения
 
@@ -84,7 +84,11 @@ Semantic-only benchmark при отсутствии Gemini может испол
 - hybrid RRF без reranking: MRR@5 0.8125, nDCG@5 0.8616;
 - hybrid + deterministic reranking: MRR@5 0.8750, nDCG@5 0.9077.
 
-Эти числа относятся только к Dev и не являются end-to-end answer accuracy. Blind Test не запускай для настройки. После фиксации конфигурации выполни его один раз и сохрани отчет.
+Эти числа относятся только к Dev retrieval и не являются end-to-end answer accuracy.
+
+Последний answer benchmark (8 Dev-кейсов, extractive/no-Gemini режим): key fact coverage, numeric accuracy, unit preservation, citation precision/recall, gold-table citation rate, table response rate и row/column assertion accuracy — 1.00. Это детерминированные проверки по текущей gold-разметке, а не семантический judge. Diagnostic Controls: 2/2 ожидаемых отказа корректны, false-answer rate = 0. Один answerable diagnostic control пока имеет низкое покрытие и требует аудита.
+
+Blind Test не запускай для настройки. После фиксации конфигурации выполни его один раз и сохрани отчет.
 
 ## 6. Проверка новых документов и lifecycle
 
