@@ -9,7 +9,7 @@ Current branch: main
 
 | Direction | Status | Evidence / remaining acceptance check |
 |---|---|---|
-| CI and code quality | PASS | GitHub Actions run #150 passed dependency install, TypeScript type-check, 18 unit tests, frontend build, 8-PDF corpus audit, runtime API/upload lifecycle smoke test, Dev retrieval/answer benchmarks, diagnostic abstention benchmark, one-time Blind Test retrieval/answer benchmarks and all artifact uploads. |
+| CI and code quality | PASS | GitHub Actions run #150 passed dependency install, TypeScript type-check, 17 unit tests, frontend build, 8-PDF corpus audit, runtime API/upload lifecycle smoke test, Dev retrieval/answer benchmarks, diagnostic abstention benchmark, one-time Blind Test retrieval/answer benchmarks and all artifact uploads. |
 | PDF ingestion | PARTIAL | CI smoke test verifies valid 12-page PDF upload, invalid-signature rejection, indexing, PDF retrieval, restart persistence and deletion in an isolated upload directory. Encrypted, oversized, duplicate-name, corrupt-but-signature-valid PDFs and duplicate reindexing still need separate tests. Manifest writes are atomic and delete uses rollback-safe tombstoning. |
 | OCR | PARTIAL | OCR pages are now reported as detected / processed / unresolved; a page is not marked processed until usable text is returned. Current OCR relies on configured Gemini multimodal processing. No independent OCR engine/fallback has been validated on a representative scan set. |
 | Tables | PARTIAL | Row/column assertions are implemented and added for T02, T03, T07, T09 and T10. T08 and T12, other important tables, merged cells, multi-page tables and independent extraction accuracy still need auditing. |
