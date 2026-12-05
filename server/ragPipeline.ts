@@ -182,7 +182,7 @@ export class RagPipeline {
     // Clean Hybrid v2 + Reranking + Relevance Gate
     const searchOut = await this.retriever.searchHybridBlocks(query, {
       topK: sourceIntent.size === 1 ? Math.max(topBlocks * 8, 48) : Math.max(topBlocks + 4, 12),
-      useLlmRerank: isGeminiConfigured(),
+      useLlmRerank: isGeminiConfigured() && sourceIntent.size !== 1,
       useGeminiEmbeddings: true,
       minRelevanceScore: options.minRelevanceScore ?? 0.22,
     });
