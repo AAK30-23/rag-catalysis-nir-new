@@ -503,6 +503,14 @@ test("Dev v3 source routing, exact table selection, graph extraction and abstent
     assert.ok(selectedTables.length > 0);
     assert.ok(selectedTables.every((block) => block.table_id === "Table 3"));
 
+    const table3Answer = await pipeline.answerQuestion(
+      "Из Table 3 статьи Mondal et al. извлеки константу скорости k при 3 LPM для 1.0% Pt/Al2O3 при загрузках 1, 2.5 и 5 g.",
+      { topBlocks: 5, topTables: 3 },
+    );
+    assert.match(table3Answer.answer || "", /170.8/);
+    assert.match(table3Answer.answer || "", /76.4/);
+    assert.match(table3Answer.answer || "", /39.3/);
+
     const graph = await pipeline.answerQuestion(
       "По Figure 11(b) статьи Mondal et al. оцени конверсию H2 при 5 LPM для 1.0% Pt/Al2O3 при загрузках 1, 2.5 и 5 g.",
       { topBlocks: 5, topTables: 2 },
