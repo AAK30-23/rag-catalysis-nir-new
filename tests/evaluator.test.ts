@@ -241,3 +241,42 @@ test("OCR status only marks pages processed when usable OCR text is present", ()
   assert.deepEqual(status.processed, [2]);
   assert.deepEqual(status.unresolved, [4]);
 });
+
+
+test("table assertions validate values against the requested row and column headers", () => {
+  const testCase = {
+    id: "T-row-column",
+    split: "dev" as const,
+    difficulty: 3,
+    question: "Compare light-off temperatures",
+    gold_pages: [{ source_id: "A02", page_pdf: 9 }],
+    gold_tables: [{ source_id: "A02", page_pdf: 9, table_id: "Table 3" }],
+    expected_behavior: "answer" as const,
+    key_facts: [],
+    table_assertions: [{
+      source_id: "A02",
+      page_pdf: 9,
+      table_id: "Table 3",
+      row_label: "Pt/Al2O3",
+      expected_cells: [
+        { column_header: "H2 Light-Off", value: "<100 °C" },
+        { column_header: "NH3 Light-Off", value: "125 °C" },
+      ],
+    }],
+  };
+  const matching = evaluateAnswerCase(testCase,
+    "| Catalyst | H2 Light-Off TX=50% | NH3 Light-Off TX=50% |\\n|---|---:|---:|\\n| Pt/Al2O3 | <100 °C | 125 °C |\\n\\nИсточник: [A02, PDF p. 9, Table 3]", {
+      elapsed_seconds: 1,
+      generation_method: "cloud_llm",
+      verification_status: "pass",
+    });
+  const swapped = evaluateAnswerCase(testCase,
+    "| Catalyst | H2 Light-Off TX=50% | NH3 Light-Off TX=50% |\\n|---|---:|---:|\\n| Pt/Al2O3 | 125 °C | <100 °C |\\n\\nИсточник: [A02, PDF p. 9, Table 3]", {
+      elapsed_seconds: 1,
+      generation_method: "cloud_llm",
+      verification_status: "pass",
+    });
+
+  assert.equal(matching.table_assertion_accuracy, 1);
+  assert.equal(swapped.table_assertion_accuracy, 0);
+});
