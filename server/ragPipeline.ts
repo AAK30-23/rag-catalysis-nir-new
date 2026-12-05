@@ -368,12 +368,12 @@ export class RagPipeline {
     for (const block of blocks) {
       if (block.block_type === "table") continue;
       const text = block.text.replace(/\s+/g, " ");
-      const normalized = text.toLowerCase().replace(/\s+/g, "");
-      if (!normalized.includes(sample) || !/200/.test(text) || !/600/.test(text)) continue;
-      const sampleIndex = normalized.indexOf(sample);
-      const rowStart = sampleIndex + sample.length;
-      const nextRow = normalized.slice(rowStart).search(/(?:0?\.\d+pt\/|1\.5pt\/)/i);
-      const rowTail = text.slice(rowStart, nextRow >= 0 ? rowStart + nextRow : rowStart + 140);
+      if (!text.toLowerCase().includes(sampleMatch[1].toLowerCase()) || !/200/.test(text) || !/600/.test(text)) continue;
+      const sampleIndex = text.toLowerCase().indexOf(sampleMatch[1].toLowerCase());
+      const rowStart = sampleIndex + sampleMatch[1].length;
+      const afterSample = text.slice(rowStart);
+      const nextRow = afterSample.search(/\s+(?:0?\.\d+pt\/|1\.5pt\/)/i);
+      const rowTail = afterSample.slice(0, nextRow >= 0 ? nextRow : 140);
       const values = Array.from(rowTail.matchAll(/-?\d+(?:[.,]\d+)?/g))
         .map((match) => Number(match[0].replace(",", ".")))
         .filter((value) => Number.isFinite(value));
