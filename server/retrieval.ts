@@ -338,6 +338,7 @@ export class HybridRetriever {
       useLlmRerank?: boolean;
       useGeminiEmbeddings?: boolean;
       minRelevanceScore?: number;
+      sourceIds?: string[];
     } = {}
   ): Promise<{
     hits: BlockSearchHit[];
@@ -403,7 +404,10 @@ export class HybridRetriever {
     const bm25Weight = semanticBackend === "gemini-embedding-2" ? 2.0 : 3.2;
     const semWeight = semanticBackend === "gemini-embedding-2" ? 2.0 : 0.8;
 
-    const candidatePositions = new Set<number>([...bm25RankMap.keys(), ...semRankMap.keys()]);
+    const sourceFilter = options.sourceIds?.length ? new Set(options.sourceIds.map((id) => id.toUpperCase())) : null;
+    const candidatePositions = sourceFilter
+      ? new Set<number>(this.store.blocks.map((block, index) => ({ block, index })).filter(({ block }) => sourceFilter.has(block.source_id.toUpperCase())).map(({ index }) => index))
+      : new Set<number>([...bm25RankMap.keys(), ...semRankMap.keys()]);
     const queryEntities = extractChemicalAndEntityTokens(query);
     const compoundCatalysts = queryEntities.filter((e) => e.includes("/"));
     const wantsTable = /таблиц|table|сравн|значен|состав|конверс|загрузк|light-off/i.test(query);
@@ -413,6 +417,7 @@ export class HybridRetriever {
 
     for (const pos of candidatePositions) {
       const block = this.store.blocks[pos];
+      if (sourceFilter && !sourceFilter.has(block.source_id.toUpperCase())) continue;
       const bm25Info = bm25RankMap.get(pos) ?? null;
       const semInfo = semRankMap.get(pos) ?? null;
 
