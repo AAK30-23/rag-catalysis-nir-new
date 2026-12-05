@@ -265,8 +265,9 @@ export async function runLiveRetrievalBenchmark(
     let goldTableRank: number | null = null;
     if (tc.gold_tables.length > 0) {
       tableCases++;
-      for (let i = 0; i < rerankedOut.table_hits.length; i++) {
-        const th = rerankedOut.table_hits[i].block;
+      // Table metrics describe the default production retrieval path (hybrid RRF without opt-in reranking).
+      for (let i = 0; i < hybridRrfOut.table_hits.length; i++) {
+        const th = hybridRrfOut.table_hits[i].block;
         const matched = tc.gold_tables.some(
           (gt) =>
             gt.source_id.toUpperCase() === th.source_id.toUpperCase() &&
