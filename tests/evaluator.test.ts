@@ -103,6 +103,36 @@ test("committed dataset has the expected case and split distribution", () => {
 });
 
 
+test("audited table assertions reference gold tables and identify row/column values", () => {
+  const dataset = JSON.parse(
+    fs.readFileSync("evaluation_dataset_v2.json", "utf-8"),
+  ) as { cases: Array<EvalCaseV2 & {
+    table_assertions?: Array<{
+      source_id: string;
+      page_pdf: number;
+      table_id: string;
+      row_label?: string;
+      expected_cells?: Array<{ column_header: string; value: string }>;
+    }>;
+  }> };
+  const expectedCounts: Record<string, number> = { T02: 1, T03: 1, T07: 5, T09: 2, T10: 2 };
+
+  for (const [caseId, expectedCount] of Object.entries(expectedCounts)) {
+    const item = dataset.cases.find((entry) => entry.id === caseId);
+    assert.ok(item, `Missing dataset case ${caseId}`);
+    assert.equal(item.table_assertions?.length, expectedCount);
+    for (const assertion of item.table_assertions ?? []) {
+      assert.ok(assertion.row_label);
+      assert.ok((assertion.expected_cells?.length ?? 0) > 0);
+      assert.ok(item.gold_tables.some((gold) =>
+        gold.source_id === assertion.source_id &&
+        gold.page_pdf === assertion.page_pdf &&
+        gold.table_id === assertion.table_id
+      ));
+    }
+  }
+});
+
 test("answer evaluator checks key facts, numeric units and gold citations", () => {
   const result = evaluateAnswerCase({
     id: "T-check",
