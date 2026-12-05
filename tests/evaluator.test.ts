@@ -295,13 +295,13 @@ test("table assertions validate values against the requested row and column head
     }],
   };
   const matching = evaluateAnswerCase(testCase,
-    "| Catalyst | H2 Light-Off TX=50% | NH3 Light-Off TX=50% |\\n|---|---:|---:|\\n| Pt/Al2O3 | <100 °C | 125 °C |\\n\\nИсточник: [A02, PDF p. 9, Table 3]", {
+    "| Catalyst | H2 Light-Off TX=50% | NH3 Light-Off TX=50% |\n|---|---:|---:|\n| Pt/Al2O3 | <100 °C | 125 °C |\n\nИсточник: [A02, PDF p. 9, Table 3]", {
       elapsed_seconds: 1,
       generation_method: "cloud_llm",
       verification_status: "pass",
     });
   const swapped = evaluateAnswerCase(testCase,
-    "| Catalyst | H2 Light-Off TX=50% | NH3 Light-Off TX=50% |\\n|---|---:|---:|\\n| Pt/Al2O3 | 125 °C | <100 °C |\\n\\nИсточник: [A02, PDF p. 9, Table 3]", {
+    "| Catalyst | H2 Light-Off TX=50% | NH3 Light-Off TX=50% |\n|---|---:|---:|\n| Pt/Al2O3 | 125 °C | <100 °C |\n\nИсточник: [A02, PDF p. 9, Table 3]", {
       elapsed_seconds: 1,
       generation_method: "cloud_llm",
       verification_status: "pass",
