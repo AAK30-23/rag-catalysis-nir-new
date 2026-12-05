@@ -305,9 +305,9 @@ export class RagPipeline {
       if (targetRow && /изменен|разниц|change|difference/i.test(query)) {
         let firstIndex = -1;
         let secondIndex = -1;
-        if (/цикл\s*1/i.test(query) && /цикл\s*2/i.test(query)) {
-          firstIndex = headers.findIndex((h) => /цикл\s*1/.test(h) && /1000/.test(h) && /4\s*%/.test(h));
-          secondIndex = headers.findIndex((h) => /цикл\s*2/.test(h) && /1000/.test(h) && /4\s*%/.test(h));
+        if (/(?:цикл|cycle)\s*1/i.test(query) && /(?:цикл|cycle)\s*2/i.test(query)) {
+          firstIndex = headers.findIndex((h) => /(?:цикл|cycle)\s*1/.test(h) && /1000/.test(h) && /4\s*%/.test(h));
+          secondIndex = headers.findIndex((h) => /(?:цикл|cycle)\s*2/.test(h) && /1000/.test(h) && /4\s*%/.test(h));
         } else {
           firstIndex = headers.findIndex((h) => /200/.test(h) && /ml|мл/.test(h));
           secondIndex = headers.findIndex((h) => /600/.test(h) && /ml|мл/.test(h));
