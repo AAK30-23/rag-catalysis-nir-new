@@ -99,3 +99,26 @@ test("committed dataset has the expected case and split distribution", () => {
     2,
   );
 });
+
+test("Dev v3 is isolated from Blind Test v2 and contains the planned new-document coverage", () => {
+  const dataset = JSON.parse(
+    fs.readFileSync("evaluation_dataset_v3.json", "utf-8"),
+  ) as { cases: Array<EvalCaseV2>; corpus_sources: string[] };
+
+  assert.equal(dataset.cases.length, 28);
+  assert.equal(dataset.cases.filter((item) => item.split === "dev").length, 24);
+  assert.equal(dataset.cases.filter((item) => item.split === "diagnostic_controls").length, 4);
+  assert.equal(dataset.cases.filter((item) => item.split === "blind_test").length, 0);
+  assert.deepEqual(dataset.corpus_sources, ["A09", "A10", "A11"]);
+  assert.ok(dataset.cases.filter((item) => item.expected_behavior === "answer").every((item) => item.gold_pages.length > 0));
+  assert.ok(dataset.cases.filter((item) => item.expected_behavior === "abstain").every((item) => item.gold_pages.length === 0));
+});
+
+test("Dev v3 structured tables preserve units and missing values", () => {
+  const table2 = JSON.parse(fs.readFileSync("reports/table2_A11_structured.json", "utf-8"));
+  const table4 = JSON.parse(fs.readFileSync("reports/table4_A11_structured.json", "utf-8"));
+  assert.equal(table2.pdf_page, 4);
+  assert.equal(table2.table_id, "Table 2");
+  assert.equal(table2.rows.find((row: Record<string, string>) => row.flow_lpm === "3").residence_2_5g_s, "0.01262");
+  assert.equal(table4.rows.find((row: Record<string, string>) => row.catalyst_loading === "5% Pd/Al2O3").five_g, "—");
+});
