@@ -85,6 +85,7 @@ export interface PageContent {
 
 interface UploadedDocRecord {
   source: SourceMeta;
+  pdf_sha256?: string;
   pages: Array<{ page_pdf: number; text: string; needs_ocr: boolean }>;
   tables: Array<{
     page_pdf: number;
@@ -556,7 +557,7 @@ export class EvidenceStore {
     const baseSources = this.loadBaseSources();
     const uploadedDocs = this.loadUploadedDocs();
 
-    this.sources = [...baseSources, ...uploadedDocs.map((u) => u.source)];
+    this.sources = [...baseSources, ...uploadedDocs.filter((u) => !baseSources.some((src) => src.source_id.toUpperCase() === u.source.source_id.toUpperCase())).map((u) => u.source)];
     const roleMap = new Map(this.sources.map((s) => [s.source_id, s.role || "corpus"]));
 
     // 1. Reconstruct base pages from chunks.jsonl and repair encodings
@@ -583,7 +584,8 @@ export class EvidenceStore {
 
     for (const page of this.pages.values()) {
       const role = roleMap.get(page.source_id) ?? "corpus";
-      const isUploaded = uploadedDocs.some((u) => u.source.source_id === page.source_id);
+      const ingestedDoc = uploadedDocs.find((u) => u.source.source_id.toUpperCase() === page.source_id.toUpperCase());
+      const isUploaded = ingestedDoc?.source.is_user_uploaded ?? false;
 
       const passages = splitIntoSemanticPassages(page.text);
       passages.forEach((p, idx) => {
@@ -640,7 +642,7 @@ export class EvidenceStore {
             text: cleanPdfText(fig.caption),
             normalized_text: normalizeForIndexing(fig.caption),
             document_role: uDoc.source.role || "uploaded",
-            is_user_uploaded: true,
+            is_user_uploaded: uDoc.source.is_user_uploaded ?? true,
             extraction_method: "gemini_multimodal_pdf",
             quality_status: "figure_caption",
           });
@@ -891,7 +893,7 @@ export class EvidenceStore {
           quality_status: "uploaded_extracted",
           limitations: [],
           document_role: uDoc.source.role || "uploaded",
-          is_user_uploaded: true,
+          is_user_uploaded: uDoc.source.is_user_uploaded ?? true,
         });
       }
     }
@@ -916,6 +918,8 @@ export class EvidenceStore {
     buffer: Buffer;
     title?: string;
     role?: string;
+    sourceId?: string;
+    sourceMeta?: Partial<SourceMeta>;
   }): Promise<{
     source: SourceMeta;
     pages_extracted: number;
@@ -930,11 +934,15 @@ export class EvidenceStore {
       .map((d) => Number(d.source.source_id.replace(/^U/i, "")))
       .filter((n) => Number.isFinite(n));
     const nextNum = existingNums.length > 0 ? Math.max(...existingNums) + 1 : 1;
-    const sourceId = `U${String(nextNum).padStart(2, "0")}`;
-
-    const safeFileName = `${sourceId}_${path.basename(params.originalName).replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-    fs.mkdirSync(UPLOAD_PDF_DIR, { recursive: true });
-    fs.writeFileSync(path.join(UPLOAD_PDF_DIR, safeFileName), params.buffer);
+    const sourceId = params.sourceId ?? `U${String(nextNum).padStart(2, "0")}`;
+    const isCorpusSource = Boolean(params.sourceId);
+    const safeFileName = isCorpusSource
+      ? path.basename(params.originalName)
+      : `${sourceId}_${path.basename(params.originalName).replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+    if (!isCorpusSource) {
+      fs.mkdirSync(UPLOAD_PDF_DIR, { recursive: true });
+      fs.writeFileSync(path.join(UPLOAD_PDF_DIR, safeFileName), params.buffer);
+    }
 
     let pages = await extractPagesWithPdfJs(params.buffer);
     const ocrPagesDetected = pages.filter((p) => p.needs_ocr).map((p) => p.page_pdf);
@@ -1067,28 +1075,32 @@ export class EvidenceStore {
 
     const source: SourceMeta = {
       source_id: sourceId,
-      short_name: docTitle.slice(0, 48),
+      short_name: params.sourceMeta?.short_name || docTitle.slice(0, 48),
       local_filename: safeFileName,
-      title: docTitle,
-      authors: "Загруженный документ",
-      year: String(new Date().getFullYear()),
-      publication: "Пользовательский корпус",
-      doi: "—",
-      url: "",
-      access: "local_upload",
-      role: params.role?.trim() || "uploaded",
-      notes:
+      title: params.sourceMeta?.title || docTitle,
+      authors: params.sourceMeta?.authors || "Загруженный документ",
+      year: params.sourceMeta?.year || String(new Date().getFullYear()),
+      publication: params.sourceMeta?.publication || "Пользовательский корпус",
+      doi: params.sourceMeta?.doi || "—",
+      url: params.sourceMeta?.url || "",
+      access: params.sourceMeta?.access || "local_upload",
+      role: params.role?.trim() || params.sourceMeta?.role || "uploaded",
+      notes: params.sourceMeta?.notes || (
         ocrPagesDetected.length > 0 && !usedGeminiMultimodal
           ? `Обнаружены страницы с низкой плотностью текста (требуется OCR): ${ocrPagesDetected.join(", ")}`
           : usedGeminiMultimodal
           ? "Индексировано через pdfjs-dist + мультимодальный парсер таблиц/рисунков/OCR."
-          : "Индексировано через pdfjs-dist (текстовый слой).",
-      is_user_uploaded: true,
+          : "Индексировано через pdfjs-dist (текстовый слой)."),
+      is_user_uploaded: !isCorpusSource,
       ocr_pages: ocrPagesDetected,
       ingestion_method: usedGeminiMultimodal ? "pdfjs_plus_multimodal_ocr" : "pdfjs_layout",
     };
 
-    uploadedDocs.push({ source, pages, tables, figures });
+    const pdfSha256 = crypto.createHash("sha256").update(params.buffer).digest("hex");
+    const record: UploadedDocRecord = { source, pdf_sha256: pdfSha256, pages, tables, figures };
+    const existingIndex = uploadedDocs.findIndex((doc) => doc.source.source_id.toUpperCase() === sourceId.toUpperCase());
+    if (existingIndex >= 0) uploadedDocs[existingIndex] = record;
+    else uploadedDocs.push(record);
     this.saveUploadedDocs(uploadedDocs);
     this.reload();
 
@@ -1102,6 +1114,30 @@ export class EvidenceStore {
       blocks_added: blocksAdded,
       used_gemini_multimodal: usedGeminiMultimodal,
     };
+  }
+
+  public async ingestBaseCorpusPdfs(): Promise<Array<{ source_id: string; pages_extracted: number; tables_extracted: number; figures_extracted: number; skipped: boolean }>> {
+    const results: Array<{ source_id: string; pages_extracted: number; tables_extracted: number; figures_extracted: number; skipped: boolean }> = [];
+    for (const source of this.loadBaseSources()) {
+      const pdfPath = path.join(ROOT_DIR, "corpus", "data", "pdf", source.local_filename);
+      if (!fs.existsSync(pdfPath)) continue;
+      const buffer = fs.readFileSync(pdfPath);
+      const sha256 = crypto.createHash("sha256").update(buffer).digest("hex");
+      const existing = this.loadUploadedDocs().find((doc) => doc.source.source_id.toUpperCase() === source.source_id.toUpperCase());
+      if (existing?.pdf_sha256 === sha256 && existing.pages.length > 0) {
+        results.push({ source_id: source.source_id, pages_extracted: existing.pages.length, tables_extracted: existing.tables.length, figures_extracted: existing.figures.length, skipped: true });
+        continue;
+      }
+      const result = await this.ingestUploadedPdf({
+        originalName: source.local_filename,
+        buffer,
+        sourceId: source.source_id,
+        sourceMeta: source,
+        role: source.role,
+      });
+      results.push({ source_id: source.source_id, pages_extracted: result.pages_extracted, tables_extracted: result.tables_extracted, figures_extracted: result.figures_extracted, skipped: false });
+    }
+    return results;
   }
 
   public deleteUploadedDoc(sourceId: string): boolean {
