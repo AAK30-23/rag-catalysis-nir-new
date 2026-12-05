@@ -4,7 +4,7 @@ import path from "node:path";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { evaluateAnswerCase, parseMarkdownTables } from "../server/answerEvaluator";
-import { getOcrPageStatus, writeJsonAtomically } from "../server/evidenceStore";
+import { extractFigureCaptionsFromPage, getOcrPageStatus, writeJsonAtomically } from "../server/evidenceStore";
 import { HybridRetriever } from "../server/retrieval";
 import type { EvidenceStore } from "../server/evidenceStore";
 import {
@@ -444,4 +444,26 @@ test("numeric fact matching accepts trailing zeros but rejects partial numbers",
   });
   assert.equal(result.fact_checks[0].matched, true);
   assert.equal(result.fact_checks[1].matched, false);
+});
+
+
+test("figure caption extraction retains multiple continuation lines", () => {
+  const blocks = extractFigureCaptionsFromPage(
+    "A01",
+    "fixture.pdf",
+    9,
+    [
+      "Fig. 8 Catalytic measurements on the Pt impregnated monoliths.",
+      "(a) Scheme of the reactor and position of thermocouples.",
+      "(1): Mixture 200 ml min-1, 3% H2 v/v; (2): mixture 400 ml min-1, 3% H2 v/v.",
+      "(3): Mixture 1000 ml min-1, 3% H2 v/v; (4): mixture 1000 ml min-1, 4% H2 v/v.",
+      "Conclusion. This is the next paragraph and must not be part of the caption.",
+    ].join("\\n"),
+    "corpus",
+    false
+  );
+  assert.equal(blocks.length, 1);
+  assert.ok(blocks[0].text.includes("(1):"));
+  assert.ok(blocks[0].text.includes("(4):"));
+  assert.ok(!blocks[0].text.includes("Conclusion."));
 });
