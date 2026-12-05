@@ -1189,6 +1189,33 @@ export class EvidenceStore {
     };
   }
 
+  public async auditBaseCorpusPdfPages(): Promise<Array<{
+    source_id: string;
+    file_name: string;
+    pages_extracted: number;
+    pages_with_text: number;
+    empty_pages: number[];
+    pages_requiring_ocr_review: number[];
+    total_extracted_characters: number;
+  }>> {
+    const results = [];
+    for (const source of this.loadBaseSources()) {
+      const pdfPath = path.join(ROOT_DIR, "corpus", "data", "pdf", source.local_filename);
+      if (!fs.existsSync(pdfPath)) continue;
+      const pages = await extractPagesWithPdfJs(fs.readFileSync(pdfPath));
+      results.push({
+        source_id: source.source_id,
+        file_name: source.local_filename,
+        pages_extracted: pages.length,
+        pages_with_text: pages.filter((page) => page.text.trim().length > 0).length,
+        empty_pages: pages.filter((page) => page.text.trim().length === 0).map((page) => page.page_pdf),
+        pages_requiring_ocr_review: pages.filter((page) => page.needs_ocr).map((page) => page.page_pdf),
+        total_extracted_characters: pages.reduce((sum, page) => sum + page.char_count, 0),
+      });
+    }
+    return results;
+  }
+
   public async ingestBaseCorpusPdfs(): Promise<Array<{ source_id: string; pages_extracted: number; tables_extracted: number; figures_extracted: number; skipped: boolean }>> {
     const results: Array<{ source_id: string; pages_extracted: number; tables_extracted: number; figures_extracted: number; skipped: boolean }> = [];
     for (const source of this.loadBaseSources()) {
