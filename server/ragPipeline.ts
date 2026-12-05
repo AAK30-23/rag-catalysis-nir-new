@@ -306,6 +306,7 @@ export class RagPipeline {
     const lines: string[] = [];
 
     const topTables = selectedBlocks.filter((b) => b.block_type === "table").slice(0, 2);
+    const figureBlocks = selectedBlocks.filter((b) => b.block_type === "figure_data");
     for (const tbl of topTables) {
       const cite = `[${tbl.source_id}, PDF p. ${tbl.page_pdf}, ${tbl.table_id ?? "Table"}]`;
       lines.push(`**${tbl.title}** ${cite}`, ...(tbl.validation_passed === false ? ["⚠️ Предварительное извлечение: независимая проверка ячеек не завершена."] : []), "");
@@ -322,13 +323,19 @@ export class RagPipeline {
       }
     }
 
+    for (const figure of figureBlocks) {
+      const cite = `[${figure.source_id}, PDF p. ${figure.page_pdf}, ${figure.figure_id ?? "Figure"}]`;
+      lines.push(`**${figure.title}** ${cite}`);
+      lines.push(figure.text.slice(0, 1100), "");
+    }
+
     const textCandidates: Array<{ score: number; sentence: string; cite: string }> = [];
     for (const blk of selectedBlocks.filter((b) => b.block_type !== "table")) {
       const cite = `[${blk.source_id}, PDF p. ${blk.page_pdf}]`;
       const sentences = blk.text.split(/(?<=[.!?])\s+(?=[A-ZА-ЯЁ0-9])/);
       for (const s of sentences) {
         const clean = s.trim();
-        if (clean.length < 30 || clean.length > 460) continue;
+        if (clean.length < 30 || clean.length > 760) continue;
         const sTokens = new Set(tokenizeNormalized(clean));
         let overlap = 0;
         for (const t of sTokens) {
@@ -341,7 +348,7 @@ export class RagPipeline {
     }
 
     textCandidates.sort((a, b) => b.score - a.score);
-    const picked = textCandidates.slice(0, 6);
+    const picked = textCandidates.slice(0, 8);
 
     if (picked.length > 0) {
       lines.push("## Извлечённые подтверждённые фрагменты (Extractive Mode)", "");
