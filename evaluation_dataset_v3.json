@@ -167,6 +167,10 @@
       "gold_pages": [
         {
           "source_id": "A09",
+          "page_pdf": 8
+        },
+        {
+          "source_id": "A09",
           "page_pdf": 9
         }
       ],
@@ -179,7 +183,7 @@
         "CO 99.99%",
         "x ≈ 36 mm"
       ],
-      "audit_note": "PDF p.9, discussion of homogeneous ignition and Fig. 15; distinguish ignition threshold from outlet conversion."
+      "audit_note": "PDF p.8 contains the wall-temperature and pressure condition; PDF p.9 contains the reported H2 and CO conversions at x approximately 36 mm."
     },
     {
       "id": "D3-09",
