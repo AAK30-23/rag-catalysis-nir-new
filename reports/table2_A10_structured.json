@@ -1,0 +1,58 @@
+{
+  "source_id": "A10",
+  "source_file": "A10_Numerical_investigation_on_the_exhaust_gas_combustion.pdf",
+  "pdf_page": 5,
+  "table_id": "Table 2",
+  "table_title": "Comparison of results between experiment and simulation",
+  "extraction_method": "Transcribed from original PDF Table 2",
+  "columns": [
+    "Metric",
+    "Experiment",
+    "Uncertainty",
+    "Simulation",
+    "Relative error"
+  ],
+  "column_keys": [
+    "metric",
+    "experiment",
+    "uncertainty",
+    "simulation",
+    "relative_error"
+  ],
+  "rows": [
+    {
+      "metric": "Maximum wall temperature Twall (K)",
+      "experiment": "677",
+      "uncertainty": "13",
+      "simulation": "708",
+      "relative_error": "4.58%"
+    },
+    {
+      "metric": "Maximum combustion temperature Tmax (K)",
+      "experiment": "923",
+      "uncertainty": "11",
+      "simulation": "948",
+      "relative_error": "2.64%"
+    },
+    {
+      "metric": "CO burnout rate (%)",
+      "experiment": "98.07",
+      "uncertainty": "0.28",
+      "simulation": "97.72",
+      "relative_error": "-0.36%"
+    },
+    {
+      "metric": "H2 burnout rate (%)",
+      "experiment": "99.75",
+      "uncertainty": "0.07",
+      "simulation": "96.30",
+      "relative_error": "-3.58%"
+    }
+  ],
+  "validation": {
+    "passed": true,
+    "checked_cells": 20,
+    "matched_cells": 20,
+    "errors": []
+  }
+}
