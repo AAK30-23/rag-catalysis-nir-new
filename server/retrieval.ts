@@ -7,6 +7,7 @@ import {
   isGeminiConfigured,
   ThinkingLevel,
   Type,
+  GEMINI_EMBEDDING_DIMENSION,
 } from "./geminiClient";
 import type { EvidenceBlock, EvidenceStore, RawChunk } from "./evidenceStore";
 import {
@@ -57,6 +58,7 @@ export interface LegacyPageHit {
 
 interface EmbeddingCacheFile {
   model: string;
+  dimension?: number;
   vectors: Record<string, { content_hash: string; values: number[] }>;
 }
 
@@ -201,9 +203,11 @@ export class HybridRetriever {
     try {
       const raw = fs.readFileSync(EMBED_CACHE_PATH, "utf-8");
       const parsed = JSON.parse(raw) as EmbeddingCacheFile;
-      if (parsed && parsed.vectors) {
+      if (parsed?.model === "gemini-embedding-2" && parsed.dimension === GEMINI_EMBEDDING_DIMENSION && parsed.vectors) {
         for (const [blockId, entry] of Object.entries(parsed.vectors)) {
-          this.denseVectors.set(blockId, entry);
+          if (entry.values?.length === GEMINI_EMBEDDING_DIMENSION && entry.values.every(Number.isFinite)) {
+            this.denseVectors.set(blockId, entry);
+          }
         }
       }
     } catch {
@@ -214,6 +218,7 @@ export class HybridRetriever {
   private saveEmbeddingCache(): void {
     const out: EmbeddingCacheFile = {
       model: "gemini-embedding-2",
+      dimension: GEMINI_EMBEDDING_DIMENSION,
       vectors: Object.fromEntries(this.denseVectors.entries()),
     };
     fs.mkdirSync(path.dirname(EMBED_CACHE_PATH), { recursive: true });
@@ -229,7 +234,7 @@ export class HybridRetriever {
     let validCached = 0;
     for (const b of this.store.blocks) {
       const entry = this.denseVectors.get(b.block_id);
-      if (entry && entry.content_hash === b.content_hash && entry.values.length > 0) {
+      if (entry && entry.content_hash === b.content_hash && entry.values.length === GEMINI_EMBEDDING_DIMENSION && entry.values.every(Number.isFinite)) {
         validCached++;
       }
     }
@@ -252,17 +257,17 @@ export class HybridRetriever {
     }
     const missing = this.store.blocks.filter((b) => {
       const entry = this.denseVectors.get(b.block_id);
-      return !entry || entry.content_hash !== b.content_hash || entry.values.length === 0;
+      return !entry || entry.content_hash !== b.content_hash || entry.values.length !== GEMINI_EMBEDDING_DIMENSION;
     });
 
     const batch = missing.slice(0, maxToEmbed);
     if (batch.length > 0) {
       const texts = batch.map(
-        (b) => `[${b.source_id}, p.${b.page_pdf}, ${b.block_type}] ${b.title}\n${b.text.slice(0, 1800)}`
+        (b) => `title: ${b.title || `${b.source_id} page ${b.page_pdf}`} | text: [${b.source_id}, PDF page ${b.page_pdf}, ${b.block_type}] ${b.text.slice(0, 1800)}`
       );
       const vectors = await embedTextsBatch(texts);
       batch.forEach((b, i) => {
-        if (vectors[i] && vectors[i].length > 0) {
+        if (vectors[i] && vectors[i].length === GEMINI_EMBEDDING_DIMENSION) {
           this.denseVectors.set(b.block_id, {
             content_hash: b.content_hash,
             values: vectors[i],
