@@ -128,7 +128,7 @@
       "gold_pages": [
         {
           "source_id": "A09",
-          "page_pdf": 6
+          "page_pdf": 5
         }
       ],
       "gold_tables": [],
@@ -337,7 +337,7 @@
       "gold_pages": [
         {
           "source_id": "A10",
-          "page_pdf": 8
+          "page_pdf": 7
         }
       ],
       "gold_tables": [],
@@ -358,7 +358,7 @@
       "gold_pages": [
         {
           "source_id": "A10",
-          "page_pdf": 8
+          "page_pdf": 7
         }
       ],
       "gold_tables": [],
@@ -526,7 +526,7 @@
       "gold_pages": [
         {
           "source_id": "A11",
-          "page_pdf": 4
+          "page_pdf": 2
         }
       ],
       "gold_tables": [],
