@@ -364,12 +364,21 @@ test("retrieval ablation can isolate BM25, semantic, RRF and deterministic reran
   assert.ok(semantic.hits.every((hit) => hit.bm25_rank === null));
   assert.equal(semantic.semantic_backend, "local_subword_tfidf");
 
-  const hybrid = await retriever.searchHybridBlocks(query, {
+  const hybridFallback = await retriever.searchHybridBlocks(query, {
     topK: 5, useBm25Channel: true, useSemanticChannel: true,
     useDeterministicRerank: false, useGeminiEmbeddings: false,
+    allowLocalSemanticFallback: true,
   });
-  assert.ok(hybrid.hits.some((hit) => hit.bm25_rank !== null && hit.semantic_rank !== null));
-  assert.equal(hybrid.reranker_backend, "none");
+  assert.ok(hybridFallback.hits.some((hit) => hit.bm25_rank !== null && hit.semantic_rank !== null));
+  assert.equal(hybridFallback.reranker_backend, "none");
+
+  const hybridDefault = await retriever.searchHybridBlocks(query, {
+    topK: 5, useBm25Channel: true, useSemanticChannel: true,
+    useGeminiEmbeddings: false,
+  });
+  assert.equal(hybridDefault.semantic_backend, "disabled");
+  assert.ok(hybridDefault.hits.every((hit) => hit.semantic_rank === null));
+  assert.equal(hybridDefault.reranker_backend, "none");
 
   const reranked = await retriever.searchHybridBlocks(query, {
     topK: 5, useBm25Channel: true, useSemanticChannel: true,
