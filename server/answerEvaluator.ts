@@ -92,12 +92,25 @@ function normalizeText(value: string): string {
     .trim();
 }
 
+function isNumericFact(fact: string): boolean {
+  return /^([<>≤≥±-]\\s*)?\\d+(?:[.,]\\d+)?(?:\\s*±\\s*\\d+(?:[.,]\\d+)?)?\\s*(%|ppm|ppb|°C|мас\\.%|об\\.%|мл\\/мин|ml\\/min|м²\\/г|m2\\/g|нм|nm|бар|bar|wt\\.%|vol\\.%)?$/i.test(fact.trim());
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&");
+}
+
 function containsFact(answer: string, fact: string): boolean {
   const normalizedAnswer = normalizeText(answer);
   const normalizedFact = normalizeText(fact);
   if (!normalizedFact) return false;
-  // Exact normalized phrase matching avoids counting a bare number as a match
-  // inside a different number (e.g. 10 inside 100).
+  if (isNumericFact(fact)) {
+    const tokenPattern = new RegExp(
+      `(?<![\\d.])${escapeRegExp(normalizedFact)}(?![\\d.])`,
+      "i"
+    );
+    return tokenPattern.test(normalizedAnswer);
+  }
   return normalizedAnswer.includes(normalizedFact);
 }
 
@@ -177,13 +190,12 @@ export function evaluateAnswerCase(
   const tableAssertionMatches = tableAssertions.map((assertion) => {
     const ref = `[${assertion.source_id}, PDF p. ${assertion.page_pdf}, ${assertion.table_id}]`;
     const hasCitation = answer.toLowerCase().includes(ref.toLowerCase());
-    const answerRows = answer.split(/\r?\n/).filter((line) => line.includes("|"));
+    const answerRows = answer.split(/\\r?\\n/).filter((line) => line.includes("|"));
+    // Expected cells must co-occur in one row; citation may follow the table.
     const sameRow = answerRows.some((row) =>
-      hasCitation &&
-      assertion.required_cells.every((cell) => containsFact(row, cell)) &&
-      row.toLowerCase().includes(ref.toLowerCase())
+      assertion.required_cells.every((cell) => containsFact(row, cell))
     );
-    return sameRow;
+    return hasCitation && sameRow;
   });
 
   const expectedAbstain = testCase.expected_behavior === "abstain";
