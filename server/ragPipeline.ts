@@ -106,7 +106,7 @@ export class RagPipeline {
     manifest: PipelineEvidenceManifest;
   }> {
     const mode = options.mode ?? "clean_hybrid_reranked";
-    const topBlocks = Math.max(1, Math.min(16, options.topBlocks ?? 8));
+    const topBlocks = Math.max(1, Math.min(16, options.topBlocks ?? 10));
     const topTables = Math.max(0, Math.min(6, options.topTables ?? 1));
 
     if (mode === "legacy_baseline") {
@@ -199,7 +199,7 @@ export class RagPipeline {
     }
 
     const queryRequestsTable =
-      /таблиц|table|row|column|строк|столбц|конверс|conversion/i.test(query) &&
+      /таблиц|table|row|column|строк|столбц/i.test(query) &&
       !/рисунк|figure|график|plot|chart/i.test(query);
     let addedTables = 0;
     if (queryRequestsTable) {
