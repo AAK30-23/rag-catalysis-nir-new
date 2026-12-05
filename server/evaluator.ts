@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { EvidenceStore } from "./evidenceStore";
+import type { EvidenceStore, SourceMeta } from "./evidenceStore";
 import { HybridRetriever } from "./retrieval";
 
 export interface GoldPageRef {
@@ -81,6 +81,27 @@ export interface LiveBenchmarkReport {
     top_clean_pages: GoldPageRef[];
     gold_table_rank: number | null;
   }>;
+}
+
+function resolveSourceIntent(query: string, sources: SourceMeta[]): string[] {
+  const tokenize = (value: string) =>
+    new Set((value.toLowerCase().match(/[a-zа-яё0-9]+/gi) || []).filter((token) => token.length >= 4));
+  const queryTokens = tokenize(query);
+  const explicitIds = new Set((query.match(/\\bA\\d{2}\\b/gi) || []).map((value) => value.toUpperCase()));
+  const stopWords = new Set(["with", "from", "into", "over", "under", "using", "study", "paper", "article", "research", "combustion", "catalytic", "hydrogen", "sofc"]);
+  const matched = new Set<string>();
+  for (const source of sources) {
+    if (explicitIds.has(source.source_id.toUpperCase())) {
+      matched.add(source.source_id);
+      continue;
+    }
+    const authorTokens = tokenize(source.authors || "");
+    const titleTokens = tokenize(source.title || "");
+    const authorMatch = Array.from(authorTokens).some((token) => queryTokens.has(token));
+    const titleOverlap = Array.from(titleTokens).filter((token) => !stopWords.has(token)).filter((token) => queryTokens.has(token)).length;
+    if (authorMatch || titleOverlap >= 3) matched.add(source.source_id);
+  }
+  return Array.from(matched);
 }
 
 function pageMatch(hit: GoldPageRef, golds: GoldPageRef[]): boolean {
@@ -224,6 +245,10 @@ export async function runLiveRetrievalBenchmark(
   };
 
   for (const tc of answerable) {
+    // Dev v3 uses the same author/title source-intent resolver as the live answer pipeline.
+    // V2 and Blind Test v2 remain untouched and isolated.
+    const sourceIds = datasetFile === "evaluation_dataset_v3.json" ? resolveSourceIntent(tc.question, _store.sources) : [];
+    const scopedOptions = sourceIds.length === 1 ? { sourceIds } : {};
     const rawHits = retriever.rankLegacyBm25Raw(tc.question, 15).map((h) => ({
       source_id: h.source_id,
       page_pdf: h.page_pdf,
@@ -237,19 +262,19 @@ export async function runLiveRetrievalBenchmark(
     // Only retrieval channels and the deterministic reranking stage are switched.
     const bm25Out = await retriever.searchHybridBlocks(tc.question, {
       topK: 20, useBm25Channel: true, useSemanticChannel: false,
-      useDeterministicRerank: false, useLlmRerank: false,
+      useDeterministicRerank: false, useLlmRerank: false, ...scopedOptions,
     });
     const semanticOut = await retriever.searchHybridBlocks(tc.question, {
       topK: 20, useBm25Channel: false, useSemanticChannel: true,
-      useDeterministicRerank: false, useLlmRerank: false,
+      useDeterministicRerank: false, useLlmRerank: false, ...scopedOptions,
     });
     const hybridRrfOut = await retriever.searchHybridBlocks(tc.question, {
       topK: 20, useBm25Channel: true, useSemanticChannel: true,
-      useDeterministicRerank: false, useLlmRerank: false,
+      useDeterministicRerank: false, useLlmRerank: false, ...scopedOptions,
     });
     const rerankedOut = await retriever.searchHybridBlocks(tc.question, {
       topK: 20, useBm25Channel: true, useSemanticChannel: true,
-      useDeterministicRerank: true, useLlmRerank: false,
+      useDeterministicRerank: true, useLlmRerank: false, ...scopedOptions,
     });
     semanticBackendUsed = hybridRrfOut.semantic_backend;
     semanticOnlyBackendUsed = semanticOut.semantic_backend;
