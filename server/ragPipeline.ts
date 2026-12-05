@@ -74,7 +74,7 @@ export class RagPipeline {
     const tokenize = (value: string) =>
       new Set((value.toLowerCase().match(/[a-zа-яё0-9]+/gi) || []).filter((token) => token.length >= 4));
     const queryTokens = tokenize(query);
-    const explicitIds = new Set((query.match(/\\bA\\d{2}\\b/gi) || []).map((value) => value.toUpperCase()));
+    const explicitIds = new Set((query.match(/\bA\d{2}\b/gi) || []).map((value) => value.toUpperCase()));
     const stopWords = new Set(["with", "from", "into", "over", "under", "using", "study", "paper", "article", "research", "combustion", "catalytic", "hydrogen", "sofc"]);
     const matched = new Set<string>();
     for (const source of this.store.sources) {
@@ -556,14 +556,14 @@ export class RagPipeline {
 
     // Calibrated abstention: never transfer values from a different compound or pressure condition.
     const requestedFormulaEntities = Array.from(new Set(
-      (question.match(/\\b(?:[A-Z][a-z]?\\d*)+(?:\\/(?:[A-Z][a-z]?\\d*)+)?\\b/g) || [])
+      (question.match(/\b(?:[A-Z][a-z]?\d*)+(?:\/(?:[A-Z][a-z]?\d*)+)?\b/g) || [])
         .filter((entity) => /[0-9]/.test(entity) || entity.includes("/"))
-        .filter((entity) => !/^(?:A|D)\\d+$/i.test(entity))
+        .filter((entity) => !/^(?:A|D)\d+$/i.test(entity))
     ));
     const compactEvidence = selectedBlocks.map((block) => `${block.title} ${block.text}`).join(" ").toLowerCase().replace(/[^a-zа-яё0-9.]/g, "");
     const compact = (value: string) => value.toLowerCase().replace(/[^a-zа-яё0-9.]/g, "");
     const missingFormulaEntities = requestedFormulaEntities.filter((entity) => !compactEvidence.includes(compact(entity)));
-    const requestedBarConditions = question.match(/\\b\\d+(?:[.,]\\d+)?\\s*bar\\b/gi) || [];
+    const requestedBarConditions = question.match(/\b\d+(?:[.,]\d+)?\s*bar\b/gi) || [];
     const missingBarConditions = requestedBarConditions.filter((condition) => !compactEvidence.includes(compact(condition)));
     if (missingFormulaEntities.length > 0 || missingBarConditions.length > 0) {
       const unsupported = [...missingFormulaEntities, ...missingBarConditions];
