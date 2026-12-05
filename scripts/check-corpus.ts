@@ -168,6 +168,14 @@ async function main() {
     found: report.actual_pdf_count,
     missing: missingFiles,
     needs_review: needsReview.map((item) => ({ source_id: item.source_id, pages: item.pages_low_text })),
+    documents: documents.map((item) => ({
+      source_id: item.source_id,
+      filename: item.filename,
+      status: item.status,
+      page_count: item.page_count,
+      pages_without_text: item.pages_without_text,
+      pages_low_text: item.pages_low_text,
+    })),
   }, null, 2));
 
   if (missingFiles.length || invalidFiles.length) process.exitCode = 1;
