@@ -188,10 +188,13 @@ test("Explicit author metadata keeps named-paper evidence in the answer context"
   const store = new EvidenceStore();
   await store.ingestBaseCorpusPdfs();
   const pipeline = new RagPipeline(store, new HybridRetriever(store));
-  const result = await pipeline.buildFocusedContext(
-    "В каких четырёх значениях давления исследовалось каталитическое сжигание SOFC off-gas в работе Arumugam et al. (2025)?",
-    { topBlocks: 4, topTables: 2, minRelevanceScore: 0.18 },
-  );
+  const query = "В каких четырёх значениях давления исследовалось каталитическое сжигание SOFC off-gas в работе Arumagum et al. (2025)?";
+  const source = store.sources.find((item) => item.source_id === "A09");
+  assert.ok(source);
+  assert.match(source.authors, /Arumagum/i);
+  const sourceIntent = (pipeline as unknown as { resolveSourceIntent: (value: string) => Set<string> }).resolveSourceIntent(query);
+  assert.deepEqual(Array.from(sourceIntent), ["A09"]);
+  const result = await pipeline.buildFocusedContext(query, { topBlocks: 4, topTables: 2, minRelevanceScore: 0.18 });
   assert.ok(result.selectedBlocks.some((block) => block.source_id === "A09"));
   assert.ok(result.selectedBlocks.some((block) => block.source_id === "A09" && block.table_id === "Table 1"));
 });
