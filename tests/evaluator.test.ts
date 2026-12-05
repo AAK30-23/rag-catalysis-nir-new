@@ -153,6 +153,14 @@ test("answer evaluator separates correct abstention from false answer", () => {
   assert.equal(correct.correct_abstention, true);
   assert.equal(falseAnswer.actual_behavior, "answer");
   assert.equal(falseAnswer.correct_abstention, false);
+
+  const mixed = evaluateAnswerCase(testCase,
+    "Для этого вопроса недостаточно данных, однако в другом исследовании указано 250 °C.", {
+      elapsed_seconds: 1,
+      generation_method: "cloud_llm",
+      verification_status: "warning",
+    });
+  assert.equal(mixed.actual_behavior, "answer");
 });
 
 test("table row assertions require cells and exact table citation on the same row", () => {
