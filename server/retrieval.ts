@@ -230,7 +230,7 @@ export class HybridRetriever {
     let validCached = 0;
     for (const b of this.store.blocks) {
       const entry = this.denseVectors.get(b.block_id);
-      if (entry && entry.content_hash === b.content_hash && entry.values.length > 0) {
+      if (entry && entry.content_hash === b.content_hash && entry.values.length === GEMINI_EMBEDDING_DIMENSION) {
         validCached++;
       }
     }
@@ -253,13 +253,13 @@ export class HybridRetriever {
     }
     const missing = this.store.blocks.filter((b) => {
       const entry = this.denseVectors.get(b.block_id);
-      return !entry || entry.content_hash !== b.content_hash || entry.values.length === 0;
+      return !entry || entry.content_hash !== b.content_hash || entry.values.length !== GEMINI_EMBEDDING_DIMENSION;
     });
 
     const batch = missing.slice(0, maxToEmbed);
     if (batch.length > 0) {
       const texts = batch.map(
-        (b) => `[${b.source_id}, p.${b.page_pdf}, ${b.block_type}] ${b.title}\n${b.text.slice(0, 1800)}`
+        (b) => `title: ${b.title || `${b.source_id} page ${b.page_pdf}`} | text: [${b.source_id}, PDF page ${b.page_pdf}, ${b.block_type}] ${b.text.slice(0, 1800)}`
       );
       const vectors = await embedTextsBatch(texts);
       batch.forEach((b, i) => {
