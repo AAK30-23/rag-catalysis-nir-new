@@ -130,6 +130,18 @@ function sha1Short(text: string): string {
   return crypto.createHash("sha1").update(text).digest("hex").slice(0, 12);
 }
 
+export function writeJsonAtomically(filePath: string, value: unknown): void {
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  const tempPath = `${filePath}.${crypto.randomBytes(6).toString("hex")}.tmp`;
+  try {
+    fs.writeFileSync(tempPath, JSON.stringify(value, null, 2), "utf-8");
+    fs.renameSync(tempPath, filePath);
+  } catch (error) {
+    if (fs.existsSync(tempPath)) fs.unlinkSync(tempPath);
+    throw error;
+  }
+}
+
 function parseCsv(content: string): Record<string, string>[] {
   const rows: string[][] = [];
   let currentRow: string[] = [];
@@ -726,7 +738,7 @@ export class EvidenceStore {
 
   private saveUploadedDocs(docs: UploadedDocRecord[]): void {
     fs.mkdirSync(UPLOAD_PDF_DIR, { recursive: true });
-    fs.writeFileSync(UPLOAD_MANIFEST_PATH, JSON.stringify(docs, null, 2), "utf-8");
+    writeJsonAtomically(UPLOAD_MANIFEST_PATH, docs);
   }
 
   private buildBasePages(chunks: RawChunk[]): Map<string, PageContent> {
@@ -1155,11 +1167,27 @@ export class EvidenceStore {
     if (!target) return false;
 
     const pdfPath = path.join(UPLOAD_PDF_DIR, target.source.local_filename);
-    if (fs.existsSync(pdfPath)) {
-      fs.unlinkSync(pdfPath);
-    }
+    const tombstonePath = `${pdfPath}.deleting`;
+    const hadPdf = fs.existsSync(pdfPath);
+    if (hadPdf) fs.renameSync(pdfPath, tombstonePath);
+
     const next = uploadedDocs.filter((d) => d.source.source_id.toUpperCase() !== sourceId.toUpperCase());
-    this.saveUploadedDocs(next);
+    try {
+      this.saveUploadedDocs(next);
+    } catch (error) {
+      if (hadPdf && fs.existsSync(tombstonePath)) {
+        fs.renameSync(tombstonePath, pdfPath);
+      }
+      throw error;
+    }
+
+    if (hadPdf && fs.existsSync(tombstonePath)) {
+      try {
+        fs.unlinkSync(tombstonePath);
+      } catch (error) {
+        console.warn("Uploaded PDF tombstone cleanup failed:", error);
+      }
+    }
     this.reload();
     return true;
   }
