@@ -39,6 +39,36 @@ jobs:
       - name: Run API and PDF lifecycle smoke test
         run: npm run smoke:test
 
+      - name: Audit A09-A11 source PDFs without Gemini
+        run: npm run audit:corpus
+
+      - name: Upload Dev v3 corpus audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: dev-v3-corpus-audit
+          path: reports/corpus_ingestion_audit.json
+          if-no-files-found: error
+
+      - name: Run Dev v3 retrieval benchmark (local baseline)
+        run: npm run benchmark:retrieval:dev:v3
+
+      - name: Upload Dev v3 retrieval report
+        uses: actions/upload-artifact@v4
+        with:
+          name: dev-v3-retrieval-baseline
+          path: reports/live_retrieval_benchmark_dev_v3_dev.json
+          if-no-files-found: error
+
+      - name: Run Dev v3 answer benchmark (local baseline)
+        run: npm run benchmark:answers:dev:v3
+
+      - name: Upload Dev v3 answer report
+        uses: actions/upload-artifact@v4
+        with:
+          name: dev-v3-answer-baseline
+          path: reports/live_answer_benchmark_dev_v3.json
+          if-no-files-found: error
+
       - name: Upload corpus audit report
         uses: actions/upload-artifact@v4
         with:
