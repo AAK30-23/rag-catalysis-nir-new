@@ -59,5 +59,15 @@
       "nh3_light_off_t50_c": 419,
       "pdf_page": 9
     }
+  ],
+  "columns": [
+    "Catalyst",
+    "H2 Light-Off (T50, °C)",
+    "NH3 Light-Off (T50, °C)"
+  ],
+  "column_keys": [
+    "catalyst",
+    "h2_light_off_t50_c",
+    "nh3_light_off_t50_c"
   ]
 }
