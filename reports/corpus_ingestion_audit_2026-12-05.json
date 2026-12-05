@@ -1,0 +1,65 @@
+{
+  "audited_at": "2026-12-05T19:32:52.815Z",
+  "method": "PDF.js text-layer extraction; OCR and table cell correctness are not certified by this audit.",
+  "ingestion": [
+    {
+      "source_id": "A09",
+      "pages_extracted": 11,
+      "tables_extracted": 0,
+      "figures_extracted": 0,
+      "skipped": false
+    },
+    {
+      "source_id": "A10",
+      "pages_extracted": 11,
+      "tables_extracted": 0,
+      "figures_extracted": 0,
+      "skipped": false
+    },
+    {
+      "source_id": "A11",
+      "pages_extracted": 13,
+      "tables_extracted": 0,
+      "figures_extracted": 0,
+      "skipped": false
+    }
+  ],
+  "sources": [
+    {
+      "source_id": "A09",
+      "file_name": "A09_Arumugam_2025_Catalytic_and_gas_phase_combustion.pdf",
+      "file_bytes": 14270603,
+      "pages_extracted": 11,
+      "pages_with_text": 11,
+      "empty_pages": [],
+      "pages_requiring_ocr_review": [],
+      "total_extracted_characters": 56979,
+      "tables_extracted": 1,
+      "figures_extracted": 14
+    },
+    {
+      "source_id": "A10",
+      "file_name": "A10_Numerical_investigation_on_the_exhaust_gas_combustion.pdf",
+      "file_bytes": 3195872,
+      "pages_extracted": 11,
+      "pages_with_text": 11,
+      "empty_pages": [],
+      "pages_requiring_ocr_review": [],
+      "total_extracted_characters": 43452,
+      "tables_extracted": 2,
+      "figures_extracted": 14
+    },
+    {
+      "source_id": "A11",
+      "file_name": "A11_Impact_of_Catalyst_Quantity_on_Premixed_Ultralean_Hydrogen.pdf",
+      "file_bytes": 2821484,
+      "pages_extracted": 13,
+      "pages_with_text": 13,
+      "empty_pages": [],
+      "pages_requiring_ocr_review": [],
+      "total_extracted_characters": 47853,
+      "tables_extracted": 4,
+      "figures_extracted": 12
+    }
+  ]
+}
