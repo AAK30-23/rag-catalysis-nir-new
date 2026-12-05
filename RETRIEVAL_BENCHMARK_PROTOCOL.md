@@ -10,7 +10,10 @@
 
 1. **BM25 raw (legacy)** — лексический поиск по старым чанкам без расширения запроса.
 2. **BM25 overfitted (legacy)** — исторический BM25 с набором ручных правил расширения.
-3. **Clean hybrid v2** — поиск по evidence-блокам с BM25, semantic channel, Reciprocal Rank Fusion (RRF) и детерминированным multi-signal ranking.
+3. **BM25-only (clean)** — BM25 по тем же EvidenceBlocks, что используются гибридным поиском.
+4. **Semantic-only (clean)** — семантический/subword канал по тем же EvidenceBlocks без BM25.
+5. **Hybrid RRF** — объединение BM25 и semantic каналов Reciprocal Rank Fusion без дополнительного reranking.
+6. **Hybrid + deterministic reranking** — тот же hybrid RRF с детерминированными признаками (совпадение терминов/сущностей, тип блока, качество таблицы и т. д.).
 
 В clean hybrid semantic channel использует:
 - Gemini Embedding 2, если API настроен и покрытие кэша достигает установленного порога;
