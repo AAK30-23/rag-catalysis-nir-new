@@ -8,7 +8,8 @@
     "build": "vite build",
     "start": "tsx server.ts --prod",
     "lint": "tsc --noEmit",
-    "test": "tsx --test tests/evaluator.test.ts"
+    "test": "tsx --test tests/evaluator.test.ts",
+    "corpus:check": "tsx scripts/check-corpus.ts"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",
