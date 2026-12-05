@@ -37,7 +37,7 @@ async function main() {
     embedded_blocks: status.cached_blocks,
     coverage_ratio: status.coverage_ratio,
     batches: batches,
-    estimated_api_requests: Math.ceil(status.total_blocks / 4),
+    estimated_api_requests: Math.ceil(status.total_blocks / 16),
     corpus_pdf_ingestion: ingestion,
     cache_file: "data_processed/embeddings_v2.json",
     note: "This is a corpus embedding/indexing audit, not a retrieval or answer-quality result. The cache contains one separately generated vector per evidence block."
