@@ -133,7 +133,7 @@ export function evaluateAnswerCase(
   const factChecks = testCase.key_facts.map((fact) => ({
     fact,
     matched: containsFact(answer, fact),
-    numeric: /^([<>≤≥±-]\s*)?\d+(?:[.,]\d+)?\s*(%|ppm|ppb|°C|мас\.%|об\.%|мл\/мин|ml\/min|м²\/г|m2\/g|нм|nm|бар|bar|wt\.%|vol\.%)?$/i.test(fact.trim()),
+    numeric: /^([<>≤≥±-]\s*)?\d+(?:[.,]\d+)?(?:\s*±\s*\d+(?:[.,]\d+)?)?\s*(%|ppm|ppb|°C|мас\.%|об\.%|мл\/мин|ml\/min|м²\/г|m2\/g|нм|nm|бар|bar|wt\.%|vol\.%)?$/i.test(fact.trim()),
     unit: UNIT_RE.test(fact) ? (fact.match(UNIT_RE)?.[0] ?? null) : null,
   }));
   const answerFacts = factChecks.filter((item) => item.numeric);
