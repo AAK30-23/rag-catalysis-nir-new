@@ -534,30 +534,57 @@ async function extractPagesWithPdfJs(buffer: Buffer): Promise<Array<{ page_pdf: 
   for (let p = 1; p <= doc.numPages; p++) {
     const page = await doc.getPage(p);
     const textContent = await page.getTextContent();
-    const items = textContent.items as Array<{ str?: string; transform?: number[] }>;
+    const viewportWidth = page.getViewport({ scale: 1 }).width;
+    const items = (textContent.items as Array<{ str?: string; transform?: number[]; width?: number }>)
+      .map((item) => ({
+        str: item.str ?? "",
+        x: item.transform?.[4] ?? 0,
+        y: item.transform?.[5] ?? 0,
+      }))
+      .filter((item) => item.str.trim().length > 0);
 
-    // Group items by Y coordinate (line reconstruction) then sort X ascending
-    const lineBuckets: Array<{ y: number; items: Array<{ x: number; str: string }> }> = [];
-    for (const item of items) {
-      const str = item.str ?? "";
-      if (!str) continue;
-      const x = item.transform?.[4] ?? 0;
-      const y = item.transform?.[5] ?? 0;
-      const bucket = lineBuckets.find((b) => Math.abs(b.y - y) <= 3.5);
-      if (bucket) {
-        bucket.items.push({ x, str });
-      } else {
-        lineBuckets.push({ y, items: [{ x, str }] });
+    // Detect a real two-column layout from the largest horizontal gap between
+    // text-item origins. A few centered labels/equations must not create a false column.
+    const sortedX = items.map((item) => item.x).sort((a, b) => a - b);
+    let splitX: number | null = null;
+    let largestGap = 0;
+    for (let i = Math.floor(sortedX.length * 0.15); i < Math.ceil(sortedX.length * 0.85) - 1; i++) {
+      const gap = sortedX[i + 1] - sortedX[i];
+      if (gap > largestGap) {
+        largestGap = gap;
+        splitX = (sortedX[i] + sortedX[i + 1]) / 2;
+      }
+    }
+    const isTwoColumn = splitX !== null
+      && largestGap > viewportWidth * 0.075
+      && items.filter((item) => item.x < splitX!).length >= Math.max(10, items.length * 0.2)
+      && items.filter((item) => item.x >= splitX!).length >= Math.max(10, items.length * 0.2);
+
+    const columnGroups = isTwoColumn
+      ? [
+          items.filter((item) => item.x < splitX!),
+          items.filter((item) => item.x >= splitX!),
+        ]
+      : [items];
+
+    const lines: string[] = [];
+    for (const columnItems of columnGroups) {
+      const lineBuckets: Array<{ y: number; items: Array<{ x: number; str: string }> }> = [];
+      for (const item of columnItems) {
+        const bucket = lineBuckets.find((line) => Math.abs(line.y - item.y) <= 3.5);
+        if (bucket) bucket.items.push({ x: item.x, str: item.str });
+        else lineBuckets.push({ y: item.y, items: [{ x: item.x, str: item.str }] });
+      }
+
+      lineBuckets.sort((left, right) => right.y - left.y);
+      for (const line of lineBuckets) {
+        line.items.sort((left, right) => left.x - right.x);
+        const text = line.items.map((item) => item.str).join(" ").replace(/\s+/g, " ").trim();
+        if (text) lines.push(text);
       }
     }
 
-    lineBuckets.sort((a, b) => b.y - a.y);
-    const lines = lineBuckets.map((b) => {
-      b.items.sort((a, bItem) => a.x - bItem.x);
-      return b.items.map((it) => it.str).join(" ").replace(/\s+/g, " ").trim();
-    });
-
-    const pageText = cleanPdfText(lines.filter(Boolean).join("\n"));
+    const pageText = cleanPdfText(lines.join("\n"));
     pages.push({
       page_pdf: p,
       text: pageText,
