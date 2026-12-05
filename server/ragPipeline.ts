@@ -188,27 +188,6 @@ export class RagPipeline {
       minRelevanceScore: options.minRelevanceScore ?? 0.22,
     });
 
-    // When a question explicitly names an author/source, use bibliographic metadata
-    // as a general source-intent signal, not a per-question rule.
-    if (sourceIntent.size === 1) {
-      // A single explicitly named paper is a hard source constraint. This prevents
-      // a similarly worded table from another paper being used as the answer source.
-      const [sourceId] = Array.from(sourceIntent);
-      searchOut.hits = searchOut.hits.filter((hit) => hit.block.source_id === sourceId);
-      searchOut.table_hits = searchOut.table_hits.filter((hit) => hit.block.source_id === sourceId);
-    }
-    if (sourceIntent.size > 0) {
-      for (const hit of [...searchOut.hits, ...searchOut.table_hits]) {
-        if (sourceIntent.has(hit.block.source_id)) {
-          hit.rerank_score += 0.24;
-          hit.passed_gate = hit.passed_gate || hit.rerank_score >= (options.minRelevanceScore ?? 0.22);
-          hit.rerank_reason = `${hit.rerank_reason}; explicit source metadata match`;
-        }
-      }
-      searchOut.hits.sort((a, b) => b.rerank_score - a.rerank_score);
-      searchOut.table_hits.sort((a, b) => b.rerank_score - a.rerank_score);
-    }
-
     const chosenMap = new Map<string, BlockSearchHit>();
 
     // First include gated text & figure blocks that passed relevance gate
