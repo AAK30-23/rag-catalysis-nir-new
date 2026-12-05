@@ -170,7 +170,7 @@ export class RagPipeline {
       chosenMap.set(h.block.block_id, h);
     }
 
-    // Add gated validated tables up to topTables without crowding out relevant text
+    // Add gated structured tables up to topTables without crowding out relevant text; provisional status is retained.
     let addedTables = 0;
     for (const th of searchOut.table_hits) {
       if (addedTables >= topTables) break;
@@ -232,6 +232,7 @@ export class RagPipeline {
         lines.push(
           `### ${citeTag} (${b.block_type} · роль: ${b.document_role} · rerank: ${item.rerank_score.toFixed(3)})`,
           `Раздел/Заголовок: ${b.title}`,
+          ...(b.block_type === "table" && b.validation_passed === false ? ["ПРЕДВАРИТЕЛЬНОЕ ИЗВЛЕЧЕНИЕ: ячейки таблицы ещё не прошли независимую визуальную проверку. Не представляй значения как подтверждённые."] : []),
           "",
           b.text,
           ""
@@ -242,6 +243,7 @@ export class RagPipeline {
     lines.push(
       "## Правила доказательного синтеза",
       "- Опирайся исключительно на приведённые выше фрагменты.",
+      "- Если фрагмент помечен как ПРЕДВАРИТЕЛЬНОЕ ИЗВЛЕЧЕНИЕ, явно укажи этот статус и не выдавай значения ячеек за независимо проверенные.",
       "- Каждая фактическая строка и каждая строка таблицы ответа должна иметь точную ссылку вида [A01, PDF p. 9] или [A02, PDF p. 4, Table 2].",
       "- Точно сохраняй знаки <, >, ≥, ≤, ±, отрицательные знаки и единицы измерения (%, мас.%, ppm, °C, мл/мин, м²/г).",
       "- Не смешивай значения между разными статьями или катализаторами и не усредняй несопоставимые эксперименты.",
@@ -277,7 +279,7 @@ export class RagPipeline {
     const topTables = selectedBlocks.filter((b) => b.block_type === "table").slice(0, 2);
     for (const tbl of topTables) {
       const cite = `[${tbl.source_id}, PDF p. ${tbl.page_pdf}, ${tbl.table_id ?? "Table"}]`;
-      lines.push(`**${tbl.title}** ${cite}`, "");
+      lines.push(`**${tbl.title}** ${cite}`, ...(tbl.validation_passed === false ? ["⚠️ Предварительное извлечение: независимая проверка ячеек не завершена."] : []), "");
       if (tbl.structured_rows && tbl.structured_rows.headers.length > 0) {
         const headers = [...tbl.structured_rows.headers, "Источник"];
         lines.push(headers.join(" | "));
