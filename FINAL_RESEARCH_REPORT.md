@@ -111,6 +111,6 @@ Dev answer benchmark в CI run #136 выполнен на 8 answerable-кейс�
 
 ## 8. Корректный статус продукта
 
-Текущая версия — технически работающий исследовательский веб-прототип с корпусом из восьми оригинальных PDF, BM25/hybrid retrieval, deterministic reranking, evidence-модулями, воспроизводимыми benchmark runners и API lifecycle smoke test. GitHub Actions run #150 прошёл полностью: 18 unit tests, TypeScript, frontend build, PDF audit, runtime smoke, Dev retrieval/answer, diagnostic abstention и одноразовый Blind Test. Однако Blind Test v2 показал низкое обобщение: продукт пока нельзя представлять как высококачественную или готовую к промышленному использованию RAG-систему.
+Текущая версия — технически работающий исследовательский веб-прототип с корпусом из восьми оригинальных PDF, BM25/hybrid retrieval, deterministic reranking, evidence-модулями, воспроизводимыми benchmark runners и API lifecycle smoke test. GitHub Actions run #150 прошёл полностью: 17 unit tests, TypeScript, frontend build, PDF audit, runtime smoke, Dev retrieval/answer, diagnostic abstention и одноразовый Blind Test. Однако Blind Test v2 показал низкое обобщение: продукт пока нельзя представлять как высококачественную или готовую к промышленному использованию RAG-систему.
 
 Нельзя пока заявлять, что система полностью завершена, универсально извлекает графики и таблицы или доказала высокую end-to-end точность ответов. Для такого вывода остаются независимый Blind Test, проверка Gemini dense embeddings, полноценный аудит таблиц и графиков, OCR-тесты и lifecycle/runtime smoke tests.
