@@ -185,8 +185,8 @@ export class RagPipeline {
         let score = 0;
         if (requestedTableNumber && new RegExp(`(?:table\\s*${requestedTableNumber}|таблиц\\s*${requestedTableNumber})`, "i").test(block.table_id ?? "")) score += 100;
         if (requestedSample && content.replace(/\s+/g, "").includes(requestedSample)) score += 20;
-        if (/\b600\b/.test(query) && /\b600\b/.test(content)) score += 30;
-        if (/\b200\b/.test(query) && /\b200\b/.test(content)) score += 10;
+        if (/600/.test(query) && /600/.test(content)) score += 30;
+        if (/200/.test(query) && /200/.test(content)) score += 10;
         return score;
       };
       const tableHits = [...searchOut.table_hits].sort(
