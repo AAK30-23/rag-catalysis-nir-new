@@ -358,3 +358,50 @@ export interface IngestPdfResponse {
   used_gemini_multimodal: boolean;
   embeddings: EmbeddingStatus;
 }
+
+
+export interface AnswerBenchmarkReport {
+  run_at: string;
+  split_filter: string;
+  dataset_version: string;
+  cases_total: number;
+  answerable_cases: number;
+  abstention_cases: number;
+  summary: {
+    answer_case_count: number;
+    mean_key_fact_coverage: number | null;
+    mean_numeric_fact_accuracy: number | null;
+    mean_unit_preservation: number | null;
+    mean_citation_precision: number | null;
+    mean_citation_recall: number | null;
+    gold_table_citation_rate: number | null;
+    table_response_rate: number | null;
+    table_assertion_accuracy: number | null;
+    abstention_case_count: number;
+    correct_abstention_rate: number | null;
+    false_answer_rate: number | null;
+    answerable_refusal_rate: number | null;
+    mean_elapsed_seconds: number;
+  };
+  limitations: string[];
+  per_case: Array<{
+    id: string;
+    split: string;
+    expected_behavior: string;
+    actual_behavior: "answer" | "abstain";
+    correct_abstention: boolean | null;
+    key_fact_coverage: number | null;
+    numeric_fact_accuracy: number | null;
+    unit_preservation: number | null;
+    citation_precision: number;
+    citation_recall: number;
+    gold_table_cited: boolean | null;
+    table_response_present: boolean | null;
+    table_assertion_accuracy: number | null;
+    elapsed_seconds: number;
+    generation_method: string;
+    verification_status: string | null;
+    fact_checks: Array<{ fact: string; matched: boolean; numeric: boolean; unit: string | null }>;
+    answer_excerpt: string;
+  }>;
+}
