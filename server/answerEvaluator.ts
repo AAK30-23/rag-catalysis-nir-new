@@ -103,14 +103,22 @@ function containsFact(answer: string, fact: string): boolean {
   const normalizedFact = normalizeText(fact);
   if (!normalizedFact) return false;
   if (isNumericFact(fact)) {
-    let index = normalizedAnswer.indexOf(normalizedFact);
-    while (index !== -1) {
-      const before = index > 0 ? normalizedAnswer[index - 1] : "";
-      const afterIndex = index + normalizedFact.length;
-      const after = afterIndex < normalizedAnswer.length ? normalizedAnswer[afterIndex] : "";
-      const isDigitOrDecimal = (char: string) => /[\d.]/.test(char);
-      if (!isDigitOrDecimal(before) && !isDigitOrDecimal(after)) return true;
-      index = normalizedAnswer.indexOf(normalizedFact, index + 1);
+    // Preserve uncertainty expressions verbatim; for simple numbers allow
+    // equivalent decimal formatting such as 4.9 vs 4.90 without matching 14.9.
+    if (normalizedFact.includes("±")) return normalizedAnswer.includes(normalizedFact);
+    const targetMatch = normalizedFact.match(/^([<>≤≥])?\s*(-?\d+(?:\.\d+)?)(.*)$/);
+    if (!targetMatch) return normalizedAnswer.includes(normalizedFact);
+    const targetComparator = targetMatch[1] ?? "";
+    const targetValue = Number(targetMatch[2]);
+    const targetUnit = targetMatch[3].trim();
+    const numericPattern = /([<>≤≥])?\s*(-?\d+(?:\.\d+)?)(\s*(?:%|ppm|ppb|°c|мас\.%|об\.%|мл\/мин|ml\/min|м²\/г|m2\/g|нм|nm|бар|bar|wt\.%|vol\.%))?/gi;
+    for (const match of normalizedAnswer.matchAll(numericPattern)) {
+      const comparator = match[1] ?? "";
+      const value = Number(match[2]);
+      const unit = (match[3] ?? "").trim();
+      if (value !== targetValue || comparator !== targetComparator) continue;
+      if (targetUnit && unit !== targetUnit) continue;
+      return true;
     }
     return false;
   }
