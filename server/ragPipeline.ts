@@ -84,7 +84,7 @@ export class RagPipeline {
   }> {
     const mode = options.mode ?? "clean_hybrid_reranked";
     const topBlocks = Math.max(1, Math.min(16, options.topBlocks ?? 8));
-    const topTables = Math.max(0, Math.min(6, options.topTables ?? 3));
+    const topTables = Math.max(0, Math.min(6, options.topTables ?? 1));
 
     if (mode === "legacy_baseline") {
       // Explicit legacy baseline mode for audit demonstration (overfitted BM25 + full pages)
@@ -163,20 +163,27 @@ export class RagPipeline {
 
     const chosenMap = new Map<string, BlockSearchHit>();
 
-    // First include gated text & figure blocks that passed relevance gate
-    const passingHits = searchOut.hits.filter((h) => h.passed_gate);
+    // Keep tables out of the general text/figure pool: otherwise unrelated tables
+    // can enter every answer and dilute citations. Add tables only for table-oriented questions.
+    const passingHits = searchOut.hits.filter(
+      (h) => h.passed_gate && h.block.block_type !== "table"
+    );
     for (const h of passingHits) {
       if (chosenMap.size >= topBlocks) break;
       chosenMap.set(h.block.block_id, h);
     }
 
-    // Add gated validated tables up to topTables without crowding out relevant text
+    const queryRequestsTable =
+      /таблиц|table|row|column|строк|столбц/i.test(query) &&
+      !/рисунк|figure|график|plot|chart/i.test(query);
     let addedTables = 0;
-    for (const th of searchOut.table_hits) {
-      if (addedTables >= topTables) break;
-      if (!chosenMap.has(th.block.block_id)) {
-        chosenMap.set(th.block.block_id, th);
-        addedTables++;
+    if (queryRequestsTable) {
+      for (const th of searchOut.table_hits) {
+        if (addedTables >= topTables) break;
+        if (!chosenMap.has(th.block.block_id)) {
+          chosenMap.set(th.block.block_id, th);
+          addedTables++;
+        }
       }
     }
 
