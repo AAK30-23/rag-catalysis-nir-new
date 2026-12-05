@@ -381,9 +381,13 @@ export class RagPipeline {
       const first = values[0];
       const second = values[1];
       const delta = Number((second - first).toFixed(4));
-      const citation = `[${block.source_id}, PDF p. ${block.page_pdf}]`;
+      const tableRef = block.table_id ? `, ${block.table_id}` : "";
+      const citation = `[${block.source_id}, PDF p. ${block.page_pdf}${tableRef}]`;
       return [
-        `Для образца ${sampleMatch[1]}: ${first}% при 200 мл/мин и ${second}% при 600 мл/мин. Изменение: ${second} − ${first} = ${delta} процентных пунктов. ${citation}`,
+        "Образец | Конверсия при 200 мл/мин | Конверсия при 600 мл/мин | Источник",
+        "--- | --- | --- | ---",
+        `${sampleMatch[1]} | ${first}% | ${second}% | ${citation}`,
+        `Расчёт изменения: ${second} − ${first} = ${delta} процентных пунктов.`,
       ];
     }
     return [];
