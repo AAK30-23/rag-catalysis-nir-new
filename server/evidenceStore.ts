@@ -1090,7 +1090,7 @@ export class EvidenceStore {
       is_user_uploaded: true,
       ocr_pages: ocrPagesDetected.filter((pageNo) => {
         const page = pages.find((p) => p.page_pdf === pageNo);
-        return Boolean(page && !page.needs_ocr && page.text.replace(/\\s+/g, "").length >= 120);
+        return Boolean(page && !page.needs_ocr && page.text.replace(/\s+/g, "").length >= 120);
       }),
       ingestion_method: usedGeminiMultimodal ? "pdfjs_plus_gemini_multimodal" : "pdfjs_text_layer",
     };
@@ -1102,7 +1102,7 @@ export class EvidenceStore {
     const blocksAdded = this.blocks.filter((b) => b.source_id === sourceId).length;
     const ocrPagesProcessed = ocrPagesDetected.filter((pageNo) => {
       const page = pages.find((p) => p.page_pdf === pageNo);
-      return Boolean(page && !page.needs_ocr && page.text.replace(/\\s+/g, "").length >= 120);
+      return Boolean(page && !page.needs_ocr && page.text.replace(/\s+/g, "").length >= 120);
     });
     const ocrPagesUnresolved = ocrPagesDetected.filter((pageNo) => !ocrPagesProcessed.includes(pageNo));
     const warnings = ocrPagesUnresolved.length > 0
