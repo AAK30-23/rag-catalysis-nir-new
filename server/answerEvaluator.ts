@@ -96,20 +96,21 @@ function isNumericFact(fact: string): boolean {
   return /^([<>≤≥±-]\\s*)?\\d+(?:[.,]\\d+)?(?:\\s*±\\s*\\d+(?:[.,]\\d+)?)?\\s*(%|ppm|ppb|°C|мас\\.%|об\\.%|мл\\/мин|ml\\/min|м²\\/г|m2\\/g|нм|nm|бар|bar|wt\\.%|vol\\.%)?$/i.test(fact.trim());
 }
 
-function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&");
-}
-
 function containsFact(answer: string, fact: string): boolean {
   const normalizedAnswer = normalizeText(answer);
   const normalizedFact = normalizeText(fact);
   if (!normalizedFact) return false;
   if (isNumericFact(fact)) {
-    const tokenPattern = new RegExp(
-      `(?<![\\d.])${escapeRegExp(normalizedFact)}(?![\\d.])`,
-      "i"
-    );
-    return tokenPattern.test(normalizedAnswer);
+    let index = normalizedAnswer.indexOf(normalizedFact);
+    while (index !== -1) {
+      const before = index > 0 ? normalizedAnswer[index - 1] : "";
+      const afterIndex = index + normalizedFact.length;
+      const after = afterIndex < normalizedAnswer.length ? normalizedAnswer[afterIndex] : "";
+      const isDigitOrDecimal = (char: string) => /[\\d.]/.test(char);
+      if (!isDigitOrDecimal(before) && !isDigitOrDecimal(after)) return true;
+      index = normalizedAnswer.indexOf(normalizedFact, index + 1);
+    }
+    return false;
   }
   return normalizedAnswer.includes(normalizedFact);
 }
