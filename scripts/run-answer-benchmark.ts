@@ -34,6 +34,7 @@ function citationAudit(answer: string, selected: Array<{ source_id: string; page
 }
 
 async function main() {
+  process.env.SKIP_GEMINI_MULTIMODAL = "1";
   const dataset = JSON.parse(fs.readFileSync("evaluation_dataset_v3.json", "utf8"));
   const cases = dataset.cases.filter((item: { split: string }) => item.split === "dev" || item.split === "diagnostic_controls");
   const cloudConfigured = isGeminiConfigured();
