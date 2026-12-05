@@ -760,7 +760,7 @@ export class EvidenceStore {
     const byTableKey = new Map<string, EvidenceBlock>();
     const sourceFileMap = new Map(this.sources.map((s) => [s.source_id, s.local_filename]));
 
-    // A. Load curated structured tables first (highest precedence when validated)
+    // A. Load curated structured tables first; provisional tables retain an explicit unvalidated status.
     if (fs.existsSync(REPORTS_DIR)) {
       const files = fs
         .readdirSync(REPORTS_DIR)
@@ -800,7 +800,7 @@ export class EvidenceStore {
           validation_passed: validationPassed,
           validation_issues: validation.passed === true ? [] : ["Курируемая схема: внешняя ячейковая перекрёстная сверка не запускалась"],
           extraction_method: String(data.extraction_method || "Curated JSON"),
-          quality_status: "curated",
+          quality_status: validationPassed ? "curated_validated" : "provisional_curated",
           limitations: Array.isArray(data.limitations) ? data.limitations.map(String) : [],
           json_path: path.relative(ROOT_DIR, fullPath),
           document_role: roleMap.get(sourceId) ?? "corpus",
