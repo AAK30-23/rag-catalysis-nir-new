@@ -74,11 +74,4 @@ npm run dev
 
 ## Следующий обязательный эксперимент
 
-Добавить отдельные чистые baseline BM25-only и semantic-only, затем сравнить:
-1. BM25-only;
-2. semantic-only;
-3. hybrid RRF;
-4. hybrid RRF + deterministic reranking;
-5. hybrid RRF + LLM reranking как дополнительный, недетерминированный эксперимент.
-
-Для каждого метода использовать один и тот же датасет, одинаковый candidate budget и одинаковые метрики. Зафиксировать backend, latency и API cost. Не подбирать параметры по Blind Test.
+Запустить Dev benchmark и сохранить отчёт для сравнения BM25-only, semantic-only, hybrid RRF и hybrid + deterministic reranking. Дополнительно измерить latency и фактический semantic backend. LLM reranking можно исследовать отдельно как недетерминированный/платный эксперимент, но он не входит в основной воспроизводимый ablation. Не подбирать параметры по Blind Test.
