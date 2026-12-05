@@ -101,10 +101,6 @@ function containsFact(answer: string, fact: string): boolean {
   return normalizedAnswer.includes(normalizedFact);
 }
 
-function unique<T>(items: T[]): T[] {
-  return Array.from(new Set(items));
-}
-
 function round(value: number): number {
   return Number(value.toFixed(4));
 }
@@ -137,7 +133,6 @@ export function evaluateAnswerCase(
   const answerFacts = factChecks.filter((item) => item.numeric);
   const numericWithUnits = answerFacts.filter((item) => item.unit);
   const citationMatches = Array.from(answer.matchAll(CITATION_RE));
-  const citedKeys = unique(citationMatches.map((m) => citationKey(m[1], Number(m[2]), m[3])));
   const allowedPageKeys = new Set(testCase.gold_pages.map((p) => citationKey(p.source_id, p.page_pdf)));
   const allowedTableKeys = new Set(testCase.gold_tables.map((t) => citationKey(t.source_id, t.page_pdf, t.table_id)));
   const validCitations = citationMatches.filter((m) => {
