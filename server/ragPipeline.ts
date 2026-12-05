@@ -419,7 +419,7 @@ export class RagPipeline {
     // Do not answer questions about a compound or exact pressure condition that is absent
     // from the selected evidence. This prevents borrowing a nearby catalyst's values.
     const requestedFormulaEntities = Array.from(new Set(
-      (question.match(/\\b(?:[A-Z][a-z]?\\d*)+(?:\\/(?:[A-Z][a-z]?\\d*)+)?\\b/gi) || [])
+      (question.match(/\b(?:[A-Z][a-z]?\d*)+(?:\/(?:[A-Z][a-z]?\d*)+)?\b/gi) || [])
         .filter((entity) => /[0-9]/.test(entity) || entity.includes("/"))
         .map((entity) => entity.toLowerCase())
     ));
