@@ -106,9 +106,12 @@
     }
   ],
   "validation": {
-    "passed": true,
-    "checked_cells": 60,
-    "matched_cells": 60,
-    "errors": []
-  }
+    "passed": false,
+    "errors": [
+      "Initial source transcription; independent cell-by-cell PDF visual audit is still pending."
+    ]
+  },
+  "limitations": [
+    "Do not treat this first-pass transcription as independently validated until the original PDF table cells have been visually cross-checked."
+  ]
 }
