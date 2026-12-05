@@ -478,3 +478,47 @@ test("Dev v3 is isolated from Blind Test v2", () => {
   assert.equal(dataset.cases.filter((item: { split: string }) => item.split === "dev").length, 24);
   assert.equal(dataset.cases.filter((item: { split: string }) => item.split === "diagnostic_controls").length, 4);
 });
+
+
+test("Dev v3 source routing, exact table selection, graph extraction and abstention", async () => {
+  const previous = process.env.RAG_DISABLE_MULTIMODAL_INGESTION;
+  process.env.RAG_DISABLE_MULTIMODAL_INGESTION = "1";
+  try {
+    const store = new EvidenceStore();
+    await store.ingestBaseCorpusPdfs();
+    const pipeline = new RagPipeline(store, new HybridRetriever(store));
+
+    const arumugam = await pipeline.buildFocusedContext(
+      "Из Table 1 статьи Arumugam et al. извлеки четыре значения давления.",
+      { topBlocks: 5, topTables: 2 },
+    );
+    assert.ok(arumugam.selectedBlocks.some((block) => block.source_id === "A09" && block.table_id === "Table 1"));
+    assert.ok(arumugam.selectedBlocks.every((block) => block.source_id === "A09"));
+
+    const table3 = await pipeline.buildFocusedContext(
+      "Из Table 3 статьи Mondal et al. извлеки константу скорости для 1.0% Pt/Al2O3.",
+      { topBlocks: 5, topTables: 3 },
+    );
+    const selectedTables = table3.selectedBlocks.filter((block) => block.block_type === "table");
+    assert.ok(selectedTables.length > 0);
+    assert.ok(selectedTables.every((block) => block.table_id === "Table 3"));
+
+    const graph = await pipeline.answerQuestion(
+      "По Figure 11(b) статьи Mondal et al. оцени конверсию H2 при 5 LPM для 1.0% Pt/Al2O3 при загрузках 1, 2.5 и 5 g.",
+      { topBlocks: 5, topTables: 2 },
+    );
+    assert.match(graph.answer || "", /76%/);
+    assert.match(graph.answer || "", /93%/);
+    assert.match(graph.answer || "", /99%/);
+    assert.match(graph.answer || "", /приблизительно/i);
+
+    const unsupported = await pipeline.answerQuestion(
+      "Какова энергия активации Co3O4/SiC при загрузке 2.5 g в исследовании Mondal et al.?",
+      { topBlocks: 5, topTables: 3 },
+    );
+    assert.equal(unsupported.generation_method, "abstention_unsupported_entity");
+  } finally {
+    if (previous === undefined) delete process.env.RAG_DISABLE_MULTIMODAL_INGESTION;
+    else process.env.RAG_DISABLE_MULTIMODAL_INGESTION = previous;
+  }
+});
