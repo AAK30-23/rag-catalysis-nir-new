@@ -343,7 +343,7 @@ export class HybridRetriever {
     table_hits: BlockSearchHit[];
     bridged_terms: string[];
     semantic_backend: "gemini-embedding-2" | "local_subword_tfidf" | "disabled";
-    reranker_backend: "gemini-llm-reranker" | "deterministic_multi_signal";
+    reranker_backend: "gemini-llm-reranker" | "deterministic_multi_signal" | "none";
   }> {
     const topK = Math.max(1, Math.min(30, options.topK ?? 12));
     const minRelevance = options.minRelevanceScore ?? 0.22;
