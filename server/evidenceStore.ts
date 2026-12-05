@@ -544,6 +544,7 @@ export class EvidenceStore {
   public textBlocks: EvidenceBlock[] = [];
   public datasetV1: Record<string, unknown> = {};
   public datasetV2: Record<string, unknown> = {};
+  public datasetV3: Record<string, unknown> = {};
   public benchmarkSummary: Record<string, unknown> = {};
   public contextFormatSummary: Record<string, unknown> = {};
   public structuredGenV2Summary: Record<string, unknown> = {};
@@ -660,6 +661,7 @@ export class EvidenceStore {
 
     this.datasetV1 = this.readJsonSafe(DATASET_V1_PATH);
     this.datasetV2 = this.readJsonSafe(DATASET_V2_PATH);
+    this.datasetV3 = this.readJsonSafe(path.join(ROOT_DIR, "evaluation_dataset_v3.json"));
     this.benchmarkSummary = this.readJsonSafe(path.join(REPORTS_DIR, "retrieval_benchmark_unified.json"));
     this.contextFormatSummary = this.readJsonSafe(path.join(REPORTS_DIR, "context_format_official_summary.json"));
     this.structuredGenV2Summary = this.readJsonSafe(path.join(REPORTS_DIR, "structured_generation_v2_evaluation.json"));
@@ -1119,6 +1121,8 @@ export class EvidenceStore {
   public async ingestBaseCorpusPdfs(): Promise<Array<{ source_id: string; pages_extracted: number; tables_extracted: number; figures_extracted: number; skipped: boolean }>> {
     const results: Array<{ source_id: string; pages_extracted: number; tables_extracted: number; figures_extracted: number; skipped: boolean }> = [];
     for (const source of this.loadBaseSources()) {
+      const alreadyIndexed = Array.from(this.pages.values()).some((page) => page.source_id.toUpperCase() === source.source_id.toUpperCase());
+      if (alreadyIndexed) continue;
       const pdfPath = path.join(ROOT_DIR, "corpus", "data", "pdf", source.local_filename);
       if (!fs.existsSync(pdfPath)) continue;
       const buffer = fs.readFileSync(pdfPath);
