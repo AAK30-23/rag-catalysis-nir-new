@@ -121,4 +121,18 @@ test("Dev v3 structured tables preserve units and missing values", () => {
   assert.equal(table2.table_id, "Table 2");
   assert.equal(table2.rows.find((row: Record<string, string>) => row.flow_lpm === "3").residence_2_5g_s, "0.01262");
   assert.equal(table4.rows.find((row: Record<string, string>) => row.catalyst_loading === "5% Pd/Al2O3").five_g, "—");
+  assert.equal(table2.validation.passed, false);
+  assert.equal(table4.validation.passed, false);
+});
+
+test("A04 and all three added original PDFs are present in the repository corpus", () => {
+  const expectedFiles = [
+    "corpus/data/pdf/A04_Kozhukhova_2021_hydrogen_combustion_review.pdf",
+    "corpus/data/pdf/A09_Arumugam_2025_Catalytic_and_gas_phase_combustion.pdf",
+    "corpus/data/pdf/A10_Numerical_investigation_on_the_exhaust_gas_combustion.pdf",
+    "corpus/data/pdf/A11_Impact_of_Catalyst_Quantity_on_Premixed_Ultralean_Hydrogen.pdf",
+  ];
+  for (const file of expectedFiles) {
+    assert.equal(fs.existsSync(file), true, `Missing corpus PDF: ${file}`);
+  }
 });
