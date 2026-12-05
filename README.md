@@ -14,7 +14,7 @@
 - Dense retrieval: Gemini Embedding 2, если embeddings доступны.
 - Local fallback: character-trigram similarity. Это диагностический sparse/subword baseline, а не нейросетевой embedding; в основном hybrid-поиске он не подмешивается автоматически.
 - Hybrid fusion: Reciprocal Rank Fusion (RRF) с Gemini Embedding 2; если плотные эмбеддинги недоступны, основной поиск честно переключается на BM25-only.
-- Reranking: deterministic multi-signal и Gemini LLM-based reranking доступны как экспериментальные opt-in этапы. По умолчанию они выключены, пока не покажут измеримый выигрыш на Dev. LLM reranking is not a Cross-Encoder.
+- Reranking: deterministic multi-signal scoring включён в основной pipeline после выигрыша на Dev ablation; его вклад остаётся предметом проверки на Blind Test. Gemini LLM-based reranking — отдельный необязательный этап. LLM reranking is not a Cross-Encoder.
 - Evidence: unified blocks for text, tables and figure captions; verifier checks source/page/table references and selected consistency signals.
 - Evaluation: fixed JSON dataset and retrieval benchmark.
 
