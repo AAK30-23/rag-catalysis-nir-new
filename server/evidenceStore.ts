@@ -447,7 +447,7 @@ function splitIntoSemanticPassages(
   return passages;
 }
 
-function extractFigureCaptionsFromPage(
+export function extractFigureCaptionsFromPage(
   sourceId: string,
   fileName: string,
   pagePdf: number,
