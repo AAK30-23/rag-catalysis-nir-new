@@ -421,7 +421,7 @@ export class RagPipeline {
     const requestedFormulaEntities = Array.from(new Set(
       (question.match(/\b(?:[A-Z][a-z]?\d*)+(?:\/(?:[A-Z][a-z]?\d*)+)?\b/gi) || [])
         .filter((entity) => /[0-9]/.test(entity) || entity.includes("/"))
-        .map((entity) => entity.toLowerCase())
+        .map((entity) => entity)
     ));
     const evidenceText = selectedBlocks.map((block) => `${block.title} ${block.text}`).join(" ");
     const compact = (value: string) => value.toLowerCase().replace(/[^a-zа-яё0-9.]/g, "");
