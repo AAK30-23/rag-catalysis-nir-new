@@ -24,6 +24,9 @@ npm run benchmark:retrieval:dev
 npm run benchmark:answers:dev
 npm run benchmark:answers:controls
 npm run smoke:test
+# Только один раз после фиксации конфигурации:
+npm run benchmark:retrieval:blind
+npm run benchmark:answers:blind
 ```
 
 Назначение:
