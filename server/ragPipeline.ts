@@ -191,6 +191,7 @@ export class RagPipeline {
       for (const hit of [...searchOut.hits, ...searchOut.table_hits]) {
         if (sourceIntent.has(hit.block.source_id)) {
           hit.rerank_score += 0.24;
+          hit.passed_gate = hit.passed_gate || hit.rerank_score >= (options.minRelevanceScore ?? 0.22);
           hit.rerank_reason = `${hit.rerank_reason}; explicit source metadata match`;
         }
       }
