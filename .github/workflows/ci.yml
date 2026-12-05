@@ -40,6 +40,9 @@ jobs:
       - name: Run Dev v3 local retrieval baseline
         run: npm run benchmark:retrieval:dev:v3
 
+      - name: Run Dev v3 local answer and abstention baseline
+        run: npm run benchmark:answers:dev:v3
+
       - name: Build frontend
         run: npm run build
 
@@ -49,6 +52,13 @@ jobs:
         with:
           name: dev-v3-retrieval-baseline
           path: reports/live_retrieval_benchmark_dev_v3_dev.json
+
+      - name: Upload Dev v3 answer baseline
+        if: always() && hashFiles('reports/live_answer_benchmark_dev_v3.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: dev-v3-answer-baseline
+          path: reports/live_answer_benchmark_dev_v3.json
 
       - name: Upload corpus ingestion report
         if: always() && hashFiles('reports/corpus_ingestion_audit.json') != ''
