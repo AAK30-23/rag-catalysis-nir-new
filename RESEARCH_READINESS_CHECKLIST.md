@@ -41,4 +41,4 @@ npm run build
 npm run corpus:check
 ```
 
-The corpus check currently returns a non-zero status while A04 is absent. This is intentional: it must not report a complete source corpus when the manifest and files disagree.
+The last completed corpus audit returned `OK` (8/8 PDFs, no missing or low-text pages). The committed `corpus_check_report.json` must be regenerated from the latest run so it contains A04's exact page count.
