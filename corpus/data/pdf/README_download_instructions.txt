@@ -1,13 +1,34 @@
-Положите скачанные полнотекстовые PDF в эту папку.
-Сохраняйте имена файлов как в поле local_filename из sources_manifest.csv.
+В этой папке хранятся оригинальные PDF из sources_manifest.csv.
 
-Порядок для первой проверки (с наиболее прямой связью с темой НИР):
-A01_Arzac_2016_SiC_monoliths.pdf
-A02_Weissenberger_2022_active_metal_SOFC_offgas.pdf
-A03_Weissenberger_2025_support_SOFC_offgas.pdf
+## Проверка корпуса
+
+После добавления или восстановления PDF из корня репозитория запустите:
+
+```powershell
+npm run corpus:check
+```
+
+Скрипт сверяет манифест с файлами, проверяет сигнатуру и читаемость PDF, число страниц и страницы с низкой плотностью текстового слоя. Отчёт обновляется в corpus_check_report.json. Команда завершается с ненулевым кодом, если файл отсутствует или не читается.
+
+## Отсутствующий оригинал A04
+
+В текущем репозитории отсутствует оригинальный PDF:
+
 A04_Kozhukhova_2021_hydrogen_combustion_review.pdf
-A06_Ullah_2024_aromatic_VOC_cocombustion.pdf
-A08_Munsif_2024_PtCo_H2_driven_onsite_heating.pdf
 
-A05 и A07 можно скачать позже: они смежные и не нужны для проверки каждого из первых 15 тестов.
-После скачивания нужно сверить номер страницы PDF для каждой таблицы/рисунка и визуально проверить числовые значения. Dataset имеет статус draft-v0.1 до этой проверки.
+Источник: Kozhukhova A. E., du Preez S. P., Bessarabov D. G. Catalytic Hydrogen Combustion for Domestic and Safety Applications: A Critical Review of Catalyst Materials and Technologies. Energies, 2021, 14(16), 4897.
+
+DOI: https://doi.org/10.3390/en14164897
+
+Официальная страница издателя: https://www.mdpi.com/1996-1073/14/16/4897
+
+Прямая ссылка PDF издателя: https://www.mdpi.com/1996-1073/14/16/4897/pdf
+
+Сохраните файл в эту папку с точным именем:
+A04_Kozhukhova_2021_hydrogen_combustion_review.pdf
+
+У A04 уже есть обработанные Docling JSON/Markdown и извлечённые evidence-артефакты. Они не заменяют оригинальный PDF и не позволяют проверить визуальную точность извлечения.
+
+## Примечание по остальным источникам
+
+Остальные семь PDF из манифеста уже присутствуют в репозитории. Для каждого нового или восстановленного документа проверяйте страницы таблиц и рисунков по оригиналу, а не только по извлечённому Markdown.
