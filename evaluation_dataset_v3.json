@@ -40,7 +40,7 @@
       "id": "D3-02",
       "split": "dev",
       "difficulty": 3,
-      "question": "Из Table 1 статьи Arumugam et al. извлеки объёмный состав смеси Case A1: H2, CO, CO2 и H2O. Сохрани проценты и не перепутай порядок компонентов.",
+      "question": "Из Table 1 статьи Arumugam et al. извлеки объёмный состав смеси Case A1 в порядке столбцов таблицы: H2, CO, H2O и CO2. Сохрани проценты и не перепутай компоненты.",
       "gold_pages": [
         {
           "source_id": "A09",
