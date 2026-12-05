@@ -78,7 +78,7 @@ async function main() {
 
   for (const item of cases) {
     const result = await pipeline.answerQuestion(item.question, {
-      topBlocks: 8,
+      topBlocks: 12,
       topTables: 4,
       minRelevanceScore: 0.22,
       runSemanticJudge: process.env.RUN_SEMANTIC_JUDGE === "1",
