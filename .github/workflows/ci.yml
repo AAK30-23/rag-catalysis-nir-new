@@ -36,6 +36,9 @@ jobs:
       - name: Audit source PDF corpus
         run: npm run corpus:check
 
+      - name: Run API and PDF lifecycle smoke test
+        run: npm run smoke:test
+
       - name: Upload corpus audit report
         uses: actions/upload-artifact@v4
         with:
