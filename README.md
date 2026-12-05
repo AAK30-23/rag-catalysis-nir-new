@@ -31,6 +31,7 @@ Node.js 20+ и npm. Gemini API key нужен для генерации, dense e
     npm test
     npm run build
     npm run corpus:check
+    npm run benchmark:retrieval:dev
 
 Создай локальный файл окружения на основе примера:
 
