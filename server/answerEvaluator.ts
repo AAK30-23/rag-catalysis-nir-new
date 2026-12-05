@@ -17,7 +17,9 @@ export interface AnswerEvalCase {
     source_id: string;
     page_pdf: number;
     table_id: string;
-    required_cells: string[];
+    required_cells?: string[];
+    row_label?: string;
+    expected_cells?: Array<{ column_header: string; value: string }>;
   }>;
 }
 
@@ -130,6 +132,28 @@ function isAbstention(answer: string): boolean {
     !/\|[^\n]*\|/.test(answer);
 }
 
+function parseMarkdownTables(answer: string): Array<{ headers: string[]; rows: string[][] }> {
+  const lines = answer.split(/\r?\n/);
+  const tables: Array<{ headers: string[]; rows: string[][] }> = [];
+  const parseRow = (line: string) =>
+    line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((cell) => cell.trim());
+
+  for (let i = 0; i < lines.length - 1; i++) {
+    if (!lines[i].includes("|")) continue;
+    if (!/^\s*\|?[\s:-]+(?:\|[\s:-]+)+\|?\s*$/.test(lines[i + 1])) continue;
+    const headers = parseRow(lines[i]);
+    const rows: string[][] = [];
+    let j = i + 2;
+    while (j < lines.length && lines[j].includes("|")) {
+      rows.push(parseRow(lines[j]));
+      j++;
+    }
+    tables.push({ headers, rows });
+    i = j - 1;
+  }
+  return tables;
+}
+
 function citationKey(source: string, page: number, table?: string | null): string {
   return `${source.toUpperCase()}:${page}:${(table ?? "").replace(/\s+/g, " ").toLowerCase()}`;
 }
@@ -188,15 +212,30 @@ export function evaluateAnswerCase(
     : null;
 
   const tableAssertions = testCase.table_assertions ?? [];
+  const markdownTables = parseMarkdownTables(answer);
   const tableAssertionMatches = tableAssertions.map((assertion) => {
     const ref = `[${assertion.source_id}, PDF p. ${assertion.page_pdf}, ${assertion.table_id}]`;
     const hasCitation = answer.toLowerCase().includes(ref.toLowerCase());
-    const answerRows = answer.split(/\r?\n/).filter((line) => line.includes("|"));
-    // Expected cells must co-occur in one row; citation may follow the table.
-    const sameRow = answerRows.some((row) =>
-      assertion.required_cells.every((cell) => containsFact(row, cell))
-    );
-    return hasCitation && sameRow;
+    const structuredMatch = assertion.row_label && assertion.expected_cells?.length
+      ? markdownTables.some((table) => {
+          const row = table.rows.find((cells) =>
+            containsFact(cells[0] ?? "", assertion.row_label!)
+          );
+          if (!row) return false;
+          return assertion.expected_cells!.every((expected) => {
+            const headerIndex = table.headers.findIndex((header) =>
+              normalizeText(header).includes(normalizeText(expected.column_header))
+            );
+            return headerIndex >= 0 && containsFact(row[headerIndex] ?? "", expected.value);
+          });
+        })
+      : false;
+    const legacyRowMatch = assertion.required_cells?.length
+      ? markdownTables.some((table) => table.rows.some((row) =>
+          assertion.required_cells!.every((cell) => row.some((value) => containsFact(value, cell)))
+        ))
+      : false;
+    return hasCitation && (structuredMatch || legacyRowMatch);
   });
 
   const expectedAbstain = testCase.expected_behavior === "abstain";
