@@ -63,15 +63,31 @@ Gold-разметка включает ожидаемые страницы, та
 
 Для T02, T03, T07, T09 и T10 добавлены row/column-level table assertions. Они проверяют наличие значения в ожидаемой строке и под ожидаемым заголовком столбца. Это не является универсальной оценкой всех таблиц: T08, T12, merged cells, многостраничные таблицы и другие макеты требуют дальнейшего независимого аудита.
 
+Dev answer benchmark в CI run #136 выполнен на 8 answerable-кейсах в extractive-режиме без Gemini API:
+
+| Метрика | Результат |
+|---|---:|
+| Key fact coverage | 1.000 |
+| Numeric fact accuracy | 1.000 |
+| Unit preservation | 1.000 |
+| Citation precision / recall | 1.000 / 1.000 |
+| Gold table citation rate | 1.000 |
+| Table response rate | 1.000 |
+| Row/column table assertion accuracy (аннотированные кейсы) | 1.000 |
+
+Отдельный прогон Diagnostic Controls: 2/2 ожидаемых отказа корректны, false-answer rate = 0; один answerable control кейс имеет низкое покрытие фактов и требует отдельного аудита.
+
+Эти 100% относятся к автоматическому сопоставлению ответа с текущими key_facts и gold-ссылками в восьми Dev-кейсах. Это не LLM-as-a-judge, не семантическое доказательство entailment и не результат на новых документах. В отчёте сохраняются ограничения по покрытию таблиц и независимой проверке gold-разметки.
+
 Детерминированные проверки key facts не доказывают семантическое следование каждого предложения из процитированного фрагмента. Для этого нужен отдельный аудит groundedness и unsupported claims.
 
 ## 6. Неполные направления
 
 - OCR: статус страниц detected / processed / unresolved учитывается честно. Текущая OCR-обработка опирается на Gemini multimodal; независимый OCR engine не прошёл проверку на репрезентативном наборе сканов.
 - Таблицы: row/column assertions покрывают только часть кейсов. Универсальная точность извлечения не доказана.
-- Графики: текущая реализация извлекает подписи к рисункам, но не гарантирует извлечение осей, единиц, серий и числовых точек/кривых.
-- Lifecycle: автоматическая проверка upload → index → query → restart → persistence → delete → reindex ещё не выполнена полностью.
-- Runtime UI: CI проверяет TypeScript, unit tests, frontend build, PDF corpus audit и Dev retrieval benchmark. Он не заменяет ручной smoke test интерфейса в пользовательском окружении.
+- Графики: извлечение подписей теперь сохраняет до трёх строк продолжения и покрыто regression test. Оси, единицы, серии и числовые точки/кривые всё ещё не извлекаются надёжно.
+- Lifecycle: CI smoke test подтверждает upload → index → search/Q&A → restart → persistence → delete и отклонение PDF с неверной сигнатурой. Повторная индексация без дубликатов и отдельные edge cases ещё требуют проверки.
+- Runtime UI: CI проверяет TypeScript, 17 unit tests, frontend build, PDF corpus audit, API/upload lifecycle smoke test, Dev retrieval/answer benchmarks и diagnostic abstention. Он не заменяет ручной smoke test всех экранов в пользовательском окружении.
 - Blind Test: не запускался после последней настройки retrieval.
 
 ## 7. Принцип принятия архитектурных решений
@@ -80,6 +96,6 @@ Gold-разметка включает ожидаемые страницы, та
 
 ## 8. Корректный статус продукта
 
-Текущая версия — исследовательский веб-прототип с корпусом из восьми оригинальных PDF, BM25/hybrid retrieval, deterministic reranking, evidence-модулями и воспроизводимым Dev benchmark runner. Проверки CI подтверждают успешную установку зависимостей, типизацию, unit tests, frontend build, аудит PDF-корпуса и Dev retrieval benchmark.
+Текущая версия — исследовательский веб-прототип с корпусом из восьми оригинальных PDF, BM25/hybrid retrieval, deterministic reranking, evidence-модулями, воспроизводимыми retrieval/answer benchmark runners и API lifecycle smoke test. GitHub Actions run #136 прошёл полностью: 17 unit tests, TypeScript, frontend build, PDF audit, runtime smoke, Dev retrieval, Dev answer и diagnostic abstention.
 
 Нельзя пока заявлять, что система полностью завершена, универсально извлекает графики и таблицы или доказала высокую end-to-end точность ответов. Для такого вывода остаются независимый Blind Test, проверка Gemini dense embeddings, полноценный аудит таблиц и графиков, OCR-тесты и lifecycle/runtime smoke tests.
