@@ -1,0 +1,109 @@
+{
+  "source_id": "A09",
+  "source_file": "A09_Arumugam_2025_Catalytic_and_gas_phase_combustion.pdf",
+  "pdf_page": 4,
+  "table_id": "Table 1",
+  "table_title": "Experimental conditions: pressure, inlet temperature, inlet velocity at 1 bar, and volumetric inlet composition with balance air",
+  "extraction_method": "Independent transcription from original PDF Table 1; row group and pressure/temperature arrays preserved",
+  "columns": [
+    "Group",
+    "Cases",
+    "Pressure (bar)",
+    "Tin (K)",
+    "Uin at 1 bar (m/s)",
+    "H2 (vol.%)",
+    "CO (vol.%)",
+    "H2O (vol.%)",
+    "CO2 (vol.%)"
+  ],
+  "column_keys": [
+    "group",
+    "cases",
+    "pressure_bar",
+    "tin_k",
+    "uin_at_1bar_m_s",
+    "h2_vol_percent",
+    "co_vol_percent",
+    "h2o_vol_percent",
+    "co2_vol_percent"
+  ],
+  "rows": [
+    {
+      "group": "A",
+      "cases": "A1, A3, A5, A8",
+      "pressure_bar": "1, 3, 5, 8",
+      "tin_k": "468, 443, 429, 420",
+      "h2_vol_percent": "2.52",
+      "co_vol_percent": "0.63",
+      "co2_vol_percent": "36.43",
+      "h2o_vol_percent": "4.75",
+      "uin_at_1bar_m_s": "43.95"
+    },
+    {
+      "group": "B",
+      "cases": "B1, B3, B5, B8",
+      "pressure_bar": "1, 3, 5, 8",
+      "tin_k": "449, 431, 417, 410",
+      "h2_vol_percent": "2.66",
+      "co_vol_percent": "1.14",
+      "co2_vol_percent": "30.56",
+      "h2o_vol_percent": "7.47",
+      "uin_at_1bar_m_s": "38.06"
+    },
+    {
+      "group": "C",
+      "cases": "C1, C3, C5, C8",
+      "pressure_bar": "1, 3, 5, 8",
+      "tin_k": "464, 446, 434, 423",
+      "h2_vol_percent": "2.74",
+      "co_vol_percent": "1.53",
+      "co2_vol_percent": "25.70",
+      "h2o_vol_percent": "10.0",
+      "uin_at_1bar_m_s": "32.23"
+    },
+    {
+      "group": "D",
+      "cases": "D1, D3, D5, D8",
+      "pressure_bar": "1, 3, 5, 8",
+      "tin_k": "353, 381, 395, 411",
+      "h2_vol_percent": "2.10",
+      "co_vol_percent": "11.20",
+      "co2_vol_percent": "37.70",
+      "h2o_vol_percent": "3.48",
+      "uin_at_1bar_m_s": "8.76"
+    },
+    {
+      "group": "E",
+      "cases": "E1, E3, E5, E8",
+      "pressure_bar": "1, 3, 5, 8",
+      "tin_k": "383, 380, 388, 402",
+      "h2_vol_percent": "2.27",
+      "co_vol_percent": "11.51",
+      "co2_vol_percent": "25.70",
+      "h2o_vol_percent": "5.28",
+      "uin_at_1bar_m_s": "13.12"
+    },
+    {
+      "group": "F",
+      "cases": "F1, F3, F5, F8",
+      "pressure_bar": "1, 3, 5, 8",
+      "tin_k": "378, 372, 387, 396",
+      "h2_vol_percent": "2.24",
+      "co_vol_percent": "12.90",
+      "co2_vol_percent": "20.63",
+      "h2o_vol_percent": "5.97",
+      "uin_at_1bar_m_s": "10.62"
+    }
+  ],
+  "validation": {
+    "passed": true,
+    "checked_cells": 54,
+    "matched_cells": 54,
+    "errors": [],
+    "visual_review": "Every displayed header, row value, column association, unit and missing-value marker was cross-checked against the rendered original PDF page."
+  },
+  "limitations": [
+    "Group-level row representation preserves the original four-pressure sequence; do not treat the comma-separated Tin values as a single scalar.",
+    "Visual cell-level review completed against the original PDF page; retain source/page citation when using these values."
+  ]
+}

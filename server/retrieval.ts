@@ -7,6 +7,7 @@ import {
   isGeminiConfigured,
   ThinkingLevel,
   Type,
+  GEMINI_EMBEDDING_DIMENSION,
 } from "./geminiClient";
 import type { EvidenceBlock, EvidenceStore, RawChunk } from "./evidenceStore";
 import {
@@ -57,6 +58,7 @@ export interface LegacyPageHit {
 
 interface EmbeddingCacheFile {
   model: string;
+  dimension?: number;
   vectors: Record<string, { content_hash: string; values: number[] }>;
 }
 
@@ -160,7 +162,7 @@ function denseCosine(a: number[], b: number[]): number {
   return denom > 0 ? dot / denom : 0;
 }
 
-function extractChemicalAndEntityTokens(text: string): string[] {
+export function extractChemicalAndEntityTokens(text: string): string[] {
   const norm = normalizeForIndexing(text);
   const matches = norm.match(
     /\b(?:[A-Z][a-z]?(?:\d+)?(?:\/[A-Za-z0-9-]+)+|[0-9]+(?:\.[0-9]+)?\s*(?:Pt|Pd|Rh|Ru|Ir|Ni|Fe|Cu|Au|Co)[A-Za-z0-9/-]*|Table\s*\d+|Fig\.?\s*\d+|SOFC|VOCs?|BTEX|NH3|NOx|N2O|SiC|Al2O3|TiO2|SiO2|CeO2|ZrO2|Pt|Pd|Rh|Ru|Ir|Ni|Fe|Cu|Au)\b/gi
@@ -201,9 +203,11 @@ export class HybridRetriever {
     try {
       const raw = fs.readFileSync(EMBED_CACHE_PATH, "utf-8");
       const parsed = JSON.parse(raw) as EmbeddingCacheFile;
-      if (parsed && parsed.vectors) {
+      if (parsed?.model === "gemini-embedding-2" && parsed.dimension === GEMINI_EMBEDDING_DIMENSION && parsed.vectors) {
         for (const [blockId, entry] of Object.entries(parsed.vectors)) {
-          this.denseVectors.set(blockId, entry);
+          if (entry.values?.length === GEMINI_EMBEDDING_DIMENSION && entry.values.every(Number.isFinite)) {
+            this.denseVectors.set(blockId, entry);
+          }
         }
       }
     } catch {
@@ -214,6 +218,7 @@ export class HybridRetriever {
   private saveEmbeddingCache(): void {
     const out: EmbeddingCacheFile = {
       model: "gemini-embedding-2",
+      dimension: GEMINI_EMBEDDING_DIMENSION,
       vectors: Object.fromEntries(this.denseVectors.entries()),
     };
     fs.mkdirSync(path.dirname(EMBED_CACHE_PATH), { recursive: true });
@@ -229,7 +234,7 @@ export class HybridRetriever {
     let validCached = 0;
     for (const b of this.store.blocks) {
       const entry = this.denseVectors.get(b.block_id);
-      if (entry && entry.content_hash === b.content_hash && entry.values.length > 0) {
+      if (entry && entry.content_hash === b.content_hash && entry.values.length === GEMINI_EMBEDDING_DIMENSION && entry.values.every(Number.isFinite)) {
         validCached++;
       }
     }
@@ -252,17 +257,17 @@ export class HybridRetriever {
     }
     const missing = this.store.blocks.filter((b) => {
       const entry = this.denseVectors.get(b.block_id);
-      return !entry || entry.content_hash !== b.content_hash || entry.values.length === 0;
+      return !entry || entry.content_hash !== b.content_hash || entry.values.length !== GEMINI_EMBEDDING_DIMENSION;
     });
 
     const batch = missing.slice(0, maxToEmbed);
     if (batch.length > 0) {
       const texts = batch.map(
-        (b) => `[${b.source_id}, p.${b.page_pdf}, ${b.block_type}] ${b.title}\n${b.text.slice(0, 1800)}`
+        (b) => `title: ${b.title || `${b.source_id} page ${b.page_pdf}`} | text: [${b.source_id}, PDF page ${b.page_pdf}, ${b.block_type}] ${b.text.slice(0, 1800)}`
       );
       const vectors = await embedTextsBatch(texts);
       batch.forEach((b, i) => {
-        if (vectors[i] && vectors[i].length > 0) {
+        if (vectors[i] && vectors[i].length === GEMINI_EMBEDDING_DIMENSION) {
           this.denseVectors.set(b.block_id, {
             content_hash: b.content_hash,
             values: vectors[i],
@@ -333,6 +338,7 @@ export class HybridRetriever {
       useLlmRerank?: boolean;
       useGeminiEmbeddings?: boolean;
       minRelevanceScore?: number;
+      sourceIds?: string[];
     } = {}
   ): Promise<{
     hits: BlockSearchHit[];
@@ -398,16 +404,20 @@ export class HybridRetriever {
     const bm25Weight = semanticBackend === "gemini-embedding-2" ? 2.0 : 3.2;
     const semWeight = semanticBackend === "gemini-embedding-2" ? 2.0 : 0.8;
 
-    const candidatePositions = new Set<number>([...bm25RankMap.keys(), ...semRankMap.keys()]);
+    const sourceFilter = options.sourceIds?.length ? new Set(options.sourceIds.map((id) => id.toUpperCase())) : null;
+    const candidatePositions = sourceFilter
+      ? new Set<number>(this.store.blocks.map((block, index) => ({ block, index })).filter(({ block }) => sourceFilter.has(block.source_id.toUpperCase())).map(({ index }) => index))
+      : new Set<number>([...bm25RankMap.keys(), ...semRankMap.keys()]);
     const queryEntities = extractChemicalAndEntityTokens(query);
     const compoundCatalysts = queryEntities.filter((e) => e.includes("/"));
-    const wantsTable = /таблиц|table|сравн|значен|состав|конверс|загрузк|light-off/i.test(query);
+    const wantsTable = /таблиц|table/i.test(query) || (sourceFilter !== null && /composition|состав смеси|feed composition|GHSV|residence time|burnout|выгорани|rate constant|константа скорости|activation energy|энергия активации/i.test(query));
     const wantsFigure = /рисун|фигур|подпис|график|fig\.?|figure/i.test(query);
 
     const candidates: BlockSearchHit[] = [];
 
     for (const pos of candidatePositions) {
       const block = this.store.blocks[pos];
+      if (sourceFilter && !sourceFilter.has(block.source_id.toUpperCase())) continue;
       const bm25Info = bm25RankMap.get(pos) ?? null;
       const semInfo = semRankMap.get(pos) ?? null;
 
@@ -432,12 +442,14 @@ export class HybridRetriever {
 
       // Penalize missing explicit chemical entities / catalysts so unseen catalysts trigger abstention cleanly
       let entityPenalty = 0;
-      if (compoundCatalysts.length > 0) {
+      if (sourceFilter && block.block_type === "table") {
+        // The named paper is authoritative; a table need not repeat every contextual compound token.
+      } else if (compoundCatalysts.length > 0) {
         const anyCompoundPresent = compoundCatalysts.some((ce) => blockTextLower.includes(ce));
         if (!anyCompoundPresent) {
           entityPenalty -= 0.68;
         }
-      } else if (queryEntities.length > 0 && entityMatches === 0) {
+      } else if (queryEntities.length > 0 && entityMatches === 0 && !(sourceFilter && block.block_type === "table")) {
         entityPenalty -= 0.28;
       }
 
@@ -461,9 +473,10 @@ export class HybridRetriever {
 
       const maxPossibleRrf = (bm25Weight + semWeight) / (rrfK + 1);
       const normRrf = rrf / maxPossibleRrf;
+      const sourceIntentBonus = sourceFilter ? (block.block_type === "table" ? (wantsTable ? 0.30 : 0.05) : 0.20) : 0;
       const detScore = Math.max(
         0,
-        Math.min(1, 0.55 * normRrf + 0.30 * Math.min(1, coverage) + entityBonus + entityPenalty + typeBias)
+        Math.min(1, 0.55 * normRrf + 0.30 * Math.min(1, coverage) + entityBonus + entityPenalty + typeBias + sourceIntentBonus)
       );
 
       candidates.push({
@@ -480,7 +493,7 @@ export class HybridRetriever {
     }
 
     candidates.sort((a, b) => b.rerank_score - a.rerank_score || b.rrf_score - a.rrf_score);
-    let topPool = candidates.slice(0, Math.max(topK, 16));
+    let topPool = sourceFilter ? candidates : candidates.slice(0, Math.max(topK, 16));
     let rerankerBackend: "gemini-llm-reranker" | "deterministic_multi_signal" =
       "deterministic_multi_signal";
 
@@ -548,12 +561,12 @@ export class HybridRetriever {
         const llmMatched = topPool.find((tp) => tp.block.block_id === c.block.block_id);
         return llmMatched ?? c;
       })
-      .filter((t) => t.passed_gate && (t.bm25_score === null || t.bm25_score >= 2.2) && t.block.validation_passed !== false)
+      .filter((t) => t.passed_gate && (sourceFilter !== null || t.bm25_score === null || t.bm25_score >= 2.2) && (t.block.validation_passed !== false || t.block.quality_status === "provisional_curated"))
       .sort((a, b) => b.rerank_score - a.rerank_score);
 
     return {
       hits: topPool.slice(0, topK),
-      table_hits: tablePool.slice(0, 4),
+      table_hits: wantsTable ? tablePool.slice(0, 4) : [],
       bridged_terms: bridgedTerms,
       semantic_backend: semanticBackend,
       reranker_backend: rerankerBackend,

@@ -307,6 +307,12 @@ export interface BenchmarkResponse {
     status: string;
     cases: EvalCaseV2[];
   };
+  dataset_v3?: {
+    dataset_name?: string;
+    dataset_version?: string;
+    status?: string;
+    cases?: EvalCaseV2[];
+  };
   retrieval_benchmark: {
     corpus?: { chunk_count: number; unique_pages: number; source_count: number };
     page_retrieval_summary?: Array<{

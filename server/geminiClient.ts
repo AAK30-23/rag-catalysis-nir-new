@@ -106,32 +106,44 @@ export function formatGeminiErrorMessage(err: unknown): string {
   return raw;
 }
 
+export const GEMINI_EMBEDDING_DIMENSION = 768;
+
 export async function embedTextsBatch(texts: string[]): Promise<number[][]> {
   if (texts.length === 0) return [];
   const ai = getGeminiClient();
   const vectors: number[][] = [];
   const batchSize = 16;
 
+  // Gemini Embedding 2 aggregates raw text/Part inputs. A list of Content
+  // objects is the documented form for one independent embedding per item.
   for (let i = 0; i < texts.length; i += batchSize) {
     const batch = texts.slice(i, i + batchSize);
+    const contents = batch.map((text) => ({ parts: [{ text }] }));
     const resp = await withRetry(
-      () =>
-        ai.models.embedContent({
-          model: GEMINI_EMBED_MODEL,
-          contents: batch,
-        }),
+      () => ai.models.embedContent({
+        model: GEMINI_EMBED_MODEL,
+        contents,
+        config: { outputDimensionality: GEMINI_EMBEDDING_DIMENSION },
+      }),
       3
     );
-    const embs = resp.embeddings ?? [];
-    for (const item of embs) {
-      vectors.push(item.values ?? []);
+    const embeddings = resp.embeddings ?? [];
+    if (embeddings.length !== batch.length) {
+      throw new Error(`Gemini Embedding 2 expected ${batch.length} independent vectors, received ${embeddings.length}. Refusing to pair aggregated or incomplete vectors with document blocks.`);
+    }
+    for (const [index, embedding] of embeddings.entries()) {
+      const values = embedding.values ?? [];
+      if (values.length !== GEMINI_EMBEDDING_DIMENSION || values.some((value) => !Number.isFinite(value))) {
+        throw new Error(`Gemini Embedding 2 returned invalid vector ${index} with dimension ${values.length}; expected ${GEMINI_EMBEDDING_DIMENSION}.`);
+      }
+      vectors.push(values);
     }
   }
   return vectors;
 }
 
 export async function embedSingleQuery(query: string): Promise<number[]> {
-  const result = await embedTextsBatch([query]);
+  const result = await embedTextsBatch([`task: search result | query: ${query}`]);
   return result[0] ?? [];
 }
 

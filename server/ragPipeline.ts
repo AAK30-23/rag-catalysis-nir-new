@@ -50,7 +50,8 @@ export interface RagAnswerResult {
     | "cloud_llm"
     | "extractive_evidence_synthesis"
     | "context_only"
-    | "abstention_low_relevance";
+    | "abstention_low_relevance"
+    | "abstention_unsupported_entity";
   model: string;
   elapsed_seconds: number;
   answer: string | null;
@@ -67,6 +68,29 @@ export class RagPipeline {
   constructor(store: EvidenceStore, retriever: HybridRetriever) {
     this.store = store;
     this.retriever = retriever;
+  }
+
+  private resolveSourceIntent(query: string): Set<string> {
+    const tokenize = (value: string) =>
+      new Set((value.toLowerCase().match(/[a-zа-яё0-9]+/gi) || []).filter((token) => token.length >= 4));
+    const queryTokens = tokenize(query);
+    const explicitIds = new Set((query.match(/\bA\d{2}\b/gi) || []).map((value) => value.toUpperCase()));
+    const stopWords = new Set(["with", "from", "into", "over", "under", "using", "study", "paper", "article", "research", "combustion", "catalytic", "hydrogen", "sofc"]);
+    const matched = new Set<string>();
+
+    for (const source of this.store.sources) {
+      if (explicitIds.has(source.source_id.toUpperCase())) {
+        matched.add(source.source_id);
+        continue;
+      }
+      const authorTokens = tokenize(source.authors || "");
+      const titleTokens = tokenize(source.title || "");
+      const authorMatch = Array.from(authorTokens).some((token) => queryTokens.has(token));
+      const distinctiveTitleTokens = Array.from(titleTokens).filter((token) => !stopWords.has(token));
+      const titleOverlap = distinctiveTitleTokens.filter((token) => queryTokens.has(token)).length;
+      if (authorMatch || titleOverlap >= 3) matched.add(source.source_id);
+    }
+    return matched;
   }
 
   public async buildFocusedContext(
@@ -153,10 +177,14 @@ export class RagPipeline {
       };
     }
 
+    // Resolve an explicit source before retrieval so named-paper queries can inspect a wider candidate pool.
+    const sourceIntent = this.resolveSourceIntent(query);
+
     // Clean Hybrid v2 + Reranking + Relevance Gate
     const searchOut = await this.retriever.searchHybridBlocks(query, {
       topK: Math.max(topBlocks + 4, 12),
-      useLlmRerank: isGeminiConfigured(),
+      sourceIds: sourceIntent.size === 1 ? Array.from(sourceIntent) : undefined,
+      useLlmRerank: isGeminiConfigured() && sourceIntent.size !== 1,
       useGeminiEmbeddings: true,
       minRelevanceScore: options.minRelevanceScore ?? 0.22,
     });
@@ -170,7 +198,7 @@ export class RagPipeline {
       chosenMap.set(h.block.block_id, h);
     }
 
-    // Add gated validated tables up to topTables without crowding out relevant text
+    // Add gated structured tables up to topTables without crowding out relevant text; provisional status is retained.
     let addedTables = 0;
     for (const th of searchOut.table_hits) {
       if (addedTables >= topTables) break;
@@ -232,6 +260,7 @@ export class RagPipeline {
         lines.push(
           `### ${citeTag} (${b.block_type} · роль: ${b.document_role} · rerank: ${item.rerank_score.toFixed(3)})`,
           `Раздел/Заголовок: ${b.title}`,
+          ...(b.block_type === "table" && b.validation_passed === false ? ["ПРЕДВАРИТЕЛЬНОЕ ИЗВЛЕЧЕНИЕ: ячейки таблицы ещё не прошли независимую визуальную проверку. Не представляй значения как подтверждённые."] : b.block_type === "figure_caption" && b.quality_status === "provisional_digitized" ? ["ПРЕДВАРИТЕЛЬНАЯ ОЦИФРОВКА ГРАФИКА: значения приблизительные; независимая проверка по изображению графика не завершена."] : []),
           "",
           b.text,
           ""
@@ -242,6 +271,8 @@ export class RagPipeline {
     lines.push(
       "## Правила доказательного синтеза",
       "- Опирайся исключительно на приведённые выше фрагменты.",
+      "- Если фрагмент помечен как ПРЕДВАРИТЕЛЬНОЕ ИЗВЛЕЧЕНИЕ, явно укажи этот статус и не выдавай значения ячеек за независимо проверенные.",
+      "- Если фрагмент помечен как ПРЕДВАРИТЕЛЬНАЯ ОЦИФРОВКА ГРАФИКА, сохраняй приблизительный характер значений и не называй их точными измерениями.",
       "- Каждая фактическая строка и каждая строка таблицы ответа должна иметь точную ссылку вида [A01, PDF p. 9] или [A02, PDF p. 4, Table 2].",
       "- Точно сохраняй знаки <, >, ≥, ≤, ±, отрицательные знаки и единицы измерения (%, мас.%, ppm, °C, мл/мин, м²/г).",
       "- Не смешивай значения между разными статьями или катализаторами и не усредняй несопоставимые эксперименты.",
@@ -275,9 +306,10 @@ export class RagPipeline {
     const lines: string[] = [];
 
     const topTables = selectedBlocks.filter((b) => b.block_type === "table").slice(0, 2);
+    const figureBlocks = selectedBlocks.filter((b) => b.block_type === "figure_data");
     for (const tbl of topTables) {
       const cite = `[${tbl.source_id}, PDF p. ${tbl.page_pdf}, ${tbl.table_id ?? "Table"}]`;
-      lines.push(`**${tbl.title}** ${cite}`, "");
+      lines.push(`**${tbl.title}** ${cite}`, ...(tbl.validation_passed === false ? ["⚠️ Предварительное извлечение: независимая проверка ячеек не завершена."] : []), "");
       if (tbl.structured_rows && tbl.structured_rows.headers.length > 0) {
         const headers = [...tbl.structured_rows.headers, "Источник"];
         lines.push(headers.join(" | "));
@@ -291,26 +323,32 @@ export class RagPipeline {
       }
     }
 
+    for (const figure of figureBlocks) {
+      const cite = `[${figure.source_id}, PDF p. ${figure.page_pdf}, ${figure.figure_id ?? "Figure"}]`;
+      lines.push(`**${figure.title}** ${cite}`);
+      lines.push(figure.text.slice(0, 1100), "");
+    }
+
     const textCandidates: Array<{ score: number; sentence: string; cite: string }> = [];
     for (const blk of selectedBlocks.filter((b) => b.block_type !== "table")) {
       const cite = `[${blk.source_id}, PDF p. ${blk.page_pdf}]`;
       const sentences = blk.text.split(/(?<=[.!?])\s+(?=[A-ZА-ЯЁ0-9])/);
       for (const s of sentences) {
         const clean = s.trim();
-        if (clean.length < 30 || clean.length > 460) continue;
+        if (clean.length < 30 || clean.length > 760) continue;
         const sTokens = new Set(tokenizeNormalized(clean));
         let overlap = 0;
         for (const t of sTokens) {
           if (querySet.has(t)) overlap++;
         }
         if (overlap === 0) continue;
-        const numBonus = /\d+(?:\.\d+)?\s*(?:%|ppm|°c|wt%|vol%|ml\/min|m2\/g|nm)/i.test(clean) ? 1.5 : 0;
+        const numBonus = /\d+(?:\.\d+)?\s*(?:%|ppm|°?c|k|bar|atm|lpm|mm|g|s\^-1|kj\/mol|m\/s|m3\/s|m2\/g|nm|ev)/i.test(clean) ? 2.2 : /\d+(?:\.\d+)?/.test(clean) ? 0.6 : 0;
         textCandidates.push({ score: overlap * 2 + numBonus, sentence: clean, cite });
       }
     }
 
     textCandidates.sort((a, b) => b.score - a.score);
-    const picked = textCandidates.slice(0, 6);
+    const picked = textCandidates.slice(0, 8);
 
     if (picked.length > 0) {
       lines.push("## Извлечённые подтверждённые фрагменты (Extractive Mode)", "");
@@ -335,6 +373,7 @@ export class RagPipeline {
       contextOnly?: boolean;
       mode?: "clean_hybrid_reranked" | "legacy_baseline";
       minRelevanceScore?: number;
+      runSemanticJudge?: boolean;
     } = {}
   ): Promise<RagAnswerResult> {
     const started = performance.now();
@@ -384,6 +423,48 @@ export class RagPipeline {
       };
     }
 
+    // Do not answer questions about a compound or exact pressure condition that is absent
+    // from the selected evidence. This prevents borrowing a nearby catalyst's values.
+    const requestedFormulaEntities = Array.from(new Set(
+      (question.match(/\b(?:[A-Z][a-z]?\d*)+(?:\/(?:[A-Z][a-z]?\d*)+)?\b/gi) || [])
+        .filter((entity) => /[0-9]/.test(entity) || entity.includes("/"))
+        .map((entity) => entity)
+    ));
+    const evidenceText = selectedBlocks.map((block) => `${block.title} ${block.text}`).join(" ");
+    const compact = (value: string) => value.toLowerCase().replace(/[^a-zа-яё0-9.]/g, "");
+    const evidenceCompact = compact(evidenceText);
+    const missingFormulaEntities = requestedFormulaEntities.filter((entity) => !evidenceCompact.includes(compact(entity)));
+    const requestedBarConditions = question.match(/\b\d+(?:[.,]\d+)?\s*bar\b/gi) || [];
+    const missingBarConditions = requestedBarConditions.filter((condition) => !evidenceCompact.includes(compact(condition)));
+    const selectedTableText = selectedBlocks.filter((block) => block.block_type === "table").map((block) => block.text).join(" ");
+    const tableSpecificIntent = /таблиц|table|composition|состав смеси|feed composition|activation energy|энергия активации/i.test(question);
+    const tableCompact = compact(selectedTableText);
+    const missingFromSelectedTables = tableSpecificIntent && selectedTableText.length > 0
+      ? requestedFormulaEntities.filter((entity) => !tableCompact.includes(compact(entity)))
+      : [];
+
+    if (missingFormulaEntities.length > 0 || missingBarConditions.length > 0 || missingFromSelectedTables.length > 0) {
+      const unsupported = Array.from(new Set([...missingFormulaEntities, ...missingBarConditions, ...missingFromSelectedTables]));
+      const abstentionMsg = `В выбранных фрагментах не найдено подтверждение для ${unsupported.join(", ")}. Недостаточно данных для достоверного ответа; значения других веществ, катализаторов или условий нельзя переносить на этот случай.`;
+      const verification = await verifyGroundedAnswer({
+        question,
+        answer: abstentionMsg,
+        selectedBlocks,
+        runSemanticJudge: false,
+      });
+      return {
+        question,
+        generation_method: "abstention_unsupported_entity",
+        model: "entity-and-condition-grounding-gate",
+        elapsed_seconds: Number(((performance.now() - started) / 1000).toFixed(3)),
+        answer: abstentionMsg,
+        verification,
+        manifest,
+        context_markdown: contextMarkdown,
+        notices: [`Не подтверждены сущности/условия: ${unsupported.join(", ")}.`],
+      };
+    }
+
     let answerText: string;
     let generationMethod: RagAnswerResult["generation_method"];
     let usedModel: string;
@@ -417,7 +498,7 @@ export class RagPipeline {
       question,
       answer: answerText,
       selectedBlocks,
-      runSemanticJudge: isGeminiConfigured(),
+      runSemanticJudge: options.runSemanticJudge ?? isGeminiConfigured(),
     });
 
     return {

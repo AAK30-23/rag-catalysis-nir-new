@@ -69,6 +69,24 @@ const PRESET_QUESTIONS = [
     question:
       "Какая температура начала окисления CO (T50) указана для катализатора Au/CeO2 при давлении 10 бар в исследовании Weissenberger?",
   },
+  {
+    id: "D3-01",
+    label: "D3-01: Давления в A09",
+    question:
+      "В каких четырёх значениях давления исследовалось каталитическое сжигание SOFC off-gas в работе Arumugam et al. (2025)? Укажи единицы.",
+  },
+  {
+    id: "D3-11",
+    label: "D3-11: Проверка модели A10",
+    question:
+      "Сравни по Table 2 статьи Yanyi et al. выгорание H2 в эксперименте и численном моделировании. Укажи оба значения в процентах и разницу в процентных пунктах.",
+  },
+  {
+    id: "D3-19",
+    label: "D3-19: График H2 conversion A11",
+    question:
+      "По графику Figure 11(b) статьи Mondal et al. оцени конверсию H2 при расходе 5 LPM для катализатора 1.0% Pt/Al2O3 при загрузках 1, 2.5 и 5 g. Отметь, что значения считываются приблизительно с графика.",
+  },
 ];
 
 function pct(val: number | undefined): string {
@@ -133,9 +151,7 @@ export default function App() {
   const [drawerLoading, setDrawerLoading] = useState(false);
 
   // Live Benchmark runner state
-  const [benchmarkSplit, setBenchmarkSplit] = useState<
-    "all" | "dev" | "blind_test" | "diagnostic_controls"
-  >("all");
+  const [benchmarkSplit, setBenchmarkSplit] = useState<"dev" | "diagnostic_controls">("dev");
   const [liveBenchLoading, setLiveBenchLoading] = useState(false);
   const [liveBenchReport, setLiveBenchReport] = useState<LiveBenchmarkReport | null>(null);
   const [liveBenchError, setLiveBenchError] = useState<string | null>(null);
@@ -334,7 +350,7 @@ export default function App() {
       const resp = await fetch("/api/benchmark/run", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ split: benchmarkSplit }),
+        body: JSON.stringify({ split: benchmarkSplit, dataset_version: "v3" }),
       });
       const data = await resp.json();
       if (!resp.ok) throw new Error(data.error || "Ошибка запуска бенчмарка");
@@ -1259,8 +1275,13 @@ export default function App() {
                         <span>
                           {fig.source_id} · PDF p. {fig.page_pdf} · {fig.figure_id}
                         </span>
-                        <span className="text-[11px] font-normal text-slate-500">
+                        <span className="flex items-center gap-2 text-[11px] font-normal text-slate-500">
                           {fig.extraction_method}
+                          {fig.quality_status === "provisional_digitized" && (
+                            <span className="rounded bg-amber-50 px-2 py-0.5 font-semibold text-amber-800 ring-1 ring-amber-200">
+                              APPROX · NOT VERIFIED
+                            </span>
+                          )}
                         </span>
                       </div>
                       <p className="mt-1.5 leading-relaxed text-slate-700">{fig.text}</p>
@@ -1399,10 +1420,10 @@ export default function App() {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="text-sm font-semibold text-slate-900">
-                    Воспроизводимый живой бенчмарк (Audited Evaluation Dataset v2)
+                    Воспроизводимый живой бенчмарк (Dev v3)
                   </h2>
                   <p className="mt-1 text-xs text-slate-600">
-                    Честное сравнение Raw BM25, Legacy 39-rule Overfitted BM25 и Clean Hybrid v2 по выверенным золотым страницам и таблицам (включая исправление T04 Table 4 → p. 11, blind_test и контроль U03_DIAG).
+                    Оценка поиска на 24 новых вопросах по документам A09–A11. Blind Test v2 заморожен и не используется для настройки. Таблицы и графики с предварительной разметкой остаются явно помеченными как непроверенные.
                   </p>
                 </div>
 
@@ -1410,16 +1431,12 @@ export default function App() {
                   <select
                     value={benchmarkSplit}
                     onChange={(e) =>
-                      setBenchmarkSplit(
-                        e.target.value as "all" | "dev" | "blind_test" | "diagnostic_controls"
-                      )
+                      setBenchmarkSplit(e.target.value as "dev" | "diagnostic_controls")
                     }
                     className="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium"
                   >
-                    <option value="all">Все T01–T15 (15 кейсов)</option>
-                    <option value="dev">Split: dev (8 кейсов)</option>
-                    <option value="blind_test">Split: blind_test (7 кейсов)</option>
-                    <option value="diagnostic_controls">Контроль: diagnostic_controls</option>
+                    <option value="dev">Dev v3: 24 answerable cases</option>
+                    <option value="diagnostic_controls">Контроль отказа: 4 cases</option>
                   </select>
                   <button
                     type="button"

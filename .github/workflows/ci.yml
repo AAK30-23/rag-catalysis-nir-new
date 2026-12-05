@@ -1,0 +1,89 @@
+name: Research CI
+
+on:
+  push:
+    branches:
+      - main
+      - research/dev-v3-corpus
+  pull_request:
+    branches:
+      - main
+      - work/rag-quality-hardening
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Type-check
+        run: npm run lint
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Audit all A01-A11 original PDF pages
+        run: npm run audit:corpus
+
+      - name: Render original PDF pages for visual gold-label audit
+        run: bash scripts/render-dev-v3-audit-pages.sh
+
+      - name: Audit raster-only scan detection
+        run: npm run audit:scan-fixture
+
+      - name: Run Dev v3 local retrieval baseline
+        run: npm run benchmark:retrieval:dev:v3
+
+      - name: Run Dev v3 local answer and abstention baseline
+        run: npm run benchmark:answers:dev:v3
+
+      - name: Build frontend
+        run: npm run build
+
+      - name: Upload original PDF visual audit pages
+        if: always() && hashFiles('reports/visual_audit/*.png') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: dev-v3-original-pdf-pages
+          path: reports/visual_audit/*
+
+      - name: Upload Dev v3 retrieval baseline
+        if: always() && hashFiles('reports/live_retrieval_benchmark_dev_v3_dev.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: dev-v3-retrieval-baseline
+          path: reports/live_retrieval_benchmark_dev_v3_dev.json
+
+      - name: Upload scan fixture detection report
+        if: always() && hashFiles('reports/scan_fixture_detection_audit.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: scan-fixture-detection-audit
+          path: reports/scan_fixture_detection_audit.json
+
+      - name: Upload Dev v3 answer baseline
+        if: always() && hashFiles('reports/live_answer_benchmark_dev_v3.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: dev-v3-answer-baseline
+          path: reports/live_answer_benchmark_dev_v3.json
+
+      - name: Upload corpus ingestion report
+        if: always() && hashFiles('reports/corpus_ingestion_audit.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: corpus-ingestion-audit
+          path: reports/corpus_ingestion_audit.json

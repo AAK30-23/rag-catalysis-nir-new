@@ -33,6 +33,9 @@ reports/integrated_contexts/
 
 # Local RAG answer runs and their generated contexts
 reports/answers/
+reports/visual_audit/
+reports/scan_fixture_detection_audit.json
+reports/gemini_ocr_scan_audit.json
 
 # Node.js dependencies and Vite build output
 node_modules/
