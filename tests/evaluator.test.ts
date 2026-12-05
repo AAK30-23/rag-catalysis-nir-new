@@ -1,8 +1,10 @@
 import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { evaluateAnswerCase, parseMarkdownTables } from "../server/answerEvaluator";
-import { getOcrPageStatus } from "../server/evidenceStore";
+import { getOcrPageStatus, writeJsonAtomically } from "../server/evidenceStore";
 import { HybridRetriever } from "../server/retrieval";
 import type { EvidenceStore } from "../server/evidenceStore";
 import {
@@ -374,4 +376,19 @@ test("retrieval ablation can isolate BM25, semantic, RRF and deterministic reran
     useDeterministicRerank: true, useGeminiEmbeddings: false,
   });
   assert.equal(reranked.reranker_backend, "deterministic_multi_signal");
+});
+
+
+test("uploaded-document manifest JSON is written atomically", () => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "rag-atomic-json-"));
+  const target = path.join(directory, "manifest.json");
+  const payload = [{ source: { source_id: "U01" }, pages: [{ page_pdf: 1, text: "content" }] }];
+
+  try {
+    writeJsonAtomically(target, payload);
+    assert.deepEqual(JSON.parse(fs.readFileSync(target, "utf-8")), payload);
+    assert.deepEqual(fs.readdirSync(directory), ["manifest.json"]);
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
 });
