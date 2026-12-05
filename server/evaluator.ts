@@ -71,6 +71,10 @@ export interface LiveBenchmarkReport {
     ranks: {
       bm25_raw: number | null;
       legacy_overfitted_bm25: number | null;
+      bm25_only: number | null;
+      semantic_only: number | null;
+      hybrid_rrf: number | null;
+      hybrid_reranked: number | null;
       clean_hybrid_v2: number | null;
     };
     top_clean_pages: GoldPageRef[];
@@ -177,16 +181,41 @@ export async function runLiveRetrievalBenchmark(
   const cases = selectBenchmarkCases(dataset.cases, splitFilter);
   const answerable = cases.filter((c) => c.expected_behavior === "answer" && c.gold_pages.length > 0);
   const abstentionCases = cases.filter((c) => c.expected_behavior === "abstain");
-  const bm25RawLists: Array<{ gold: GoldPageRef[]; hits: GoldPageRef[] }> = [];
-  const legacyLists: Array<{ gold: GoldPageRef[]; hits: GoldPageRef[] }> = [];
-  const cleanLists: Array<{ gold: GoldPageRef[]; hits: GoldPageRef[] }> = [];
+  const methodLists = new Map<string, Array<{ gold: GoldPageRef[]; hits: GoldPageRef[] }>>([
+    ["bm25_raw (legacy)", []],
+    ["bm25_overfitted_39rules (legacy)", []],
+    ["bm25_only (clean evidence blocks)", []],
+    ["semantic_only (clean evidence blocks)", []],
+    ["hybrid_rrf (without reranking)", []],
+    ["hybrid_deterministic_rerank", []],
+  ]);
   const perCase: LiveBenchmarkReport["per_case"] = [];
 
-  let semanticBackendUsed = "local_subword_tfidf";
+  let semanticBackendUsed = "not_used";
   let tableCases = 0;
   let tableHit1 = 0;
   let tableHit3 = 0;
   let tableMrr = 0;
+
+  const toPages = (hits: Array<{ block: { source_id: string; page_pdf: number } }>): GoldPageRef[] => {
+    const pages: GoldPageRef[] = [];
+    const seen = new Set<string>();
+    for (const hit of hits) {
+      const key = `${hit.block.source_id.toUpperCase()}:${hit.block.page_pdf}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        pages.push({ source_id: hit.block.source_id, page_pdf: hit.block.page_pdf });
+      }
+    }
+    return pages;
+  };
+
+  const firstRank = (hits: GoldPageRef[], gold: GoldPageRef[]): number | null => {
+    for (let i = 0; i < hits.length; i++) {
+      if (pageMatch(hits[i], gold)) return i + 1;
+    }
+    return null;
+  };
 
   for (const tc of answerable) {
     const rawHits = retriever.rankLegacyBm25Raw(tc.question, 15).map((h) => ({
@@ -197,39 +226,44 @@ export async function runLiveRetrievalBenchmark(
       source_id: h.source_id,
       page_pdf: h.page_pdf,
     }));
-    const cleanOut = await retriever.searchHybridBlocks(tc.question, {
-      topK: 20,
-      useLlmRerank: false, // Deterministic reproducible retrieval benchmark without external LLM non-determinism
-      useGeminiEmbeddings: true,
+
+    // All clean-channel variants use the same EvidenceBlocks and the same query.
+    // Only retrieval channels and the deterministic reranking stage are switched.
+    const bm25Out = await retriever.searchHybridBlocks(tc.question, {
+      topK: 20, useBm25Channel: true, useSemanticChannel: false,
+      useDeterministicRerank: false, useLlmRerank: false,
     });
-    semanticBackendUsed = cleanOut.semantic_backend;
+    const semanticOut = await retriever.searchHybridBlocks(tc.question, {
+      topK: 20, useBm25Channel: false, useSemanticChannel: true,
+      useDeterministicRerank: false, useLlmRerank: false,
+    });
+    const hybridRrfOut = await retriever.searchHybridBlocks(tc.question, {
+      topK: 20, useBm25Channel: true, useSemanticChannel: true,
+      useDeterministicRerank: false, useLlmRerank: false,
+    });
+    const rerankedOut = await retriever.searchHybridBlocks(tc.question, {
+      topK: 20, useBm25Channel: true, useSemanticChannel: true,
+      useDeterministicRerank: true, useLlmRerank: false,
+    });
+    semanticBackendUsed = semanticOut.semantic_backend;
 
-    const cleanPages: GoldPageRef[] = [];
-    const seenPages = new Set<string>();
-    for (const h of cleanOut.hits) {
-      const k = `${h.block.source_id}:${h.block.page_pdf}`;
-      if (!seenPages.has(k)) {
-        seenPages.add(k);
-        cleanPages.push({ source_id: h.block.source_id, page_pdf: h.block.page_pdf });
-      }
-    }
+    const bm25Pages = toPages(bm25Out.hits);
+    const semanticPages = toPages(semanticOut.hits);
+    const hybridRrfPages = toPages(hybridRrfOut.hits);
+    const rerankedPages = toPages(rerankedOut.hits);
 
-    bm25RawLists.push({ gold: tc.gold_pages, hits: rawHits });
-    legacyLists.push({ gold: tc.gold_pages, hits: legacyHits });
-    cleanLists.push({ gold: tc.gold_pages, hits: cleanPages });
-
-    const firstRank = (hits: GoldPageRef[]): number | null => {
-      for (let i = 0; i < hits.length; i++) {
-        if (pageMatch(hits[i], tc.gold_pages)) return i + 1;
-      }
-      return null;
-    };
+    methodLists.get("bm25_raw (legacy)")!.push({ gold: tc.gold_pages, hits: rawHits });
+    methodLists.get("bm25_overfitted_39rules (legacy)")!.push({ gold: tc.gold_pages, hits: legacyHits });
+    methodLists.get("bm25_only (clean evidence blocks)")!.push({ gold: tc.gold_pages, hits: bm25Pages });
+    methodLists.get("semantic_only (clean evidence blocks)")!.push({ gold: tc.gold_pages, hits: semanticPages });
+    methodLists.get("hybrid_rrf (without reranking)")!.push({ gold: tc.gold_pages, hits: hybridRrfPages });
+    methodLists.get("hybrid_deterministic_rerank")!.push({ gold: tc.gold_pages, hits: rerankedPages });
 
     let goldTableRank: number | null = null;
     if (tc.gold_tables.length > 0) {
       tableCases++;
-      for (let i = 0; i < cleanOut.table_hits.length; i++) {
-        const th = cleanOut.table_hits[i].block;
+      for (let i = 0; i < rerankedOut.table_hits.length; i++) {
+        const th = rerankedOut.table_hits[i].block;
         const matched = tc.gold_tables.some(
           (gt) =>
             gt.source_id.toUpperCase() === th.source_id.toUpperCase() &&
@@ -253,11 +287,15 @@ export async function runLiveRetrievalBenchmark(
       expected_behavior: tc.expected_behavior,
       gold_pages: tc.gold_pages,
       ranks: {
-        bm25_raw: firstRank(rawHits),
-        legacy_overfitted_bm25: firstRank(legacyHits),
-        clean_hybrid_v2: firstRank(cleanPages),
+        bm25_raw: firstRank(rawHits, tc.gold_pages),
+        legacy_overfitted_bm25: firstRank(legacyHits, tc.gold_pages),
+        bm25_only: firstRank(bm25Pages, tc.gold_pages),
+        semantic_only: firstRank(semanticPages, tc.gold_pages),
+        hybrid_rrf: firstRank(hybridRrfPages, tc.gold_pages),
+        hybrid_reranked: firstRank(rerankedPages, tc.gold_pages),
+        clean_hybrid_v2: firstRank(rerankedPages, tc.gold_pages),
       },
-      top_clean_pages: cleanPages.slice(0, 5),
+      top_clean_pages: rerankedPages.slice(0, 5),
       gold_table_rank: goldTableRank,
     });
   }
@@ -268,11 +306,7 @@ export async function runLiveRetrievalBenchmark(
     semantic_backend: semanticBackendUsed,
     cases_total: cases.length,
     answerable_cases: answerable.length,
-    summary_by_method: [
-      computePageMetrics("bm25_raw (legacy)", bm25RawLists),
-      computePageMetrics("bm25_overfitted_39rules (legacy)", legacyLists),
-      computePageMetrics("clean_hybrid_v2 (general)", cleanLists),
-    ],
+    summary_by_method: Array.from(methodLists.entries()).map(([name, lists]) => computePageMetrics(name, lists)),
     table_retrieval_summary: {
       cases_with_gold_tables: tableCases,
       hit_at_1: tableCases > 0 ? Number((tableHit1 / tableCases).toFixed(4)) : 0,
