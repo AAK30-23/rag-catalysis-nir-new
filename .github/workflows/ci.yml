@@ -37,6 +37,9 @@ jobs:
       - name: Audit A09-A11 PDF ingestion
         run: npm run audit:corpus
 
+      - name: Render original PDF pages for visual gold-label audit
+        run: bash scripts/render-dev-v3-audit-pages.sh
+
       - name: Run Dev v3 local retrieval baseline
         run: npm run benchmark:retrieval:dev:v3
 
@@ -45,6 +48,13 @@ jobs:
 
       - name: Build frontend
         run: npm run build
+
+      - name: Upload original PDF visual audit pages
+        if: always() && hashFiles('reports/visual_audit/*.png') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: dev-v3-original-pdf-pages
+          path: reports/visual_audit/*.png
 
       - name: Upload Dev v3 retrieval baseline
         if: always() && hashFiles('reports/live_retrieval_benchmark_dev_v3_dev.json') != ''
