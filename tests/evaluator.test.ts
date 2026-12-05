@@ -378,7 +378,7 @@ test("retrieval ablation can isolate BM25, semantic, RRF and deterministic reran
   });
   assert.equal(hybridDefault.semantic_backend, "disabled");
   assert.ok(hybridDefault.hits.every((hit) => hit.semantic_rank === null));
-  assert.equal(hybridDefault.reranker_backend, "none");
+  assert.equal(hybridDefault.reranker_backend, "deterministic_multi_signal");
 
   const reranked = await retriever.searchHybridBlocks(query, {
     topK: 5, useBm25Channel: true, useSemanticChannel: true,
