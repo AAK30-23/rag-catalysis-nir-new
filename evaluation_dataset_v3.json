@@ -137,7 +137,7 @@
         "0.38%",
         "1.54%"
       ],
-      "audit_note": "Section 4.1, PDF p.6; RH2 range for Group A."
+      "audit_note": "Section 4.1, PDF p.5; RH2 range for Group A."
     },
     {
       "id": "D3-07",
@@ -337,7 +337,7 @@
       "id": "D3-15",
       "split": "dev",
       "difficulty": 4,
-      "question": "По Table 2 статьи Yanyi et al. как меняется выгорание H2 при переходе от 9-го к 17-му каналу многоканальной горелки? Укажи диапазон.",
+      "question": "По текстовому описанию Figure 13A статьи Yanyi et al. как меняется выгорание H2 от 9-го к 17-му каналу? Авторы указывают, что остаточная доля H2 уменьшается примерно с 5% до 0.1%; вырази соответствующий диапазон выгорания.",
       "gold_pages": [
         {
           "source_id": "A10",
@@ -347,18 +347,17 @@
       "gold_tables": [],
       "expected_behavior": "answer",
       "key_facts": [
-        "95%",
-        "99%",
-        "9th channel",
-        "17th channel"
+        "H2 residual 5% at 9th channel",
+        "H2 residual 0.1% at 17th channel",
+        "H2 burnout 95% to 99.9%"
       ],
-      "audit_note": "Channel-resolved combustion discussion, PDF p.8."
+      "audit_note": "Channel-resolved combustion discussion beside Figures 13A-13B, PDF p.7."
     },
     {
       "id": "D3-16",
       "split": "dev",
       "difficulty": 4,
-      "question": "По Table 2 статьи Yanyi et al. зависит ли выгорание CO от положения канала в расчётах, и какое значение авторы приводят для каналов? Сопоставь с изменением выгорания H2.",
+      "question": "Согласно обсуждению Figures 13A-13B статьи Yanyi et al., насколько выгорание CO зависит от положения канала? Укажи среднюю остаточную долю CO на выходе (2.25%) и сопоставь с изменением остаточной доли H2 от 5% до 0.1%.",
       "gold_pages": [
         {
           "source_id": "A10",
@@ -368,11 +367,12 @@
       "gold_tables": [],
       "expected_behavior": "answer",
       "key_facts": [
-        "CO 97.75%",
-        "same across channels",
-        "H2 95% to 99%"
+        "CO residual approximately 2.25% average",
+        "CO burnout approximately 97.75%",
+        "CO weakly affected by channel position",
+        "H2 residual 5% to 0.1%"
       ],
-      "audit_note": "Channel-resolved results, PDF p.8."
+      "audit_note": "Channel-resolved results, PDF p.7."
     },
     {
       "id": "D3-17",
@@ -541,7 +541,7 @@
         "1 to 5 LPM",
         "1 atm"
       ],
-      "audit_note": "Experimental setup and operating conditions, PDF p.4."
+      "audit_note": "Experimental setup and operating conditions, PDF p.3."
     },
     {
       "id": "D3-24",
@@ -549,6 +549,10 @@
       "difficulty": 5,
       "question": "Как изменение загрузки катализатора влияет на режим контроля реакции в работе Mondal et al.? Объясни различие между низкой и высокой загрузкой и укажи, почему увеличение загрузки влияет на скорость реакции.",
       "gold_pages": [
+        {
+          "source_id": "A11",
+          "page_pdf": 10
+        },
         {
           "source_id": "A11",
           "page_pdf": 11
@@ -559,6 +563,11 @@
           "source_id": "A11",
           "page_pdf": 11,
           "table_id": "Table 3"
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 11,
+          "table_id": "Table 4"
         }
       ],
       "expected_behavior": "answer",
@@ -568,7 +577,7 @@
         "more active sites",
         "longer residence time"
       ],
-      "audit_note": "Discussion around Tables 3–4 and conclusions, PDF p.11."
+      "audit_note": "Reaction-control discussion on PDF p.10 and kinetic tables on PDF p.11."
     },
     {
       "id": "D3-25",
