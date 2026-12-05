@@ -1,0 +1,49 @@
+name: Research CI
+
+on:
+  push:
+    branches:
+      - main
+      - research/dev-v3-corpus
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check
+        run: npm run lint
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Audit A09-A11 PDF ingestion
+        run: npm run audit:corpus
+
+      - name: Build frontend
+        run: npm run build
+
+      - name: Upload corpus ingestion report
+        if: always() && hashFiles('reports/corpus_ingestion_audit.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: corpus-ingestion-audit
+          path: reports/corpus_ingestion_audit.json
