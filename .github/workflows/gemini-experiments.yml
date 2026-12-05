@@ -1,0 +1,72 @@
+name: Gemini Dev v3 Experiments
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_ocr_audit:
+        description: Run Gemini OCR on the raster-only A10 scan fixture (uses API credits)
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  gemini-experiments:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      # Build a local PDF.js manifest without calling Gemini; the following steps reuse it.
+      - name: Extract new corpus PDFs with PDF.js
+        run: npm run audit:corpus
+
+      - name: Render audit pages and create scan fixture
+        run: bash scripts/render-dev-v3-audit-pages.sh
+
+      - name: Build real Gemini Embedding 2 corpus vectors
+        run: npm run embeddings:gemini:build
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+
+      - name: Verify Gemini Embedding 2 retrieval on Dev v3
+        run: npm run benchmark:retrieval:dev:v3
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          REQUIRE_GEMINI_EMBEDDINGS: "1"
+
+      - name: Run Gemini answer and abstention benchmark on Dev v3
+        run: npm run benchmark:answers:dev:v3
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          RUN_CLOUD_ANSWER_BENCHMARK: "1"
+
+      - name: Run Gemini OCR scan audit
+        if: inputs.run_ocr_audit
+        run: npm run ocr:gemini:audit
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+
+      - name: Upload Gemini experiment reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gemini-dev-v3-experiment-reports
+          if-no-files-found: ignore
+          path: |
+            reports/gemini_embedding2_corpus_audit.json
+            reports/live_retrieval_benchmark_dev_v3_dev.json
+            reports/live_answer_benchmark_dev_v3.json
+            reports/gemini_ocr_scan_audit.json
+            reports/corpus_ingestion_audit.json

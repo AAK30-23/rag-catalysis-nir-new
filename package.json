@@ -15,7 +15,14 @@
     "benchmark:answers:dev": "tsx scripts/run-answer-benchmark.ts dev",
     "benchmark:answers:controls": "tsx scripts/run-answer-benchmark.ts diagnostic_controls",
     "benchmark:retrieval:blind": "tsx scripts/run-retrieval-benchmark.ts blind_test",
-    "benchmark:answers:blind": "tsx scripts/run-answer-benchmark.ts blind_test"
+    "benchmark:answers:blind": "tsx scripts/run-answer-benchmark.ts blind_test",
+    "embeddings:gemini:build": "tsx scripts/build-gemini-embeddings.ts",
+    "benchmark:retrieval:dev:v3": "tsx scripts/run-retrieval-benchmark.ts dev",
+    "benchmark:abstention:dev:v3": "tsx scripts/run-retrieval-benchmark.ts diagnostic_controls",
+    "audit:corpus": "tsx scripts/audit-source-pdfs.ts",
+    "benchmark:answers:dev:v3": "tsx scripts/run-answer-benchmark.ts",
+    "ocr:gemini:audit": "tsx scripts/run-gemini-ocr-audit.ts",
+    "audit:scan-fixture": "tsx scripts/audit-scan-fixture.ts"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",

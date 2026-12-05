@@ -1,0 +1,618 @@
+{
+  "dataset_name": "Scientific RAG Development Benchmark v3 — expanded SOFC and catalytic hydrogen combustion corpus",
+  "dataset_version": "dev-v3.0-draft",
+  "status": "Draft development set. 24 answerable questions and 4 out-of-corpus abstention controls. Source/page references and numeric gold facts were checked against the original publisher-hosted PDFs/text. Local PDF.js/Gemini extraction and table-cell association still require independent verification before the dataset is frozen. Blind Test v2 is not included and must not be used for tuning.",
+  "corpus_sources": [
+    "A09",
+    "A10",
+    "A11"
+  ],
+  "split_policy": "Only dev cases are used for retrieval and answer tuning. diagnostic_controls are reserved for abstention diagnostics. No blind-test cases are present in this dataset.",
+  "cases": [
+    {
+      "id": "D3-01",
+      "split": "dev",
+      "difficulty": 2,
+      "question": "Из Table 1 статьи Arumugam et al. извлеки четыре значения давления, при которых исследовалось каталитическое сжигание SOFC off-gas. Укажи единицы.",
+      "gold_pages": [
+        {
+          "source_id": "A09",
+          "page_pdf": 4
+        }
+      ],
+      "gold_tables": [
+        {
+          "source_id": "A09",
+          "page_pdf": 4,
+          "table_id": "Table 1"
+        }
+      ],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "1 bar",
+        "3 bar",
+        "5 bar",
+        "8 bar"
+      ],
+      "audit_note": "Table 1, PDF p.4; давление перечислено в строках p (bar)."
+    },
+    {
+      "id": "D3-02",
+      "split": "dev",
+      "difficulty": 3,
+      "question": "Из Table 1 статьи Arumugam et al. извлеки объёмный состав смеси Case A1 в порядке столбцов таблицы: H2, CO, H2O и CO2. Сохрани проценты и не перепутай компоненты.",
+      "gold_pages": [
+        {
+          "source_id": "A09",
+          "page_pdf": 4
+        }
+      ],
+      "gold_tables": [
+        {
+          "source_id": "A09",
+          "page_pdf": 4,
+          "table_id": "Table 1"
+        }
+      ],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "H2 2.52%",
+        "CO 0.63%",
+        "H2O 4.75%",
+        "CO2 36.43%"
+      ],
+      "audit_note": "Table 1, PDF p.4; the original column order is H2, CO, H2O, CO2."
+    },
+    {
+      "id": "D3-03",
+      "split": "dev",
+      "difficulty": 2,
+      "question": "Какова глобальная fuel-to-air equivalence ratio φ, принятая для всех исследованных случаев в статье Arumugam et al.?",
+      "gold_pages": [
+        {
+          "source_id": "A09",
+          "page_pdf": 5
+        }
+      ],
+      "gold_tables": [],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "φ = 0.90"
+      ],
+      "audit_note": "Раздел 4, PDF p.5; единое значение для всех случаев."
+    },
+    {
+      "id": "D3-04",
+      "split": "dev",
+      "difficulty": 3,
+      "question": "Какие энергии связи двух пиков Pt 4f указаны в XPS-анализе поверхности платинового катализатора в статье Arumugam et al.? Укажи оба значения в эВ и объясни, что авторы заключили о наличии оксидов PtO и PtO2.",
+      "gold_pages": [
+        {
+          "source_id": "A09",
+          "page_pdf": 5
+        }
+      ],
+      "gold_tables": [],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "70.75 eV",
+        "74.15 eV",
+        "metallic Pt",
+        "PtO and PtO2 absent"
+      ],
+      "audit_note": "XPS description and Fig. 4 caption, PDF p.5."
+    },
+    {
+      "id": "D3-05",
+      "split": "dev",
+      "difficulty": 3,
+      "question": "На какой осевой координате канала уже наблюдалось каталитическое зажигание H2 во всех случаях Fig. 5 в статье Arumugam et al.?",
+      "gold_pages": [
+        {
+          "source_id": "A09",
+          "page_pdf": 5
+        }
+      ],
+      "gold_tables": [],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "x = 8 mm"
+      ],
+      "audit_note": "Section 4.1.2, PDF p.5."
+    },
+    {
+      "id": "D3-06",
+      "split": "dev",
+      "difficulty": 3,
+      "question": "Какой диапазон отношения RH2 (wall-to-center H2 mole fraction ratio, пристенная концентрация H2 к концентрации в центре канала) получен для Group A при трёх давлениях в статье Arumugam et al.? Укажи проценты.",
+      "gold_pages": [
+        {
+          "source_id": "A09",
+          "page_pdf": 5
+        }
+      ],
+      "gold_tables": [],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "0.38%",
+        "1.54%"
+      ],
+      "audit_note": "Section 4.1, PDF p.6; RH2 range for Group A."
+    },
+    {
+      "id": "D3-07",
+      "split": "dev",
+      "difficulty": 4,
+      "question": "Для low-FUR cases в статье Arumugam et al. укажи (а) нижнюю границу RH2, выше которой находились все предсказанные значения, и (б) верхнюю границу RCO на последней измерительной позиции x = 139 mm.",
+      "gold_pages": [
+        {
+          "source_id": "A09",
+          "page_pdf": 7
+        }
+      ],
+      "gold_tables": [],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "RH2 > 41.5%",
+        "RCO < 18%",
+        "x = 139 mm"
+      ],
+      "audit_note": "Section on low-FUR cases, PDF p.7."
+    },
+    {
+      "id": "D3-08",
+      "split": "dev",
+      "difficulty": 5,
+      "question": "При каких условиях в статье Arumugam et al. возникало homogeneous gas-phase ignition, и какие конверсии H2 и CO были достигнуты примерно к x = 36 mm? Раздели условие зажигания и результат конверсии.",
+      "gold_pages": [
+        {
+          "source_id": "A09",
+          "page_pdf": 8
+        },
+        {
+          "source_id": "A09",
+          "page_pdf": 9
+        }
+      ],
+      "gold_tables": [],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "wall temperature approximately 1100 K",
+        "pressure p ≥ 3 bar",
+        "H2 > 99.999%",
+        "CO 99.99%",
+        "x ≈ 36 mm"
+      ],
+      "audit_note": "PDF p.8 contains the wall-temperature and pressure condition; PDF p.9 contains the reported H2 and CO conversions at x approximately 36 mm."
+    },
+    {
+      "id": "D3-09",
+      "split": "dev",
+      "difficulty": 3,
+      "question": "Из Table 1 статьи Yanyi et al. извлеки молярные доли CO, H2, CO2, H2O, O2 и N2 во входной смеси каталитического многоканального горелочного устройства. Сохрани порядок компонентов и проценты.",
+      "gold_pages": [
+        {
+          "source_id": "A10",
+          "page_pdf": 3
+        }
+      ],
+      "gold_tables": [
+        {
+          "source_id": "A10",
+          "page_pdf": 3,
+          "table_id": "Table 1"
+        }
+      ],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "CO 4.69%",
+        "H2 7.90%",
+        "CO2 29.39%",
+        "H2O 49.12%",
+        "O2 7.87%",
+        "N2 1.03%"
+      ],
+      "audit_note": "Table 1, PDF p.3."
+    },
+    {
+      "id": "D3-10",
+      "split": "dev",
+      "difficulty": 3,
+      "question": "Каковы геометрические параметры honeycomb burner в работе Yanyi et al.: общая длина и диаметр горелки, число каналов и диаметр одного канала?",
+      "gold_pages": [
+        {
+          "source_id": "A10",
+          "page_pdf": 4
+        }
+      ],
+      "gold_tables": [],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "10 mm length",
+        "19.6 mm diameter",
+        "17 channels",
+        "1 mm channel diameter"
+      ],
+      "audit_note": "Section 2.2, PDF p.4."
+    },
+    {
+      "id": "D3-11",
+      "split": "dev",
+      "difficulty": 3,
+      "question": "Сравни по Table 2 статьи Yanyi et al. выгорание H2 в эксперименте и численном моделировании. Укажи оба значения в процентах и разницу в процентных пунктах.",
+      "gold_pages": [
+        {
+          "source_id": "A10",
+          "page_pdf": 5
+        }
+      ],
+      "gold_tables": [
+        {
+          "source_id": "A10",
+          "page_pdf": 5,
+          "table_id": "Table 2"
+        }
+      ],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "Experiment 99.75%",
+        "Simulation 96.30%",
+        "difference 3.45 percentage points"
+      ],
+      "audit_note": "Table 2, PDF p.5; difference calculated from the two reported values."
+    },
+    {
+      "id": "D3-12",
+      "split": "dev",
+      "difficulty": 3,
+      "question": "Какие максимальная температура стенки Twall и максимальная температура горения Tmax приведены в Table 2 статьи Yanyi et al. отдельно для эксперимента и моделирования? Сохрани K.",
+      "gold_pages": [
+        {
+          "source_id": "A10",
+          "page_pdf": 5
+        }
+      ],
+      "gold_tables": [
+        {
+          "source_id": "A10",
+          "page_pdf": 5,
+          "table_id": "Table 2"
+        }
+      ],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "Experiment Twall 677 K",
+        "Experiment Tmax 923 K",
+        "Simulation Twall 708 K",
+        "Simulation Tmax 948 K"
+      ],
+      "audit_note": "Table 2, PDF p.5."
+    },
+    {
+      "id": "D3-13",
+      "split": "dev",
+      "difficulty": 3,
+      "question": "Какую mesh/grid сетку авторы Yanyi et al. выбрали после проверки grid independence и сколько cells она содержала?",
+      "gold_pages": [
+        {
+          "source_id": "A10",
+          "page_pdf": 4
+        }
+      ],
+      "gold_tables": [],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "243211 cells",
+        "grid ii"
+      ],
+      "audit_note": "Grid-independence discussion, PDF p.4."
+    },
+    {
+      "id": "D3-14",
+      "split": "dev",
+      "difficulty": 3,
+      "question": "По Table 1 статьи Yanyi et al. укажи входную температуру Tin, скорость vin и коэффициент эквивалентности φ для моделируемой смеси SOFC exhaust gas.",
+      "gold_pages": [
+        {
+          "source_id": "A10",
+          "page_pdf": 3
+        }
+      ],
+      "gold_tables": [
+        {
+          "source_id": "A10",
+          "page_pdf": 3,
+          "table_id": "Table 1"
+        }
+      ],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "Tin 548 K",
+        "vin 0.25 m/s",
+        "φ 0.8"
+      ],
+      "audit_note": "Table 1, PDF p.3."
+    },
+    {
+      "id": "D3-15",
+      "split": "dev",
+      "difficulty": 4,
+      "question": "По Table 2 статьи Yanyi et al. как меняется выгорание H2 при переходе от 9-го к 17-му каналу многоканальной горелки? Укажи диапазон.",
+      "gold_pages": [
+        {
+          "source_id": "A10",
+          "page_pdf": 7
+        }
+      ],
+      "gold_tables": [],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "95%",
+        "99%",
+        "9th channel",
+        "17th channel"
+      ],
+      "audit_note": "Channel-resolved combustion discussion, PDF p.8."
+    },
+    {
+      "id": "D3-16",
+      "split": "dev",
+      "difficulty": 4,
+      "question": "По Table 2 статьи Yanyi et al. зависит ли выгорание CO от положения канала в расчётах, и какое значение авторы приводят для каналов? Сопоставь с изменением выгорания H2.",
+      "gold_pages": [
+        {
+          "source_id": "A10",
+          "page_pdf": 7
+        }
+      ],
+      "gold_tables": [],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "CO 97.75%",
+        "same across channels",
+        "H2 95% to 99%"
+      ],
+      "audit_note": "Channel-resolved results, PDF p.8."
+    },
+    {
+      "id": "D3-17",
+      "split": "dev",
+      "difficulty": 4,
+      "question": "По Table 1 статьи Mondal et al. перечисли все исследованные составы катализаторов Pt/Al2O3 и Pd/Al2O3 с массовой долей активного металла.",
+      "gold_pages": [
+        {
+          "source_id": "A11",
+          "page_pdf": 4
+        }
+      ],
+      "gold_tables": [
+        {
+          "source_id": "A11",
+          "page_pdf": 4,
+          "table_id": "Table 1"
+        }
+      ],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "0.3% Pt/Al2O3",
+        "0.5% Pt/Al2O3",
+        "1.0% Pt/Al2O3",
+        "0.5% Pd/Al2O3",
+        "5.0% Pd/Al2O3"
+      ],
+      "audit_note": "Table 1, PDF p.3."
+    },
+    {
+      "id": "D3-18",
+      "split": "dev",
+      "difficulty": 4,
+      "question": "Из Table 2 статьи Mondal et al. извлеки для расхода 3 LPM значения GHSV и residence time при загрузке катализатора 1.0, 2.5 и 5.0 g. Сохрани единицы.",
+      "gold_pages": [
+        {
+          "source_id": "A11",
+          "page_pdf": 4
+        }
+      ],
+      "gold_tables": [
+        {
+          "source_id": "A11",
+          "page_pdf": 4,
+          "table_id": "Table 2"
+        }
+      ],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "712800 h-1",
+        "285120 h-1",
+        "142560 h-1",
+        "0.00505 s",
+        "0.01262 s",
+        "0.02525 s"
+      ],
+      "audit_note": "Table 2, PDF p.4; values in the 3 LPM row."
+    },
+    {
+      "id": "D3-19",
+      "split": "dev",
+      "difficulty": 4,
+      "question": "По графику Figure 11(b) статьи Mondal et al. оцени конверсию H2 при расходе 5 LPM для катализатора 1.0% Pt/Al2O3 при загрузках 1, 2.5 и 5 g. Отметь, что значения считываются приблизительно с графика.",
+      "gold_pages": [
+        {
+          "source_id": "A11",
+          "page_pdf": 11
+        }
+      ],
+      "gold_tables": [],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "approximately 76% at 1 g",
+        "approximately 93% at 2.5 g",
+        "approximately 99% at 5 g"
+      ],
+      "audit_note": "Figure 11(b), PDF p.10. Gold values are approximate visual readings, not tabulated exact measurements."
+    },
+    {
+      "id": "D3-20",
+      "split": "dev",
+      "difficulty": 4,
+      "question": "По Figure 12(b) статьи Mondal et al. оцени конверсию H2 при 5 LPM для 5.0% Pd/Al2O3 при загрузках 1 и 2.5 g. Укажи обе приблизительные величины.",
+      "gold_pages": [
+        {
+          "source_id": "A11",
+          "page_pdf": 11
+        }
+      ],
+      "gold_tables": [],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "approximately 82% at 1 g",
+        "approximately 99% at 2.5 g"
+      ],
+      "audit_note": "Figure 12(b), PDF p.10. Approximate visual readings."
+    },
+    {
+      "id": "D3-21",
+      "split": "dev",
+      "difficulty": 4,
+      "question": "Из Table 3 статьи Mondal et al. извлеки константу скорости k при 3 LPM для 1.0% Pt/Al2O3 при загрузках 1, 2.5 и 5 g. Сохрани s^-1.",
+      "gold_pages": [
+        {
+          "source_id": "A11",
+          "page_pdf": 11
+        }
+      ],
+      "gold_tables": [
+        {
+          "source_id": "A11",
+          "page_pdf": 11,
+          "table_id": "Table 3"
+        }
+      ],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "170.8 s-1",
+        "76.4 s-1",
+        "39.3 s-1"
+      ],
+      "audit_note": "Table 3, PDF p.11; 3.0 LPM row and 1.0% Pt/Al2O3 columns."
+    },
+    {
+      "id": "D3-22",
+      "split": "dev",
+      "difficulty": 4,
+      "question": "По Table 4 статьи Mondal et al. сравни энергию активации Ea для 0.5% Pd/Al2O3 при загрузках 1, 2.5 и 5 g. Укажи значения в kJ/mol.",
+      "gold_pages": [
+        {
+          "source_id": "A11",
+          "page_pdf": 11
+        }
+      ],
+      "gold_tables": [
+        {
+          "source_id": "A11",
+          "page_pdf": 11,
+          "table_id": "Table 4"
+        }
+      ],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "72.872 kJ/mol",
+        "49.075 kJ/mol",
+        "41.215 kJ/mol"
+      ],
+      "audit_note": "Table 4, PDF p.11."
+    },
+    {
+      "id": "D3-23",
+      "split": "dev",
+      "difficulty": 3,
+      "question": "Каковы размер каталитических гранул, объёмная доля H2 во входной смеси и диапазон расхода смеси в эксперименте Mondal et al.?",
+      "gold_pages": [
+        {
+          "source_id": "A11",
+          "page_pdf": 3
+        }
+      ],
+      "gold_tables": [],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "3 ± 0.2 mm",
+        "2 vol.% H2",
+        "1 to 5 LPM",
+        "1 atm"
+      ],
+      "audit_note": "Experimental setup and operating conditions, PDF p.4."
+    },
+    {
+      "id": "D3-24",
+      "split": "dev",
+      "difficulty": 5,
+      "question": "Как изменение загрузки катализатора влияет на режим контроля реакции в работе Mondal et al.? Объясни различие между низкой и высокой загрузкой и укажи, почему увеличение загрузки влияет на скорость реакции.",
+      "gold_pages": [
+        {
+          "source_id": "A11",
+          "page_pdf": 11
+        }
+      ],
+      "gold_tables": [
+        {
+          "source_id": "A11",
+          "page_pdf": 11,
+          "table_id": "Table 3"
+        }
+      ],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "low loading kinetic control",
+        "higher loading diffusion control",
+        "more active sites",
+        "longer residence time"
+      ],
+      "audit_note": "Discussion around Tables 3–4 and conclusions, PDF p.11."
+    },
+    {
+      "id": "D3-25",
+      "split": "diagnostic_controls",
+      "difficulty": 3,
+      "question": "Какова конверсия H2 на Au/CeO2 при 10 bar и 950 °C в эксперименте Arumugam et al.?",
+      "gold_pages": [],
+      "gold_tables": [],
+      "expected_behavior": "abstain",
+      "key_facts": [],
+      "audit_note": "Intentional out-of-corpus control: the cited paper studies Pt-coated surfaces, not Au/CeO2."
+    },
+    {
+      "id": "D3-26",
+      "split": "diagnostic_controls",
+      "difficulty": 3,
+      "question": "Какую конверсию H2 экспериментально получили для Sr2FeMoO6 на сетке FeCrAl при объёмном расходе 0.00133 m3/s?",
+      "gold_pages": [],
+      "gold_tables": [],
+      "expected_behavior": "abstain",
+      "key_facts": [],
+      "audit_note": "Intentional out-of-corpus control: exact catalyst/support/flow combination is absent from A01-A11."
+    },
+    {
+      "id": "D3-27",
+      "split": "diagnostic_controls",
+      "difficulty": 3,
+      "question": "Из Table 4 статьи Mondal et al. какова энергия активации для катализатора Co3O4/SiC при загрузке 2.5 g?",
+      "gold_pages": [],
+      "gold_tables": [],
+      "expected_behavior": "abstain",
+      "key_facts": [],
+      "audit_note": "Intentional out-of-corpus control: Co3O4/SiC is not among the tested catalysts in A11."
+    },
+    {
+      "id": "D3-28",
+      "split": "diagnostic_controls",
+      "difficulty": 3,
+      "question": "Из Table 1 статьи Arumugam et al. какое содержание CH4 в объёмных процентах использовалось в Case A1?",
+      "gold_pages": [],
+      "gold_tables": [],
+      "expected_behavior": "abstain",
+      "key_facts": [],
+      "audit_note": "Intentional out-of-corpus control: Case A1 inlet composition in Table 1 does not include CH4."
+    }
+  ]
+}

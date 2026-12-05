@@ -467,3 +467,14 @@ test("figure caption extraction retains multiple continuation lines", () => {
   assert.ok(blocks[0].text.includes("(4):"));
   assert.ok(!blocks[0].text.includes("Conclusion."));
 });
+
+
+test("Dev v3 is isolated from Blind Test v2", () => {
+  const datasetPath = path.join(process.cwd(), "evaluation_dataset_v3.json");
+  const dataset = JSON.parse(fs.readFileSync(datasetPath, "utf8"));
+  assert.equal(dataset.dataset_version, "dev-v3.0-draft");
+  assert.equal(dataset.cases.length, 28);
+  assert.ok(dataset.cases.every((item: { split: string }) => item.split !== "blind_test"));
+  assert.equal(dataset.cases.filter((item: { split: string }) => item.split === "dev").length, 24);
+  assert.equal(dataset.cases.filter((item: { split: string }) => item.split === "diagnostic_controls").length, 4);
+});

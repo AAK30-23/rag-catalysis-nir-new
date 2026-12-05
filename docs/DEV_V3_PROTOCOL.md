@@ -1,0 +1,68 @@
+# Dev v3 protocol
+
+## Scope and split isolation
+
+Dev v3 is a development dataset built around three additional scientific PDFs:
+- A09: Arumugam et al. (2025), SOFC off-gas combustion over Pt-coated channel surfaces, DOI 10.1016/j.combustflame.2025.114167.
+- A10: Yanyi et al. (2024), numerical SOFC exhaust-gas combustion in a catalytic multichannel burner, DOI 10.3389/fenrg.2024.1322956.
+- A11: Mondal et al. (2025), ultralean H2/air combustion in a packed-bed reactor, DOI 10.1021/acs.energyfuels.5c00576.
+
+A09 and A10 are directly relevant to SOFC off-gas; A11 is deliberately tagged adjacent because it studies a 2 vol.% H2/air feed rather than SOFC off-gas.
+
+The dataset contains 24 answerable Dev questions and 4 out-of-corpus abstention controls. It does not contain blind-test questions. The frozen `evaluation_dataset_v2.json` and its Blind Test v2 must not be used for tuning, error analysis, prompt changes or parameter selection.
+
+## Gold-label status
+
+The page references and candidate gold values are a draft requiring independent verification against the original PDFs. PDF.js text extraction is not equivalent to visual verification. No table is treated as fully validated until row, column, unit and cell associations have been independently checked and recorded.
+
+Structured table extraction is provisional until an independent reviewer records cell-level checks against the original PDF pages. A machine-generated `validation.passed` flag alone is not accepted as independent validation. The current Dev v3 benchmark must report table results separately from prose retrieval.
+
+Figure-derived values in D3-19 and D3-20 are approximate visual readings, not exact tabulated measurements. First-pass series transcriptions are stored in `reports/figure11_A11_structured.json` and `reports/figure12_A11_structured.json`, indexed into figure evidence with `quality_status=provisional_digitized`, and must not be presented as exact. Any evaluation of graph extraction must allow a documented ±2 percentage-point tolerance until independent pixel-level digitization is completed.
+
+## Corpus ingestion
+
+The source manifest is the authority for base corpus metadata. At server startup, `EvidenceStore.ingestBaseCorpusPdfs()` processes manifest PDFs that are not already represented by the legacy page corpus. The operation is idempotent using a SHA-256 file hash and stores extracted page text, optional Gemini OCR/table/figure output, and the source metadata in `data_processed/uploaded_docs/uploaded_manifest.json`.
+
+PDF.js text-layer coverage must be established by the corpus audit report on the current `main` commit. Low text density is only a scan/OCR warning signal; it does not establish OCR correctness. A raster-only OCR fixture is generated from original A10 PDF p.3 by `scripts/render-dev-v3-audit-pages.sh`. Run `npm run ocr:gemini:audit` with GEMINI_API_KEY to test the actual Gemini multimodal OCR path on that image-only page. This is a controlled scan fixture, not a naturally degraded archival scan. Without the key, PDF.js only flags low-text pages; it does not perform OCR.
+
+## Reproducible commands
+
+```bash
+npm install
+npm run lint
+npm test
+npm run audit:corpus
+npm run build
+```
+
+Gemini Embedding 2:
+```bash
+npm run embeddings:gemini:build
+REQUIRE_GEMINI_EMBEDDINGS=1 npm run benchmark:retrieval:dev:v3
+```
+
+For a local Windows PowerShell run, use the following order. The PDF.js audit and retrieval/answer runners set RAG_DISABLE_MULTIMODAL_INGESTION=1 internally, so they do not unexpectedly invoke paid PDF parsing. Only the explicit embedding, cloud-answer and OCR commands use Gemini.
+
+```powershell
+$env:GEMINI_API_KEY = "YOUR_KEY"
+npm run audit:corpus
+npm run embeddings:gemini:build
+$env:REQUIRE_GEMINI_EMBEDDINGS = "1"
+npm run benchmark:retrieval:dev:v3
+$env:RUN_CLOUD_ANSWER_BENCHMARK = "1"
+npm run benchmark:answers:dev:v3
+```
+
+The embedding build requires a local `.env` or environment variable with `GEMINI_API_KEY`. Never commit the key or the generated embedding cache. The manual GitHub Actions workflow Gemini Dev v3 Experiments runs the real Embedding 2 indexing, strict dense retrieval and cloud answer benchmark. It requires a repository Actions secret named GEMINI_API_KEY. Its optional OCR input is separately enabled because it also consumes API credits. The workflow first creates the PDF.js manifest without a key, then reuses it so multimodal PDF ingestion is not repeated during embedding indexing. The build fails if any evidence block lacks a valid 768-dimensional Gemini Embedding 2 vector. Local character-trigram fallback is not accepted as a dense embedding result.
+
+Dev retrieval:
+```bash
+npm run benchmark:retrieval:dev:v3
+npm run benchmark:abstention:dev:v3
+```
+
+Reports are written under `reports/`. The answer benchmark records deterministic key-fact token coverage, numeric token coverage, citation support against selected evidence, verifier diagnostics and abstention success. Key-fact matching is a diagnostic rather than a semantic proof. If a Gemini key is configured, explicitly set `RUN_CLOUD_ANSWER_BENCHMARK=1` to permit cloud generation; set `RUN_SEMANTIC_JUDGE=1` only when a separate LLM verifier call is desired. The retrieval benchmark itself does not evaluate answer factuality, table-cell exactness, citation support or calibrated abstention.
+
+## CI
+
+The standard GitHub Actions workflow checks TypeScript, unit tests, PDF.js ingestion across A01-A11, renders original pages, verifies raster-only scan detection, runs local retrieval and answer baselines, and builds the frontend. It does not call Gemini or spend API credits. The separate manually dispatched Gemini Dev v3 Experiments workflow uses the repository secret GEMINI_API_KEY for real embeddings and cloud answers; the OCR call is an explicit optional input.
