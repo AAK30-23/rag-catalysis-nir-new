@@ -1560,7 +1560,7 @@ export default function App() {
                     Воспроизводимый живой бенчмарк (Audited Evaluation Dataset v2)
                   </h2>
                   <p className="mt-1 text-xs text-slate-600">
-                    Честное сравнение Raw BM25, Legacy 39-rule Overfitted BM25 и Clean Hybrid v2 по выверенным золотым страницам и таблицам (включая исправление T04 Table 4 → p. 11, blind_test и контроль U03_DIAG).
+                    Контролируемая абляция на одном EvidenceBlocks-корпусе: BM25-only, semantic-only, hybrid RRF без reranking и hybrid с deterministic reranking; legacy BM25 оставлен как исторический baseline.
                   </p>
                 </div>
 
@@ -1649,8 +1649,11 @@ export default function App() {
                           <th className="px-3 py-2 font-semibold">ID / Split</th>
                           <th className="px-3 py-2 font-semibold">Золотые страницы</th>
                           <th className="px-3 py-2 font-semibold">BM25 Raw</th>
-                          <th className="px-3 py-2 font-semibold">Overfitted 39</th>
-                          <th className="px-3 py-2 font-semibold">Clean Hybrid v2</th>
+                          <th className="px-3 py-2 font-semibold">Legacy 39</th>
+                          <th className="px-3 py-2 font-semibold">BM25 only</th>
+                          <th className="px-3 py-2 font-semibold">Semantic only</th>
+                          <th className="px-3 py-2 font-semibold">Hybrid RRF</th>
+                          <th className="px-3 py-2 font-semibold">Reranked</th>
                           <th className="px-3 py-2 font-semibold">Table Rank</th>
                         </tr>
                       </thead>
@@ -1666,15 +1669,14 @@ export default function App() {
                             </td>
                             <td className="px-3 py-2">{c.ranks.bm25_raw ?? "miss"}</td>
                             <td className="px-3 py-2">{c.ranks.legacy_overfitted_bm25 ?? "miss"}</td>
-                            <td
-                              className={`px-3 py-2 font-semibold ${
-                                c.ranks.clean_hybrid_v2 !== null && c.ranks.clean_hybrid_v2 <= 3
-                                  ? "text-emerald-700"
-                                  : "text-amber-700"
-                              }`}
-                            >
-                              {c.ranks.clean_hybrid_v2 ?? "miss"}
-                            </td>
+                            <td className="px-3 py-2">{c.ranks.bm25_only ?? "miss"}</td>
+                            <td className="px-3 py-2">{c.ranks.semantic_only ?? "miss"}</td>
+                            <td className="px-3 py-2">{c.ranks.hybrid_rrf ?? "miss"}</td>
+                            <td className={`px-3 py-2 font-semibold ${
+                              c.ranks.hybrid_reranked !== null && c.ranks.hybrid_reranked <= 3
+                                ? "text-emerald-700"
+                                : "text-amber-700"
+                            }`}>{c.ranks.hybrid_reranked ?? "miss"}</td>
                             <td className="px-3 py-2">{c.gold_table_rank ?? "—"}</td>
                           </tr>
                         ))}
