@@ -176,6 +176,7 @@ export class HybridRetriever {
   private legacyChunkBm25Index!: Bm25Index;
   private localSemanticVecs: SparseTfIdfVec[] = [];
   private denseVectors = new Map<string, { content_hash: string; values: number[] }>();
+  private queryEmbeddingCache = new Map<string, number[]>();
 
   constructor(store: EvidenceStore) {
     this.store = store;
@@ -333,12 +334,15 @@ export class HybridRetriever {
       useLlmRerank?: boolean;
       useGeminiEmbeddings?: boolean;
       minRelevanceScore?: number;
+      useBm25Channel?: boolean;
+      useSemanticChannel?: boolean;
+      useDeterministicRerank?: boolean;
     } = {}
   ): Promise<{
     hits: BlockSearchHit[];
     table_hits: BlockSearchHit[];
     bridged_terms: string[];
-    semantic_backend: "gemini-embedding-2" | "local_subword_tfidf";
+    semantic_backend: "gemini-embedding-2" | "local_subword_tfidf" | "disabled";
     reranker_backend: "gemini-llm-reranker" | "deterministic_multi_signal";
   }> {
     const topK = Math.max(1, Math.min(30, options.topK ?? 12));
@@ -347,23 +351,33 @@ export class HybridRetriever {
     const uniqueQueryTokens = Array.from(new Set(queryTokens));
 
     // 1. Lexical BM25 channel over all blocks
-    const bm25Raw = searchBm25(uniqueQueryTokens, this.blockBm25Index, Math.min(80, this.store.blocks.length));
+    const useBm25Channel = options.useBm25Channel ?? true;
+    const useSemanticChannel = options.useSemanticChannel ?? true;
+    const useDeterministicRerank = options.useDeterministicRerank ?? true;
+    const bm25Raw = useBm25Channel
+      ? searchBm25(uniqueQueryTokens, this.blockBm25Index, Math.min(80, this.store.blocks.length))
+      : [];
     const bm25RankMap = new Map<number, { rank: number; score: number }>();
     bm25Raw.forEach((r, idx) => bm25RankMap.set(r.position, { rank: idx + 1, score: r.score }));
 
     // 2. Semantic channel (Gemini embedding-2 if ready, else local subword TF-IDF cosine)
     const status = this.getEmbeddingStatus();
     const canUseDense =
+      useSemanticChannel &&
       Boolean(options.useGeminiEmbeddings ?? true) &&
       isGeminiConfigured() &&
       status.coverage_ratio >= 0.85;
 
-    let semanticBackend: "gemini-embedding-2" | "local_subword_tfidf" = "local_subword_tfidf";
+    let semanticBackend: "gemini-embedding-2" | "local_subword_tfidf" | "disabled" = useSemanticChannel ? "local_subword_tfidf" : "disabled";
     const semanticScored: Array<{ pos: number; score: number }> = [];
 
     if (canUseDense) {
       try {
-        const qVec = await embedSingleQuery(query);
+        let qVec = this.queryEmbeddingCache.get(query);
+        if (!qVec) {
+          qVec = await embedSingleQuery(query);
+          if (qVec.length > 0) this.queryEmbeddingCache.set(query, qVec);
+        }
         if (qVec.length > 0) {
           semanticBackend = "gemini-embedding-2";
           for (let pos = 0; pos < this.store.blocks.length; pos++) {
@@ -395,8 +409,8 @@ export class HybridRetriever {
 
     // 3. RRF Fusion (balanced 2:2 when dense neural embeddings active, 3.2:0.8 when local TF-IDF fallback)
     const rrfK = 60;
-    const bm25Weight = semanticBackend === "gemini-embedding-2" ? 2.0 : 3.2;
-    const semWeight = semanticBackend === "gemini-embedding-2" ? 2.0 : 0.8;
+    const bm25Weight = !useBm25Channel ? 0 : !useSemanticChannel ? 1 : semanticBackend === "gemini-embedding-2" ? 2.0 : 3.2;
+    const semWeight = !useSemanticChannel ? 0 : !useBm25Channel ? 1 : semanticBackend === "gemini-embedding-2" ? 2.0 : 0.8;
 
     const candidatePositions = new Set<number>([...bm25RankMap.keys(), ...semRankMap.keys()]);
     const queryEntities = extractChemicalAndEntityTokens(query);
@@ -461,10 +475,9 @@ export class HybridRetriever {
 
       const maxPossibleRrf = (bm25Weight + semWeight) / (rrfK + 1);
       const normRrf = rrf / maxPossibleRrf;
-      const detScore = Math.max(
-        0,
-        Math.min(1, 0.55 * normRrf + 0.30 * Math.min(1, coverage) + entityBonus + entityPenalty + typeBias)
-      );
+      const detScore = useDeterministicRerank
+        ? Math.max(0, Math.min(1, 0.55 * normRrf + 0.30 * Math.min(1, coverage) + entityBonus + entityPenalty + typeBias))
+        : Math.max(0, Math.min(1, normRrf));
 
       candidates.push({
         block,
@@ -481,11 +494,11 @@ export class HybridRetriever {
 
     candidates.sort((a, b) => b.rerank_score - a.rerank_score || b.rrf_score - a.rrf_score);
     let topPool = candidates.slice(0, Math.max(topK, 16));
-    let rerankerBackend: "gemini-llm-reranker" | "deterministic_multi_signal" =
-      "deterministic_multi_signal";
+    let rerankerBackend: "gemini-llm-reranker" | "deterministic_multi_signal" | "none" =
+      useDeterministicRerank ? "deterministic_multi_signal" : "none";
 
     // 4. Optional Stage 2 Gemini LLM-based reranker over top-14 candidates
-    if ((options.useLlmRerank ?? false) && isGeminiConfigured() && topPool.length > 0) {
+    if (useDeterministicRerank && (options.useLlmRerank ?? false) && isGeminiConfigured() && topPool.length > 0) {
       try {
         const poolToScore = topPool.slice(0, 14);
         const formattedCandidates = poolToScore
