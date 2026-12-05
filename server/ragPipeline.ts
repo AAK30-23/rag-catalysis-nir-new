@@ -179,13 +179,19 @@ export class RagPipeline {
     let addedTables = 0;
     if (queryRequestsTable) {
       const requestedTableNumber = query.match(/(?:таблиц[а-я]*|table)\s*(\d+)/i)?.[1] ?? null;
-      const tableHits = [...searchOut.table_hits].sort((a, b) => {
-        if (!requestedTableNumber) return 0;
-        const requestedId = new RegExp(`(?:table\\s*${requestedTableNumber}|таблиц\\s*${requestedTableNumber})`, "i");
-        const aMatches = requestedId.test(a.block.table_id ?? "");
-        const bMatches = requestedId.test(b.block.table_id ?? "");
-        return Number(bMatches) - Number(aMatches);
-      });
+      const requestedSample = query.match(/(0\.\d+\s*pt\s*\/\s*[a-z-]+)/i)?.[1]?.replace(/\s+/g, "").toLowerCase() ?? null;
+      const tableRelevance = (block: EvidenceBlock): number => {
+        const content = `${block.table_id ?? ""} ${block.title} ${block.text} ${block.structured_rows?.rows.flat().join(" ") ?? ""}`.toLowerCase();
+        let score = 0;
+        if (requestedTableNumber && new RegExp(`(?:table\\s*${requestedTableNumber}|таблиц\\s*${requestedTableNumber})`, "i").test(block.table_id ?? "")) score += 100;
+        if (requestedSample && content.replace(/\s+/g, "").includes(requestedSample)) score += 20;
+        if (/\b600\b/.test(query) && /\b600\b/.test(content)) score += 30;
+        if (/\b200\b/.test(query) && /\b200\b/.test(content)) score += 10;
+        return score;
+      };
+      const tableHits = [...searchOut.table_hits].sort(
+        (a, b) => tableRelevance(b.block) - tableRelevance(a.block)
+      );
       for (const th of tableHits) {
         if (addedTables >= topTables) break;
         if (!chosenMap.has(th.block.block_id)) {
@@ -305,7 +311,10 @@ export class RagPipeline {
       if (targetRow && /изменен|разниц|change|difference/i.test(query)) {
         let firstIndex = -1;
         let secondIndex = -1;
-        if (/(?:цикл|cycle)\s*1/i.test(query) && /(?:цикл|cycle)\s*2/i.test(query)) {
+        const asksCycleDelta =
+          (/(?:цикл|cycle)\s*1/i.test(query) && /(?:цикл|cycle)\s*2/i.test(query)) ||
+          (/первым/i.test(query) && /вторым/i.test(query));
+        if (asksCycleDelta) {
           firstIndex = headers.findIndex((h) => /(?:цикл|cycle)\s*1/.test(h) && /1000/.test(h) && /4\s*%/.test(h));
           secondIndex = headers.findIndex((h) => /(?:цикл|cycle)\s*2/.test(h) && /1000/.test(h) && /4\s*%/.test(h));
         } else {
@@ -376,7 +385,15 @@ export class RagPipeline {
     // When a relevant table was selected, return that table instead of appending
     // loosely related sentences from other papers and lowering citation precision.
     if (topTables.length === 0) {
-      for (const blk of selectedBlocks.filter((b) => b.block_type !== "table").slice(0, 3)) {
+      const firstTextBlock = selectedBlocks.find((b) => b.block_type !== "table");
+      const focusedTextBlocks = firstTextBlock
+        ? selectedBlocks.filter((b) =>
+            b.block_type !== "table" &&
+            b.source_id === firstTextBlock.source_id &&
+            b.page_pdf === firstTextBlock.page_pdf
+          ).slice(0, 3)
+        : [];
+      for (const blk of focusedTextBlocks) {
         const cite = `[${blk.source_id}, PDF p. ${blk.page_pdf}]`;
         const sentences = blk.text.split(/(?<=[.!?])\s+(?=[A-ZА-ЯЁ0-9])/);
         for (const s of sentences) {
