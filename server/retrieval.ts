@@ -339,7 +339,7 @@ export class HybridRetriever {
     table_hits: BlockSearchHit[];
     bridged_terms: string[];
     semantic_backend: "gemini-embedding-2" | "local_subword_tfidf";
-    reranker_backend: "gemini-4-hydrogen-cross-rerank" | "deterministic_multi_signal";
+    reranker_backend: "gemini-llm-reranker" | "deterministic_multi_signal";
   }> {
     const topK = Math.max(1, Math.min(30, options.topK ?? 12));
     const minRelevance = options.minRelevanceScore ?? 0.22;
@@ -481,10 +481,10 @@ export class HybridRetriever {
 
     candidates.sort((a, b) => b.rerank_score - a.rerank_score || b.rrf_score - a.rrf_score);
     let topPool = candidates.slice(0, Math.max(topK, 16));
-    let rerankerBackend: "gemini-4-hydrogen-cross-rerank" | "deterministic_multi_signal" =
+    let rerankerBackend: "gemini-llm-reranker" | "deterministic_multi_signal" =
       "deterministic_multi_signal";
 
-    // 4. Optional Stage 2 Gemini Cross-Reranker over top-14 candidates
+    // 4. Optional Stage 2 Gemini LLM-based reranker over top-14 candidates
     if ((options.useLlmRerank ?? false) && isGeminiConfigured() && topPool.length > 0) {
       try {
         const poolToScore = topPool.slice(0, 14);
@@ -499,7 +499,7 @@ export class HybridRetriever {
           scores: Array<{ index: number; relevance: number; reason: string }>;
         }>({
           systemInstruction:
-            "Ты — точный cross-encoder reranker для научного RAG по катализу. Оцени релевантность каждого кандидата вопросу по шкале от 0.0 (совершенно не относится к вопросу или другой катализатор/реакция) до 1.0 (прямой ответ или точная таблица/подпись для ответа). Будь строгим к нерелевантным таблицам.",
+            "Ты — LLM-реранкер для научного RAG по катализу. Оцени релевантность каждого кандидата вопросу по шкале от 0.0 (совершенно не относится к вопросу или другой катализатор/реакция) до 1.0 (прямой ответ или точная таблица/подпись для ответа). Будь строгим к нерелевантным таблицам.",
           contents: `ВОПРОС: ${query}\n\nКАНДИДАТЫ:\n${formattedCandidates}`,
           responseSchema: {
             type: Type.OBJECT,
@@ -521,7 +521,7 @@ export class HybridRetriever {
         });
 
         if (Array.isArray(reranked.scores) && reranked.scores.length > 0) {
-          rerankerBackend = "gemini-4-hydrogen-cross-rerank";
+          rerankerBackend = "gemini-llm-reranker";
           const byIdx = new Map(reranked.scores.map((s) => [s.index, s]));
           topPool = poolToScore.map((c, idx) => {
             const s = byIdx.get(idx);
