@@ -1,7 +1,7 @@
 {
   "source_id": "A11",
   "source_file": "A11_Impact_of_Catalyst_Quantity_on_Premixed_Ultralean_Hydrogen.pdf",
-  "pdf_page": 10,
+  "pdf_page": 11,
   "figure_id": "Figure 11",
   "caption": "Effect of catalyst loading on hydrogen conversion for (a) 0.5% Pt/Al2O3 and (b) 1.0% Pt/Al2O3.",
   "x_axis": {
@@ -87,7 +87,8 @@
     "passed": false,
     "errors": [
       "Approximate graph values have not yet been independently digitized from the original page image."
-    ]
+    ],
+    "visual_review": "Rendered original PDF p.11 and visually checked series order and approximate endpoints; exact pixel-level digitization remains pending."
   },
   "tolerance": {
     "absolute_percentage_points": 2,
