@@ -21,8 +21,8 @@ function normalize(value: string): string {
 const factStopWords = new Set(["approximately", "approx", "about", "around", "the", "at", "and", "for", "of", "in", "to", "by", "with", "from", "under", "over", "on", "as", "is", "was"]);
 
 function factTokens(fact: string): string[] {
-  return (fact.toLowerCase().match(/[a-zа-яёα-ω0-9]+(?:\\.[0-9]+)?/gi) || [])
-    .filter((token) => (token.length > 1 || /^\\d/.test(token)) && !factStopWords.has(token))
+  return (fact.toLowerCase().match(/[a-zа-яёα-ω0-9]+(?:\.[0-9]+)?/gi) || [])
+    .filter((token) => (token.length > 1 || /^\d/.test(token)) && !factStopWords.has(token))
     .map(normalize);
 }
 
@@ -87,7 +87,7 @@ async function main() {
     const normalizedAnswer = normalize(answer);
     const facts = (item.key_facts ?? []) as string[];
     const matched = facts.filter((fact) => matchesFact(fact, normalizedAnswer));
-    const numericTokens = Array.from(new Set(facts.flatMap((fact) => fact.match(/\\d+(?:\\.\\d+)?/g) ?? [])));
+    const numericTokens = Array.from(new Set(facts.flatMap((fact) => fact.match(/\d+(?:\.\d+)?/g) ?? [])));
     const matchedNumericTokens = numericTokens.filter((token) => normalizedAnswer.includes(normalize(token)));
     numericTokensTotal += numericTokens.length;
     numericTokensMatched += matchedNumericTokens.length;
