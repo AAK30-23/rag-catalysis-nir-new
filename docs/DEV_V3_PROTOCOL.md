@@ -23,7 +23,7 @@ Figure-derived values in D3-19 and D3-20 are approximate visual readings, not ex
 
 The source manifest is the authority for base corpus metadata. At server startup, `EvidenceStore.ingestBaseCorpusPdfs()` processes manifest PDFs that are not already represented by the legacy page corpus. The operation is idempotent using a SHA-256 file hash and stores extracted page text, optional Gemini OCR/table/figure output, and the source metadata in `data_processed/uploaded_docs/uploaded_manifest.json`.
 
-Without `GEMINI_API_KEY`, PDF.js text-layer extraction is available but scanned pages are only flagged for OCR review. With the key configured, the existing multimodal extraction path is attempted for PDFs up to 18 MB. Neither mode alone certifies table cell correctness.
+All 165 pages in A01-A11 currently have text layers; no scan-only pages were found in the corpus. A raster-only OCR fixture is generated from original A10 PDF p.3 by `scripts/render-dev-v3-audit-pages.sh`. Run `npm run ocr:gemini:audit` with GEMINI_API_KEY to test the actual Gemini multimodal OCR path on that image-only page. This is a controlled scan fixture, not a naturally degraded archival scan. Without the key, PDF.js only flags low-text pages; it does not perform OCR.
 
 ## Reproducible commands
 
