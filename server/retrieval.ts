@@ -471,7 +471,7 @@ export class HybridRetriever {
 
       const maxPossibleRrf = (bm25Weight + semWeight) / (rrfK + 1);
       const normRrf = rrf / maxPossibleRrf;
-      const sourceIntentBonus = sourceFilter ? 0.24 : 0;
+      const sourceIntentBonus = sourceFilter ? 0.20 : 0;
       const detScore = Math.max(
         0,
         Math.min(1, 0.55 * normRrf + 0.30 * Math.min(1, coverage) + entityBonus + entityPenalty + typeBias + sourceIntentBonus)
