@@ -65,3 +65,13 @@ jobs:
           name: answer-benchmark-dev
           path: reports/live_answer_benchmark_dev.json
           if-no-files-found: error
+
+      - name: Run diagnostic abstention benchmark
+        run: npm run benchmark:answers:controls
+
+      - name: Upload abstention benchmark report
+        uses: actions/upload-artifact@v4
+        with:
+          name: answer-benchmark-controls
+          path: reports/live_answer_benchmark_diagnostic_controls.json
+          if-no-files-found: error
