@@ -488,6 +488,18 @@ test("Dev v3 source routing, exact table selection, graph extraction and abstent
     await store.ingestBaseCorpusPdfs();
     const pipeline = new RagPipeline(store, new HybridRetriever(store));
 
+    const a09p5 = store.pages.get("A09:5")?.text ?? "";
+    const a09p7 = store.pages.get("A09:7")?.text ?? "";
+    const a10p7 = store.pages.get("A10:7")?.text ?? "";
+    const a11p3 = store.pages.get("A11:3")?.text ?? "";
+    const a11p10 = store.pages.get("A11:10")?.text ?? "";
+    assert.ok(a09p5.includes("70.75") && a09p5.includes("74.15"));
+    assert.ok(a09p5.includes("0.38") && a09p5.includes("1.54"));
+    assert.ok(a09p7.includes("41.5") && a09p7.includes("139") && a09p7.includes("18"));
+    assert.ok(a10p7.includes("97.75") && a10p7.includes("95%") && a10p7.includes("99%"));
+    assert.ok(a11p3.includes("3") && a11p3.includes("2% H2 by volume") && a11p3.includes("LPM"));
+    assert.ok(a11p10.toLowerCase().includes("diffusion") && a11p10.toLowerCase().includes("kinetics"));
+
     const arumugam = await pipeline.buildFocusedContext(
       "Из Table 1 статьи Arumugam et al. извлеки четыре значения давления.",
       { topBlocks: 5, topTables: 2 },
