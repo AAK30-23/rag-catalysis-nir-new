@@ -447,7 +447,7 @@ export class HybridRetriever {
         if (!anyCompoundPresent) {
           entityPenalty -= 0.68;
         }
-      } else if (queryEntities.length > 0 && entityMatches === 0) {
+      } else if (queryEntities.length > 0 && entityMatches === 0 && !(sourceFilter && block.block_type === "table")) {
         entityPenalty -= 0.28;
       }
 
