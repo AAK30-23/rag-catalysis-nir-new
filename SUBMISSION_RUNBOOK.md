@@ -33,6 +33,7 @@ npm run smoke:test
 - corpus:check — проверка PDF сигнатур, чтения PDF.js, числа страниц и текстовой плотности;
 - benchmark:retrieval:dev — воспроизводимый Dev retrieval ablation, JSON сохраняется в reports/live_retrieval_benchmark_dev.json;
 - benchmark:answers:dev — отдельная оценка end-to-end ответов, JSON сохраняется в reports/live_answer_benchmark_dev.json;
+- benchmark:answers:controls — отдельная проверка diagnostic_controls, включая ожидаемые отказы.
 - smoke:test — runtime/API smoke test, включая загрузку PDF, перезапуск сервера и удаление загруженного файла.
 
 GitHub Actions дополнительно сохраняет артефакты corpus-audit-report, retrieval-benchmark-dev и answer-benchmark-dev; также запускает runtime/API lifecycle smoke test. Последний подтверждённый corpus audit: 8/8 PDF, 130 страниц, нет пропущенных файлов и страниц, требующих OCR/low-text review.
