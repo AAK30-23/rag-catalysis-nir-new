@@ -358,6 +358,10 @@ async function startServer() {
 
   app.post("/api/benchmark/run", async (req, res) => {
     const datasetVersion = String(req.body?.dataset_version ?? "v3");
+    if (datasetVersion !== "v2" && datasetVersion !== "v3") {
+      res.status(400).json({ error: "Unsupported dataset_version. Use v3 for development." });
+      return;
+    }
     const datasetFile = datasetVersion === "v2" ? "evaluation_dataset_v2.json" : "evaluation_dataset_v3.json";
     const splitRaw = String(req.body?.split ?? "dev");
     const split: "all" | "dev" | "blind_test" | "diagnostic_controls" =
@@ -367,8 +371,8 @@ async function startServer() {
         ? splitRaw
         : "all";
 
-    if (datasetVersion === "v2" && split === "blind_test") {
-      res.status(403).json({ error: "Blind Test v2 is frozen and unavailable for development runs." });
+    if (datasetVersion === "v2" && (split === "blind_test" || split === "all")) {
+      res.status(403).json({ error: "Blind Test v2 is frozen and unavailable for development runs. Select only the dev or diagnostic_controls split." });
       return;
     }
 
