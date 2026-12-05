@@ -58,11 +58,11 @@ export interface AnswerBenchmarkReport {
   abstention_cases: number;
   summary: {
     answer_case_count: number;
-    mean_key_fact_coverage: number;
-    mean_numeric_fact_accuracy: number;
-    mean_unit_preservation: number;
-    mean_citation_precision: number;
-    mean_citation_recall: number;
+    mean_key_fact_coverage: number | null;
+    mean_numeric_fact_accuracy: number | null;
+    mean_unit_preservation: number | null;
+    mean_citation_precision: number | null;
+    mean_citation_recall: number | null;
     gold_table_citation_rate: number | null;
     table_response_rate: number | null;
     table_assertion_accuracy: number | null;
