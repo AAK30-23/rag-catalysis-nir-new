@@ -494,6 +494,13 @@ test("Dev v3 source routing, exact table selection, graph extraction and abstent
     );
     assert.ok(arumugam.selectedBlocks.some((block) => block.source_id === "A09" && block.table_id === "Table 1"));
     assert.ok(arumugam.selectedBlocks.every((block) => block.source_id === "A09"));
+    const a09Table = arumugam.selectedBlocks.find((block) => block.block_type === "table" && block.table_id === "Table 1");
+    assert.ok(a09Table?.structured_rows);
+    assert.equal(a09Table?.structured_rows?.rows[0]?.[4], "2.52");
+    assert.equal(a09Table?.structured_rows?.rows[0]?.[5], "0.63");
+    assert.equal(a09Table?.structured_rows?.rows[0]?.[6], "4.75");
+    assert.equal(a09Table?.structured_rows?.rows[0]?.[7], "36.43");
+    assert.equal(a09Table?.structured_rows?.rows[0]?.[8], "43.95");
 
     const table3 = await pipeline.buildFocusedContext(
       "Из Table 3 статьи Mondal et al. извлеки константу скорости для 1.0% Pt/Al2O3.",
