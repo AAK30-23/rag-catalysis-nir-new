@@ -168,9 +168,13 @@ export function selectBenchmarkCases(
 export async function runLiveRetrievalBenchmark(
   _store: EvidenceStore,
   retriever: HybridRetriever,
-  splitFilter: "all" | "dev" | "blind_test" | "diagnostic_controls" = "all"
+  splitFilter: "all" | "dev" | "blind_test" | "diagnostic_controls" = "all",
+  datasetFile = "evaluation_dataset_v2.json"
 ): Promise<LiveBenchmarkReport> {
-  const datasetPath = path.join(process.cwd(), "evaluation_dataset_v2.json");
+  if (!["evaluation_dataset_v2.json", "evaluation_dataset_v3.json"].includes(datasetFile)) {
+    throw new Error("Unsupported benchmark dataset file.");
+  }
+  const datasetPath = path.join(process.cwd(), datasetFile);
   const raw = fs.readFileSync(datasetPath, "utf-8");
   const dataset = JSON.parse(raw) as DatasetV2File;
 
