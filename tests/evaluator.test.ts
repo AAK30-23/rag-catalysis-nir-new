@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { evaluateAnswerCase, parseMarkdownTables } from "../server/answerEvaluator";
 import { getOcrPageStatus } from "../server/evidenceStore";
+import { HybridRetriever } from "../server/retrieval";
+import type { EvidenceStore } from "../server/evidenceStore";
 import {
   computePageMetrics,
   selectBenchmarkCases,
@@ -315,4 +317,61 @@ test("table assertions validate values against the requested row and column head
 
   assert.equal(matching.table_assertion_accuracy, 1);
   assert.equal(swapped.table_assertion_accuracy, 0);
+});
+
+
+test("retrieval ablation can isolate BM25, semantic, RRF and deterministic reranking", async () => {
+  const makeBlock = (id: string, page: number, title: string, text: string) => ({
+    block_id: id,
+    content_hash: id,
+    block_type: "text_chunk" as const,
+    source_id: "A01",
+    file_name: "fixture.pdf",
+    page_pdf: page,
+    section_title: "Results",
+    title,
+    text,
+    normalized_text: text.toLowerCase(),
+    document_role: "corpus",
+    is_user_uploaded: false,
+  });
+  const store = {
+    blocks: [
+      makeBlock("b1", 1, "Hydrogen oxidation over Pt catalyst", "Hydrogen oxidation over a platinum catalyst at 800 °C."),
+      makeBlock("b2", 2, "Methane combustion over palladium", "Methane combustion over a palladium catalyst at 600 °C."),
+    ],
+    tableBlocks: [],
+    legacyChunks: [],
+  } as unknown as EvidenceStore;
+  const retriever = new HybridRetriever(store);
+  const query = "hydrogen oxidation Pt catalyst";
+
+  const bm25 = await retriever.searchHybridBlocks(query, {
+    topK: 5, useBm25Channel: true, useSemanticChannel: false,
+    useDeterministicRerank: false, useGeminiEmbeddings: false,
+  });
+  assert.ok(bm25.hits.length > 0);
+  assert.ok(bm25.hits.every((hit) => hit.semantic_rank === null));
+  assert.equal(bm25.reranker_backend, "none");
+
+  const semantic = await retriever.searchHybridBlocks(query, {
+    topK: 5, useBm25Channel: false, useSemanticChannel: true,
+    useDeterministicRerank: false, useGeminiEmbeddings: false,
+  });
+  assert.ok(semantic.hits.length > 0);
+  assert.ok(semantic.hits.every((hit) => hit.bm25_rank === null));
+  assert.equal(semantic.semantic_backend, "local_subword_tfidf");
+
+  const hybrid = await retriever.searchHybridBlocks(query, {
+    topK: 5, useBm25Channel: true, useSemanticChannel: true,
+    useDeterministicRerank: false, useGeminiEmbeddings: false,
+  });
+  assert.ok(hybrid.hits.some((hit) => hit.bm25_rank !== null && hit.semantic_rank !== null));
+  assert.equal(hybrid.reranker_backend, "none");
+
+  const reranked = await retriever.searchHybridBlocks(query, {
+    topK: 5, useBm25Channel: true, useSemanticChannel: true,
+    useDeterministicRerank: true, useGeminiEmbeddings: false,
+  });
+  assert.equal(reranked.reranker_backend, "deterministic_multi_signal");
 });
