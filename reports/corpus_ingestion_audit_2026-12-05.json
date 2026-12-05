@@ -1,6 +1,6 @@
 {
-  "audited_at": "2026-12-05T19:32:52.815Z",
-  "method": "PDF.js text-layer extraction; OCR and table cell correctness are not certified by this audit.",
+  "audited_at": "2026-12-05T19:41:18.647Z",
+  "method": "PDF.js text-layer extraction for every original corpus PDF. Low text density flags pages for OCR review; this is not a visual OCR accuracy test.",
   "ingestion": [
     {
       "source_id": "A09",
@@ -26,40 +26,142 @@
   ],
   "sources": [
     {
+      "source_id": "A01",
+      "file_name": "A01_Arzac_2016_SiC_monoliths.pdf",
+      "pages_extracted": 12,
+      "pages_with_text": 12,
+      "empty_pages": [],
+      "pages_requiring_ocr_review": [],
+      "total_extracted_characters": 47844,
+      "file_bytes": 2453617,
+      "tables_extracted": 4,
+      "figures_extracted": 11
+    },
+    {
+      "source_id": "A02",
+      "file_name": "A02_Weissenberger_2022_active_metal_SOFC_offgas.pdf",
+      "pages_extracted": 14,
+      "pages_with_text": 14,
+      "empty_pages": [],
+      "pages_requiring_ocr_review": [],
+      "total_extracted_characters": 61841,
+      "file_bytes": 1983731,
+      "tables_extracted": 4,
+      "figures_extracted": 9
+    },
+    {
+      "source_id": "A03",
+      "file_name": "A03_Weissenberger_2025_support_SOFC_offgas.pdf",
+      "pages_extracted": 16,
+      "pages_with_text": 16,
+      "empty_pages": [],
+      "pages_requiring_ocr_review": [],
+      "total_extracted_characters": 67343,
+      "file_bytes": 5295076,
+      "tables_extracted": 2,
+      "figures_extracted": 14
+    },
+    {
+      "source_id": "A04",
+      "file_name": "A04_Kozhukhova_2021_hydrogen_combustion_review.pdf",
+      "pages_extracted": 32,
+      "pages_with_text": 32,
+      "empty_pages": [],
+      "pages_requiring_ocr_review": [],
+      "total_extracted_characters": 155079,
+      "file_bytes": 14656403,
+      "tables_extracted": 3,
+      "figures_extracted": 21
+    },
+    {
+      "source_id": "A05",
+      "file_name": "A05_Ullah_2024_oxygenated_VOC_cocombustion.pdf",
+      "pages_extracted": 13,
+      "pages_with_text": 13,
+      "empty_pages": [],
+      "pages_requiring_ocr_review": [],
+      "total_extracted_characters": 52154,
+      "file_bytes": 7431830,
+      "tables_extracted": 2,
+      "figures_extracted": 7
+    },
+    {
+      "source_id": "A06",
+      "file_name": "A06_Ullah_2024_aromatic_VOC_cocombustion.pdf",
+      "pages_extracted": 12,
+      "pages_with_text": 12,
+      "empty_pages": [],
+      "pages_requiring_ocr_review": [],
+      "total_extracted_characters": 55965,
+      "file_bytes": 2742128,
+      "tables_extracted": 1,
+      "figures_extracted": 8
+    },
+    {
+      "source_id": "A07",
+      "file_name": "A07_Ullah_2024_PdPt_hydrogen_ignited_methanol.pdf",
+      "pages_extracted": 18,
+      "pages_with_text": 18,
+      "empty_pages": [],
+      "pages_requiring_ocr_review": [],
+      "total_extracted_characters": 64519,
+      "file_bytes": 5974504,
+      "tables_extracted": 2,
+      "figures_extracted": 11
+    },
+    {
+      "source_id": "A08",
+      "file_name": "A08_Munsif_2024_PtCo_H2_driven_onsite_heating.pdf",
+      "pages_extracted": 13,
+      "pages_with_text": 13,
+      "empty_pages": [],
+      "pages_requiring_ocr_review": [],
+      "total_extracted_characters": 54124,
+      "file_bytes": 5617338,
+      "tables_extracted": 1,
+      "figures_extracted": 12
+    },
+    {
       "source_id": "A09",
       "file_name": "A09_Arumugam_2025_Catalytic_and_gas_phase_combustion.pdf",
-      "file_bytes": 14270603,
       "pages_extracted": 11,
       "pages_with_text": 11,
       "empty_pages": [],
       "pages_requiring_ocr_review": [],
       "total_extracted_characters": 56979,
+      "file_bytes": 14270603,
       "tables_extracted": 1,
       "figures_extracted": 14
     },
     {
       "source_id": "A10",
       "file_name": "A10_Numerical_investigation_on_the_exhaust_gas_combustion.pdf",
-      "file_bytes": 3195872,
       "pages_extracted": 11,
       "pages_with_text": 11,
       "empty_pages": [],
       "pages_requiring_ocr_review": [],
       "total_extracted_characters": 43452,
+      "file_bytes": 3195872,
       "tables_extracted": 2,
       "figures_extracted": 14
     },
     {
       "source_id": "A11",
       "file_name": "A11_Impact_of_Catalyst_Quantity_on_Premixed_Ultralean_Hydrogen.pdf",
-      "file_bytes": 2821484,
       "pages_extracted": 13,
       "pages_with_text": 13,
       "empty_pages": [],
       "pages_requiring_ocr_review": [],
       "total_extracted_characters": 47853,
+      "file_bytes": 2821484,
       "tables_extracted": 4,
-      "figures_extracted": 12
+      "figures_extracted": 14
     }
-  ]
+  ],
+  "ocr_summary": {
+    "total_pages": 165,
+    "pages_requiring_ocr_review": [],
+    "empty_pages": [],
+    "real_scan_pages_detected": false
+  }
 }
