@@ -87,7 +87,7 @@ function normalizeText(value: string): string {
     .replace(/γ/g, "gamma").replace(/α/g, "alpha")
     .replace(/[−–—]/g, "-")
     .replace(/,/g, ".")
-    .replace(/\\s+/g, " ")
+    .replace(/\s+/g, " ")
     .replace(/[^a-zа-яё0-9.%+/<>=±-]+/gi, " ")
     .trim();
 }
@@ -110,7 +110,7 @@ function round(value: number): number {
 }
 
 function isAbstention(answer: string): boolean {
-  if (!answer.trim()) return true;
+  if (!answer.trim()) return false;
   return ABSTENTION_RE.test(answer) && !/\|[^\n]*\|/.test(answer);
 }
 
@@ -131,7 +131,7 @@ export function evaluateAnswerCase(
   const factChecks = testCase.key_facts.map((fact) => ({
     fact,
     matched: containsFact(answer, fact),
-    numeric: /\d/.test(fact),
+    numeric: /^(?:[<>≤≥±-]?\\s*\\d+(?:[.,]\\d+)?\\s*(?:%|ppm|ppb|°\\s*C|°C|мас\\.%|об\\.%|мл\\/мин|ml\\/min|м²\\/г|m2\\/g|нм|nm|бар|bar|wt\\.%|vol\\.%)?|[<>≤≥±-]?\\s*\\d+(?:[.,]\\d+)?)$/i.test(fact.trim()),
     unit: UNIT_RE.test(fact) ? (fact.match(UNIT_RE)?.[0] ?? null) : null,
   }));
   const answerFacts = factChecks.filter((item) => item.numeric);
@@ -148,11 +148,20 @@ export function evaluateAnswerCase(
       ? allowedTableKeys.has(citationKey(source, page, table))
       : allowedPageKeys.has(citationKey(source, page));
   });
-  const expectedCitationKeys = unique([
-    ...testCase.gold_pages.map((p) => citationKey(p.source_id, p.page_pdf)),
-    ...testCase.gold_tables.map((t) => citationKey(t.source_id, t.page_pdf, t.table_id)),
-  ]);
-  const citedExpected = new Set(citedKeys.filter((key) => expectedCitationKeys.includes(key)));
+  const expectedPageCount = testCase.gold_pages.length;
+  const expectedTableCount = testCase.gold_tables.length;
+  const matchedGoldPages = testCase.gold_pages.filter((gold) =>
+    citationMatches.some((m) =>
+      m[1].toUpperCase() === gold.source_id.toUpperCase() && Number(m[2]) === gold.page_pdf
+    )
+  ).length;
+  const matchedGoldTables = testCase.gold_tables.filter((gold) =>
+    tableCitationKeys.some((key) => key === citationKey(gold.source_id, gold.page_pdf, gold.table_id))
+  ).length;
+  const expectedCitationCount = expectedPageCount + expectedTableCount;
+  const citationRecall = expectedCitationCount
+    ? round((matchedGoldPages + matchedGoldTables) / expectedCitationCount)
+    : 0;
   const tableCitationKeys = citationMatches
     .filter((m) => m[3] && /^table/i.test(m[3]))
     .map((m) => citationKey(m[1], Number(m[2]), m[3]));
@@ -192,7 +201,7 @@ export function evaluateAnswerCase(
     numeric_fact_accuracy: expectedAbstain || numericCount === 0 ? null : round(answerFacts.filter((f) => f.matched).length / numericCount),
     unit_preservation: expectedAbstain || expectedUnitsCount === 0 ? null : round(numericWithUnits.filter((f) => f.matched).length / expectedUnitsCount),
     citation_precision: citationMatches.length ? round(validCitations.length / citationMatches.length) : 0,
-    citation_recall: expectedCitationKeys.length ? round(citedExpected.size / expectedCitationKeys.length) : 0,
+    citation_recall: citationRecall,
     gold_table_cited: goldTableCited,
     table_response_present: tableResponsePresent,
     table_assertion_accuracy: tableAssertions.length
