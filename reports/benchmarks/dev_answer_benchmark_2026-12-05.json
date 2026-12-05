@@ -1,0 +1,118 @@
+{
+  "run_at": "2026-12-05T17:49:02.229Z",
+  "ci_run_id": 47549940189,
+  "source_commit": "750abf3b976c777eee9b3ee9409b755d403ef6ac",
+  "dataset": "evaluation_dataset_v2.json",
+  "dataset_version": "audited-v2.0",
+  "split": "dev",
+  "cases_total": 8,
+  "generation_mode": "extractive/no-Gemini",
+  "summary": {
+    "mean_key_fact_coverage": 1,
+    "mean_numeric_fact_accuracy": 1,
+    "mean_unit_preservation": 1,
+    "mean_citation_precision": 1,
+    "mean_citation_recall": 1,
+    "gold_table_citation_rate": 1,
+    "table_response_rate": 1,
+    "table_assertion_accuracy": 1,
+    "answerable_refusal_rate": 0,
+    "mean_elapsed_seconds": 0.0117
+  },
+  "per_case": [
+    {
+      "id": "T02",
+      "key_fact_coverage": 1,
+      "numeric_fact_accuracy": 1,
+      "unit_preservation": 1,
+      "citation_precision": 1,
+      "citation_recall": 1,
+      "gold_table_cited": true,
+      "table_response_present": true,
+      "table_assertion_accuracy": 1
+    },
+    {
+      "id": "T03",
+      "key_fact_coverage": 1,
+      "numeric_fact_accuracy": 1,
+      "unit_preservation": 1,
+      "citation_precision": 1,
+      "citation_recall": 1,
+      "gold_table_cited": true,
+      "table_response_present": true,
+      "table_assertion_accuracy": 1
+    },
+    {
+      "id": "T04",
+      "key_fact_coverage": 1,
+      "numeric_fact_accuracy": 1,
+      "unit_preservation": null,
+      "citation_precision": 1,
+      "citation_recall": 1,
+      "gold_table_cited": true,
+      "table_response_present": true,
+      "table_assertion_accuracy": null
+    },
+    {
+      "id": "T06",
+      "key_fact_coverage": 1,
+      "numeric_fact_accuracy": 1,
+      "unit_preservation": 1,
+      "citation_precision": 1,
+      "citation_recall": 1,
+      "gold_table_cited": null,
+      "table_response_present": null,
+      "table_assertion_accuracy": null
+    },
+    {
+      "id": "T07",
+      "key_fact_coverage": 1,
+      "numeric_fact_accuracy": 1,
+      "unit_preservation": 1,
+      "citation_precision": 1,
+      "citation_recall": 1,
+      "gold_table_cited": true,
+      "table_response_present": true,
+      "table_assertion_accuracy": 1
+    },
+    {
+      "id": "T08",
+      "key_fact_coverage": 1,
+      "numeric_fact_accuracy": 1,
+      "unit_preservation": null,
+      "citation_precision": 1,
+      "citation_recall": 1,
+      "gold_table_cited": true,
+      "table_response_present": true,
+      "table_assertion_accuracy": null
+    },
+    {
+      "id": "T10",
+      "key_fact_coverage": 1,
+      "numeric_fact_accuracy": 1,
+      "unit_preservation": null,
+      "citation_precision": 1,
+      "citation_recall": 1,
+      "gold_table_cited": true,
+      "table_response_present": true,
+      "table_assertion_accuracy": 1
+    },
+    {
+      "id": "T12",
+      "key_fact_coverage": 1,
+      "numeric_fact_accuracy": 1,
+      "unit_preservation": null,
+      "citation_precision": 1,
+      "citation_recall": 1,
+      "gold_table_cited": true,
+      "table_response_present": true,
+      "table_assertion_accuracy": null
+    }
+  ],
+  "limitations": [
+    "All metrics are deterministic comparisons against curated gold facts and references, not semantic entailment evaluation.",
+    "Only eight Dev cases were evaluated; Blind Test has not been run.",
+    "Gemini API was not configured. The report evaluates extractive/no-Gemini mode, not generated answers from Gemini.",
+    "Row/column table assertions exist only for T02, T03, T07, T09 and T10 and require independent source-PDF audit."
+  ]
+}
