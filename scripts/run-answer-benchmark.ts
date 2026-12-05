@@ -18,6 +18,19 @@ function normalize(value: string): string {
     .replace(/[^a-zа-яё0-9.%+<>≥≤±\/\-]/gi, "");
 }
 
+const factStopWords = new Set(["approximately", "approx", "about", "around", "the", "at", "and", "for", "of", "in", "to", "by", "with", "from", "under", "over", "on", "as", "is", "was"]);
+
+function factTokens(fact: string): string[] {
+  return (fact.toLowerCase().match(/[a-zа-яёα-ω0-9]+(?:\\.[0-9]+)?/gi) || [])
+    .filter((token) => (token.length > 1 || /^\\d/.test(token)) && !factStopWords.has(token))
+    .map(normalize);
+}
+
+function matchesFact(fact: string, normalizedAnswer: string): boolean {
+  const tokens = factTokens(fact);
+  return tokens.length > 0 && tokens.every((token) => normalizedAnswer.includes(token));
+}
+
 function citationAudit(answer: string, selected: Array<{ source_id: string; page_pdf: number; table_id?: string }>) {
   const regex = /\[([A-Z]\d+),\s*PDF\s*p\.\s*(\d+)(?:,\s*(Table\s*\d+))?\]/gi;
   const refs = Array.from(answer.matchAll(regex), (match) => ({
@@ -60,6 +73,8 @@ async function main() {
   let citationsSupported = 0;
   let casesWithCitations = 0;
   let elapsedTotal = 0;
+  let numericTokensTotal = 0;
+  let numericTokensMatched = 0;
 
   for (const item of cases) {
     const result = await pipeline.answerQuestion(item.question, {
@@ -71,7 +86,11 @@ async function main() {
     const answer = result.answer ?? "";
     const normalizedAnswer = normalize(answer);
     const facts = (item.key_facts ?? []) as string[];
-    const matched = facts.filter((fact) => normalizedAnswer.includes(normalize(fact)));
+    const matched = facts.filter((fact) => matchesFact(fact, normalizedAnswer));
+    const numericTokens = Array.from(new Set(facts.flatMap((fact) => fact.match(/\\d+(?:\\.\\d+)?/g) ?? [])));
+    const matchedNumericTokens = numericTokens.filter((token) => normalizedAnswer.includes(normalize(token)));
+    numericTokensTotal += numericTokens.length;
+    numericTokensMatched += matchedNumericTokens.length;
     const citation = citationAudit(answer, result.manifest.selected_blocks);
     const isExpectedAbstain = item.expected_behavior === "abstain";
     const isActualAbstain =
@@ -100,7 +119,9 @@ async function main() {
       elapsed_seconds: result.elapsed_seconds,
       key_facts: facts,
       matched_key_facts: matched,
-      key_fact_recall: facts.length ? Number((matched.length / facts.length).toFixed(3)) : null,
+      key_fact_token_coverage: facts.length ? Number((matched.length / facts.length).toFixed(3)) : null,
+      numeric_tokens: numericTokens,
+      matched_numeric_tokens: matchedNumericTokens,
       abstained: isActualAbstain,
       citations: citation,
       verification: result.verification,
@@ -129,7 +150,10 @@ async function main() {
     embedding_status: embeddingStatus,
     semantic_judge_enabled: process.env.RUN_SEMANTIC_JUDGE === "1",
     metrics: {
-      key_fact_recall: totalFacts ? Number((matchedFacts / totalFacts).toFixed(4)) : null,
+      key_fact_token_coverage: totalFacts ? Number((matchedFacts / totalFacts).toFixed(4)) : null,
+      numeric_token_coverage: numericTokensTotal ? Number((numericTokensMatched / numericTokensTotal).toFixed(4)) : null,
+      numeric_tokens_total: numericTokensTotal,
+      numeric_tokens_matched: numericTokensMatched,
       complete_answer_cases: completeAnswerCases,
       complete_answer_rate: answerable.length ? Number((completeAnswerCases / answerable.length).toFixed(4)) : null,
       abstention_successes: successfulAbstentions,
@@ -140,7 +164,7 @@ async function main() {
       average_elapsed_seconds: cases.length ? Number((elapsedTotal / cases.length).toFixed(3)) : null,
     },
     limitations: [
-      "Key-fact matching is a deterministic diagnostic, not a complete semantic correctness judgment.",
+      "Key-fact matching requires all content tokens to appear in the answer but ignores their order; it is a deterministic diagnostic, not a complete semantic correctness judgment.",
       "Provisional structured tables are deliberately labelled unvalidated in selected evidence.",
       "Graph-derived values are approximate visual readings and need a separately documented tolerance.",
       "Blind Test v2 is not included or used for tuning.",
