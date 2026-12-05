@@ -163,8 +163,8 @@ test("A11 graph transcriptions are searchable and explicitly provisional", () =>
   assert.equal(figure12.values_are_approximate, true);
 
   const store = new EvidenceStore();
-  const block11 = store.figureBlocks.find((block) => block.source_id === "A11" && block.page_pdf === 10 && block.figure_id?.includes("11"));
-  const block12 = store.figureBlocks.find((block) => block.source_id === "A11" && block.page_pdf === 10 && block.figure_id?.includes("12"));
+  const block11 = store.figureBlocks.find((block) => block.source_id === "A11" && block.page_pdf === 11 && block.figure_id?.includes("11"));
+  const block12 = store.figureBlocks.find((block) => block.source_id === "A11" && block.page_pdf === 11 && block.figure_id?.includes("12"));
   assert.ok(block11);
   assert.ok(block12);
   assert.equal(block11.quality_status, "provisional_digitized");
