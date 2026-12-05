@@ -424,7 +424,7 @@ export class RagPipeline {
     const compact = (value: string) => value.toLowerCase().replace(/[^a-zа-яё0-9.]/g, "");
     const evidenceCompact = compact(evidenceText);
     const missingFormulaEntities = requestedFormulaEntities.filter((entity) => !evidenceCompact.includes(compact(entity)));
-    const requestedBarConditions = question.match(/\\b\\d+(?:[.,]\\d+)?\\s*bar\\b/gi) || [];
+    const requestedBarConditions = question.match(/\b\d+(?:[.,]\d+)?\s*bar\b/gi) || [];
     const missingBarConditions = requestedBarConditions.filter((condition) => !evidenceCompact.includes(compact(condition)));
 
     if (missingFormulaEntities.length > 0 || missingBarConditions.length > 0) {
