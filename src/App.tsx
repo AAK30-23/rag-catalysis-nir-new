@@ -1451,7 +1451,7 @@ export default function App() {
                     <span>·</span>
                     <span>Dataset: {answerBenchReport.dataset_version}</span>
                   </div>
-                  <div className="grid grid-cols-2 gap-2 md:grid-cols-4 xl:grid-cols-7">
+                  <div className="grid grid-cols-2 gap-2 md:grid-cols-4 xl:grid-cols-8">
                     {[
                       ["Факты", answerBenchReport.summary.mean_key_fact_coverage],
                       ["Числа", answerBenchReport.summary.mean_numeric_fact_accuracy],
@@ -1460,6 +1460,7 @@ export default function App() {
                       ["Citation recall", answerBenchReport.summary.mean_citation_recall],
                       ["Правильный отказ", answerBenchReport.summary.correct_abstention_rate],
                       ["Ложный ответ", answerBenchReport.summary.false_answer_rate],
+                      ["Отказ на answerable", answerBenchReport.summary.answerable_refusal_rate],
                     ].map(([label, value]) => (
                       <div key={String(label)} className="rounded border border-slate-200 p-2.5">
                         <div className="text-[10px] text-slate-500">{label}</div>
