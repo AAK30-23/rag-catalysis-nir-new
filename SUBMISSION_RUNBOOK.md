@@ -34,7 +34,7 @@ npm run smoke:test
 - benchmark:answers:dev — отдельная оценка end-to-end ответов, JSON сохраняется в reports/live_answer_benchmark_dev.json;
 - smoke:test — runtime/API smoke test, включая загрузку PDF, перезапуск сервера и удаление загруженного файла.
 
-GitHub Actions дополнительно сохраняет артефакты corpus-audit-report и retrieval-benchmark-dev. Последний подтверждённый corpus audit: 8/8 PDF, 130 страниц, нет пропущенных файлов и страниц, требующих OCR/low-text review.
+GitHub Actions дополнительно сохраняет артефакты corpus-audit-report, retrieval-benchmark-dev и answer-benchmark-dev; также запускает runtime/API lifecycle smoke test. Последний подтверждённый corpus audit: 8/8 PDF, 130 страниц, нет пропущенных файлов и страниц, требующих OCR/low-text review.
 
 ## 3. Запуск приложения
 
