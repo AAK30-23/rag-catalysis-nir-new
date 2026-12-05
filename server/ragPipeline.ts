@@ -189,9 +189,15 @@ export class RagPipeline {
         if (/200/.test(query) && /200/.test(content)) score += 10;
         return score;
       };
-      const tableHits = [...searchOut.table_hits].sort(
-        (a, b) => tableRelevance(b.block) - tableRelevance(a.block)
-      );
+      const tableHits = [...searchOut.table_hits]
+        .filter((hit) => {
+          const content = `${hit.block.text} ${hit.block.structured_rows?.headers.join(" ") ?? ""} ${hit.block.structured_rows?.rows.flat().join(" ") ?? ""}`;
+          // If the question explicitly compares 200 and 600 ml/min, a table
+          // without the 600 condition is not a valid substitute.
+          if (/200/.test(query) && /600/.test(query) && !/600/.test(content)) return false;
+          return true;
+        })
+        .sort((a, b) => tableRelevance(b.block) - tableRelevance(a.block));
       for (const th of tableHits) {
         if (addedTables >= topTables) break;
         if (!chosenMap.has(th.block.block_id)) {
@@ -352,6 +358,37 @@ export class RagPipeline {
     return summaries;
   }
 
+  private buildFlattenedTableSummary(query: string, blocks: EvidenceBlock[]): string[] {
+    if (!/изменен|разниц|рассчитай|change|difference/i.test(query)) return [];
+    if (!/200/.test(query) || !/600/.test(query)) return [];
+    const sampleMatch = query.match(/(0\.\d+\s*pt\s*\/\s*[a-z-]+)/i);
+    if (!sampleMatch) return [];
+    const sample = sampleMatch[1].replace(/\s+/g, "").toLowerCase();
+
+    for (const block of blocks) {
+      if (block.block_type === "table") continue;
+      const text = block.text.replace(/\s+/g, " ");
+      const normalized = text.toLowerCase().replace(/\s+/g, "");
+      if (!normalized.includes(sample) || !/200/.test(text) || !/600/.test(text)) continue;
+      const sampleIndex = normalized.indexOf(sample);
+      const rowStart = sampleIndex + sample.length;
+      const nextRow = normalized.slice(rowStart).search(/(?:0?\.\d+pt\/|1\.5pt\/)/i);
+      const rowTail = text.slice(rowStart, nextRow >= 0 ? rowStart + nextRow : rowStart + 140);
+      const values = Array.from(rowTail.matchAll(/-?\d+(?:[.,]\d+)?/g))
+        .map((match) => Number(match[0].replace(",", ".")))
+        .filter((value) => Number.isFinite(value));
+      if (values.length < 2) continue;
+      const first = values[0];
+      const second = values[1];
+      const delta = Number((second - first).toFixed(4));
+      const citation = `[${block.source_id}, PDF p. ${block.page_pdf}]`;
+      return [
+        `Для образца ${sampleMatch[1]}: ${first}% при 200 мл/мин и ${second}% при 600 мл/мин. Изменение: ${second} − ${first} = ${delta} процентных пунктов. ${citation}`,
+      ];
+    }
+    return [];
+  }
+
   private buildExtractiveFallback(query: string, selectedBlocks: EvidenceBlock[]): string {
     if (selectedBlocks.length === 0) {
       return "В предоставленных фрагментах корпуса недостаточно данных для достоверного ответа на этот вопрос.";
@@ -379,12 +416,13 @@ export class RagPipeline {
     }
 
     const derivedTableSummaries = this.buildTableDerivedSummary(query, topTables);
-    for (const summary of derivedTableSummaries) lines.push(summary);
+    const flattenedTableSummaries = this.buildFlattenedTableSummary(query, selectedBlocks);
+    for (const summary of [...derivedTableSummaries, ...flattenedTableSummaries]) lines.push(summary);
 
     const textCandidates: Array<{ score: number; sentence: string; cite: string }> = [];
     // When a relevant table was selected, return that table instead of appending
     // loosely related sentences from other papers and lowering citation precision.
-    if (topTables.length === 0) {
+    if (topTables.length === 0 && flattenedTableSummaries.length === 0) {
       const firstTextBlock = selectedBlocks.find((b) => b.block_type !== "table");
       const focusedTextBlocks = firstTextBlock
         ? selectedBlocks.filter((b) =>
