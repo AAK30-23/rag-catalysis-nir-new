@@ -19,7 +19,7 @@
 
 Опциональный Gemini LLM-reranker доступен в интерактивном поиске, но текущий live retrieval benchmark намеренно его не включает: это сохраняет воспроизводимость и исключает вариативность внешней генерации из основного сравнения.
 
-Все четыре clean-варианта используют одинаковый корпус EvidenceBlocks, запросы, candidate budget и gold-разметку. Параметры переключают только каналы и этап deterministic reranking. Семантические query embeddings кэшируются в рамках процесса, чтобы повторные варианты одного вопроса не создавали повторные запросы к API. Benchmark отдельно фиксирует backend hybrid-пути и semantic-only baseline. Dev-прогон уже выполнен в CI на 8 кейсах; результаты и артефакт опубликованы в workflow run #72.
+Все четыре clean-варианта используют одинаковый корпус EvidenceBlocks, запросы, candidate budget и gold-разметку. Параметры переключают только каналы и этап deterministic reranking. Семантические query embeddings кэшируются в рамках процесса, чтобы повторные варианты одного вопроса не создавали повторные запросы к API. Benchmark отдельно фиксирует backend hybrid-пути и semantic-only baseline. Dev-прогон выполнен в CI на 8 кейсах; актуальный успешный прогон — workflow run #136, JSON-артефакт сохраняется в GitHub Actions.
 
 ## Метрики
 
@@ -57,7 +57,7 @@ npm run dev
 
 В интерфейсе открой вкладку «Бенчмарк» и запусти retrieval benchmark. API endpoint: `POST /api/benchmark/run`. Для воспроизводимого локального Dev-прогона без UI используй `npm run benchmark:retrieval:dev`; JSON сохраняется в `reports/live_retrieval_benchmark_dev.json`.
 
-Для оценки сгенерированных ответов используется отдельный endpoint `POST /api/benchmark/answers`.
+Для оценки сгенерированных ответов используется отдельный endpoint `POST /api/benchmark/answers` и CLI-команда `npm run benchmark:answers:dev`. Diagnostic abstention cases запускаются через `npm run benchmark:answers:controls`.
 
 ## Ограничения текущих результатов
 
