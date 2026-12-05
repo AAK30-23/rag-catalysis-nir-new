@@ -42,3 +42,13 @@ jobs:
           name: corpus-audit-report
           path: corpus_check_report.json
           if-no-files-found: error
+
+      - name: Run reproducible Dev retrieval benchmark
+        run: npm run benchmark:retrieval:dev
+
+      - name: Upload retrieval benchmark report
+        uses: actions/upload-artifact@v4
+        with:
+          name: retrieval-benchmark-dev
+          path: reports/live_retrieval_benchmark_dev.json
+          if-no-files-found: error
