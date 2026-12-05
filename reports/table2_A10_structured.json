@@ -25,28 +25,28 @@
       "experiment": "677",
       "uncertainty": "13",
       "simulation": "708",
-      "relative_error": "4.58%"
+      "relative_error": "4.58"
     },
     {
       "metric": "Maximum combustion temperature Tmax (K)",
       "experiment": "923",
       "uncertainty": "11",
       "simulation": "948",
-      "relative_error": "2.64%"
+      "relative_error": "2.64"
     },
     {
       "metric": "CO burnout rate (%)",
       "experiment": "98.07",
       "uncertainty": "0.28",
       "simulation": "97.72",
-      "relative_error": "-0.36%"
+      "relative_error": "-0.36"
     },
     {
       "metric": "H2 burnout rate (%)",
       "experiment": "99.75",
       "uncertainty": "0.07",
       "simulation": "96.30",
-      "relative_error": "-3.58%"
+      "relative_error": "-3.58"
     }
   ],
   "validation": {
