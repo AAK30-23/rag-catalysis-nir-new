@@ -1057,8 +1057,11 @@ export class EvidenceStore {
           for (const gp of extracted.pages) {
             const target = pages.find((p) => p.page_pdf === gp.page_pdf);
             if (target && gp.ocr_or_clean_text?.trim() && target.needs_ocr) {
-              target.text = cleanPdfText(gp.ocr_or_clean_text);
-              target.needs_ocr = false;
+              const recognizedText = cleanPdfText(gp.ocr_or_clean_text);
+              if (recognizedText.replace(/\s+/g, "").length >= 120) {
+                target.text = recognizedText;
+                target.needs_ocr = false;
+              }
             }
           }
         }
