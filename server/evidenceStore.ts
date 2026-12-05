@@ -486,6 +486,27 @@ function extractFigureCaptionsFromPage(
   return blocks;
 }
 
+export interface OcrPageStatus {
+  detected: number[];
+  processed: number[];
+  unresolved: number[];
+}
+
+export function getOcrPageStatus(
+  pages: Array<{ page_pdf: number; text: string; needs_ocr: boolean }>,
+  detectedPages: number[]
+): OcrPageStatus {
+  const processed = detectedPages.filter((pageNo) => {
+    const page = pages.find((item) => item.page_pdf === pageNo);
+    return Boolean(page && !page.needs_ocr && page.text.replace(/\s+/g, "").length >= 120);
+  });
+  return {
+    detected: [...detectedPages],
+    processed,
+    unresolved: detectedPages.filter((pageNo) => !processed.includes(pageNo)),
+  };
+}
+
 async function extractPagesWithPdfJs(buffer: Buffer): Promise<Array<{ page_pdf: number; text: string; needs_ocr: boolean }>> {
   const loadingTask = pdfjsLib.getDocument({
     data: new Uint8Array(buffer),
@@ -1088,10 +1109,7 @@ export class EvidenceStore {
           ? "Текстовый слой проверен; мультимодальная обработка таблиц и рисунков выполнена через Gemini."
           : "Извлечён текстовый слой PDF.js; OCR не потребовался.",
       is_user_uploaded: true,
-      ocr_pages: ocrPagesDetected.filter((pageNo) => {
-        const page = pages.find((p) => p.page_pdf === pageNo);
-        return Boolean(page && !page.needs_ocr && page.text.replace(/\s+/g, "").length >= 120);
-      }),
+      ocr_pages: getOcrPageStatus(pages, ocrPagesDetected).processed,
       ingestion_method: usedGeminiMultimodal ? "pdfjs_plus_gemini_multimodal" : "pdfjs_text_layer",
     };
 
@@ -1100,11 +1118,9 @@ export class EvidenceStore {
     this.reload();
 
     const blocksAdded = this.blocks.filter((b) => b.source_id === sourceId).length;
-    const ocrPagesProcessed = ocrPagesDetected.filter((pageNo) => {
-      const page = pages.find((p) => p.page_pdf === pageNo);
-      return Boolean(page && !page.needs_ocr && page.text.replace(/\s+/g, "").length >= 120);
-    });
-    const ocrPagesUnresolved = ocrPagesDetected.filter((pageNo) => !ocrPagesProcessed.includes(pageNo));
+    const ocrStatus = getOcrPageStatus(pages, ocrPagesDetected);
+    const ocrPagesProcessed = ocrStatus.processed;
+    const ocrPagesUnresolved = ocrStatus.unresolved;
     const warnings = ocrPagesUnresolved.length > 0
       ? [`Не удалось подтвердить OCR для страниц: ${ocrPagesUnresolved.join(", ")}. Их содержимое не следует считать извлечённым.`]
       : [];
