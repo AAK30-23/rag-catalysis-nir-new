@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
@@ -79,4 +80,22 @@ test("retrieval metrics deduplicate retrieved and gold pages", () => {
   assert.equal(metrics.success_at_3, 1);
   assert.equal(metrics.mrr_at_5, 0.5);
   assert.ok(metrics.ndcg_at_5 > 0 && metrics.ndcg_at_5 <= 1);
+});
+
+test("committed dataset has the expected case and split distribution", () => {
+  const dataset = JSON.parse(
+    fs.readFileSync("evaluation_dataset_v2.json", "utf-8"),
+  ) as { cases: EvalCaseV2[] };
+
+  assert.equal(dataset.cases.length, 18);
+  assert.equal(dataset.cases.filter((item) => item.split === "dev").length, 8);
+  assert.equal(dataset.cases.filter((item) => item.split === "blind_test").length, 7);
+  assert.equal(
+    dataset.cases.filter((item) => item.split === "diagnostic_controls").length,
+    3,
+  );
+  assert.equal(
+    dataset.cases.filter((item) => item.expected_behavior === "abstain").length,
+    2,
+  );
 });
