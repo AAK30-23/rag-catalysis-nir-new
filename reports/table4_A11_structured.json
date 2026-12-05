@@ -1,0 +1,55 @@
+{
+  "source_id": "A11",
+  "source_file": "A11_Impact_of_Catalyst_Quantity_on_Premixed_Ultralean_Hydrogen.pdf",
+  "pdf_page": 11,
+  "table_id": "Table 4",
+  "table_title": "Activation energy Ea (kJ/mol)",
+  "extraction_method": "Transcribed from original PDF Table 4",
+  "columns": [
+    "Catalyst loading",
+    "1 g",
+    "2.5 g",
+    "5 g"
+  ],
+  "column_keys": [
+    "catalyst_loading",
+    "one_g",
+    "two_point_five_g",
+    "five_g"
+  ],
+  "rows": [
+    {
+      "catalyst_loading": "0.5% Pt/Al2O3",
+      "one_g": "68.803",
+      "two_point_five_g": "47.107",
+      "five_g": "39.642"
+    },
+    {
+      "catalyst_loading": "1% Pt/Al2O3",
+      "one_g": "56.626",
+      "two_point_five_g": "36.673",
+      "five_g": "33.688"
+    },
+    {
+      "catalyst_loading": "0.5% Pd/Al2O3",
+      "one_g": "72.872",
+      "two_point_five_g": "49.075",
+      "five_g": "41.215"
+    },
+    {
+      "catalyst_loading": "5% Pd/Al2O3",
+      "one_g": "53.775",
+      "two_point_five_g": "36.241",
+      "five_g": "—"
+    }
+  ],
+  "validation": {
+    "passed": true,
+    "checked_cells": 16,
+    "matched_cells": 16,
+    "errors": []
+  },
+  "limitations": [
+    "Dash for 5% Pd/Al2O3 at 5 g is a missing/not-tested value, not zero."
+  ]
+}
