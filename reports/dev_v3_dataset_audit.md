@@ -14,13 +14,13 @@
 | D3-09–D3-16 | A10 | 3, 4, 5, 7 | Feed composition, reactor geometry, validation table, grid, channel-resolved burnout |
 | D3-17–D3-24 | A11 | 3, 4, 11 | Catalyst samples, GHSV/residence, graph readings, kinetic constants, activation energy |
 
-## Provisional structured tables
+## Structured table audit
 
-- A09 Table 1 — partial group-level transcription; pressure and temperature sequences retained as ordered lists.
-- A10 Tables 1 and 2 — feed conditions and experiment/simulation validation.
-- A11 Tables 1–4 — catalyst samples, GHSV/residence time, reaction rate constants and activation energies.
+- A09 Table 1 — visually checked; pressure and inlet-temperature sequences retained as ordered lists, and H2/CO/H2O/CO2 column order verified.
+- A10 Tables 1 and 2 — visually checked feed conditions and experiment/simulation validation.
+- A11 Tables 1–4 — visually checked catalyst samples, GHSV/residence time, reaction rate constants and activation energies.
 
-A11 Figures 11 and 12 also have provisional numerical transcriptions stored in `reports/figure11_A11_structured.json` and `reports/figure12_A11_structured.json`; they are approximate visual readings with ±2 percentage-point provisional tolerance, not independently pixel-digitized.\n\nAll new table JSON files deliberately retain `validation.passed=false` until the original PDF table cells have been independently checked visually. D3-19 and D3-20 contain approximate graph readings and must be scored with an explicit tolerance.
+A11 Figures 11 and 12 also have provisional numerical transcriptions stored in `reports/figure11_A11_structured.json` and `reports/figure12_A11_structured.json`; they are approximate visual readings with ±2 percentage-point provisional tolerance, not independently pixel-digitized. All seven table JSON files now have `validation.passed=true`, with checked-cell counts recorded in their reports. D3-19 and D3-20 contain approximate graph readings and must be scored with an explicit tolerance.
 
 ## Remaining checks before freezing Dev v3
 
