@@ -131,7 +131,7 @@ export function evaluateAnswerCase(
   const factChecks = testCase.key_facts.map((fact) => ({
     fact,
     matched: containsFact(answer, fact),
-    numeric: /^(?:[<>≤≥±-]?\\s*\\d+(?:[.,]\\d+)?\\s*(?:%|ppm|ppb|°\\s*C|°C|мас\\.%|об\\.%|мл\\/мин|ml\\/min|м²\\/г|m2\\/g|нм|nm|бар|bar|wt\\.%|vol\\.%)?|[<>≤≥±-]?\\s*\\d+(?:[.,]\\d+)?)$/i.test(fact.trim()),
+    numeric: /^([<>≤≥±-]\s*)?\d+(?:[.,]\d+)?\s*(%|ppm|ppb|°C|мас\.%|об\.%|мл\/мин|ml\/min|м²\/г|m2\/g|нм|nm|бар|bar|wt\.%|vol\.%)?$/i.test(fact.trim()),
     unit: UNIT_RE.test(fact) ? (fact.match(UNIT_RE)?.[0] ?? null) : null,
   }));
   const answerFacts = factChecks.filter((item) => item.numeric);
@@ -148,6 +148,9 @@ export function evaluateAnswerCase(
       ? allowedTableKeys.has(citationKey(source, page, table))
       : allowedPageKeys.has(citationKey(source, page));
   });
+  const tableCitationKeys = citationMatches
+    .filter((m) => m[3] && /^table/i.test(m[3]))
+    .map((m) => citationKey(m[1], Number(m[2]), m[3]));
   const expectedPageCount = testCase.gold_pages.length;
   const expectedTableCount = testCase.gold_tables.length;
   const matchedGoldPages = testCase.gold_pages.filter((gold) =>
@@ -156,15 +159,12 @@ export function evaluateAnswerCase(
     )
   ).length;
   const matchedGoldTables = testCase.gold_tables.filter((gold) =>
-    tableCitationKeys.some((key) => key === citationKey(gold.source_id, gold.page_pdf, gold.table_id))
+    tableCitationKeys.includes(citationKey(gold.source_id, gold.page_pdf, gold.table_id))
   ).length;
   const expectedCitationCount = expectedPageCount + expectedTableCount;
   const citationRecall = expectedCitationCount
     ? round((matchedGoldPages + matchedGoldTables) / expectedCitationCount)
     : 0;
-  const tableCitationKeys = citationMatches
-    .filter((m) => m[3] && /^table/i.test(m[3]))
-    .map((m) => citationKey(m[1], Number(m[2]), m[3]));
   const goldTableCited = testCase.gold_tables.length
     ? testCase.gold_tables.every((t) => tableCitationKeys.includes(citationKey(t.source_id, t.page_pdf, t.table_id)))
     : null;
@@ -176,7 +176,7 @@ export function evaluateAnswerCase(
   const tableAssertionMatches = tableAssertions.map((assertion) => {
     const ref = `[${assertion.source_id}, PDF p. ${assertion.page_pdf}, ${assertion.table_id}]`;
     const hasCitation = answer.toLowerCase().includes(ref.toLowerCase());
-    const answerRows = answer.split(/\\r?\\n/).filter((line) => line.includes("|"));
+    const answerRows = answer.split(/\r?\n/).filter((line) => line.includes("|"));
     const sameRow = answerRows.some((row) =>
       hasCitation &&
       assertion.required_cells.every((cell) => containsFact(row, cell)) &&
