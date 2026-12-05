@@ -1089,13 +1089,31 @@ export default function App() {
               )}
 
               {uploadReport && (
-                <div className="mt-3 rounded border border-emerald-200 bg-emerald-50/70 p-3 text-xs text-emerald-900">
-                  <CheckCircle2 className="mr-1.5 inline h-4 w-4 text-emerald-700" />
+                <div className={`mt-3 rounded border p-3 text-xs ${
+                  uploadReport.ocr_pages_unresolved.length > 0
+                    ? "border-amber-300 bg-amber-50 text-amber-950"
+                    : "border-emerald-200 bg-emerald-50/70 text-emerald-900"
+                }`}>
+                  {uploadReport.ocr_pages_unresolved.length > 0 ? (
+                    <AlertTriangle className="mr-1.5 inline h-4 w-4 text-amber-700" />
+                  ) : (
+                    <CheckCircle2 className="mr-1.5 inline h-4 w-4 text-emerald-700" />
+                  )}
                   Добавлен источник <strong className="font-mono">{uploadReport.source.source_id}</strong> (
                   {uploadReport.source.title}): страниц {uploadReport.pages_extracted}, блоков{" "}
                   {uploadReport.blocks_added}, таблиц {uploadReport.tables_extracted}, рисунков{" "}
-                  {uploadReport.figures_extracted}, OCR-страниц{" "}
-                  {uploadReport.ocr_pages.length > 0 ? uploadReport.ocr_pages.join(", ") : "0"}.
+                  {uploadReport.figures_extracted}. OCR обнаружен на страницах{" "}
+                  {uploadReport.ocr_pages_detected.length > 0 ? uploadReport.ocr_pages_detected.join(", ") : "не требовался"}; успешно обработан{" "}
+                  {uploadReport.ocr_pages_processed.length > 0 ? uploadReport.ocr_pages_processed.join(", ") : "0"}.
+                  {uploadReport.ocr_pages_unresolved.length > 0 && (
+                    <p className="mt-2 font-semibold">
+                      Не удалось подтвердить OCR для страниц: {uploadReport.ocr_pages_unresolved.join(", ")}.
+                      Не используй эти страницы как извлечённый текст; проверь их вручную или повтори обработку с доступным OCR.
+                    </p>
+                  )}
+                  {uploadReport.warnings.map((warning, index) => (
+                    <p key={index} className="mt-1">{warning}</p>
+                  ))}
                 </div>
               )}
             </section>
