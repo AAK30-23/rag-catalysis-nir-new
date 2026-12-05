@@ -50,7 +50,8 @@ export interface RagAnswerResult {
     | "cloud_llm"
     | "extractive_evidence_synthesis"
     | "context_only"
-    | "abstention_low_relevance";
+    | "abstention_low_relevance"
+    | "abstention_unsupported_entity";
   model: string;
   elapsed_seconds: number;
   answer: string | null;
@@ -67,6 +68,28 @@ export class RagPipeline {
   constructor(store: EvidenceStore, retriever: HybridRetriever) {
     this.store = store;
     this.retriever = retriever;
+  }
+
+  private resolveSourceIntent(query: string): Set<string> {
+    const tokenize = (value: string) =>
+      new Set((value.toLowerCase().match(/[a-zа-яё0-9]+/gi) || []).filter((token) => token.length >= 4));
+    const queryTokens = tokenize(query);
+    const explicitIds = new Set((query.match(/\\bA\\d{2}\\b/gi) || []).map((value) => value.toUpperCase()));
+    const stopWords = new Set(["with", "from", "into", "over", "under", "using", "study", "paper", "article", "research", "combustion", "catalytic", "hydrogen", "sofc"]);
+    const matched = new Set<string>();
+    for (const source of this.store.sources) {
+      if (explicitIds.has(source.source_id.toUpperCase())) {
+        matched.add(source.source_id);
+        continue;
+      }
+      const authorTokens = tokenize(source.authors || "");
+      const titleTokens = tokenize(source.title || "");
+      const authorMatch = Array.from(authorTokens).some((token) => queryTokens.has(token));
+      const distinctiveTitleTokens = Array.from(titleTokens).filter((token) => !stopWords.has(token));
+      const titleOverlap = distinctiveTitleTokens.filter((token) => queryTokens.has(token)).length;
+      if (authorMatch || titleOverlap >= 3) matched.add(source.source_id);
+    }
+    return matched;
   }
 
   public async buildFocusedContext(
@@ -154,9 +177,11 @@ export class RagPipeline {
     }
 
     // Clean Hybrid v2 + Reranking + Relevance Gate
+    const sourceIntent = this.resolveSourceIntent(query);
     const searchOut = await this.retriever.searchHybridBlocks(query, {
       topK: Math.max(topBlocks + 4, 12),
-      useLlmRerank: isGeminiConfigured(),
+      sourceIds: sourceIntent.size === 1 ? Array.from(sourceIntent) : undefined,
+      useLlmRerank: isGeminiConfigured() && sourceIntent.size !== 1,
       useGeminiEmbeddings: true,
       minRelevanceScore: options.minRelevanceScore ?? 0.22,
     });
@@ -526,6 +551,39 @@ export class RagPipeline {
         manifest,
         context_markdown: contextMarkdown,
         notices: ["Все кандидаты отсеяны порогом релевантности (защита от галлюцинаций)."],
+      };
+    }
+
+    // Calibrated abstention: never transfer values from a different compound or pressure condition.
+    const requestedFormulaEntities = Array.from(new Set(
+      (question.match(/\\b(?:[A-Z][a-z]?\\d*)+(?:\\/(?:[A-Z][a-z]?\\d*)+)?\\b/g) || [])
+        .filter((entity) => /[0-9]/.test(entity) || entity.includes("/"))
+        .filter((entity) => !/^(?:A|D)\\d+$/i.test(entity))
+    ));
+    const compactEvidence = selectedBlocks.map((block) => `${block.title} ${block.text}`).join(" ").toLowerCase().replace(/[^a-zа-яё0-9.]/g, "");
+    const compact = (value: string) => value.toLowerCase().replace(/[^a-zа-яё0-9.]/g, "");
+    const missingFormulaEntities = requestedFormulaEntities.filter((entity) => !compactEvidence.includes(compact(entity)));
+    const requestedBarConditions = question.match(/\\b\\d+(?:[.,]\\d+)?\\s*bar\\b/gi) || [];
+    const missingBarConditions = requestedBarConditions.filter((condition) => !compactEvidence.includes(compact(condition)));
+    if (missingFormulaEntities.length > 0 || missingBarConditions.length > 0) {
+      const unsupported = [...missingFormulaEntities, ...missingBarConditions];
+      const abstentionMsg = `В выбранных фрагментах не найдено подтверждение для ${unsupported.join(", ")}. Недостаточно данных для достоверного ответа; значения других веществ, катализаторов или условий нельзя переносить на этот случай.`;
+      const verification = await verifyGroundedAnswer({
+        question,
+        answer: abstentionMsg,
+        selectedBlocks,
+        runSemanticJudge: false,
+      });
+      return {
+        question,
+        generation_method: "abstention_unsupported_entity",
+        model: "entity-and-condition-grounding-gate",
+        elapsed_seconds: Number(((performance.now() - started) / 1000).toFixed(3)),
+        answer: abstentionMsg,
+        verification,
+        manifest,
+        context_markdown: contextMarkdown,
+        notices: [`Не подтверждены сущности/условия: ${unsupported.join(", ")}.`],
       };
     }
 
