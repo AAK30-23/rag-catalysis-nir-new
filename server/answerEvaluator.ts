@@ -93,7 +93,7 @@ function normalizeText(value: string): string {
 }
 
 function isNumericFact(fact: string): boolean {
-  return /^([<>≤≥±-]\s*)?\d+(?:[.,]\d+)?(?:\s*±\s*\d+(?:[.,]\d+)?)?\s*(%|ppm|ppb|°C|мас\\.%|об\\.%|мл\\/мин|ml\\/min|м²\\/г|m2\\/g|нм|nm|бар|bar|wt\\.%|vol\\.%)?$/i.test(fact.trim());
+  return /^([<>≤≥±-]\s*)?\d+(?:[.,]\d+)?(?:\s*±\s*\d+(?:[.,]\d+)?)?\s*(%|ppm|ppb|°C|мас\.%|об\.%|мл\/мин|ml\/min|м²\/г|m2\/g|нм|nm|бар|bar|wt\.%|vol\.%)?$/i.test(fact.trim());
 }
 
 function containsFact(answer: string, fact: string): boolean {
