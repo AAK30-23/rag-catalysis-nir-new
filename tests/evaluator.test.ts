@@ -186,6 +186,7 @@ test("A11 graph transcriptions are searchable and explicitly provisional", () =>
 
 test("Explicit author metadata keeps named-paper evidence in the answer context", async () => {
   const store = new EvidenceStore();
+  await store.ingestBaseCorpusPdfs();
   const pipeline = new RagPipeline(store, new HybridRetriever(store));
   const result = await pipeline.buildFocusedContext(
     "В каких четырёх значениях давления исследовалось каталитическое сжигание SOFC off-gas в работе Arumugam et al. (2025)?",
