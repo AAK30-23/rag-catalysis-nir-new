@@ -15,11 +15,7 @@
 5. **Hybrid RRF** — объединение BM25 и Gemini dense semantic channel. Если плотные эмбеддинги не готовы или недоступны, основной hybrid-путь не подмешивает слабый trigram fallback и работает как BM25-only.
 6. **Hybrid + deterministic reranking** — экспериментальный opt-in вариант с дополнительными признаками (совпадение терминов/сущностей, тип блока, качество таблицы и т. д.). По умолчанию reranking выключен, пока не подтверждён выигрыш на Dev.
 
-В clean hybrid semantic channel использует:
-- Gemini Embedding 2, если API настроен и покрытие кэша достигает установленного порога;
-- локальную character-trigram/subword TF-IDF близость в fallback-режиме.
-
-Локальный fallback не является нейросетевой семантической моделью. В отчёте фиксируется фактически использованный backend.
+В основном hybrid semantic channel использует Gemini Embedding 2, если API настроен и покрытие кэша достигает установленного порога. Если dense backend недоступен, основной путь не сливает с BM25 локальную character-trigram близость, а отключает semantic channel и использует BM25. Отдельный semantic-only baseline всё ещё запускает character-trigram/subword TF-IDF для диагностического сравнения. Это не нейросетевая семантическая модель. Отчёт отдельно фиксирует backend hybrid-пути и semantic-only baseline.
 
 Опциональный Gemini LLM-reranker доступен в интерактивном поиске, но текущий live retrieval benchmark намеренно его не включает: это сохраняет воспроизводимость и исключает вариативность внешней генерации из основного сравнения.
 
