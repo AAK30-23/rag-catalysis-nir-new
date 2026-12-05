@@ -17,7 +17,7 @@ The page references and primary values in `evaluation_dataset_v3.json` were tran
 
 The structured tables in `reports/table*_A09_structured.json`, `reports/table*_A10_structured.json` and `reports/table*_A11_structured.json` are provisional. Their `validation.passed` fields are intentionally false. Do not mark them validated merely because JSON parsing or retrieval succeeds.
 
-Figure-derived values in D3-19 and D3-20 are approximate visual readings, not exact tabulated measurements. Any evaluation of graph extraction must allow a documented tolerance and must not present these values as exact.
+Figure-derived values in D3-19 and D3-20 are approximate visual readings, not exact tabulated measurements. First-pass series transcriptions are stored in `reports/figure11_A11_structured.json` and `reports/figure12_A11_structured.json`, indexed into figure evidence with `quality_status=provisional_digitized`, and must not be presented as exact. Any evaluation of graph extraction must allow a documented ±2 percentage-point tolerance until independent pixel-level digitization is completed.
 
 ## Corpus ingestion
 
