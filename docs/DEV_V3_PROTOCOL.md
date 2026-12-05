@@ -15,7 +15,7 @@ The dataset contains 24 answerable Dev questions and 4 out-of-corpus abstention 
 
 The page references and primary values in `evaluation_dataset_v3.json` were transcribed from the original publisher-hosted PDFs and checked against their page-specific text. The dataset remains draft until local PDF.js extraction, table row/column associations and visual graph readings have been independently checked.
 
-The structured tables in `reports/table*_A09_structured.json`, `reports/table*_A10_structured.json` and `reports/table*_A11_structured.json` are provisional. Their `validation.passed` fields are intentionally false. Do not mark them validated merely because JSON parsing or retrieval succeeds.
+The seven structured tables in `reports/table*_A09_structured.json`, `reports/table*_A10_structured.json` and `reports/table*_A11_structured.json` have been visually cross-checked against the original rendered PDF pages, including row/column associations, units and missing-value markers. Their `validation.passed` fields are true and record the number of checked cells. This validation is separate from OCR and graph digitization.
 
 Figure-derived values in D3-19 and D3-20 are approximate visual readings, not exact tabulated measurements. First-pass series transcriptions are stored in `reports/figure11_A11_structured.json` and `reports/figure12_A11_structured.json`, indexed into figure evidence with `quality_status=provisional_digitized`, and must not be presented as exact. Any evaluation of graph extraction must allow a documented ±2 percentage-point tolerance until independent pixel-level digitization is completed.
 
