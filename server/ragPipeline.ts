@@ -178,7 +178,15 @@ export class RagPipeline {
       !/рисунк|figure|график|plot|chart/i.test(query);
     let addedTables = 0;
     if (queryRequestsTable) {
-      for (const th of searchOut.table_hits) {
+      const requestedTableNumber = query.match(/(?:таблиц[а-я]*|table)\s*(\d+)/i)?.[1] ?? null;
+      const tableHits = [...searchOut.table_hits].sort((a, b) => {
+        if (!requestedTableNumber) return 0;
+        const requestedId = new RegExp(`(?:table\\s*${requestedTableNumber}|таблиц\\s*${requestedTableNumber})`, "i");
+        const aMatches = requestedId.test(a.block.table_id ?? "");
+        const bMatches = requestedId.test(b.block.table_id ?? "");
+        return Number(bMatches) - Number(aMatches);
+      });
+      for (const th of tableHits) {
         if (addedTables >= topTables) break;
         if (!chosenMap.has(th.block.block_id)) {
           chosenMap.set(th.block.block_id, th);
@@ -299,25 +307,29 @@ export class RagPipeline {
     }
 
     const textCandidates: Array<{ score: number; sentence: string; cite: string }> = [];
-    for (const blk of selectedBlocks.filter((b) => b.block_type !== "table")) {
-      const cite = `[${blk.source_id}, PDF p. ${blk.page_pdf}]`;
-      const sentences = blk.text.split(/(?<=[.!?])\s+(?=[A-ZА-ЯЁ0-9])/);
-      for (const s of sentences) {
-        const clean = s.trim();
-        if (clean.length < 30 || clean.length > 460) continue;
-        const sTokens = new Set(tokenizeNormalized(clean));
-        let overlap = 0;
-        for (const t of sTokens) {
-          if (querySet.has(t)) overlap++;
+    // When a relevant table was selected, return that table instead of appending
+    // loosely related sentences from other papers and lowering citation precision.
+    if (topTables.length === 0) {
+      for (const blk of selectedBlocks.filter((b) => b.block_type !== "table").slice(0, 3)) {
+        const cite = `[${blk.source_id}, PDF p. ${blk.page_pdf}]`;
+        const sentences = blk.text.split(/(?<=[.!?])\s+(?=[A-ZА-ЯЁ0-9])/);
+        for (const s of sentences) {
+          const clean = s.trim();
+          if (clean.length < 30 || clean.length > 460) continue;
+          const sTokens = new Set(tokenizeNormalized(clean));
+          let overlap = 0;
+          for (const t of sTokens) {
+            if (querySet.has(t)) overlap++;
+          }
+          if (overlap < 2) continue;
+          const numBonus = /\d+(?:\.\d+)?\s*(?:%|ppm|°c|wt%|vol%|ml\/min|m2\/g|nm)/i.test(clean) ? 1.5 : 0;
+          textCandidates.push({ score: overlap * 2 + numBonus, sentence: clean, cite });
         }
-        if (overlap === 0) continue;
-        const numBonus = /\d+(?:\.\d+)?\s*(?:%|ppm|°c|wt%|vol%|ml\/min|m2\/g|nm)/i.test(clean) ? 1.5 : 0;
-        textCandidates.push({ score: overlap * 2 + numBonus, sentence: clean, cite });
       }
     }
 
     textCandidates.sort((a, b) => b.score - a.score);
-    const picked = textCandidates.slice(0, 6);
+    const picked = textCandidates.slice(0, 4);
 
     if (picked.length > 0) {
       lines.push("## Извлечённые подтверждённые фрагменты (Extractive Mode)", "");
