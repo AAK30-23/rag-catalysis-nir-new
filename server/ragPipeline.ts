@@ -216,6 +216,7 @@ export class RagPipeline {
       };
       const tableHits = [...searchOut.table_hits]
         .filter((hit) => {
+          if (requestedTableNumber && !new RegExp(`(?:table\\s*${requestedTableNumber}|таблиц\\s*${requestedTableNumber})`, "i").test(hit.block.table_id ?? "")) return false;
           const content = `${hit.block.text} ${hit.block.structured_rows?.headers.join(" ") ?? ""} ${hit.block.structured_rows?.rows.flat().join(" ") ?? ""}`;
           // If the question explicitly compares 200 and 600 ml/min, a table
           // without the 600 condition is not a valid substitute.
@@ -419,6 +420,37 @@ export class RagPipeline {
     return [];
   }
 
+  private buildFigureDerivedSummary(query: string, selectedBlocks: EvidenceBlock[]): string[] {
+    const flow = query.match(/\\b(\\d+(?:\\.\\d+)?)\\s*LPM\\b/i)?.[1];
+    const catalyst = query.match(/\\b\\d+(?:\\.\\d+)?%\\s*(?:Pt|Pd)\\s*\\/\\s*Al2O3\\b/i)?.[0];
+    const loadingClause = query.match(/(?:loadings?|загрузк[а-я]*)\\s+([^.;?]+)/i)?.[1] ?? "";
+    const loadings = Array.from(new Set((loadingClause.match(/\\d+(?:\\.\\d+)?/g) ?? []).map(Number)));
+    if (!flow || !catalyst || loadings.length === 0) return [];
+
+    const normalize = (value: string) => value.toLowerCase().replace(/\\s+/g, "").replace(/\\/g, "");
+    const results: string[] = [];
+    for (const block of selectedBlocks.filter((item) => item.block_type === "figure_caption" && item.quality_status === "provisional_digitized")) {
+      const catalystKey = normalize(catalyst);
+      const segments = block.text.split(/\\s+\\|\\s+/);
+      for (const loading of loadings) {
+        const match = segments.find((segment) => {
+          const name = segment.split(":")[0] ?? "";
+          return normalize(name).includes(catalystKey) && new RegExp(`,\\s*${loading}(?:\\.0)?\\s*g\\b`, "i").test(name);
+        });
+        if (!match) continue;
+        const value = match.match(new RegExp(`(?:^|;\\s*)${flow}\\s*LPM:\\s*([0-9]+(?:\\.[0-9]+)?)\\s*%`, "i"))?.[1];
+        if (value) results.push(`- Загрузка ${loading} г: примерно ${value}% конверсии H₂ при ${flow} LPM`);
+      }
+      if (results.length > 0) {
+        return [
+          `Значения приблизительно считаны с графика ${block.figure_id ?? ""}; это не точные табличные измерения. [${block.source_id}, PDF p. ${block.page_pdf}]`,
+          ...results,
+        ];
+      }
+    }
+    return [];
+  }
+
   private buildExtractiveFallback(query: string, selectedBlocks: EvidenceBlock[]): string {
     if (selectedBlocks.length === 0) {
       return "В предоставленных фрагментах корпуса недостаточно данных для достоверного ответа на этот вопрос.";
@@ -427,6 +459,10 @@ export class RagPipeline {
     const { tokens } = expandGeneralScientificQuery(query);
     const querySet = new Set(tokens);
     const lines: string[] = [];
+    const graphSummary = this.buildFigureDerivedSummary(query, selectedBlocks);
+    if (graphSummary.length > 0) {
+      return ["## Приблизительные значения с графика", "", ...graphSummary].join("\\n");
+    }
 
     const topTables = selectedBlocks.filter((b) => b.block_type === "table").slice(0, 2);
     for (const tbl of topTables) {
