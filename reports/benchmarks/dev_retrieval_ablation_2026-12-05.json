@@ -1,0 +1,183 @@
+{
+  "run_at": "2026-12-05T17:33:01.289Z",
+  "ci_run_id": 47548415833,
+  "source_commit": "406a07ccfba31b69db6ac1430d9ca3e260699c9e",
+  "dataset": "evaluation_dataset_v2.json",
+  "split": "dev",
+  "cases_total": 8,
+  "answerable_cases": 8,
+  "semantic_backend": "disabled",
+  "semantic_only_backend": "local_subword_tfidf",
+  "summary_by_method": [
+    {
+      "method": "bm25_raw (legacy)",
+      "cases_evaluated": 8,
+      "success_at_1": 0.375,
+      "success_at_3": 0.875,
+      "success_at_5": 1,
+      "success_at_10": 1,
+      "mrr_at_5": 0.6292,
+      "ndcg_at_5": 0.7225
+    },
+    {
+      "method": "bm25_overfitted_39rules (legacy)",
+      "cases_evaluated": 8,
+      "success_at_1": 0.625,
+      "success_at_3": 0.75,
+      "success_at_5": 1,
+      "success_at_10": 1,
+      "mrr_at_5": 0.7438,
+      "ndcg_at_5": 0.8061
+    },
+    {
+      "method": "bm25_only (clean evidence blocks)",
+      "cases_evaluated": 8,
+      "success_at_1": 0.625,
+      "success_at_3": 1,
+      "success_at_5": 1,
+      "success_at_10": 1,
+      "mrr_at_5": 0.8125,
+      "ndcg_at_5": 0.8616
+    },
+    {
+      "method": "semantic_only (clean evidence blocks)",
+      "cases_evaluated": 8,
+      "success_at_1": 0.5,
+      "success_at_3": 0.625,
+      "success_at_5": 0.75,
+      "success_at_10": 0.875,
+      "mrr_at_5": 0.5938,
+      "ndcg_at_5": 0.6327
+    },
+    {
+      "method": "hybrid_rrf (without reranking)",
+      "cases_evaluated": 8,
+      "success_at_1": 0.625,
+      "success_at_3": 1,
+      "success_at_5": 1,
+      "success_at_10": 1,
+      "mrr_at_5": 0.8125,
+      "ndcg_at_5": 0.8616
+    },
+    {
+      "method": "hybrid_deterministic_rerank",
+      "cases_evaluated": 8,
+      "success_at_1": 0.75,
+      "success_at_3": 1,
+      "success_at_5": 1,
+      "success_at_10": 1,
+      "mrr_at_5": 0.875,
+      "ndcg_at_5": 0.9077
+    }
+  ],
+  "table_retrieval_summary": {
+    "cases_with_gold_tables": 7,
+    "hit_at_1": 0.7143,
+    "hit_at_3": 0.8571,
+    "mrr": 0.7857
+  },
+  "per_case": [
+    {
+      "id": "T02",
+      "ranks": {
+        "bm25_raw": 2,
+        "legacy_overfitted_bm25": 1,
+        "bm25_only": 1,
+        "semantic_only": 1,
+        "hybrid_rrf": 1,
+        "hybrid_reranked": 1
+      },
+      "gold_table_rank": 1
+    },
+    {
+      "id": "T03",
+      "ranks": {
+        "bm25_raw": 2,
+        "legacy_overfitted_bm25": 1,
+        "bm25_only": 1,
+        "semantic_only": null,
+        "hybrid_rrf": 1,
+        "hybrid_reranked": 1
+      },
+      "gold_table_rank": 1
+    },
+    {
+      "id": "T04",
+      "ranks": {
+        "bm25_raw": 3,
+        "legacy_overfitted_bm25": 2,
+        "bm25_only": 2,
+        "semantic_only": 10,
+        "hybrid_rrf": 2,
+        "hybrid_reranked": 2
+      },
+      "gold_table_rank": null
+    },
+    {
+      "id": "T06",
+      "ranks": {
+        "bm25_raw": 5,
+        "legacy_overfitted_bm25": 5,
+        "bm25_only": 2,
+        "semantic_only": 2,
+        "hybrid_rrf": 2,
+        "hybrid_reranked": 1
+      },
+      "gold_table_rank": null
+    },
+    {
+      "id": "T07",
+      "ranks": {
+        "bm25_raw": 2,
+        "legacy_overfitted_bm25": 1,
+        "bm25_only": 1,
+        "semantic_only": 1,
+        "hybrid_rrf": 1,
+        "hybrid_reranked": 1
+      },
+      "gold_table_rank": 1
+    },
+    {
+      "id": "T08",
+      "ranks": {
+        "bm25_raw": 1,
+        "legacy_overfitted_bm25": 1,
+        "bm25_only": 1,
+        "semantic_only": 1,
+        "hybrid_rrf": 1,
+        "hybrid_reranked": 1
+      },
+      "gold_table_rank": 1
+    },
+    {
+      "id": "T10",
+      "ranks": {
+        "bm25_raw": 1,
+        "legacy_overfitted_bm25": 4,
+        "bm25_only": 2,
+        "semantic_only": 1,
+        "hybrid_rrf": 2,
+        "hybrid_reranked": 2
+      },
+      "gold_table_rank": 2
+    },
+    {
+      "id": "T12",
+      "ranks": {
+        "bm25_raw": 1,
+        "legacy_overfitted_bm25": 1,
+        "bm25_only": 1,
+        "semantic_only": 4,
+        "hybrid_rrf": 1,
+        "hybrid_reranked": 1
+      },
+      "gold_table_rank": 1
+    }
+  ],
+  "limitations": [
+    "Gemini API was not configured in CI. The hybrid semantic backend was disabled; this run does not measure Gemini Embedding 2.",
+    "The semantic-only baseline used local character-trigram/subword TF-IDF, not a neural embedding model.",
+    "Only the 8-case Dev split was evaluated. Blind Test was not run.",
+    "These are retrieval metrics, not end-to-end answer accuracy or scientific correctness."
+  ]
+}
