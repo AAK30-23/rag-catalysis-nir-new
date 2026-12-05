@@ -75,3 +75,27 @@ jobs:
           name: answer-benchmark-controls
           path: reports/live_answer_benchmark_diagnostic_controls.json
           if-no-files-found: error
+
+      - name: Run frozen Blind Test retrieval benchmark once
+        if: contains(github.event.head_commit.message, '[run-blind-test]')
+        run: npm run benchmark:retrieval:blind
+
+      - name: Upload frozen Blind Test retrieval report
+        if: contains(github.event.head_commit.message, '[run-blind-test]')
+        uses: actions/upload-artifact@v4
+        with:
+          name: retrieval-benchmark-blind
+          path: reports/live_retrieval_benchmark_blind_test.json
+          if-no-files-found: error
+
+      - name: Run frozen Blind Test answer benchmark once
+        if: contains(github.event.head_commit.message, '[run-blind-test]')
+        run: npm run benchmark:answers:blind
+
+      - name: Upload frozen Blind Test answer report
+        if: contains(github.event.head_commit.message, '[run-blind-test]')
+        uses: actions/upload-artifact@v4
+        with:
+          name: answer-benchmark-blind
+          path: reports/live_answer_benchmark_blind_test.json
+          if-no-files-found: error
