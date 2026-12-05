@@ -14,7 +14,7 @@
 - Dense retrieval: Gemini Embedding 2, если embeddings доступны.
 - Local fallback: character-trigram similarity. Это диагностический sparse/subword baseline, а не нейросетевой embedding; в основном hybrid-поиске он не подмешивается автоматически.
 - Hybrid fusion: Reciprocal Rank Fusion (RRF) с Gemini Embedding 2; если плотные эмбеддинги недоступны, основной поиск честно переключается на BM25-only.
-- Reranking: deterministic multi-signal scoring включён в основной pipeline после выигрыша на Dev ablation; его вклад остаётся предметом проверки на Blind Test. Gemini LLM-based reranking — отдельный необязательный этап. LLM reranking is not a Cross-Encoder.
+- Reranking: deterministic multi-signal scoring включён после выигрыша на Dev, но одноразовый Blind Test v2 показал ухудшение относительно BM25-only. Обобщение reranker не подтверждено. Gemini LLM-based reranking — отдельный необязательный этап. LLM reranking is not a Cross-Encoder.
 - Evidence: unified blocks for text, tables and figure captions; verifier checks source/page/table references and selected consistency signals.
 - Evaluation: fixed JSON dataset and retrieval benchmark.
 
@@ -35,9 +35,6 @@ Node.js 20+ и npm. Gemini API key нужен для генерации, dense e
     npm run benchmark:answers:dev
     npm run benchmark:answers:controls
     npm run smoke:test
-    # Один раз после фиксации конфигурации:
-    npm run benchmark:retrieval:blind
-    npm run benchmark:answers:blind
 
 Создай локальный файл окружения на основе примера:
 
@@ -96,13 +93,19 @@ Answer benchmark использует текущие строки `key_facts` к
 
 Citation precision/recall проверяют соответствие source/page/table gold-разметке, но не доказывают семантическое следование предложения из цитируемого фрагмента. Отказы оцениваются отдельно: correct abstention rate, false-answer rate на кейсах без ответа и answerable-refusal rate на кейсах, где ответ должен быть найден.
 
-Для итеративной настройки используй `dev`. `blind_test` запускай только после фиксации конфигурации, как независимую итоговую проверку. End-to-end прогон вызывает генерацию для каждого кейса и может расходовать Gemini API; запускай его осознанно.
+Для итеративной настройки используй `dev`. Blind Test v2 уже выполнен один раз и считается использованным: не запускай его повторно и не подстраивай код под эти семь кейсов. Его результаты: retrieval MRR@5 0.5476 для BM25-only и 0.5000 для deterministic reranking; answer key-fact coverage 0.1786. Подробности — в BLIND_TEST_ANALYSIS.md. Следующая независимая оценка требует нового Dev-набора и Blind Test v3. End-to-end прогон с Gemini может расходовать API; CI baseline выполняется в extractive/no-Gemini режиме.
 
 ## Методика развития
 
 Каждое архитектурное изменение оформляй как эксперимент: требование и проблема → гипотеза → одно изменение → прогон на неизменном dev-наборе → сравнение метрик и latency/cost → проверка на blind_test после фиксации решения → оставить или откатить изменение.
 
 Не внедряй Cross-Encoder, отдельную vector DB, новый OCR или framework только ради наличия технологии. Сначала сформулируй альтернативы и сравни их на подходящем наборе.
+
+## Последняя независимая оценка
+
+На Dev (8 кейсов) extractive/no-Gemini answer benchmark достиг 1.00 по детерминированным key-fact, numeric, unit, citation и table checks. На Blind Test v2 (7 кейсов) key-fact coverage упал до 0.1786, numeric accuracy — до 0.1667, citation recall — до 0.1667. Следовательно, текущие Dev-результаты не обобщаются на новые вопросы. Это главный открытый результат исследования, а не причина скрывать Blind Test.
+
+Полный разбор и решения следующего цикла: BLIND_TEST_ANALYSIS.md.
 
 ## Ограничения текущего прототипа
 
