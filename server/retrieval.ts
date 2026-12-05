@@ -410,7 +410,7 @@ export class HybridRetriever {
       : new Set<number>([...bm25RankMap.keys(), ...semRankMap.keys()]);
     const queryEntities = extractChemicalAndEntityTokens(query);
     const compoundCatalysts = queryEntities.filter((e) => e.includes("/"));
-    const wantsTable = /таблиц|table/i.test(query) || (sourceFilter !== null && /давлен|pressure|composition|состав|GHSV|residence|burnout|загрузк|catalyst|катализатор|rate constant|константа скорости|activation energy|энергия активации|flow rate|расход|inlet conditions|условия на входе/i.test(query));
+    const wantsTable = /таблиц|table/i.test(query) || (sourceFilter !== null && /composition|состав смеси|feed composition|GHSV|residence time|burnout|выгорани|rate constant|константа скорости|activation energy|энергия активации/i.test(query));
     const wantsFigure = /рисун|фигур|подпис|график|fig\.?|figure/i.test(query);
 
     const candidates: BlockSearchHit[] = [];
