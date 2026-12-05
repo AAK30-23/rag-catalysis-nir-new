@@ -39,6 +39,19 @@ jobs:
       - name: Run API and PDF lifecycle smoke test
         run: npm run smoke:test
 
+      - name: Render original PDF audit pages and raster-only scan fixture
+        run: bash scripts/render-dev-v3-audit-pages.sh
+
+      - name: Verify raster-only scan detection
+        run: npm run audit:scan-fixture
+
+      - name: Upload scan fixture detection report
+        uses: actions/upload-artifact@v4
+        with:
+          name: scan-fixture-detection-audit
+          path: reports/scan_fixture_detection_audit.json
+          if-no-files-found: error
+
       - name: Audit A09-A11 source PDFs without Gemini
         run: npm run audit:corpus
 
