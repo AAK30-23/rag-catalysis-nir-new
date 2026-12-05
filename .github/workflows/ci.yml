@@ -55,3 +55,13 @@ jobs:
           name: retrieval-benchmark-dev
           path: reports/live_retrieval_benchmark_dev.json
           if-no-files-found: error
+
+      - name: Run reproducible Dev answer benchmark
+        run: npm run benchmark:answers:dev
+
+      - name: Upload answer benchmark report
+        uses: actions/upload-artifact@v4
+        with:
+          name: answer-benchmark-dev
+          path: reports/live_answer_benchmark_dev.json
+          if-no-files-found: error
