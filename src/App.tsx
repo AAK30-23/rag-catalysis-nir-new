@@ -26,6 +26,7 @@ import type {
   DocumentPageInspectionResponse,
   IngestPdfResponse,
   LiveBenchmarkReport,
+  AnswerBenchmarkReport,
   SearchResponse,
   SelectedEvidenceItem,
 } from "./types";
@@ -139,6 +140,9 @@ export default function App() {
   const [liveBenchLoading, setLiveBenchLoading] = useState(false);
   const [liveBenchReport, setLiveBenchReport] = useState<LiveBenchmarkReport | null>(null);
   const [liveBenchError, setLiveBenchError] = useState<string | null>(null);
+  const [answerBenchReport, setAnswerBenchReport] = useState<AnswerBenchmarkReport | null>(null);
+  const [answerBenchLoading, setAnswerBenchLoading] = useState(false);
+  const [answerBenchError, setAnswerBenchError] = useState<string | null>(null);
 
   const loadCorpus = async () => {
     try {
@@ -343,6 +347,25 @@ export default function App() {
       setLiveBenchError(err instanceof Error ? err.message : "Ошибка бенчмарка");
     } finally {
       setLiveBenchLoading(false);
+    }
+  };
+
+  const runAnswerBenchmarkUI = async () => {
+    setAnswerBenchLoading(true);
+    setAnswerBenchError(null);
+    try {
+      const resp = await fetch("/api/benchmark/answers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ split: benchmarkSplit }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || "Ошибка answer benchmark");
+      setAnswerBenchReport(data as AnswerBenchmarkReport);
+    } catch (err) {
+      setAnswerBenchError(err instanceof Error ? err.message : "Ошибка оценки ответов");
+    } finally {
+      setAnswerBenchLoading(false);
     }
   };
 
@@ -1394,6 +1417,109 @@ export default function App() {
         {/* ================= TAB 5: LIVE BENCHMARK & AUDITED V2 SUITE ================= */}
         {activeTab === "benchmark" && (
           <div className="space-y-6">
+            {/* End-to-end answer benchmark */}
+            <section className="rounded-lg border border-indigo-200 bg-white p-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-sm font-semibold text-slate-900">
+                    End-to-end benchmark: качество сгенерированных ответов
+                  </h2>
+                  <p className="mt-1 max-w-3xl text-xs text-slate-600">
+                    Отдельно запускает полный RAG для каждого кейса и проверяет key facts, числа, единицы, ссылки на страницы/таблицы и корректность отказов. Для настройки используй dev; blind_test запускай только для итоговой проверки.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={answerBenchLoading}
+                  onClick={runAnswerBenchmarkUI}
+                  className="inline-flex items-center gap-1.5 rounded-md bg-indigo-700 px-4 py-1.5 text-xs font-medium text-white hover:bg-indigo-800 disabled:opacity-50"
+                >
+                  <Play className="h-3.5 w-3.5" />
+                  {answerBenchLoading ? "Генерация ответов..." : "Оценить ответы"}
+                </button>
+              </div>
+
+              {answerBenchError && <p className="mt-3 text-xs text-rose-700">{answerBenchError}</p>}
+              {answerBenchReport && (
+                <div className="mt-4 space-y-4 border-t border-slate-100 pt-4">
+                  <div className="flex flex-wrap gap-x-4 text-xs text-slate-500">
+                    <span>Split: {answerBenchReport.split_filter}</span>
+                    <span>·</span>
+                    <span>Кейсов: {answerBenchReport.cases_total}</span>
+                    <span>·</span>
+                    <span>Среднее время: {answerBenchReport.summary.mean_elapsed_seconds.toFixed(2)} с/кейс</span>
+                    <span>·</span>
+                    <span>Dataset: {answerBenchReport.dataset_version}</span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 md:grid-cols-4 xl:grid-cols-7">
+                    {[
+                      ["Факты", answerBenchReport.summary.mean_key_fact_coverage],
+                      ["Числа", answerBenchReport.summary.mean_numeric_fact_accuracy],
+                      ["Единицы", answerBenchReport.summary.mean_unit_preservation],
+                      ["Citation precision", answerBenchReport.summary.mean_citation_precision],
+                      ["Citation recall", answerBenchReport.summary.mean_citation_recall],
+                      ["Правильный отказ", answerBenchReport.summary.correct_abstention_rate],
+                      ["Ложный ответ", answerBenchReport.summary.false_answer_rate],
+                    ].map(([label, value]) => (
+                      <div key={String(label)} className="rounded border border-slate-200 p-2.5">
+                        <div className="text-[10px] text-slate-500">{label}</div>
+                        <div className="mt-1 font-mono text-sm font-semibold tabular-nums">
+                          {typeof value === "number" ? pct(value) : "n/a"}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
+                    <div className="rounded border border-slate-200 p-2.5 text-xs">
+                      Table citation rate: <strong>{answerBenchReport.summary.gold_table_citation_rate === null ? "n/a" : pct(answerBenchReport.summary.gold_table_citation_rate)}</strong>
+                    </div>
+                    <div className="rounded border border-slate-200 p-2.5 text-xs">
+                      Ответ таблицей: <strong>{answerBenchReport.summary.table_response_rate === null ? "n/a" : pct(answerBenchReport.summary.table_response_rate)}</strong>
+                    </div>
+                    <div className="rounded border border-slate-200 p-2.5 text-xs">
+                      Row-level assertions: <strong>{answerBenchReport.summary.table_assertion_accuracy === null ? "нет gold-разметки" : pct(answerBenchReport.summary.table_assertion_accuracy)}</strong>
+                    </div>
+                  </div>
+                  <div className="overflow-x-auto rounded border border-slate-200">
+                    <table className="min-w-full divide-y divide-slate-200 text-xs">
+                      <thead className="bg-slate-50 text-left text-slate-600">
+                        <tr>
+                          <th className="px-3 py-2">Кейс</th>
+                          <th className="px-3 py-2">Ожидалось / получено</th>
+                          <th className="px-3 py-2">Факты</th>
+                          <th className="px-3 py-2">Числа</th>
+                          <th className="px-3 py-2">Единицы</th>
+                          <th className="px-3 py-2">Цитаты P/R</th>
+                          <th className="px-3 py-2">Таблица</th>
+                          <th className="px-3 py-2">Время</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 font-mono text-[11px] tabular-nums">
+                        {answerBenchReport.per_case.map((item) => (
+                          <tr key={item.id} className="align-top hover:bg-slate-50">
+                            <td className="px-3 py-2 font-semibold">{item.id}</td>
+                            <td className="px-3 py-2">{item.expected_behavior} / {item.actual_behavior}</td>
+                            <td className="px-3 py-2">{item.key_fact_coverage === null ? "—" : pct(item.key_fact_coverage)}</td>
+                            <td className="px-3 py-2">{item.numeric_fact_accuracy === null ? "—" : pct(item.numeric_fact_accuracy)}</td>
+                            <td className="px-3 py-2">{item.unit_preservation === null ? "—" : pct(item.unit_preservation)}</td>
+                            <td className="px-3 py-2">{pct(item.citation_precision)} / {pct(item.citation_recall)}</td>
+                            <td className="px-3 py-2">{item.gold_table_cited === null ? "—" : item.gold_table_cited ? "citation ✓" : "citation ✗"}</td>
+                            <td className="px-3 py-2">{item.elapsed_seconds.toFixed(2)}s</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <details className="rounded border border-amber-200 bg-amber-50/50 p-3">
+                    <summary className="cursor-pointer text-xs font-semibold text-amber-900">Ограничения интерпретации метрик</summary>
+                    <ul className="mt-2 list-disc space-y-1 pl-5 text-[11px] text-amber-900">
+                      {answerBenchReport.limitations.map((limitation) => <li key={limitation}>{limitation}</li>)}
+                    </ul>
+                  </details>
+                </div>
+              )}
+            </section>
+
             {/* Live Reproducible Benchmark Runner */}
             <section className="rounded-lg border border-slate-200 bg-white p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
