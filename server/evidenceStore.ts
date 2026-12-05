@@ -85,6 +85,7 @@ export interface PageContent {
 
 interface UploadedDocRecord {
   source: SourceMeta;
+  pdf_sha256?: string;
   pages: Array<{ page_pdf: number; text: string; needs_ocr: boolean }>;
   tables: Array<{
     page_pdf: number;
@@ -1143,7 +1144,7 @@ export class EvidenceStore {
     const persistedPdfPath = path.join(UPLOAD_PDF_DIR, safeFileName);
     fs.writeFileSync(persistedPdfPath, params.buffer);
 
-    uploadedDocs.push({ source, pages, tables, figures });
+    uploadedDocs.push({ source, pages, tables, figures, pdf_sha256: crypto.createHash("sha256").update(params.buffer).digest("hex") });
     try {
       this.saveUploadedDocs(uploadedDocs);
     } catch (error) {
