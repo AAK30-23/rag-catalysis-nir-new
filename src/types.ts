@@ -352,6 +352,10 @@ export interface IngestPdfResponse {
   source: SourceInfo;
   pages_extracted: number;
   ocr_pages: number[];
+  ocr_pages_detected: number[];
+  ocr_pages_processed: number[];
+  ocr_pages_unresolved: number[];
+  warnings: string[];
   tables_extracted: number;
   figures_extracted: number;
   blocks_added: number;
