@@ -118,12 +118,21 @@ test("Dev v3 is isolated from Blind Test v2 and contains the planned new-documen
 test("Dev v3 structured tables preserve units and missing values", () => {
   const table2 = JSON.parse(fs.readFileSync("reports/table2_A11_structured.json", "utf-8"));
   const table4 = JSON.parse(fs.readFileSync("reports/table4_A11_structured.json", "utf-8"));
+  const tableA09 = JSON.parse(fs.readFileSync("reports/table1_A09_structured.json", "utf-8"));
+  const tableA11 = JSON.parse(fs.readFileSync("reports/table1_A11_structured.json", "utf-8"));
+  const figure11Data = JSON.parse(fs.readFileSync("reports/figure11_A11_structured.json", "utf-8"));
   assert.equal(table2.pdf_page, 4);
   assert.equal(table2.table_id, "Table 2");
   assert.equal(table2.rows.find((row: Record<string, string>) => row.flow_lpm === "3").residence_2_5g_s, "0.01262");
   assert.equal(table4.rows.find((row: Record<string, string>) => row.catalyst_loading === "5% Pd/Al2O3").five_g, "—");
   assert.equal(table2.validation.passed, false);
   assert.equal(table4.validation.passed, false);
+  const groupA = tableA09.rows.find((row: Record<string, string>) => row.group === "A");
+  assert.equal(groupA.h2o_vol_percent, "4.75");
+  assert.equal(groupA.co2_vol_percent, "36.43");
+  assert.equal(groupA.uin_at_1bar_m_s, "43.95");
+  assert.equal(tableA11.pdf_page, 4);
+  assert.equal(figure11Data.pdf_page, 11);
 });
 
 test("A04 and all three added original PDFs are present in the repository corpus", () => {
