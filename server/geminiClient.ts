@@ -112,32 +112,32 @@ export async function embedTextsBatch(texts: string[]): Promise<number[][]> {
   if (texts.length === 0) return [];
   const ai = getGeminiClient();
   const vectors: number[][] = [];
-  const concurrency = 4;
+  const batchSize = 16;
 
-  // Gemini Embedding 2 can aggregate multiple raw parts into one vector.
-  // A separate Content object per input guarantees one vector per corpus block.
-  for (let i = 0; i < texts.length; i += concurrency) {
-    const batch = texts.slice(i, i + concurrency);
-    const batchVectors = await Promise.all(batch.map(async (text) => {
-      const resp = await withRetry(
-        () => ai.models.embedContent({
-          model: GEMINI_EMBED_MODEL,
-          contents: { parts: [{ text }] },
-          config: { outputDimensionality: GEMINI_EMBEDDING_DIMENSION },
-        }),
-        3
-      );
-      const embeddings = resp.embeddings ?? [];
-      if (embeddings.length !== 1) {
-        throw new Error(`Gemini Embedding 2 expected one vector per Content request, received ${embeddings.length}.`);
-      }
-      const values = embeddings[0].values ?? [];
+  // Gemini Embedding 2 aggregates raw text/Part inputs. A list of Content
+  // objects is the documented form for one independent embedding per item.
+  for (let i = 0; i < texts.length; i += batchSize) {
+    const batch = texts.slice(i, i + batchSize);
+    const contents = batch.map((text) => ({ parts: [{ text }] }));
+    const resp = await withRetry(
+      () => ai.models.embedContent({
+        model: GEMINI_EMBED_MODEL,
+        contents,
+        config: { outputDimensionality: GEMINI_EMBEDDING_DIMENSION },
+      }),
+      3
+    );
+    const embeddings = resp.embeddings ?? [];
+    if (embeddings.length !== batch.length) {
+      throw new Error(`Gemini Embedding 2 expected ${batch.length} independent vectors, received ${embeddings.length}. Refusing to pair aggregated or incomplete vectors with document blocks.`);
+    }
+    for (const [index, embedding] of embeddings.entries()) {
+      const values = embedding.values ?? [];
       if (values.length !== GEMINI_EMBEDDING_DIMENSION || values.some((value) => !Number.isFinite(value))) {
-        throw new Error(`Gemini Embedding 2 returned invalid vector dimension ${values.length}; expected ${GEMINI_EMBEDDING_DIMENSION}.`);
+        throw new Error(`Gemini Embedding 2 returned invalid vector ${index} with dimension ${values.length}; expected ${GEMINI_EMBEDDING_DIMENSION}.`);
       }
-      return values;
-    }));
-    vectors.push(...batchVectors);
+      vectors.push(values);
+    }
   }
   return vectors;
 }
