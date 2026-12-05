@@ -423,7 +423,7 @@ export class RagPipeline {
   private buildFigureDerivedSummary(query: string, selectedBlocks: EvidenceBlock[]): string[] {
     const flow = query.match(/\b(\d+(?:\.\d+)?)\s*LPM\b/i)?.[1];
     const catalyst = query.match(/\b\d+(?:\.\d+)?%\s*(?:Pt|Pd)\s*\/\s*Al2O3\b/i)?.[0];
-    const loadingClause = query.match(/(?:loadings?|загрузк[а-я]*)\s+([^.;?]+)/i)?.[1] ?? "";
+    const loadingClause = query.match(/(?:loadings?|загрузк[а-я]*)\s+(.+?\d+(?:\.\d+)?\s*g)\b/i)?.[1] ?? "";
     const loadings = Array.from(new Set((loadingClause.match(/\d+(?:\.\d+)?/g) ?? []).map(Number)));
     if (!flow || !catalyst || loadings.length === 0) return [];
 
