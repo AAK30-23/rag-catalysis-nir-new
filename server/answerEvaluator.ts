@@ -112,7 +112,7 @@ function isAbstention(answer: string): boolean {
   return ABSTENTION_RE.test(answer) &&
     nonEmptyLines <= 3 &&
     !containsNumericClaim &&
-    !CITATION_RE.test(answer) &&
+    !new RegExp(CITATION_RE.source, "i").test(answer) &&
     !/\|[^\n]*\|/.test(answer);
 }
 
