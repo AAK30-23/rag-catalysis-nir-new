@@ -6,6 +6,7 @@ import {
   selectBenchmarkCases,
   type EvalCaseV2,
 } from "../server/evaluator";
+import { EvidenceStore } from "../server/evidenceStore";
 
 const cases: EvalCaseV2[] = [
   {
@@ -151,4 +152,23 @@ test("Dev v3 gold pages stay within the three added PDFs and table refs have str
       assert.equal(fs.existsSync(expectedFile), true, `Missing structured evidence: ${expectedFile}`);
     }
   }
+});
+
+test("A11 graph transcriptions are searchable and explicitly provisional", () => {
+  const figure11 = JSON.parse(fs.readFileSync("reports/figure11_A11_structured.json", "utf-8"));
+  const figure12 = JSON.parse(fs.readFileSync("reports/figure12_A11_structured.json", "utf-8"));
+  assert.equal(figure11.validation.passed, false);
+  assert.equal(figure12.validation.passed, false);
+  assert.equal(figure11.values_are_approximate, true);
+  assert.equal(figure12.values_are_approximate, true);
+
+  const store = new EvidenceStore();
+  const block11 = store.figureBlocks.find((block) => block.source_id === "A11" && block.page_pdf === 10 && block.figure_id?.includes("11"));
+  const block12 = store.figureBlocks.find((block) => block.source_id === "A11" && block.page_pdf === 10 && block.figure_id?.includes("12"));
+  assert.ok(block11);
+  assert.ok(block12);
+  assert.equal(block11.quality_status, "provisional_digitized");
+  assert.equal(block12.quality_status, "provisional_digitized");
+  assert.match(block11.text, /5 LPM: 76 %/);
+  assert.match(block12.text, /5 LPM: 82 %/);
 });
