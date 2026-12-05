@@ -174,7 +174,7 @@ export class RagPipeline {
     }
 
     const queryRequestsTable =
-      /таблиц|table|row|column|строк|столбц/i.test(query) &&
+      /таблиц|table|row|column|строк|столбц|конверс|conversion/i.test(query) &&
       !/рисунк|figure|график|plot|chart/i.test(query);
     let addedTables = 0;
     if (queryRequestsTable) {
@@ -280,6 +280,69 @@ export class RagPipeline {
     };
   }
 
+  private buildTableDerivedSummary(query: string, tables: EvidenceBlock[]): string[] {
+    const summaries: string[] = [];
+    const normalize = (value: string) =>
+      value.toLowerCase().replace(/₂/g, "2").replace(/[−–—]/g, "-").replace(/\s+/g, " ").trim();
+    const parseNumeric = (value: string): number | null => {
+      const match = value.match(/[<>≤≥]?\s*-?\d+(?:[.,]\d+)?/);
+      if (!match) return null;
+      const numeric = Number(match[0].replace(/[<>≤≥\s]/g, "").replace(",", "."));
+      return Number.isFinite(numeric) ? numeric : null;
+    };
+
+    for (const table of tables) {
+      const structured = table.structured_rows;
+      if (!structured || structured.headers.length === 0) continue;
+      const headers = structured.headers.map(normalize);
+      const rows = structured.rows;
+      const sampleMatch = query.match(/(0\.\d+\s*pt\s*\/\s*[a-z-]+)/i);
+      const targetSample = sampleMatch ? normalize(sampleMatch[1]).replace(/\s+/g, "") : null;
+      const targetRow = targetSample
+        ? rows.find((row) => normalize(row[0] ?? "").replace(/\s+/g, "").includes(targetSample))
+        : null;
+
+      if (targetRow && /изменен|разниц|change|difference/i.test(query)) {
+        let firstIndex = -1;
+        let secondIndex = -1;
+        if (/цикл\s*1/i.test(query) && /цикл\s*2/i.test(query)) {
+          firstIndex = headers.findIndex((h) => /цикл\s*1/.test(h) && /1000/.test(h) && /4\s*%/.test(h));
+          secondIndex = headers.findIndex((h) => /цикл\s*2/.test(h) && /1000/.test(h) && /4\s*%/.test(h));
+        } else {
+          firstIndex = headers.findIndex((h) => /200/.test(h) && /ml|мл/.test(h));
+          secondIndex = headers.findIndex((h) => /600/.test(h) && /ml|мл/.test(h));
+        }
+        if (firstIndex >= 0 && secondIndex >= 0) {
+          const first = parseNumeric(targetRow[firstIndex] ?? "");
+          const second = parseNumeric(targetRow[secondIndex] ?? "");
+          if (first !== null && second !== null) {
+            const delta = Number((second - first).toFixed(4));
+            const unit = /%/.test(targetRow[firstIndex] ?? "") && /%/.test(targetRow[secondIndex] ?? "")
+              ? " процентных пунктов"
+              : "";
+            summaries.push(`Расчёт изменения: ${second} − ${first} = ${delta}${unit}.`);
+          }
+        }
+      }
+
+      if (/сам(?:ая|ый)\s+(?:низк|высок)|lowest|highest|minimum|maximum/i.test(query)) {
+        const h2Index = headers.findIndex((h) => /h2/.test(h) && /light.?off/.test(h));
+        if (h2Index >= 0) {
+          const candidates = rows
+            .map((row) => ({ catalyst: row[0] ?? "", value: row[h2Index] ?? "", numeric: parseNumeric(row[h2Index] ?? "") }))
+            .filter((item) => item.catalyst && item.numeric !== null);
+          if (candidates.length > 1) {
+            candidates.sort((a, b) => (a.numeric ?? 0) - (b.numeric ?? 0));
+            const lowest = candidates[0];
+            const highest = candidates[candidates.length - 1];
+            summaries.push(`Минимальная температура light-off H₂: ${lowest.catalyst} — ${lowest.value}. Максимальная: ${highest.catalyst} — ${highest.value}.`);
+          }
+        }
+      }
+    }
+    return summaries;
+  }
+
   private buildExtractiveFallback(query: string, selectedBlocks: EvidenceBlock[]): string {
     if (selectedBlocks.length === 0) {
       return "В предоставленных фрагментах корпуса недостаточно данных для достоверного ответа на этот вопрос.";
@@ -305,6 +368,9 @@ export class RagPipeline {
         lines.push(`${tbl.text.slice(0, 600)} ${cite}`, "");
       }
     }
+
+    const derivedTableSummaries = this.buildTableDerivedSummary(query, topTables);
+    for (const summary of derivedTableSummaries) lines.push(summary);
 
     const textCandidates: Array<{ score: number; sentence: string; cite: string }> = [];
     // When a relevant table was selected, return that table instead of appending
