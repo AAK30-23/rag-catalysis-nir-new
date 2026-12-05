@@ -89,33 +89,33 @@ jobs:
           path: corpus_check_report.json
           if-no-files-found: error
 
-      - name: Run reproducible Dev retrieval benchmark
+      - name: Run legacy v2 retrieval benchmark for historical comparison
         run: npm run benchmark:retrieval:dev
 
       - name: Upload retrieval benchmark report
         uses: actions/upload-artifact@v4
         with:
-          name: retrieval-benchmark-dev
+          name: legacy-v2-retrieval-benchmark-dev
           path: reports/live_retrieval_benchmark_dev.json
           if-no-files-found: error
 
-      - name: Run reproducible Dev answer benchmark
+      - name: Run legacy v2 answer benchmark for historical comparison
         run: npm run benchmark:answers:dev
 
       - name: Upload answer benchmark report
         uses: actions/upload-artifact@v4
         with:
-          name: answer-benchmark-dev
+          name: legacy-v2-answer-benchmark-dev
           path: reports/live_answer_benchmark_dev.json
           if-no-files-found: error
 
-      - name: Run diagnostic abstention benchmark
+      - name: Run legacy v2 diagnostic abstention benchmark
         run: npm run benchmark:answers:controls
 
       - name: Upload abstention benchmark report
         uses: actions/upload-artifact@v4
         with:
-          name: answer-benchmark-controls
+          name: legacy-v2-answer-benchmark-controls
           path: reports/live_answer_benchmark_diagnostic_controls.json
           if-no-files-found: error
 
