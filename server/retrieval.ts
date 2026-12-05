@@ -442,7 +442,9 @@ export class HybridRetriever {
 
       // Penalize missing explicit chemical entities / catalysts so unseen catalysts trigger abstention cleanly
       let entityPenalty = 0;
-      if (compoundCatalysts.length > 0) {
+      if (sourceFilter && block.block_type === "table") {
+        // The named paper is authoritative; a table need not repeat every contextual compound token.
+      } else if (compoundCatalysts.length > 0) {
         const anyCompoundPresent = compoundCatalysts.some((ce) => blockTextLower.includes(ce));
         if (!anyCompoundPresent) {
           entityPenalty -= 0.68;
