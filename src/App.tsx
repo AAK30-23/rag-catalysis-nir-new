@@ -1257,8 +1257,13 @@ export default function App() {
                         <span>
                           {fig.source_id} · PDF p. {fig.page_pdf} · {fig.figure_id}
                         </span>
-                        <span className="text-[11px] font-normal text-slate-500">
+                        <span className="flex items-center gap-2 text-[11px] font-normal text-slate-500">
                           {fig.extraction_method}
+                          {fig.quality_status === "provisional_digitized" && (
+                            <span className="rounded bg-amber-50 px-2 py-0.5 font-semibold text-amber-800 ring-1 ring-amber-200">
+                              APPROX · NOT VERIFIED
+                            </span>
+                          )}
                         </span>
                       </div>
                       <p className="mt-1.5 leading-relaxed text-slate-700">{fig.text}</p>
