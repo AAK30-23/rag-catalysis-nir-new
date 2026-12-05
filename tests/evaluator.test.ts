@@ -425,3 +425,23 @@ test("answer evaluator recognizes markdown tables without outer pipe characters"
   assert.equal(result.table_response_present, true);
   assert.equal(result.gold_table_cited, true);
 });
+
+
+test("numeric fact matching accepts trailing zeros but rejects partial numbers", () => {
+  const result = evaluateAnswerCase({
+    id: "NUMERIC_FORMAT",
+    split: "dev",
+    difficulty: 1,
+    question: "Check numeric formatting",
+    expected_behavior: "answer",
+    gold_pages: [{ source_id: "A01", page_pdf: 1 }],
+    gold_tables: [],
+    key_facts: ["4.9", "100"],
+  }, "The measured value is 4.90, while the flow rate is 1000 ml/min [A01, PDF p. 1].", {
+    elapsed_seconds: 0.01,
+    generation_method: "extractive_evidence_synthesis",
+    verification_status: "verified",
+  });
+  assert.equal(result.fact_checks[0].matched, true);
+  assert.equal(result.fact_checks[1].matched, false);
+});
