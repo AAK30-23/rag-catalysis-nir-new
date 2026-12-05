@@ -69,6 +69,29 @@ export class RagPipeline {
     this.retriever = retriever;
   }
 
+  private resolveSourceIntent(query: string): Set<string> {
+    const tokenize = (value: string) =>
+      new Set((value.toLowerCase().match(/[a-zа-яё0-9]+/gi) || []).filter((token) => token.length >= 4));
+    const queryTokens = tokenize(query);
+    const explicitIds = new Set((query.match(/\\bA\\d{2}\\b/gi) || []).map((value) => value.toUpperCase()));
+    const stopWords = new Set(["with", "from", "into", "over", "under", "using", "study", "paper", "article", "research", "combustion", "catalytic", "hydrogen", "sofc"]);
+    const matched = new Set<string>();
+
+    for (const source of this.store.sources) {
+      if (explicitIds.has(source.source_id.toUpperCase())) {
+        matched.add(source.source_id);
+        continue;
+      }
+      const authorTokens = tokenize(source.authors || "");
+      const titleTokens = tokenize(source.title || "");
+      const authorMatch = Array.from(authorTokens).some((token) => queryTokens.has(token));
+      const distinctiveTitleTokens = Array.from(titleTokens).filter((token) => !stopWords.has(token));
+      const titleOverlap = distinctiveTitleTokens.filter((token) => queryTokens.has(token)).length;
+      if (authorMatch || titleOverlap >= 3) matched.add(source.source_id);
+    }
+    return matched;
+  }
+
   public async buildFocusedContext(
     query: string,
     options: {
@@ -160,6 +183,20 @@ export class RagPipeline {
       useGeminiEmbeddings: true,
       minRelevanceScore: options.minRelevanceScore ?? 0.22,
     });
+
+    // When a question explicitly names an author/source, use bibliographic metadata
+    // as a general source-intent signal, not a per-question rule.
+    const sourceIntent = this.resolveSourceIntent(query);
+    if (sourceIntent.size > 0) {
+      for (const hit of [...searchOut.hits, ...searchOut.table_hits]) {
+        if (sourceIntent.has(hit.block.source_id)) {
+          hit.rerank_score += 0.24;
+          hit.rerank_reason = `${hit.rerank_reason}; explicit source metadata match`;
+        }
+      }
+      searchOut.hits.sort((a, b) => b.rerank_score - a.rerank_score);
+      searchOut.table_hits.sort((a, b) => b.rerank_score - a.rerank_score);
+    }
 
     const chosenMap = new Map<string, BlockSearchHit>();
 
