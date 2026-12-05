@@ -653,7 +653,7 @@ export class EvidenceStore {
 
     // Merge provisional numerical graph transcriptions into the matching figure evidence.
     if (fs.existsSync(REPORTS_DIR)) {
-      const figureFiles = fs.readdirSync(REPORTS_DIR).filter((file) => /^figure.*_structured\\.json$/i.test(file)).sort();
+      const figureFiles = fs.readdirSync(REPORTS_DIR).filter((file) => /^figure.*_structured\.json$/i.test(file)).sort();
       for (const file of figureFiles) {
         const data = this.readJsonSafe(path.join(REPORTS_DIR, file));
         const sourceId = String(data.source_id || "");
@@ -675,16 +675,16 @@ export class EvidenceStore {
           `Axes: ${String(data.x_axis?.label || "x")} (${xUnit}); ${String(data.y_axis?.label || "y")} (${yUnit}).`,
           `Approximate digitized values: ${seriesLines.join(" | ")}`,
           "These are approximate graph readings, not exact tabulated values.",
-        ].join("\\n");
+        ].join("\n");
 
-        const figureNumber = figureId.match(/\\d+/)?.[0];
+        const figureNumber = figureId.match(/\d+/)?.[0];
         const existing = figureBlocks.find((block) =>
           block.source_id === sourceId &&
           block.page_pdf === pagePdf &&
-          block.figure_id?.match(/\\d+/)?.[0] === figureNumber
+          block.figure_id?.match(/\d+/)?.[0] === figureNumber
         );
         if (existing) {
-          existing.text = `${existing.text}\\n${dataText}`;
+          existing.text = `${existing.text}\n${dataText}`;
           existing.normalized_text = normalizeForIndexing(existing.text);
           existing.content_hash = sha1Short(existing.text);
           existing.title = `${figureId} · ${String(data.caption || existing.title)}`;
@@ -697,7 +697,7 @@ export class EvidenceStore {
           ];
         } else {
           figureBlocks.push({
-            block_id: `figdata_${sourceId}_p${pagePdf}_${figureId.replace(/\\s+/g, "_")}`,
+            block_id: `figdata_${sourceId}_p${pagePdf}_${figureId.replace(/\s+/g, "_")}`,
             content_hash: sha1Short(dataText),
             block_type: "figure_caption",
             source_id: sourceId,
