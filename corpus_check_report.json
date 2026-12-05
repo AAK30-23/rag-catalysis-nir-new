@@ -3,10 +3,8 @@
   "manifest_path": "sources_manifest.csv",
   "pdf_directory": "corpus/data/pdf",
   "expected_pdf_count": 8,
-  "actual_pdf_count": 7,
-  "missing_files": [
-    "A04_Kozhukhova_2021_hydrogen_combustion_review.pdf"
-  ],
+  "actual_pdf_count": 8,
+  "missing_files": [],
   "invalid_files": [],
   "documents": [
     {
@@ -30,9 +28,13 @@
     {
       "source_id": "A04",
       "filename": "A04_Kozhukhova_2021_hydrogen_combustion_review.pdf",
-      "page_count": null,
-      "status": "MISSING_PDF",
-      "processed_docling_artifacts_present": true
+      "page_count": 32,
+      "status": "PDF_PRESENT",
+      "processed_docling_artifacts_present": true,
+      "valid_pdf_signature": true,
+      "pages_without_text": [],
+      "pages_low_text": [],
+      "error": null
     },
     {
       "source_id": "A05",
@@ -59,10 +61,11 @@
       "status": "PDF_PRESENT"
     }
   ],
-  "overall_status": "INCOMPLETE",
+  "overall_status": "OK",
   "notes": [
-    "This snapshot reflects the files currently committed under corpus/data/pdf/; it intentionally does not reuse an old machine-specific absolute path.",
-    "A04 has Docling JSON/Markdown and processed evidence artifacts, but its original PDF is absent from the repository.",
-    "Run npm run corpus:check to regenerate this report from the actual files and verify PDF parsing and page text density."
+    "A04 original PDF was restored in commit 26cb12d026f55f5f75b481c7df3ba285de298de1.",
+    "GitHub Actions run #37 executed npm run corpus:check: 8 expected, 8 found, no missing files, no invalid files, and no pages requiring OCR or low-text review.",
+    "A04 page range in the publisher's article pagination is 1–32; the automated PDF.js audit successfully parsed the uploaded file.",
+    "Run npm run corpus:check to regenerate this report from the actual local files, including exact page-level text-density details."
   ]
 }
