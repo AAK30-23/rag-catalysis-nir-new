@@ -111,7 +111,7 @@ function containsFact(answer: string, fact: string): boolean {
     const targetComparator = targetMatch[1] ?? "";
     const targetValue = Number(targetMatch[2]);
     const targetUnit = targetMatch[3].trim();
-    const numericPattern = /([<>≤≥])?\s*(-?\d+(?:\.\d+)?)(\s*(?:%|ppm|ppb|°c|мас\.%|об\.%|мл\/мин|ml\/min|м²\/г|m2\/g|нм|nm|бар|bar|wt\.%|vol\.%))?/gi;
+    const numericPattern = /([<>≤≥])?\s*(-?\d+(?:\.\d+)?)(\s*(?:%|ppm|ppb|°?c|мас\.%|об\.%|мл\/мин|ml\/min|м²\/г|m2\/g|нм|nm|бар|bar|wt\.%|vol\.%))?/gi;
     for (const match of normalizedAnswer.matchAll(numericPattern)) {
       const comparator = match[1] ?? "";
       const value = Number(match[2]);
