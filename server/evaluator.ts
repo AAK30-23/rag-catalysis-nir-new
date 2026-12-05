@@ -48,6 +48,7 @@ export interface LiveBenchmarkReport {
   run_at: string;
   split_filter: string;
   semantic_backend: string;
+  semantic_only_backend: string;
   cases_total: number;
   answerable_cases: number;
   summary_by_method: MethodEvalMetrics[];
@@ -191,7 +192,8 @@ export async function runLiveRetrievalBenchmark(
   ]);
   const perCase: LiveBenchmarkReport["per_case"] = [];
 
-  let semanticBackendUsed = "not_used";
+  let semanticBackendUsed = "disabled";
+  let semanticOnlyBackendUsed = "not_used";
   let tableCases = 0;
   let tableHit1 = 0;
   let tableHit3 = 0;
@@ -245,7 +247,8 @@ export async function runLiveRetrievalBenchmark(
       topK: 20, useBm25Channel: true, useSemanticChannel: true,
       useDeterministicRerank: true, useLlmRerank: false,
     });
-    semanticBackendUsed = semanticOut.semantic_backend;
+    semanticBackendUsed = hybridRrfOut.semantic_backend;
+    semanticOnlyBackendUsed = semanticOut.semantic_backend;
 
     const bm25Pages = toPages(bm25Out.hits);
     const semanticPages = toPages(semanticOut.hits);
@@ -304,6 +307,7 @@ export async function runLiveRetrievalBenchmark(
     run_at: new Date().toISOString(),
     split_filter: splitFilter,
     semantic_backend: semanticBackendUsed,
+    semantic_only_backend: semanticOnlyBackendUsed,
     cases_total: cases.length,
     answerable_cases: answerable.length,
     summary_by_method: Array.from(methodLists.entries()).map(([name, lists]) => computePageMetrics(name, lists)),
