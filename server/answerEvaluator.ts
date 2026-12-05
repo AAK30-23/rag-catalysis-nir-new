@@ -132,7 +132,7 @@ function isAbstention(answer: string): boolean {
     !/\|[^\n]*\|/.test(answer);
 }
 
-function parseMarkdownTables(answer: string): Array<{ headers: string[]; rows: string[][] }> {
+export function parseMarkdownTables(answer: string): Array<{ headers: string[]; rows: string[][] }> {
   const lines = answer.split(/\r?\n/);
   const tables: Array<{ headers: string[]; rows: string[][] }> = [];
   const parseRow = (line: string) =>
