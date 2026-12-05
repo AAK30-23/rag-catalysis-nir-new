@@ -209,5 +209,5 @@ test("Unsupported catalyst formula is rejected instead of borrowing another cata
     { topBlocks: 5, topTables: 3 },
   );
   assert.equal(result.generation_method, "abstention_unsupported_entity");
-  assert.match(result.answer || "", /Co3O4\\/SiC/);
+  assert.match(result.answer || "", /Co3O4\/SiC/);
 });
