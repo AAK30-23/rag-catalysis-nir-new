@@ -142,6 +142,7 @@ export default function App() {
   const [liveBenchError, setLiveBenchError] = useState<string | null>(null);
   const [answerBenchReport, setAnswerBenchReport] = useState<AnswerBenchmarkReport | null>(null);
   const [answerBenchLoading, setAnswerBenchLoading] = useState(false);
+  const [answerBenchSplit, setAnswerBenchSplit] = useState<"dev" | "blind_test" | "diagnostic_controls" | "all">("dev");
   const [answerBenchError, setAnswerBenchError] = useState<string | null>(null);
 
   const loadCorpus = async () => {
@@ -338,7 +339,7 @@ export default function App() {
       const resp = await fetch("/api/benchmark/run", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ split: benchmarkSplit }),
+        body: JSON.stringify({ split: answerBenchSplit }),
       });
       const data = await resp.json();
       if (!resp.ok) throw new Error(data.error || "Ошибка запуска бенчмарка");
@@ -1428,7 +1429,18 @@ export default function App() {
                     Отдельно запускает полный RAG для каждого кейса и проверяет key facts, числа, единицы, ссылки на страницы/таблицы и корректность отказов. Для настройки используй dev; blind_test запускай только для итоговой проверки.
                   </p>
                 </div>
-                <button
+                <div className="flex items-center gap-2">
+                  <select
+                    value={answerBenchSplit}
+                    onChange={(e) => setAnswerBenchSplit(e.target.value as "dev" | "blind_test" | "diagnostic_controls" | "all")}
+                    className="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium"
+                  >
+                    <option value="dev">Dev (8 кейсов)</option>
+                    <option value="diagnostic_controls">Diagnostic controls (3)</option>
+                    <option value="blind_test">Blind test (7, итоговый)</option>
+                    <option value="all">Все 18 кейсов</option>
+                  </select>
+                  <button
                   type="button"
                   disabled={answerBenchLoading}
                   onClick={runAnswerBenchmarkUI}
@@ -1436,7 +1448,8 @@ export default function App() {
                 >
                   <Play className="h-3.5 w-3.5" />
                   {answerBenchLoading ? "Генерация ответов..." : "Оценить ответы"}
-                </button>
+                  </button>
+                </div>
               </div>
 
               {answerBenchError && <p className="mt-3 text-xs text-rose-700">{answerBenchError}</p>}
