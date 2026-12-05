@@ -38,7 +38,7 @@ The repository's React application has five primary tabs. This checklist is for 
 
 ## 4. Инспекция PDF
 
-- Open A09 p.4, A10 p.5 and A11 p.10.
+- Open A09 p.4, A10 p.5 and A11 p.11.
 - Verify the viewer page number matches the PDF page number, not the printed journal page.
 - Check previous/next page navigation and source switching.
 - Open a citation from the Q&A drawer and ensure the same page is displayed.
