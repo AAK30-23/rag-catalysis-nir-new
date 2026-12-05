@@ -107,7 +107,13 @@ function round(value: number): number {
 
 function isAbstention(answer: string): boolean {
   if (!answer.trim()) return false;
-  return ABSTENTION_RE.test(answer) && !/\|[^\n]*\|/.test(answer);
+  const nonEmptyLines = answer.split(/\r?\n/).filter((line) => line.trim()).length;
+  const containsNumericClaim = /(?:^|[^\p{L}])\d+(?:[.,]\d+)?\s*(?:%|ppm|ppb|°C|мл\/мин|ml\/min|м²\/г|нм|nm|бар|bar)/iu.test(answer);
+  return ABSTENTION_RE.test(answer) &&
+    nonEmptyLines <= 3 &&
+    !containsNumericClaim &&
+    !CITATION_RE.test(answer) &&
+    !/\|[^\n]*\|/.test(answer);
 }
 
 function citationKey(source: string, page: number, table?: string | null): string {
