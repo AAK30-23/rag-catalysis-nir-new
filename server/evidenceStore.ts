@@ -661,10 +661,13 @@ export class EvidenceStore {
         const figureId = String(data.figure_id || "");
         if (!sourceId || pagePdf < 1 || !figureId || !Array.isArray(data.series)) continue;
 
-        const xValues = Array.isArray(data.x_axis?.values) ? data.x_axis.values : [];
-        const xUnit = String(data.x_axis?.unit || "");
-        const yUnit = String(data.y_axis?.unit || "");
-        const seriesLines = data.series.map((series: { name?: string; points?: number[] }) => {
+        const xAxis = data.x_axis as { label?: string; unit?: string; values?: number[] } | undefined;
+        const yAxis = data.y_axis as { label?: string; unit?: string } | undefined;
+        const seriesData = data.series as Array<{ name?: string; points?: number[] }>;
+        const xValues = Array.isArray(xAxis?.values) ? xAxis.values : [];
+        const xUnit = String(xAxis?.unit || "");
+        const yUnit = String(yAxis?.unit || "");
+        const seriesLines = seriesData.map((series) => {
           const points = (series.points || []).map((value, index) =>
             `${xValues[index] ?? index + 1} ${xUnit}: ${value} ${yUnit}`
           );
@@ -672,7 +675,7 @@ export class EvidenceStore {
         });
         const dataText = [
           `${figureId}. ${String(data.caption || "")}`,
-          `Axes: ${String(data.x_axis?.label || "x")} (${xUnit}); ${String(data.y_axis?.label || "y")} (${yUnit}).`,
+          `Axes: ${String(xAxis?.label || "x")} (${xUnit}); ${String(yAxis?.label || "y")} (${yUnit}).`,
           `Approximate digitized values: ${seriesLines.join(" | ")}`,
           "These are approximate graph readings, not exact tabulated values.",
         ].join("\n");
@@ -701,7 +704,7 @@ export class EvidenceStore {
             content_hash: sha1Short(dataText),
             block_type: "figure_caption",
             source_id: sourceId,
-            file_name: String(data.source_file || sourceFileMap.get(sourceId) || ""),
+            file_name: String(data.source_file || this.sources.find((source) => source.source_id === sourceId)?.local_filename || ""),
             page_pdf: pagePdf,
             section_title: `График (${figureId})`,
             title: `${figureId} · ${String(data.caption || "")}`,
