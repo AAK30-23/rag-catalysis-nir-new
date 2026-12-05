@@ -167,8 +167,13 @@ export function evaluateAnswerCase(
   const tableAssertionMatches = tableAssertions.map((assertion) => {
     const ref = `[${assertion.source_id}, PDF p. ${assertion.page_pdf}, ${assertion.table_id}]`;
     const hasCitation = answer.toLowerCase().includes(ref.toLowerCase());
-    const sameLineEvidence = assertion.required_cells.every((cell) => containsFact(answer, cell));
-    return hasCitation && sameLineEvidence;
+    const answerRows = answer.split(/\\r?\\n/).filter((line) => line.includes("|"));
+    const sameRow = answerRows.some((row) =>
+      hasCitation &&
+      assertion.required_cells.every((cell) => containsFact(row, cell)) &&
+      row.toLowerCase().includes(ref.toLowerCase())
+    );
+    return sameRow;
   });
 
   const expectedAbstain = testCase.expected_behavior === "abstain";
