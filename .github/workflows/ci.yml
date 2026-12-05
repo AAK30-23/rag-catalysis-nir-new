@@ -35,3 +35,10 @@ jobs:
 
       - name: Audit source PDF corpus
         run: npm run corpus:check
+
+      - name: Upload corpus audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: corpus-audit-report
+          path: corpus_check_report.json
+          if-no-files-found: error
