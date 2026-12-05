@@ -1,0 +1,91 @@
+{
+  "source_id": "A11",
+  "source_file": "A11_Impact_of_Catalyst_Quantity_on_Premixed_Ultralean_Hydrogen.pdf",
+  "pdf_page": 11,
+  "figure_id": "Figure 12",
+  "caption": "Effect of catalyst loading on hydrogen conversion for (a) 0.5% Pd/Al2O3 and (b) 5.0% Pd/Al2O3.",
+  "x_axis": {
+    "label": "Flow rate",
+    "unit": "LPM",
+    "values": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  "y_axis": {
+    "label": "Hydrogen conversion",
+    "unit": "%"
+  },
+  "series": [
+    {
+      "name": "0.5% Pd/Al2O3, 1 g",
+      "points": [
+        86,
+        81,
+        76,
+        71,
+        68
+      ]
+    },
+    {
+      "name": "0.5% Pd/Al2O3, 2.5 g",
+      "points": [
+        92,
+        90,
+        87,
+        85,
+        82
+      ]
+    },
+    {
+      "name": "0.5% Pd/Al2O3, 5 g",
+      "points": [
+        93,
+        92,
+        91,
+        89,
+        87
+      ]
+    },
+    {
+      "name": "5.0% Pd/Al2O3, 1 g",
+      "points": [
+        98,
+        94,
+        89,
+        85,
+        82
+      ]
+    },
+    {
+      "name": "5.0% Pd/Al2O3, 2.5 g",
+      "points": [
+        100,
+        100,
+        100,
+        99,
+        99
+      ]
+    }
+  ],
+  "values_are_approximate": true,
+  "source_transcription_method": "Structured values transcribed from the publisher PDF's extracted visual-element representation of Figure 12; they are approximate plot readings, not exact tabulated measurements.",
+  "validation": {
+    "passed": false,
+    "errors": [
+      "Approximate graph values have not yet been independently digitized from the original page image."
+    ],
+    "visual_review": "Rendered original PDF p.11 and visually checked series order and approximate endpoints; exact pixel-level digitization remains pending."
+  },
+  "tolerance": {
+    "absolute_percentage_points": 2,
+    "provisional": true
+  },
+  "limitations": [
+    "No 5 g series is shown for 5.0% Pd/Al2O3 in panel (b).",
+    "Use only for approximate graph-retrieval experiments."
+  ]
+}

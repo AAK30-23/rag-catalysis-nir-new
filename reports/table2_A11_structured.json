@@ -1,0 +1,85 @@
+{
+  "source_id": "A11",
+  "source_file": "A11_Impact_of_Catalyst_Quantity_on_Premixed_Ultralean_Hydrogen.pdf",
+  "pdf_page": 4,
+  "table_id": "Table 2",
+  "table_title": "GHSV and residence time for the catalysts",
+  "extraction_method": "Transcribed from original PDF Table 2",
+  "columns": [
+    "Flow rate (LPM)",
+    "GHSV 1 g (h-1)",
+    "GHSV 2.5 g (h-1)",
+    "GHSV 5 g (h-1)",
+    "Residence time 1 g (s)",
+    "Residence time 2.5 g (s)",
+    "Residence time 5 g (s)"
+  ],
+  "column_keys": [
+    "flow_lpm",
+    "ghsv_1g_h",
+    "ghsv_2_5g_h",
+    "ghsv_5g_h",
+    "residence_1g_s",
+    "residence_2_5g_s",
+    "residence_5g_s"
+  ],
+  "rows": [
+    {
+      "flow_lpm": "1",
+      "ghsv_1g_h": "237600",
+      "ghsv_2_5g_h": "95040",
+      "ghsv_5g_h": "47520",
+      "residence_1g_s": "0.01515",
+      "residence_2_5g_s": "0.03787",
+      "residence_5g_s": "0.07575"
+    },
+    {
+      "flow_lpm": "2",
+      "ghsv_1g_h": "475200",
+      "ghsv_2_5g_h": "190080",
+      "ghsv_5g_h": "95040",
+      "residence_1g_s": "0.00757",
+      "residence_2_5g_s": "0.01893",
+      "residence_5g_s": "0.03787"
+    },
+    {
+      "flow_lpm": "3",
+      "ghsv_1g_h": "712800",
+      "ghsv_2_5g_h": "285120",
+      "ghsv_5g_h": "142560",
+      "residence_1g_s": "0.00505",
+      "residence_2_5g_s": "0.01262",
+      "residence_5g_s": "0.02525"
+    },
+    {
+      "flow_lpm": "4",
+      "ghsv_1g_h": "950400",
+      "ghsv_2_5g_h": "380160",
+      "ghsv_5g_h": "190080",
+      "residence_1g_s": "0.00378",
+      "residence_2_5g_s": "0.00946",
+      "residence_5g_s": "0.01893"
+    },
+    {
+      "flow_lpm": "5",
+      "ghsv_1g_h": "1188000",
+      "ghsv_2_5g_h": "475200",
+      "ghsv_5g_h": "237600",
+      "residence_1g_s": "0.00303",
+      "residence_2_5g_s": "0.00757",
+      "residence_5g_s": "0.01515"
+    }
+  ],
+  "validation": {
+    "passed": false,
+    "checked_cells": 0,
+    "matched_cells": 0,
+    "errors": [
+      "Independent cell-level verification on main is pending."
+    ],
+    "visual_review": "Not yet independently verified during the main-branch integration."
+  },
+  "limitations": [
+    "Visual cell-level review completed against the original PDF page; retain source/page citation when using these values."
+  ]
+}
