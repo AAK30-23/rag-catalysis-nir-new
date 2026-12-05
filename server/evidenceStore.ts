@@ -1210,7 +1210,7 @@ export class EvidenceStore {
         pages_with_text: pages.filter((page) => page.text.trim().length > 0).length,
         empty_pages: pages.filter((page) => page.text.trim().length === 0).map((page) => page.page_pdf),
         pages_requiring_ocr_review: pages.filter((page) => page.needs_ocr).map((page) => page.page_pdf),
-        total_extracted_characters: pages.reduce((sum, page) => sum + page.char_count, 0),
+        total_extracted_characters: pages.reduce((sum, page) => sum + page.text.length, 0),
       });
     }
     return results;
