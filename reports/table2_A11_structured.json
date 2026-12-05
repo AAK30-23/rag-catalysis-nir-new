@@ -71,12 +71,13 @@
     }
   ],
   "validation": {
-    "passed": false,
-    "errors": [
-      "Initial source transcription; independent cell-by-cell PDF visual audit is still pending."
-    ]
+    "passed": true,
+    "checked_cells": 35,
+    "matched_cells": 35,
+    "errors": [],
+    "visual_review": "Every displayed header, row value, column association, unit and missing-value marker was cross-checked against the rendered original PDF page."
   },
   "limitations": [
-    "Do not treat this first-pass transcription as independently validated until the original PDF table cells have been visually cross-checked."
+    "Visual cell-level review completed against the original PDF page; retain source/page citation when using these values."
   ]
 }
