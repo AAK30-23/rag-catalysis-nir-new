@@ -490,7 +490,7 @@ export class HybridRetriever {
     }
 
     candidates.sort((a, b) => b.rerank_score - a.rerank_score || b.rrf_score - a.rrf_score);
-    let topPool = candidates.slice(0, Math.max(topK, 16));
+    let topPool = sourceFilter ? candidates : candidates.slice(0, Math.max(topK, 16));
     let rerankerBackend: "gemini-llm-reranker" | "deterministic_multi_signal" =
       "deterministic_multi_signal";
 
