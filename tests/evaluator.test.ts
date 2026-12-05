@@ -163,7 +163,7 @@ test("answer evaluator separates correct abstention from false answer", () => {
   assert.equal(mixed.actual_behavior, "answer");
 });
 
-test("table row assertions require cells and exact table citation on the same row", () => {
+test("table row assertions allow a citation after the table but require cells in one row", () => {
   const testCase = {
     id: "T-table",
     split: "dev" as const,
@@ -181,7 +181,7 @@ test("table row assertions require cells and exact table citation on the same ro
     }],
   };
   const matching = evaluateAnswerCase(testCase,
-    "| N2 | 25% | [A02, PDF p. 4, Table 2] |", {
+    "| N2 | 25% |\\n| H2 | 10% |\\n\\nИсточник: [A02, PDF p. 4, Table 2]", {
       elapsed_seconds: 1,
       generation_method: "cloud_llm",
       verification_status: "pass",
@@ -195,4 +195,25 @@ test("table row assertions require cells and exact table citation on the same ro
 
   assert.equal(matching.table_assertion_accuracy, 1);
   assert.equal(mismatching.table_assertion_accuracy, 0);
+});
+
+
+test("numeric facts are matched as complete values, not numeric substrings", () => {
+  const testCase = {
+    id: "T-number",
+    split: "dev" as const,
+    difficulty: 1,
+    question: "Numeric token",
+    gold_pages: [],
+    gold_tables: [],
+    expected_behavior: "answer" as const,
+    key_facts: ["100", "0.1", "100%"],
+  };
+  const result = evaluateAnswerCase(testCase, "Значения составили 1000, 10.1 и 1000%.", {
+    elapsed_seconds: 0.1,
+    generation_method: "cloud_llm",
+    verification_status: "pass",
+  });
+  assert.equal(result.key_fact_coverage, 0);
+  assert.equal(result.numeric_fact_accuracy, 0);
 });
