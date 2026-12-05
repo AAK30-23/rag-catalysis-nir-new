@@ -1189,6 +1189,15 @@ export class EvidenceStore {
     };
   }
 
+  public async auditPdfBuffer(buffer: Buffer): Promise<Array<{ page_pdf: number; text_characters: number; needs_ocr: boolean }>> {
+    const pages = await extractPagesWithPdfJs(buffer);
+    return pages.map((page) => ({
+      page_pdf: page.page_pdf,
+      text_characters: page.text.length,
+      needs_ocr: page.needs_ocr,
+    }));
+  }
+
   public async auditBaseCorpusPdfPages(): Promise<Array<{
     source_id: string;
     file_name: string;
