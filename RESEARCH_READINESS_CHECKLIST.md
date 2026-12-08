@@ -7,7 +7,7 @@
 
 | Направление | Статус | Подтверждение и оставшиеся действия |
 |---|---|---|
-| TypeScript, unit tests, frontend build | <span style="color:green">PASS</span> | Полный GitHub Actions #456 завершился успешно: `npm run lint`, `npm test` (29/29, 0 failures), `npm run build` — без ошибок. |
+| TypeScript, unit tests, frontend build | <span style="color:green">PASS</span> | GitHub Actions #471 завершился успешно на последнем коммите: `npm run lint`, `npm test` (30/30, 0 failures), `npm run build`, PDF render/scan fixture, corpus audit, Dev v3 и legacy benchmarks — без ошибок. Новый тест citation recall по уникальным страницам прошёл. |
 | PDF renderer и raster-only fixture | <span style="color:green">PASS</span> | В workflow установлены `poppler-utils` и `python3-pil`. В CI #456 прошли рендер контрольных страниц, создание image-only PDF и проверка его scan detection. |
 | Корпус A01–A11 | <span style="color:green">PASS по инвентаризации и текстовому слою</span> | 11 PDF, 165 страниц, 946 EvidenceBlocks. Наличие и извлечение текста проходят автоматические проверки. Это не означает, что каждая страница каждой статьи прошла отдельную ручную проверку OCR. |
 | Загрузка PDF и lifecycle | <span style="color:green">PASS</span> | Smoke/unit проверки прошли: сигнатура и целостность PDF, corrupt/oversized rejection, SHA-256 deduplication, атомарное сохранение манифеста, перезапуск и удаление. |
