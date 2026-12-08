@@ -41,7 +41,10 @@
           "table_id": "Table 1",
           "row_label": "A1, A3, A5, A8",
           "expected_cells": [
-            { "column_header": "Pressure", "value": "1, 3, 5, 8" }
+            {
+              "column_header": "Pressure",
+              "value": "1, 3, 5, 8"
+            }
           ]
         }
       ],
@@ -79,10 +82,22 @@
           "table_id": "Table 1",
           "row_label": "A1, A3, A5, A8",
           "expected_cells": [
-            { "column_header": "H2", "value": "0.63" },
-            { "column_header": "CO", "value": "4.75" },
-            { "column_header": "H2O", "value": "36.43" },
-            { "column_header": "CO2", "value": "43.95" }
+            {
+              "column_header": "H2",
+              "value": "0.63"
+            },
+            {
+              "column_header": "CO",
+              "value": "4.75"
+            },
+            {
+              "column_header": "H2O",
+              "value": "36.43"
+            },
+            {
+              "column_header": "CO2",
+              "value": "43.95"
+            }
           ]
         }
       ],
@@ -244,8 +259,14 @@
           "table_id": "Table 1",
           "row_label": "CO",
           "expected_cells": [
-            { "column_header": "Value", "value": "4.69" },
-            { "column_header": "Unit", "value": "%" }
+            {
+              "column_header": "Value",
+              "value": "4.69"
+            },
+            {
+              "column_header": "Unit",
+              "value": "%"
+            }
           ]
         },
         {
@@ -254,7 +275,10 @@
           "table_id": "Table 1",
           "row_label": "H2",
           "expected_cells": [
-            { "column_header": "Value", "value": "7.90" }
+            {
+              "column_header": "Value",
+              "value": "7.90"
+            }
           ]
         },
         {
@@ -263,7 +287,10 @@
           "table_id": "Table 1",
           "row_label": "CO2",
           "expected_cells": [
-            { "column_header": "Value", "value": "29.39" }
+            {
+              "column_header": "Value",
+              "value": "29.39"
+            }
           ]
         },
         {
@@ -272,7 +299,10 @@
           "table_id": "Table 1",
           "row_label": "H2O",
           "expected_cells": [
-            { "column_header": "Value", "value": "49.12" }
+            {
+              "column_header": "Value",
+              "value": "49.12"
+            }
           ]
         },
         {
@@ -281,7 +311,10 @@
           "table_id": "Table 1",
           "row_label": "O2",
           "expected_cells": [
-            { "column_header": "Value", "value": "7.87" }
+            {
+              "column_header": "Value",
+              "value": "7.87"
+            }
           ]
         },
         {
@@ -290,7 +323,10 @@
           "table_id": "Table 1",
           "row_label": "N2",
           "expected_cells": [
-            { "column_header": "Value", "value": "1.03" }
+            {
+              "column_header": "Value",
+              "value": "1.03"
+            }
           ]
         }
       ],
@@ -348,8 +384,14 @@
           "table_id": "Table 2",
           "row_label": "H2 burnout rate (%)",
           "expected_cells": [
-            { "column_header": "Experiment", "value": "99.75" },
-            { "column_header": "Simulation", "value": "96.30" }
+            {
+              "column_header": "Experiment",
+              "value": "99.75"
+            },
+            {
+              "column_header": "Simulation",
+              "value": "96.30"
+            }
           ]
         }
       ],
@@ -387,8 +429,14 @@
           "table_id": "Table 2",
           "row_label": "Maximum wall temperature",
           "expected_cells": [
-            { "column_header": "Experiment", "value": "677" },
-            { "column_header": "Simulation", "value": "708" }
+            {
+              "column_header": "Experiment",
+              "value": "677"
+            },
+            {
+              "column_header": "Simulation",
+              "value": "708"
+            }
           ]
         },
         {
@@ -397,8 +445,14 @@
           "table_id": "Table 2",
           "row_label": "Maximum combustion temperature",
           "expected_cells": [
-            { "column_header": "Experiment", "value": "923" },
-            { "column_header": "Simulation", "value": "948" }
+            {
+              "column_header": "Experiment",
+              "value": "923"
+            },
+            {
+              "column_header": "Simulation",
+              "value": "948"
+            }
           ]
         }
       ],
@@ -454,8 +508,14 @@
           "table_id": "Table 1",
           "row_label": "Tin",
           "expected_cells": [
-            { "column_header": "Value", "value": "548" },
-            { "column_header": "Unit", "value": "K" }
+            {
+              "column_header": "Value",
+              "value": "548"
+            },
+            {
+              "column_header": "Unit",
+              "value": "K"
+            }
           ]
         },
         {
@@ -464,8 +524,14 @@
           "table_id": "Table 1",
           "row_label": "vin",
           "expected_cells": [
-            { "column_header": "Value", "value": "0.25" },
-            { "column_header": "Unit", "value": "m/s" }
+            {
+              "column_header": "Value",
+              "value": "0.25"
+            },
+            {
+              "column_header": "Unit",
+              "value": "m/s"
+            }
           ]
         },
         {
@@ -474,7 +540,10 @@
           "table_id": "Table 1",
           "row_label": "equivalence ratio",
           "expected_cells": [
-            { "column_header": "Value", "value": "0.8" }
+            {
+              "column_header": "Value",
+              "value": "0.8"
+            }
           ]
         }
       ],
@@ -554,7 +623,10 @@
           "table_id": "Table 1",
           "row_label": "0.3% Pt/Al2O3",
           "expected_cells": [
-            { "column_header": "BET", "value": "118.22" }
+            {
+              "column_header": "BET",
+              "value": "118.22"
+            }
           ]
         },
         {
@@ -563,7 +635,10 @@
           "table_id": "Table 1",
           "row_label": "1.0% Pt/Al2O3",
           "expected_cells": [
-            { "column_header": "BET", "value": "96.742" }
+            {
+              "column_header": "BET",
+              "value": "96.742"
+            }
           ]
         },
         {
@@ -572,7 +647,10 @@
           "table_id": "Table 1",
           "row_label": "5.0% Pd/Al2O3",
           "expected_cells": [
-            { "column_header": "BET", "value": "224.255" }
+            {
+              "column_header": "BET",
+              "value": "224.255"
+            }
           ]
         }
       ],
@@ -612,12 +690,30 @@
           "table_id": "Table 2",
           "row_label": "3",
           "expected_cells": [
-            { "column_header": "GHSV 1 g", "value": "712800" },
-            { "column_header": "GHSV 2.5 g", "value": "285120" },
-            { "column_header": "GHSV 5 g", "value": "142560" },
-            { "column_header": "Residence time 1 g", "value": "0.00505" },
-            { "column_header": "Residence time 2.5 g", "value": "0.01262" },
-            { "column_header": "Residence time 5 g", "value": "0.02525" }
+            {
+              "column_header": "GHSV 1 g",
+              "value": "712800"
+            },
+            {
+              "column_header": "GHSV 2.5 g",
+              "value": "285120"
+            },
+            {
+              "column_header": "GHSV 5 g",
+              "value": "142560"
+            },
+            {
+              "column_header": "Residence time 1 g",
+              "value": "0.00505"
+            },
+            {
+              "column_header": "Residence time 2.5 g",
+              "value": "0.01262"
+            },
+            {
+              "column_header": "Residence time 5 g",
+              "value": "0.02525"
+            }
           ]
         }
       ],
@@ -693,9 +789,18 @@
           "table_id": "Table 3",
           "row_label": "3.0",
           "expected_cells": [
-            { "column_header": "1% Pt 1g", "value": "170.8" },
-            { "column_header": "1% Pt 2.5g", "value": "76.4" },
-            { "column_header": "1% Pt 5g", "value": "39.3" }
+            {
+              "column_header": "1% Pt 1g",
+              "value": "170.8"
+            },
+            {
+              "column_header": "1% Pt 2.5g",
+              "value": "76.4"
+            },
+            {
+              "column_header": "1% Pt 5g",
+              "value": "39.3"
+            }
           ]
         }
       ],
@@ -732,9 +837,18 @@
           "table_id": "Table 4",
           "row_label": "0.5% Pd/Al2O3",
           "expected_cells": [
-            { "column_header": "1 g", "value": "72.872" },
-            { "column_header": "2.5 g", "value": "49.075" },
-            { "column_header": "5 g", "value": "41.215" }
+            {
+              "column_header": "1 g",
+              "value": "72.872"
+            },
+            {
+              "column_header": "2.5 g",
+              "value": "49.075"
+            },
+            {
+              "column_header": "5 g",
+              "value": "41.215"
+            }
           ]
         }
       ],
@@ -795,7 +909,49 @@
         "more active sites",
         "longer residence time"
       ],
-      "audit_note": "Reaction-control discussion on PDF p.10 and kinetic tables on PDF p.11."
+      "audit_note": "Reaction-control discussion on PDF p.10 and kinetic tables on PDF p.11.",
+      "table_assertions": [
+        {
+          "source_id": "A11",
+          "page_pdf": 11,
+          "table_id": "Table 3",
+          "row_label": "5.0",
+          "expected_cells": [
+            {
+              "column_header": "1% Pt 1g",
+              "value": "252.0"
+            },
+            {
+              "column_header": "1% Pt 2.5g",
+              "value": "124.3"
+            },
+            {
+              "column_header": "1% Pt 5g",
+              "value": "65.2"
+            }
+          ]
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 11,
+          "table_id": "Table 4",
+          "row_label": "1% Pt/Al2O3",
+          "expected_cells": [
+            {
+              "column_header": "1 g",
+              "value": "56.626"
+            },
+            {
+              "column_header": "2.5 g",
+              "value": "36.673"
+            },
+            {
+              "column_header": "5 g",
+              "value": "33.688"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "D3-25",
