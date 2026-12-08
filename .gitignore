@@ -38,6 +38,7 @@ reports/answers/
 node_modules/
 dist/
 
-# User-uploaded PDFs and runtime embeddings cache
+# User-uploaded PDFs and runtime embeddings/charts cache
 data_processed/uploaded_docs/
 data_processed/embeddings_v2.json
+data_processed/extracted_charts.json

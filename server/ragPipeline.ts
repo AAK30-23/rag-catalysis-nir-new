@@ -56,6 +56,7 @@ export interface RagAnswerResult {
   elapsed_seconds: number;
   answer: string | null;
   verification: VerificationReport | null;
+  correction_attempts?: number;
   manifest: PipelineEvidenceManifest;
   context_markdown: string;
   notices: string[];
@@ -676,12 +677,64 @@ export class RagPipeline {
       );
     }
 
-    const verification = await verifyGroundedAnswer({
+    let verification = await verifyGroundedAnswer({
       question,
       answer: answerText,
       selectedBlocks,
       runSemanticJudge: isGeminiConfigured(),
     });
+
+    let correctionAttempts = 0;
+    const repairableReasons: string[] = [];
+    if (verification.unsupported_citations.length > 0) {
+      repairableReasons.push(
+        `Неподтверждённые ссылки: ${verification.unsupported_citations.map((u) => `[${u.source_id}, p.${u.page_pdf}${u.table_id ? `, ${u.table_id}` : ""}]`).join(", ")}`
+      );
+    }
+    if (verification.lines_without_citations.length > 0) {
+      repairableReasons.push(
+        `Строки без ссылок [Source, PDF p. N]: ${verification.lines_without_citations.slice(0, 4).map((l) => `стр.${l.line}`).join(", ")}`
+      );
+    }
+    if (verification.inequality_warnings.length > 0) {
+      repairableReasons.push(...verification.inequality_warnings);
+    }
+    if (verification.table_alignment_issues.length > 0) {
+      repairableReasons.push(...verification.table_alignment_issues);
+    }
+    if (verification.unit_issues.length > 0) {
+      repairableReasons.push(...verification.unit_issues);
+    }
+    if (verification.semantic_audit.is_faithful === false) {
+      repairableReasons.push(...verification.semantic_audit.issues);
+    }
+
+    // Bounded 1-step self-correction loop when Gemini API is active and verifier flagged concrete errors
+    if (isGeminiConfigured() && verification.overall_status !== "pass" && repairableReasons.length > 0) {
+      try {
+        const repairPrompt =
+          `ВОПРОС:\n${question}\n\nЧЕРНОВИК ОТВЕТА:\n${answerText}\n\nОШИБКИ ВЕРИФИКАТОРА:\n- ${repairableReasons.join("\n- ")}\n\nДОКАЗАТЕЛЬСТВА:\n${contextMarkdown}\n\n` +
+          "ЗАДАЧА: Исправь черновик ответа строго по приведённым доказательствам, устранив все перечисленные ошибки верификатора (сохрани знаки <, >, ±, точные столбцы и строки таблиц, единицы измерения и ссылки вида [Source, PDF p. N] в каждой фактической строке).";
+        const repairedText = await generateGroundedText({
+          systemInstruction: systemPrompt,
+          userPrompt: repairPrompt,
+          thinkingLevel: ThinkingLevel.LOW,
+        });
+        if (repairedText.trim().length > 0) {
+          correctionAttempts = 1;
+          answerText = repairedText;
+          verification = await verifyGroundedAnswer({
+            question,
+            answer: answerText,
+            selectedBlocks,
+            runSemanticJudge: true,
+          });
+          notices.push("Выполнено автоматическое уточнение ответа по замечаниям верификатора (1 итерация).");
+        }
+      } catch {
+        // Keep original verified response if bounded repair call fails
+      }
+    }
 
     return {
       question,
@@ -690,6 +743,7 @@ export class RagPipeline {
       elapsed_seconds: Number(((performance.now() - started) / 1000).toFixed(3)),
       answer: answerText,
       verification,
+      correction_attempts: correctionAttempts,
       manifest,
       context_markdown: contextMarkdown,
       notices,

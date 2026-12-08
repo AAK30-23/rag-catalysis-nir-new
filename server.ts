@@ -220,6 +220,13 @@ async function startServer() {
         role: typeof req.body?.role === "string" ? req.body.role : "uploaded",
       });
       retriever.rebuildIndices();
+      if (isGeminiConfigured()) {
+        try {
+          await retriever.ensureEmbeddingsForCorpus(64, result.source.source_id);
+        } catch (embErr) {
+          console.warn("Auto-embedding new document skipped:", embErr);
+        }
+      }
       res.json({
         status: "ingested",
         ...result,
@@ -228,6 +235,30 @@ async function startServer() {
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Ошибка при разборе PDF.";
       res.status(500).json({ error: msg });
+    }
+  });
+
+  app.post("/api/corpus/:sourceId/extract-charts", async (req, res) => {
+    if (!isGeminiConfigured()) {
+      res.status(400).json({
+        error: "GEMINI_API_KEY не задан: оцифровка графиков с изображений PDF требует мультимодальную модель.",
+      });
+      return;
+    }
+    try {
+      const sourceId = String(req.params.sourceId || "").toUpperCase();
+      const out = await store.extractChartsFromPdfSource(sourceId);
+      retriever.rebuildIndices();
+      if (isGeminiConfigured()) {
+        try {
+          await retriever.ensureEmbeddingsForCorpus(48, sourceId);
+        } catch {
+          // Optional re-embedding of newly digitized chart blocks
+        }
+      }
+      res.json({ status: "ok", ...out });
+    } catch (err) {
+      res.status(502).json({ error: formatGeminiErrorMessage(err) });
     }
   });
 
@@ -270,6 +301,15 @@ async function startServer() {
     const query = String(req.body?.query ?? "").trim();
     const topK = Math.max(1, Math.min(20, Number(req.body?.topK ?? 8)));
     const useLlmRerank = Boolean(req.body?.useLlmRerank ?? false);
+    const rerankModeRaw = String(req.body?.rerankMode ?? "");
+    const rerankMode =
+      rerankModeRaw === "deterministic" ||
+      rerankModeRaw === "pairwise_cross_encoder" ||
+      rerankModeRaw === "llm_listwise"
+        ? rerankModeRaw
+        : useLlmRerank
+        ? "llm_listwise"
+        : "pairwise_cross_encoder";
     const minRelevanceScore = Number(req.body?.minRelevanceScore ?? 0.22);
 
     if (!query) {
@@ -284,6 +324,7 @@ async function startServer() {
       const cleanOut = await retriever.searchHybridBlocks(query, {
         topK,
         useLlmRerank,
+        rerankMode,
         useGeminiEmbeddings: true,
         minRelevanceScore,
       });
@@ -384,15 +425,17 @@ async function startServer() {
 
   app.post("/api/benchmark/run", async (req, res) => {
     const splitRaw = String(req.body?.split ?? "all");
-    const split: "all" | "dev" | "blind_test" | "diagnostic_controls" =
+    const split: "all" | "dev" | "dev_v3" | "blind_test" | "diagnostic_controls" =
       splitRaw === "dev" ||
+      splitRaw === "dev_v3" ||
       splitRaw === "blind_test" ||
       splitRaw === "diagnostic_controls"
         ? splitRaw
         : "all";
+    const runEndToEnd = Boolean(req.body?.runEndToEnd ?? false);
 
     try {
-      const report = await runLiveRetrievalBenchmark(store, retriever, split);
+      const report = await runLiveRetrievalBenchmark(store, retriever, split, { runEndToEnd });
       res.json(report);
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Ошибка запуска бенчмарка";

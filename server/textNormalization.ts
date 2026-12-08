@@ -21,6 +21,9 @@ const SUBSCRIPT_MAP: Record<string, string> = {
   "⁹": "9",
   "⁻": "-",
   "⁺": "+",
+  "ₓ": "x",
+  "ᵢ": "i",
+  "ₙ": "n",
 };
 
 /**
@@ -53,7 +56,7 @@ export function cleanPdfText(raw: string): string {
  */
 export function normalizeForIndexing(text: string): string {
   let out = cleanPdfText(text);
-  out = out.replace(/[₀₁₂₃₄₅₆₇₈₉⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]/g, (ch) => SUBSCRIPT_MAP[ch] ?? ch);
+  out = out.replace(/[₀₁₂₃₄₅₆₇₈₉⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ₓᵢₙ]/g, (ch) => SUBSCRIPT_MAP[ch] ?? ch);
 
   // Canonicalize chemical formulas & scientific units across RU and EN
   out = out

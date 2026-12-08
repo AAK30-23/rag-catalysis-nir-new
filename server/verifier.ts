@@ -32,6 +32,8 @@ export interface VerificationReport {
   numeric_checks: NumericCheckItem[];
   numeric_issues_count: number;
   inequality_warnings: string[];
+  table_alignment_issues: string[];
+  unit_issues: string[];
   semantic_audit: {
     status: "llm_verified" | "deterministic_only" | "skipped";
     is_faithful: boolean | null;
@@ -48,11 +50,55 @@ function stripCitationsForNumericScan(line: string): string {
   return line
     .replace(CITATION_REGEX, " ")
     .replace(/\b(?:Table|Таблица|Fig\.?|Figure|Рисунок|Цикл|Cycle)\s*\d+[a-z]?\b/gi, " ")
-    .replace(/\b(?:H2O|H2|NH3|N2O|NOx|O2|N2|CO2|Al2O3|TiO2|SiO2|Ce0\.6Zr0\.4O2|MgAl2O4)\b/g, " ");
+    .replace(/\b(?:H2O|H2|NH3|N2O|NOx|O2|N2|CO2|Al2O3|TiO2|SiO2|CeO2|ZrO2|Ce0\.6Zr0\.4O2|MgAl2O4)\b/g, " ");
 }
 
 function normalizeDecimal(s: string): string {
   return s.replace(/,/g, ".").replace(/−/g, "-").trim();
+}
+
+function normalizeUnitToken(u: string): string {
+  const lower = normalizeForIndexing(u).toLowerCase().replace(/\s+/g, "");
+  if (lower === "°c" || lower === "c" || lower === "℃") return "°c";
+  if (lower === "ppm") return "ppm";
+  if (lower === "об.%" || lower === "vol%" || lower === "vol.%") return "vol%";
+  if (lower === "мас.%" || lower === "wt%" || lower === "wt.%") return "wt%";
+  if (lower === "%") return "%";
+  if (lower === "нм" || lower === "nm") return "nm";
+  if (lower === "м2/г" || lower === "m2/g" || lower === "m2g-1") return "m2/g";
+  if (lower === "мл/мин" || lower === "ml/min") return "ml/min";
+  if (lower === "кпа" || lower === "kpa") return "kpa";
+  if (lower === "кдж/моль" || lower === "kj/mol") return "kj/mol";
+  return lower;
+}
+
+const HEADER_CONCEPT_RULES: Array<{ tag: string; regex: RegExp; label: string }> = [
+  { tag: "h2", regex: /\bh2\b|водород/i, label: "H₂" },
+  { tag: "nh3", regex: /\bnh3\b|аммиак/i, label: "NH₃" },
+  { tag: "nox", regex: /\bnox\b|\bno\b/i, label: "NOx" },
+  { tag: "n2o", regex: /\bn2o\b/i, label: "N₂O" },
+  { tag: "xrf", regex: /\bxrf\b|wt\.?%|мас\.%|массов|loading|содержан/i, label: "XRF / мас.%" },
+  { tag: "bet", regex: /\bbet\b|sbet|surface area|удельн.*поверх/i, label: "BET (м²/г)" },
+  { tag: "tem", regex: /\btem\b|particle size|размер частиц/i, label: "TEM (нм)" },
+  { tag: "surrogate", regex: /surrogate|модельн/i, label: "Модельная смесь" },
+  { tag: "feed", regex: /\bfeed\b|inlet|на входе/i, label: "Поток на входе" },
+  { tag: "fresh", regex: /\bfresh\b|свеж|-f\b/i, label: "Свежий" },
+  { tag: "spent", regex: /\bspent\b|отработан|-s\b/i, label: "Отработанный" },
+];
+
+function extractHeaderConcepts(text: string): Set<string> {
+  const norm = normalizeForIndexing(text).replace(/_/g, " ");
+  const found = new Set<string>();
+  for (const r of HEADER_CONCEPT_RULES) {
+    if (r.regex.test(norm)) found.add(r.tag);
+  }
+  return found;
+}
+
+function cellContainsNumber(cell: string, bareDigits: string): boolean {
+  const normCell = normalizeForIndexing(cell).replace(/,/g, ".");
+  const esc = bareDigits.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(?<![0-9.])${esc}(?![0-9.])`).test(normCell);
 }
 
 export async function verifyGroundedAnswer(params: {
@@ -107,21 +153,27 @@ export async function verifyGroundedAnswer(params: {
   const linesWithoutCitations: Array<{ line: number; text: string }> = [];
   const numericChecks: NumericCheckItem[] = [];
   const inequalityWarnings: string[] = [];
+  const tableAlignmentIssues: string[] = [];
+  const unitIssues: string[] = [];
 
-  // Track if a markdown table block has citations inside rows OR on the immediate table footer/header
+  const selectedTables = selectedBlocks.filter(
+    (b) =>
+      b.block_type === "table" &&
+      b.validation_passed !== false &&
+      b.structured_rows &&
+      b.structured_rows.rows.length > 0
+  );
+
   lines.forEach((rawLine, idx) => {
     const line = rawLine.trim();
     if (!line) return;
     if (line.startsWith("#") || /^\|?[\s:-]+(?:\|[\s:-]+)+\|?$/.test(line)) return;
-    // Skip pure disclaimer/meta lines
     if (/^(?:Источник|Примечание|Важно|Ограничения):/i.test(line)) return;
 
     const lineCitations = Array.from(line.matchAll(CITATION_REGEX));
-    const isAbstentionLine = /недостаточно данных|не найдено|отсутствуют в корпусе|нет сведений/i.test(line);
+    const isAbstentionLine = /недостаточно данных|не найдено|отсутств|нет сведений/i.test(line);
 
-    // Fix the old bypass bug: table data rows (excluding separator lines) ARE checked unless the line itself has a citation!
     if (lineCitations.length === 0 && !isAbstentionLine) {
-      // Ignore simple markdown table header row if next line is `---`
       const nextLine = (lines[idx + 1] ?? "").trim();
       const isTableHeader = line.includes("|") && /^\|?[\s:-]+(?:\|[\s:-]+)+\|?$/.test(nextLine);
       if (!isTableHeader && (line.length > 18 || /\d/.test(line))) {
@@ -129,7 +181,6 @@ export async function verifyGroundedAnswer(params: {
       }
     }
 
-    // Numeric & inequality check against cited sources (or all selected blocks if table row cites in header/caption)
     const cleanLineForNums = stripCitationsForNumericScan(line);
     const numMatches = cleanLineForNums.match(/(?:[<>≤≥±−-]\s*)?\d+(?:[.,]\d+)?/g) ?? [];
     const citedPageKeys = lineCitations.map((m) => `${m[1].toUpperCase()}:${Number(m[2])}`);
@@ -139,12 +190,126 @@ export async function verifyGroundedAnswer(params: {
       .join("\n")
       .replace(/,/g, ".");
 
+    // Unit consistency checks for (number + unit) pairs
+    const unitPairRegex = /(\d+(?:[.,]\d+)?)\s*(%|мас\.%|об\.%|wt\.?%|vol\.?%|ppm|°C|℃|нм|nm|м²\/г|m2\/g|мл\/мин|ml\/min|кПа|kPa|кДж\/моль|kJ\/mol)/gi;
+    for (const um of cleanLineForNums.matchAll(unitPairRegex)) {
+      const val = normalizeDecimal(um[1]);
+      const ansUnit = normalizeUnitToken(um[2]);
+      const escVal = val.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const sameValWithAnsUnit = new RegExp(
+        `${escVal}\\s*(?:%|мас\\.%|об\\.%|wt\\.?%|vol\\.?%|ppm|°C|℃|nm|нм|m2\\/g|м²\\/г|ml\\/min|мл\\/мин|kPa|кПа|kJ\\/mol|кДж\\/моль)?`,
+        "gi"
+      );
+      if (ansUnit === "%" || ansUnit === "vol%" || ansUnit === "wt%") {
+        const ppmInSource = new RegExp(`(?<![0-9.])${escVal}\\s*ppm\\b`, "i").test(combinedCitedText);
+        const pctInSource = new RegExp(`(?<![0-9.])${escVal}\\s*(?:%|vol%|wt%|об\\.%|мас\\.%)`, "i").test(combinedCitedText);
+        if (ppmInSource && !pctInSource) {
+          unitIssues.push(
+            `Строка ${idx + 1}: для значения «${val}» указана единица «${um[2]}», тогда как в источнике это «ppm».`
+          );
+        }
+      } else if (ansUnit === "ppm") {
+        const pctInSource = new RegExp(`(?<![0-9.])${escVal}\\s*%`, "i").test(combinedCitedText);
+        const ppmInSource = new RegExp(`(?<![0-9.])${escVal}\\s*ppm\\b`, "i").test(combinedCitedText);
+        if (pctInSource && !ppmInSource) {
+          unitIssues.push(
+            `Строка ${idx + 1}: для значения «${val}» указано «ppm», тогда как в источнике это «%».`
+          );
+        }
+      }
+      void sameValWithAnsUnit;
+    }
+
+    // Table Row x Column x Catalyst Alignment Verification
+    const citedTableBlocks = selectedTables.filter((tb) => {
+      if (lineCitations.length === 0) return false;
+      return lineCitations.some((lc) => {
+        const sid = lc[1].toUpperCase();
+        const pg = Number(lc[2]);
+        const tid = lc[3]?.replace(/\s+/g, " ").toLowerCase();
+        if (tb.source_id.toUpperCase() !== sid || tb.page_pdf !== pg) return false;
+        if (tid && tb.table_id) return tb.table_id.toLowerCase() === tid;
+        // Without explicit Table N tag, only map if there is no plain text chunk on the same page
+        const hasTextChunkOnSamePage = selectedBlocks.some(
+          (b) => b.block_type === "text_chunk" && b.source_id.toUpperCase() === sid && b.page_pdf === pg
+        );
+        return !hasTextChunkOnSamePage;
+      });
+    });
+
+    const lineNorm = normalizeForIndexing(line).toLowerCase();
+    const isDerivedCalculation = /разниц|изменен|минус|отработанный минус|п\.п\./i.test(line);
+
+    if (citedTableBlocks.length > 0 && !isAbstentionLine && !line.includes("|") && numMatches.length > 0) {
+      for (const tb of citedTableBlocks) {
+        const sr = tb.structured_rows!;
+        // Find rows whose key identifier (column 0) appears verbatim in this line
+        const matchingRows = sr.rows.filter((r) => {
+          const rowKey = normalizeForIndexing(String(r[0] ?? "")).toLowerCase().trim();
+          if (rowKey.length < 2) return false;
+          const escKey = rowKey.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+          return new RegExp(`(?<![a-z0-9а-яё])${escKey}(?![a-z0-9а-яё])`, "i").test(lineNorm);
+        });
+
+        // Only verify row-column alignment when the line talks about ONE unambiguous row
+        if (matchingRows.length === 1) {
+          const targetRow = matchingRows[0];
+          const rowLabel = targetRow[0];
+          const lineConcepts = extractHeaderConcepts(line);
+          const headerConceptsPerCol = sr.headers.map((h) => extractHeaderConcepts(h));
+
+          for (const rawNum of numMatches) {
+            const normNum = normalizeDecimal(rawNum.replace(/\s+/g, ""));
+            const bareDigits = normNum.replace(/^[<>≤≥±−-]/, "");
+            if (!bareDigits) continue;
+
+            const matchingColsInRow: number[] = [];
+            for (let c = 1; c < targetRow.length; c++) {
+              if (cellContainsNumber(String(targetRow[c] ?? ""), bareDigits)) {
+                matchingColsInRow.push(c);
+              }
+            }
+
+            if (matchingColsInRow.length === 0) {
+              // Check if this number actually belongs to a DIFFERENT row in the same table
+              const otherRow = sr.rows.find(
+                (r) => r !== targetRow && r.slice(1).some((cell) => cellContainsNumber(String(cell), bareDigits))
+              );
+              if (otherRow && !isDerivedCalculation) {
+                tableAlignmentIssues.push(
+                  `Строка ${idx + 1}: значение «${rawNum}» отсутствует в строке таблицы для «${rowLabel}» (${tb.source_id}, ${tb.table_id ?? "Table"}), но встречается в строке «${otherRow[0]}».`
+                );
+              }
+            } else if (lineConcepts.size === 1) {
+              // Line mentions ONE unambiguous column concept (e.g. only H2, NOT NH3):
+              const [expectedConcept] = Array.from(lineConcepts);
+              const expectedColIndices: number[] = [];
+              for (let c = 1; c < sr.headers.length; c++) {
+                if (headerConceptsPerCol[c].has(expectedConcept)) {
+                  expectedColIndices.push(c);
+                }
+              }
+              if (expectedColIndices.length > 0) {
+                const hitsExpectedCol = matchingColsInRow.some((c) => expectedColIndices.includes(c));
+                if (!hitsExpectedCol) {
+                  const actualHeader = sr.headers[matchingColsInRow[0]] ?? `col ${matchingColsInRow[0]}`;
+                  const expectedHeader = sr.headers[expectedColIndices[0]] ?? expectedConcept;
+                  tableAlignmentIssues.push(
+                    `Строка ${idx + 1}: для «${rowLabel}» значение «${rawNum}» относится к столбцу «${actualHeader}», а не к «${expectedHeader}» (${tb.source_id}, ${tb.table_id ?? "Table"}).`
+                  );
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
     for (const rawNum of numMatches) {
       const normNum = normalizeDecimal(rawNum.replace(/\s+/g, ""));
       const bareDigits = normNum.replace(/^[<>≤≥±−-]/, "");
       if (!bareDigits || bareDigits.length === 0) continue;
 
-      // Check inequality loss: e.g., evidence has ONLY `<100` or `>95` or `±0.14`, while answer wrote bare `100`
       const hasInequalityInAnswer = /^[<>≤≥±]/.test(normNum);
       const escapedDigits = bareDigits.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       const ineqInSourceRegex = new RegExp(`([<>≤≥±])\\s*${escapedDigits}\\b`);
@@ -271,6 +436,8 @@ export async function verifyGroundedAnswer(params: {
   if (
     !allCitationsValid ||
     inequalityWarnings.length > 0 ||
+    tableAlignmentIssues.length > 0 ||
+    unitIssues.length > 0 ||
     semanticAudit.is_faithful === false ||
     semanticAudit.cross_source_mixing === true
   ) {
@@ -288,6 +455,8 @@ export async function verifyGroundedAnswer(params: {
     numeric_checks: numericChecks,
     numeric_issues_count: unverifiedNumericCount,
     inequality_warnings: inequalityWarnings,
+    table_alignment_issues: tableAlignmentIssues,
+    unit_issues: unitIssues,
     semantic_audit: semanticAudit,
     overall_status: overallStatus,
   };
