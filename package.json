@@ -25,7 +25,8 @@
     "audit:scan-fixture": "tsx scripts/audit-scan-fixture.ts",
     "experiments:dev:v3": "tsx scripts/run-scientific-experiments.ts",
     "benchmark:retrieval:blind:v3": "tsx scripts/run-retrieval-benchmark-blind-v3.ts",
-    "benchmark:answers:blind:v3": "tsx scripts/run-answer-benchmark-blind-v3.ts"
+    "benchmark:answers:blind:v3": "tsx scripts/run-answer-benchmark-blind-v3.ts",
+    "audit:charts:gemini": "tsx scripts/audit-chart-digitization.ts"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",
