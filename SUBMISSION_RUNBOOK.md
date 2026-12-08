@@ -19,7 +19,7 @@ cp .env.example .env
 
 ```bash
 npm run lint                       # TypeScript type-check
-npm test                           # 29 tests in the current test suite
+npm test                           # 30 tests in the current test suite
 npm run build                      # Vite production build
 npm run corpus:check               # presence/integrity of A01–A11 PDF corpus
 npm run smoke:test                 # API/upload/restart/delete smoke test
