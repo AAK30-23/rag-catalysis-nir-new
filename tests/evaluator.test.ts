@@ -8,6 +8,7 @@ import { EvidenceStore, extractFigureCaptionsFromPage, getOcrPageStatus, writeJs
 import { HybridRetriever } from "../server/retrieval";
 import { RagPipeline } from "../server/ragPipeline";
 import {
+  auditBlindDatasetIsolation,
   computePageMetrics,
   selectBenchmarkCases,
   type EvalCaseV2,
@@ -554,4 +555,105 @@ test("Dev v3 source routing, exact table selection, graph extraction and abstent
     if (previous === undefined) delete process.env.RAG_DISABLE_MULTIMODAL_INGESTION;
     else process.env.RAG_DISABLE_MULTIMODAL_INGESTION = previous;
   }
+});
+
+
+test("Dev v3 table assertions reference declared gold tables and specific row/column values", () => {
+  const dataset = JSON.parse(
+    fs.readFileSync("evaluation_dataset_v3.json", "utf8"),
+  ) as {
+    cases: Array<EvalCaseV2 & {
+      table_assertions?: Array<{
+        source_id: string;
+        page_pdf: number;
+        table_id: string;
+        row_label?: string;
+        expected_cells?: Array<{ column_header: string; value: string }>;
+      }>;
+    }>;
+  };
+  let assertionCount = 0;
+  let casesWithAssertions = 0;
+
+  for (const item of dataset.cases) {
+    const assertions = item.table_assertions ?? [];
+    if (assertions.length) casesWithAssertions += 1;
+    assertionCount += assertions.length;
+    for (const assertion of assertions) {
+      assert.ok(
+        item.gold_tables.some((gold) =>
+          gold.source_id === assertion.source_id &&
+          gold.page_pdf === assertion.page_pdf &&
+          gold.table_id.toLowerCase() === assertion.table_id.toLowerCase()
+        ),
+        `Case ${item.id} has a table assertion without a matching gold table`,
+      );
+      assert.ok(assertion.row_label?.trim(), `Case ${item.id} has an empty row label`);
+      assert.ok((assertion.expected_cells?.length ?? 0) > 0, `Case ${item.id} has no expected cells`);
+      for (const cell of assertion.expected_cells ?? []) {
+        assert.ok(cell.column_header.trim(), `Case ${item.id} has an empty column header`);
+        assert.ok(cell.value.trim(), `Case ${item.id} has an empty expected value`);
+      }
+    }
+  }
+
+  assert.equal(assertionCount, 20);
+  assert.equal(casesWithAssertions, 10);
+  const narrativeCase = dataset.cases.find((item) => item.id === "D3-24");
+  assert.ok(narrativeCase);
+  assert.equal(narrativeCase.gold_tables.length, 2);
+  assert.equal(narrativeCase.table_assertions?.length ?? 0, 0);
+});
+
+test("Blind v3.1 contains 10 answerable cases and 2 abstention controls with no Dev v2/v3 leakage", () => {
+  const blind = JSON.parse(
+    fs.readFileSync("evaluation_dataset_blind_v3.json", "utf8"),
+  ) as { dataset_version: string; cases: EvalCaseV2[] };
+  const auditedV2 = JSON.parse(
+    fs.readFileSync("evaluation_dataset_v2.json", "utf8"),
+  ) as { cases: EvalCaseV2[] };
+  const devV3 = JSON.parse(
+    fs.readFileSync("evaluation_dataset_v3.json", "utf8"),
+  ) as { cases: EvalCaseV2[] };
+
+  assert.equal(blind.dataset_version, "blind-v3.1");
+  assert.equal(blind.cases.length, 12);
+  assert.equal(blind.cases.filter((item) => item.expected_behavior === "answer").length, 10);
+  assert.equal(blind.cases.filter((item) => item.expected_behavior === "abstain").length, 2);
+  assert.ok(blind.cases.every((item) => item.split === "blind_test"));
+
+  const isolation = auditBlindDatasetIsolation(blind.cases, [
+    { name: "Audited v2", cases: auditedV2.cases },
+    { name: "Dev v3", cases: devV3.cases },
+  ]);
+  assert.equal(isolation.passed, true, JSON.stringify(isolation, null, 2));
+  assert.deepEqual(isolation.overlapping_pages, []);
+  assert.deepEqual(isolation.duplicate_questions, []);
+  assert.deepEqual(isolation.duplicate_key_facts, []);
+});
+
+test("Blind isolation guard detects reused pages, questions and key facts", () => {
+  const blindCase = {
+    id: "B3-test",
+    split: "blind_test" as const,
+    difficulty: 1,
+    question: "What is the conversion at 400 C?",
+    gold_pages: [{ source_id: "A01", page_pdf: 3 }],
+    gold_tables: [],
+    expected_behavior: "answer" as const,
+    key_facts: ["400 °C"],
+  };
+  const referenceCase = {
+    id: "D3-test",
+    question: "What is the conversion at 400 C?",
+    gold_pages: [{ source_id: "A01", page_pdf: 3 }],
+    key_facts: ["400 °C"],
+  };
+  const report = auditBlindDatasetIsolation([blindCase], [
+    { name: "Dev fixture", cases: [referenceCase] },
+  ]);
+  assert.equal(report.passed, false);
+  assert.equal(report.overlapping_pages.length, 1);
+  assert.equal(report.duplicate_questions.length, 1);
+  assert.equal(report.duplicate_key_facts.length, 1);
 });
