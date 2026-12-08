@@ -38,9 +38,16 @@ async function main() {
   } catch {
     actualDimensions = null;
   }
+  if (actualDimensions === null) {
+    throw new Error("Embedding cache has no readable vector; refusing to publish a guessed dimension.");
+  }
+  if (actualDimensions !== 768) {
+    throw new Error(`Expected 768-dimensional Gemini Embedding 2 vectors, found ${actualDimensions}.`);
+  }
+
   const report = {
     model: "gemini-embedding-2",
-    dimensions: actualDimensions ?? 3072,
+    dimensions: actualDimensions,
     created_at: new Date().toISOString(),
     corpus_blocks: status.total_blocks,
     embedded_blocks: status.cached_blocks,
@@ -49,6 +56,7 @@ async function main() {
     estimated_api_requests: Math.ceil(status.total_blocks / 16),
     corpus_pdf_ingestion: ingestion,
     cache_file: "data_processed/embeddings_v2.json",
+    configured_output_dimensions: 768,
     note: "This is a corpus embedding/indexing audit, not a retrieval or answer-quality result. The cache contains one separately generated vector per evidence block."
   };
 
