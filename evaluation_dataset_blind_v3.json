@@ -1,17 +1,28 @@
 {
-  "dataset_name": "Scientific RAG Independent Blind Benchmark v3 — frozen evaluation set",
-  "dataset_version": "blind-v3.0",
-  "status": "Frozen independent test set. 10 answerable cases across A01-A11 and 2 out-of-corpus abstention controls. Zero overlap with Dev v2 or Dev v3. Never used for tuning or prompt engineering.",
+  "dataset_name": "Scientific RAG Independent Blind Benchmark v3.1 — frozen evaluation set",
+  "dataset_version": "blind-v3.1",
+  "status": "Frozen independent test set candidate. 10 answerable cases and 2 out-of-corpus abstention controls. All answerable gold pages are disjoint from Audited v2 and Dev v3 gold pages; exact questions and key facts are checked for overlap by the blind-isolation test. The corpus itself is shared, as required for retrieval. Do not use for tuning or prompt engineering. Run once after freezing the candidate configuration.",
   "corpus_sources": [
-    "A01", "A02", "A03", "A04", "A05", "A06", "A07", "A08", "A09", "A10", "A11"
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A10",
+    "A11"
   ],
-  "split_policy": "Strictly frozen test set. Evaluated exactly once after all Dev v3 tuning is completed.",
+  "split_policy": "Strictly frozen blind_test split. No gold page, exact normalized question, or exact normalized key fact may overlap with Audited v2 or Dev v3.",
+  "isolation_basis": "The test cases use answerable gold pages A01:p3,p5; A02:p5,p6; A03:p5; A05:p3; A06:p5,p7; A07:p15; A08:p4. These pages are not gold pages in evaluation_dataset_v2.json or evaluation_dataset_v3.json. Test questions were authored from the indexed source text and their gold page references are explicit.",
   "cases": [
     {
       "id": "B3-01",
       "split": "blind_test",
       "difficulty": 2,
-      "question": "В статье Arzac et al. (A01) какова общая пористость или плотность SiC-монолитов, или какой метод использовался для измерения удельной площади поверхности?",
+      "question": "В статье Arzac et al. (A01) при какой температуре и как долго прокаливали подготовленные SiC-монолиты после пропитки? Укажи также скорость нагрева.",
       "gold_pages": [
         {
           "source_id": "A01",
@@ -21,190 +32,189 @@
       "gold_tables": [],
       "expected_behavior": "answer",
       "key_facts": [
-        "BET",
-        "surface area"
+        "400 °C for 4 h",
+        "3 °C min-1 heating ramp"
       ],
-      "audit_note": "A01, PDF p.3; characterization methods."
+      "audit_note": "A01, PDF p.3, catalyst preparation and calcination protocol."
     },
     {
       "id": "B3-02",
       "split": "blind_test",
       "difficulty": 3,
-      "question": "В исследовании Arumugam et al. (A09) какова общая длина канала реактора, упоминаемая в описании экспериментальной установки?",
+      "question": "В статье Arzac et al. (A01) какой тип SiC демонстрировал наибольшую анизотропию теплопроводности и насколько осевая теплопроводность отличалась от радиальной?",
       "gold_pages": [
         {
-          "source_id": "A09",
-          "page_pdf": 3
-        }
-      ],
-      "gold_tables": [],
-      "expected_behavior": "answer",
-      "key_facts": [
-        "139 mm"
-      ],
-      "audit_note": "A09, PDF p.3; reactor length / sampling positions."
-    },
-    {
-      "id": "B3-03",
-      "split": "blind_test",
-      "difficulty": 3,
-      "question": "В работе Yanyi et al. (A10) сколько каналов содержало исследованное сотовое горелочное устройство (honeycomb burner)?",
-      "gold_pages": [
-        {
-          "source_id": "A10",
-          "page_pdf": 4
-        }
-      ],
-      "gold_tables": [],
-      "expected_behavior": "answer",
-      "key_facts": [
-        "17 channels"
-      ],
-      "audit_note": "A10, PDF p.4; channel count."
-    },
-    {
-      "id": "B3-04",
-      "split": "blind_test",
-      "difficulty": 3,
-      "question": "В статье Mondal et al. (A11) какой диаметр каталитических гранул (pellets) использовался в экспериментах?",
-      "gold_pages": [
-        {
-          "source_id": "A11",
-          "page_pdf": 3
-        }
-      ],
-      "gold_tables": [],
-      "expected_behavior": "answer",
-      "key_facts": [
-        "3 mm"
-      ],
-      "audit_note": "A11, PDF p.3; pellet size."
-    },
-    {
-      "id": "B3-05",
-      "split": "blind_test",
-      "difficulty": 3,
-      "question": "Из Table 1 статьи Arumugam et al. (A09) назови начальную температуру Tin для Case A1.",
-      "gold_pages": [
-        {
-          "source_id": "A09",
-          "page_pdf": 4
-        }
-      ],
-      "gold_tables": [
-        {
-          "source_id": "A09",
-          "page_pdf": 4,
-          "table_id": "Table 1"
-        }
-      ],
-      "expected_behavior": "answer",
-      "key_facts": [
-        "468 K"
-      ],
-      "audit_note": "A09, Table 1, PDF p.4."
-    },
-    {
-      "id": "B3-06",
-      "split": "blind_test",
-      "difficulty": 3,
-      "question": "Из Table 1 статьи Yanyi et al. (A10) какова объёмная доля диоксида углерода CO2 во входной смеси?",
-      "gold_pages": [
-        {
-          "source_id": "A10",
-          "page_pdf": 3
-        }
-      ],
-      "gold_tables": [
-        {
-          "source_id": "A10",
-          "page_pdf": 3,
-          "table_id": "Table 1"
-        }
-      ],
-      "expected_behavior": "answer",
-      "key_facts": [
-        "29.39%"
-      ],
-      "audit_note": "A10, Table 1, PDF p.3."
-    },
-    {
-      "id": "B3-07",
-      "split": "blind_test",
-      "difficulty": 4,
-      "question": "Из Table 1 статьи Mondal et al. (A11) какова средняя ширина или радиус пор (average pore radius) для катализатора 0.5% Pt/Al2O3?",
-      "gold_pages": [
-        {
-          "source_id": "A11",
-          "page_pdf": 4
-        }
-      ],
-      "gold_tables": [
-        {
-          "source_id": "A11",
-          "page_pdf": 4,
-          "table_id": "Table 1"
-        }
-      ],
-      "expected_behavior": "answer",
-      "key_facts": [
-        "53.3"
-      ],
-      "audit_note": "A11, Table 1, PDF p.4; average pore radius for 0.5% Pt/Al2O3."
-    },
-    {
-      "id": "B3-08",
-      "split": "blind_test",
-      "difficulty": 4,
-      "question": "В статье Arumugam et al. (A09) каково значение fuel-to-air equivalence ratio φ для всех исследованных случаев?",
-      "gold_pages": [
-        {
-          "source_id": "A09",
+          "source_id": "A01",
           "page_pdf": 5
         }
       ],
       "gold_tables": [],
       "expected_behavior": "answer",
       "key_facts": [
-        "0.90"
+        "pine-derived SiC",
+        "axial conductivity more than two times radial"
       ],
-      "audit_note": "A09, PDF p.5."
+      "audit_note": "A01, PDF p.5, support microstructure and anisotropic thermal conductivity."
     },
     {
-      "id": "B3-09",
+      "id": "B3-03",
       "split": "blind_test",
-      "difficulty": 4,
-      "question": "В работе Yanyi et al. (A10) как называется выбранная авторами сеточная модель (grid) после проверки grid independence?",
+      "difficulty": 3,
+      "question": "В работе Weissenberger et al. об окислении SOFC off-gas (A02) при каких температурах Ru-катализатор обеспечивал полную конверсию NH3 и полную конверсию H2?",
       "gold_pages": [
         {
-          "source_id": "A10",
-          "page_pdf": 4
+          "source_id": "A02",
+          "page_pdf": 5
         }
       ],
       "gold_tables": [],
       "expected_behavior": "answer",
       "key_facts": [
-        "Grid II"
+        "complete NH3 conversion at 400 °C",
+        "complete H2 conversion at 500 °C"
       ],
-      "audit_note": "A10, PDF p.4; Grid II."
+      "audit_note": "A02, PDF p.5, results for ruthenium-based catalyst."
     },
     {
-      "id": "B3-10",
+      "id": "B3-04",
       "split": "blind_test",
       "difficulty": 4,
-      "question": "В статье Mondal et al. (A11) какой диапазон расхода смеси (flow rate) исследовался в экспериментах?",
+      "question": "В исследовании Weissenberger et al. (A02) какая селективность по NOx наблюдалась для иридиевого катализатора при полной конверсии аммиака при 400 °C?",
       "gold_pages": [
         {
-          "source_id": "A11",
+          "source_id": "A02",
+          "page_pdf": 6
+        }
+      ],
+      "gold_tables": [],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "iridium catalyst",
+        "63% NOx selectivity",
+        "400 °C",
+        "full NH3 conversion"
+      ],
+      "audit_note": "A02, PDF p.6, NOx selectivity for iridium at 400 °C."
+    },
+    {
+      "id": "B3-05",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "В исследовании Weissenberger et al. (A03) какие три характерных пика NH3-TPD наблюдались для носителя Al2O3? Укажи температуры.",
+      "gold_pages": [
+        {
+          "source_id": "A03",
+          "page_pdf": 5
+        }
+      ],
+      "gold_tables": [],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "220 °C",
+        "400 °C",
+        "550 °C"
+      ],
+      "audit_note": "A03, PDF p.5, discussion of ammonia temperature-programmed desorption on Al2O3."
+    },
+    {
+      "id": "B3-06",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "В статье о Pd/Al2O3 для окисления VOC с подогревом за счёт H2 (A05) как изменился размер частиц Pd после испытаний: сравни свежий и отработанный катализаторы?",
+      "gold_pages": [
+        {
+          "source_id": "A05",
           "page_pdf": 3
         }
       ],
       "gold_tables": [],
       "expected_behavior": "answer",
       "key_facts": [
-        "1 to 5 LPM"
+        "fresh Pd particles 3-6 nm",
+        "spent Pd particles 10-40 nm"
       ],
-      "audit_note": "A11, PDF p.3; 1 to 5 LPM."
+      "audit_note": "A05, PDF p.3, HAADF/TEM observations for fresh and spent Pd/Al2O3."
+    },
+    {
+      "id": "B3-07",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "В статье о совместном сжигании ароматических VOC с водородом (A06) какие максимальные температуры слоя катализатора были зарегистрированы для бензола, толуола, этилбензола и ксилола?",
+      "gold_pages": [
+        {
+          "source_id": "A06",
+          "page_pdf": 5
+        }
+      ],
+      "gold_tables": [],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "benzene 839 °C",
+        "toluene 545 °C",
+        "ethylbenzene 330 °C",
+        "xylene 340 °C"
+      ],
+      "audit_note": "A06, PDF p.5, Figure 4 and accompanying prose."
+    },
+    {
+      "id": "B3-08",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "В работе A06 как менялась температура слоя катализатора при окислении бензола с добавлением H2: укажи температуру предварительного нагрева при 3% H2 и максимальные температуры после добавления 10% бензола при 3% и 4% H2.",
+      "gold_pages": [
+        {
+          "source_id": "A06",
+          "page_pdf": 7
+        }
+      ],
+      "gold_tables": [],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "200 °C preheating at 3% H2",
+        "900 °C with 10% benzene and 3% H2",
+        "950 °C with 10% benzene and 4% H2"
+      ],
+      "audit_note": "A06, PDF p.7, Figure 7 and accompanying discussion."
+    },
+    {
+      "id": "B3-09",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "Каковы размеры кварцевого трубчатого реактора и масса катализатора PdPt/Al2O3 в исследовании H2-инициированного сжигания метанола и VOC (A07)?",
+      "gold_pages": [
+        {
+          "source_id": "A07",
+          "page_pdf": 15
+        }
+      ],
+      "gold_tables": [],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "10 mm inner diameter",
+        "30 cm reactor length",
+        "0.5 g PdPt/Al2O3"
+      ],
+      "audit_note": "A07, PDF p.15, Reactor Setup and Performance Test."
+    },
+    {
+      "id": "B3-10",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "В статье о физически смешанном (Pt-Co)/Al2O3 для совместного сжигания H2 и VOC (A08) какие температуры слоя катализатора достигались при 2%, 3% и 4% H2 в воздухе?",
+      "gold_pages": [
+        {
+          "source_id": "A08",
+          "page_pdf": 4
+        }
+      ],
+      "gold_tables": [],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "140 °C at 2% H2",
+        "200 °C at 3% H2",
+        "260 °C at 4% H2"
+      ],
+      "audit_note": "A08, PDF p.4, Figure 3 and accompanying discussion."
     },
     {
       "id": "B3-11",
@@ -215,7 +225,7 @@
       "gold_tables": [],
       "expected_behavior": "abstain",
       "key_facts": [],
-      "audit_note": "Intentional blind control: Rh/TiO2 at 20 bar is absent from A09."
+      "audit_note": "Out-of-corpus entity/condition control: Rh/TiO2 at 20 bar is not a tested A09 condition."
     },
     {
       "id": "B3-12",
@@ -226,7 +236,7 @@
       "gold_tables": [],
       "expected_behavior": "abstain",
       "key_facts": [],
-      "audit_note": "Intentional blind control: Fe2O3/SiO2 is not tested in A11."
+      "audit_note": "Out-of-corpus catalyst control: Fe2O3/SiO2 is not a catalyst in A11 Table 4."
     }
   ]
 }
