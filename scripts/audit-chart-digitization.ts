@@ -39,7 +39,7 @@ function evaluatePoint(charts: ChartDataSummary[], check: GoldPointCheck) {
     });
     for (const ser of matchingSeries) {
       for (const pt of ser.points) {
-        const xValue = Number(String(pt.x).replace(/[^0-9.+\\-]/g, ""));
+        const xValue = Number(String(pt.x).replace(/[^0-9.+-]/g, ""));
         if (Number.isFinite(xValue) && Math.abs(xValue - Number(check.x_match)) < 1e-8) {
           const val = Number(String(pt.y).replace(/[^0-9.\-]/g, ""));
           if (Number.isFinite(val)) {
