@@ -161,7 +161,7 @@ PDF.js извлекает текстовый слой по страницам. �
 
 ### 5.4. Актуализация и воспроизводимость
 
-После добавления двух row×column assertions для D3-24 весь CI был повторно выполнен на актуальной версии `main` (запуск #456): TypeScript, 29 unit/integration тестов, production build, PDF render + scan fixture, corpus audit, Dev v3 retrieval/answer benchmarks и controlled experiments завершились успешно. Обновлённый экспериментальный summary сохранён в `reports/experiments_dev_v3_summary.md`.
+После добавления двух row×column assertions для D3-24 CI #456 завершился успешно: TypeScript, 29 unit/integration тестов, production build, PDF render + scan fixture, corpus audit, Dev v3 retrieval/answer benchmarks и controlled experiments прошли. После исправления citation-recall aggregation для будущих benchmark-версий CI #471 также завершился успешно: TypeScript, 30/30 тестов (включая тест, который предотвращает завышение recall при повторных ссылках), production build, PDF render/scan fixture, corpus audit, Dev v3 и legacy checks прошли. Blind v3.1 в #471 был пропущен и не запускался повторно. Обновлённый экспериментальный summary сохранён в `reports/experiments_dev_v3_summary.md`.
 
 В отдельном answer baseline report этого же цикла зафиксировано: 15/24 полных ответов (62.5%), key-fact token coverage 73.49%, numeric token coverage 84.21%, abstention accuracy 4/4 (100%), все 24 ответа с цитатами имели ссылки на выбранные evidence-блоки. Генерация была локальной extractive fallback; Gemini cache — 0/946, semantic judge выключен. Это не облачная генерация и не LLM-as-a-judge.
 
