@@ -8,6 +8,11 @@ on:
         required: true
         type: boolean
         default: false
+      run_chart_audit:
+        description: Run Gemini multimodal chart digitization audit (uses API credits)
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -24,6 +29,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      - name: Install PDF rendering tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
 
       - name: Install dependencies
         run: npm install --no-audit --no-fund
@@ -58,6 +68,12 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
 
+      - name: Run Gemini chart digitization audit
+        if: inputs.run_chart_audit
+        run: npm run audit:charts:gemini
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+
       - name: Upload Gemini experiment reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -69,4 +85,5 @@ jobs:
             reports/live_retrieval_benchmark_dev_v3_dev.json
             reports/live_answer_benchmark_dev_v3.json
             reports/gemini_ocr_scan_audit.json
+            reports/chart_digitization_audit.json
             reports/corpus_ingestion_audit.json
