@@ -29,7 +29,26 @@
 
 B3-11 expects abstention because Rh/TiO2 at 20 bar is not a tested A09 condition. B3-12 expects abstention because Fe2O3/SiO2 is absent from A11 Table 4.
 
-## 3. Leakage policy and automated checks
+## 3. Gold-answer source-text check
+
+Before the one-time run, the expected answer facts were checked against the indexed PDF.js text blocks for each declared gold page. This is a text-layer consistency check, not an independent visual audit of every page.
+
+| Case | Gold source page | Expected facts found in the page text |
+|---|---|---|
+| B3-01 | A01, PDF p.3 | 400 °C; 4 h; 3 °C min⁻¹ heating ramp |
+| B3-02 | A01, PDF p.5 | Pine-derived SiC; axial conductivity more than 2× radial |
+| B3-03 | A02, PDF p.5 | Ru catalyst: full NH₃ conversion at 400 °C; full H₂ conversion at 500 °C |
+| B3-04 | A02, PDF p.6 | Ir catalyst: 63% NOₓ selectivity at 400 °C and full NH₃ conversion |
+| B3-05 | A03, PDF p.5 | Al₂O₃ NH₃-TPD features near 220, 400 and 550 °C |
+| B3-06 | A05, PDF p.3 | Fresh Pd particles 3–6 nm; spent particles 10–40 nm |
+| B3-07 | A06, PDF p.5 | Bed temperatures: benzene 839 °C; toluene 545 °C; ethylbenzene 330 °C; xylene 340 °C |
+| B3-08 | A06, PDF p.7 | 3% H₂ preheat 200 °C; 10% benzene + 3% H₂ → 900 °C; + 4% H₂ → 950 °C |
+| B3-09 | A07, PDF p.15 | Quartz reactor 10 mm inner diameter, 30 cm long; 0.5 g PdPt/Al₂O₃ |
+| B3-10 | A08, PDF p.4 | Bed temperatures: 2% H₂ ≈140 °C; 3% ≈200 °C; 4% ≈260 °C |
+
+The two abstention controls were checked against the corpus text and the relevant catalyst/condition descriptions. Neither target combination is supported by the specified source article/table.
+
+## 4. Leakage policy and automated checks
 
 The Blind v3.1 set uses the same source corpus A01–A11 as the RAG application. Its independence is defined at the evaluation-case level:
 - none of its answerable gold pages may occur in Audited v2 or Dev v3 gold-page references;
@@ -42,7 +61,7 @@ The unit test also checks the fixed composition (10 answerable, 2 abstentions) a
 
 **Scope limitation:** shared source documents are intentionally indexed by the RAG system; this is not a document-level holdout or an external-corpus generalization test. A future study of transfer to unseen publications should add a separate set of PDFs not used in development.
 
-## 4. One-time execution policy
+## 5. One-time execution policy
 
 Blind v3.1 is not a Dev/tuning set. Run only after:
 1. Dev v3 questions, evidence annotations, retrieval settings and answer-generation configuration are frozen;
@@ -57,7 +76,7 @@ The answer benchmark report records the generation backend and embedding status.
 
 Do not rerun this version after inspecting results. If the system is subsequently modified, create a new blind dataset or a new prospectively defined evaluation protocol.
 
-## 5. Metrics to report
+## 6. Metrics to report
 
 Retrieval: Success@1/3/5/10, MRR@5, nDCG@5, and semantic backend.
 
