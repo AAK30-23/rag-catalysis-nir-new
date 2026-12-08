@@ -15,17 +15,18 @@ interface GoldPointCheck {
 }
 
 const GOLD_VISUAL_CHECKS: GoldPointCheck[] = [
-  { id: "A11_F11b_1g", source_id: "A11", page_pdf: 10, figure_id: "11", series_hint: "1 g", x_match: "5", expected_y: 76, tolerance_pp: 2 },
-  { id: "A11_F11b_2.5g", source_id: "A11", page_pdf: 10, figure_id: "11", series_hint: "2.5", x_match: "5", expected_y: 93, tolerance_pp: 2 },
-  { id: "A11_F11b_5g", source_id: "A11", page_pdf: 10, figure_id: "11", series_hint: "5 g", x_match: "5", expected_y: 99, tolerance_pp: 2 },
-  { id: "A11_F12b_1g", source_id: "A11", page_pdf: 10, figure_id: "12", series_hint: "1 g", x_match: "5", expected_y: 82, tolerance_pp: 2 },
-  { id: "A11_F12b_2.5g", source_id: "A11", page_pdf: 10, figure_id: "12", series_hint: "2.5", x_match: "5", expected_y: 99, tolerance_pp: 2 },
+  { id: "A11_F11b_1g", source_id: "A11", page_pdf: 11, figure_id: "11", series_hint: "1 g", x_match: "5", expected_y: 76, tolerance_pp: 2 },
+  { id: "A11_F11b_2.5g", source_id: "A11", page_pdf: 11, figure_id: "11", series_hint: "2.5", x_match: "5", expected_y: 93, tolerance_pp: 2 },
+  { id: "A11_F11b_5g", source_id: "A11", page_pdf: 11, figure_id: "11", series_hint: "5 g", x_match: "5", expected_y: 99, tolerance_pp: 2 },
+  { id: "A11_F12b_1g", source_id: "A11", page_pdf: 11, figure_id: "12", series_hint: "1 g", x_match: "5", expected_y: 82, tolerance_pp: 2 },
+  { id: "A11_F12b_2.5g", source_id: "A11", page_pdf: 11, figure_id: "12", series_hint: "2.5", x_match: "5", expected_y: 99, tolerance_pp: 2 },
 ];
 
 function evaluatePoint(charts: ChartDataSummary[], check: GoldPointCheck) {
   const candidates = charts.filter(
     (c) =>
       c.source_id.toUpperCase() === check.source_id &&
+      Number(c.page_pdf) === check.page_pdf &&
       (c.figure_id.includes(check.figure_id) || c.title.includes(check.figure_id))
   );
   for (const chart of candidates) {
@@ -38,7 +39,8 @@ function evaluatePoint(charts: ChartDataSummary[], check: GoldPointCheck) {
     });
     for (const ser of matchingSeries) {
       for (const pt of ser.points) {
-        if (String(pt.x).includes(check.x_match)) {
+        const xValue = Number(String(pt.x).replace(/[^0-9.+\\-]/g, ""));
+        if (Number.isFinite(xValue) && Math.abs(xValue - Number(check.x_match)) < 1e-8) {
           const val = Number(String(pt.y).replace(/[^0-9.\-]/g, ""));
           if (Number.isFinite(val)) {
             const absDiff = Number(Math.abs(val - check.expected_y).toFixed(2));
@@ -83,7 +85,10 @@ async function main() {
   const matchedChecks = checks.filter((c) => c.extracted_y !== null);
   const withinTol = checks.filter((c) => c.within_tolerance);
 
+  const passed = checks.length === GOLD_VISUAL_CHECKS.length && withinTol.length === GOLD_VISUAL_CHECKS.length;
   const report = {
+    passed,
+    validation_status: passed ? "PASS" : "FAIL",
     created_at: new Date().toISOString(),
     method: "Live Gemini Multimodal Visual Chart Digitizer (provisional) on original PDFs A11 and A10",
     tolerance_policy: "±2.0 percentage points against visually audited ground truth on A11 Fig. 11(b) & Fig. 12(b)",
@@ -137,7 +142,10 @@ async function main() {
   const outPath = path.join(process.cwd(), "reports", "chart_digitization_audit.json");
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
   fs.writeFileSync(outPath, JSON.stringify(report, null, 2), "utf8");
-  console.log(JSON.stringify({ report_path: "reports/chart_digitization_audit.json", summary: report.summary, sources: report.sources }, null, 2));
+  console.log(JSON.stringify({ report_path: "reports/chart_digitization_audit.json", passed: report.passed, summary: report.summary, sources: report.sources }, null, 2));
+  if (!passed) {
+    throw new Error(`Chart digitization audit failed: ${withinTol.length}/${GOLD_VISUAL_CHECKS.length} gold points were within ±2 percentage points.`);
+  }
 }
 
 main().catch((err) => {
