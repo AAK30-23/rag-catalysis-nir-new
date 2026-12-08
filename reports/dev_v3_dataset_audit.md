@@ -33,14 +33,14 @@ A09 Table 1 was corrected and rechecked to preserve the original order of pressu
 
 ## Row × Column assertions
 
-The dataset currently contains **20 row × column assertions in 10 Dev cases**:
+The dataset currently contains **22 row × column assertions in 11 Dev cases**:
 - D3-01, D3-02;
 - D3-09, D3-11, D3-12, D3-14;
-- D3-17, D3-18, D3-21, D3-22.
+- D3-17, D3-18, D3-21, D3-22, D3-24.
 
 A structural test verifies that every assertion points to a table listed in the same case's `gold_tables` and specifies a non-empty row label, column header and expected value. This test checks annotation structure; it does not independently prove every assertion's scientific correctness.
 
-**Known annotation gap:** D3-24 references A11 Tables 3 and 4 as supporting evidence but currently has no row × column assertions. The evaluation report states this explicitly; the case should not be counted as a row × column-validated table answer.
+D3-24 now has two additional assertions: Table 3, row 5.0 LPM, with rate constants across 1 g, 2.5 g and 5 g for 1% Pt/Al2O3; and Table 4, row 1% Pt/Al2O3, with activation energies across the same catalyst loadings. The referenced source tables were already included in the 237-cell visual validation.
 
 ## Figures and approximate evidence
 
