@@ -191,6 +191,83 @@ export function selectBenchmarkCases(
   return cases.filter((testCase) => splitFilter === "all" || testCase.split === splitFilter);
 }
 
+export interface BlindDatasetIsolationReport {
+  passed: boolean;
+  checked_blind_cases: number;
+  checked_reference_datasets: string[];
+  overlapping_pages: string[];
+  duplicate_questions: string[];
+  duplicate_key_facts: string[];
+}
+
+export function auditBlindDatasetIsolation(
+  blindCases: EvalCaseV2[],
+  referenceDatasets: Array<{
+    name: string;
+    cases: Array<Pick<EvalCaseV2, "id" | "question" | "key_facts" | "gold_pages">>;
+  }>,
+): BlindDatasetIsolationReport {
+  const normalize = (value: string): string =>
+    value
+      .normalize("NFKC")
+      .toLowerCase()
+      .replace(/[₀₁₂₃₄₅₆₇₈₉]/g, (digit) => String("₀₁₂₃₄₅₆₇₈₉".indexOf(digit)))
+      .replace(/−/g, "-")
+      .replace(/[^\\p{L}\\p{N}]+/gu, " ")
+      .replace(/\\s+/g, " ")
+      .trim();
+
+  const overlappingPages: string[] = [];
+  const duplicateQuestions: string[] = [];
+  const duplicateKeyFacts: string[] = [];
+
+  for (const reference of referenceDatasets) {
+    const pageOwners = new Map<string, string[]>();
+    const questionOwners = new Map<string, string>();
+    const factOwners = new Map<string, string>();
+
+    for (const item of reference.cases) {
+      for (const page of item.gold_pages ?? []) {
+        const pageKey = `${page.source_id.toUpperCase()}:${Number(page.page_pdf)}`;
+        const owners = pageOwners.get(pageKey) ?? [];
+        owners.push(item.id);
+        pageOwners.set(pageKey, owners);
+      }
+      const questionKey = normalize(item.question);
+      if (questionKey) questionOwners.set(questionKey, item.id);
+      for (const fact of item.key_facts ?? []) {
+        const factKey = normalize(fact);
+        if (factKey) factOwners.set(factKey, item.id);
+      }
+    }
+
+    for (const item of blindCases) {
+      for (const page of item.gold_pages ?? []) {
+        const pageKey = `${page.source_id.toUpperCase()}:${Number(page.page_pdf)}`;
+        const owners = pageOwners.get(pageKey) ?? [];
+        if (owners.length) overlappingPages.push(`${item.id} overlaps ${reference.name} (${owners.join(", ")}): ${pageKey}`);
+      }
+      const questionKey = normalize(item.question);
+      const questionOwner = questionOwners.get(questionKey);
+      if (questionOwner) duplicateQuestions.push(`${item.id} duplicates ${reference.name} case ${questionOwner}`);
+      for (const fact of item.key_facts ?? []) {
+        const factKey = normalize(fact);
+        const factOwner = factOwners.get(factKey);
+        if (factOwner) duplicateKeyFacts.push(`${item.id} duplicates fact in ${reference.name} case ${factOwner}: ${fact}`);
+      }
+    }
+  }
+
+  return {
+    passed: overlappingPages.length === 0 && duplicateQuestions.length === 0 && duplicateKeyFacts.length === 0,
+    checked_blind_cases: blindCases.length,
+    checked_reference_datasets: referenceDatasets.map((dataset) => dataset.name),
+    overlapping_pages: overlappingPages,
+    duplicate_questions: duplicateQuestions,
+    duplicate_key_facts: duplicateKeyFacts,
+  };
+}
+
 export async function runLiveRetrievalBenchmark(
   _store: EvidenceStore,
   retriever: HybridRetriever,
