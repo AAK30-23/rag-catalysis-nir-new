@@ -1,32 +1,59 @@
-# Dev v3 dataset audit — initial draft
+# Dev v3 dataset audit
 
 - Dataset: `evaluation_dataset_v3.json`
 - Version: `dev-v3.0-draft`
-- Cases: 28 total; 24 answerable Dev; 4 out-of-corpus abstention controls; 0 blind-test cases.
-- Added source IDs: A09, A10, A11.
-- Blind Test v2: unchanged and excluded from development tuning.
+- Cases: 28 total — 24 answerable Dev cases, 4 abstention diagnostic controls, 0 blind cases.
+- Development corpus extension: A09, A10 and A11.
+- Historical Blind Test v2 remains frozen and excluded from tuning against Dev v3.
 
-## Source-page coverage
+## Source and page coverage
 
-| Case range | Source | PDF pages used | Evidence types |
+| Case range | Source | PDF pages | Main evidence |
 |---|---|---:|---|
-| D3-01–D3-08 | A09 | 4, 5, 7, 8, 9 | Experimental conditions, XPS, catalytic conversion, low/high-FUR behavior, homogeneous ignition |
-| D3-09–D3-16 | A10 | 3, 4, 5, 7 | Feed composition, reactor geometry, validation table, grid, channel-resolved burnout |
-| D3-17–D3-24 | A11 | 3, 4, 11 | Catalyst samples, GHSV/residence, graph readings, kinetic constants, activation energy |
+| D3-01–D3-08 | A09 | 4, 5, 7, 8, 9 | Experimental conditions, XPS, H2/CO conversion, FUR behavior, homogeneous ignition |
+| D3-09–D3-16 | A10 | 3, 4, 5, 7 | Feed composition, burner geometry, experiment/simulation comparison, grid, channel-resolved burnout |
+| D3-17–D3-24 | A11 | 3, 4, 10, 11 | Catalyst properties, GHSV/residence time, graph readings, reaction rates, activation energy and reaction-control discussion |
 
 ## Structured table audit
 
-- A09 Table 1 — visually checked; pressure and inlet-temperature sequences retained as ordered lists, and H2/CO/H2O/CO2 column order verified.
-- A10 Tables 1 and 2 — visually checked feed conditions and experiment/simulation validation.
-- A11 Tables 1–4 — visually checked catalyst samples, GHSV/residence time, reaction rate constants and activation energies.
+Seven structured tables were independently compared with the original PDF pages and logged in `reports/table_validation_log.md`:
 
-A11 Figures 11 and 12 also have provisional numerical transcriptions stored in `reports/figure11_A11_structured.json` and `reports/figure12_A11_structured.json`; they are approximate visual readings with ±2 percentage-point provisional tolerance, not independently pixel-digitized. All seven table JSON files now have `validation.passed=true`, with checked-cell counts recorded in their reports. D3-19 and D3-20 contain approximate graph readings and must be scored with an explicit tolerance.
+| Source | PDF page | Table | Cells visually checked |
+|---|---:|---|---:|
+| A09 | 4 | Table 1 | 54 |
+| A10 | 3 | Table 1 | 27 |
+| A10 | 5 | Table 2 | 20 |
+| A11 | 4 | Table 1 | 25 |
+| A11 | 4 | Table 2 | 35 |
+| A11 | 11 | Table 3 | 60 |
+| A11 | 11 | Table 4 | 16 |
+| **Total** | | **7 tables** | **237** |
 
-## Remaining checks before freezing Dev v3
+A09 Table 1 was corrected and rechecked to preserve the original order of pressure, inlet-temperature/velocity and gas-composition columns.
 
-1. Compare PDF.js extracted pages and source page text for A09–A11.
-2. Visually verify every row/column/unit in the seven structured tables.
-3. Inspect Figure 11 and Figure 12 images and document digitization tolerance.
-4. Verify OCR behavior on at least one genuine scan; the three new PDFs are not a substitute for a scan-specific OCR test.
-5. Run Gemini Embedding 2 with a configured API key, confirm 100% 768-dimensional cache coverage, and record API errors/latency.
-6. Run retrieval and answer-quality evaluations only on Dev v3; do not inspect or tune against Blind Test v2.
+## Row × Column assertions
+
+The dataset currently contains **20 row × column assertions in 10 Dev cases**:
+- D3-01, D3-02;
+- D3-09, D3-11, D3-12, D3-14;
+- D3-17, D3-18, D3-21, D3-22.
+
+A structural test verifies that every assertion points to a table listed in the same case's `gold_tables` and specifies a non-empty row label, column header and expected value. This test checks annotation structure; it does not independently prove every assertion's scientific correctness.
+
+**Known annotation gap:** D3-24 references A11 Tables 3 and 4 as supporting evidence but currently has no row × column assertions. The evaluation report states this explicitly; the case should not be counted as a row × column-validated table answer.
+
+## Figures and approximate evidence
+
+- A11 Figures 11 and 12 are represented in `reports/figure11_A11_structured.json` and `reports/figure12_A11_structured.json`.
+- Gold graph readings in Dev cases D3-19 and D3-20 are approximate visual readings and must not be interpreted as exact tabular values.
+- `reports/figure_validation_log.md` records the approximate values and their visual review. The live Gemini chart digitization audit is a separate, pending evaluation.
+
+## Dev v3 benchmark protocol
+
+The Dev v3 runner verifies the expected split composition before executing: 24 Dev cases, 4 diagnostic controls, zero blind cases. It supports iterative tuning and controlled ablations. The current saved experiment summary is an **offline** run:
+- `GEMINI_API_KEY` was not configured;
+- semantic backend was `local_subword_tfidf`;
+- Gemini embedding cache coverage was 0/946;
+- the measured in-memory scan used a local sparse fallback, not a dense vector index.
+
+The experiment report is `reports/experiments_dev_v3_summary.md`. Its token-coverage metrics must not be described as proof of full semantic correctness. Cloud Gemini embedding and answer-generation measurements remain separate pending experiments.
