@@ -30,9 +30,17 @@ async function main() {
   }
 
   const status = retriever.getEmbeddingStatus();
+  let actualDimensions: number | null = null;
+  try {
+    const cache = JSON.parse(fs.readFileSync(path.join(process.cwd(), "data_processed", "embeddings_v2.json"), "utf8"));
+    const firstVec = Object.values(cache.vectors ?? {})[0] as { values?: number[] } | undefined;
+    actualDimensions = firstVec?.values?.length ?? null;
+  } catch {
+    actualDimensions = null;
+  }
   const report = {
     model: "gemini-embedding-2",
-    dimensions: 768,
+    dimensions: actualDimensions ?? 3072,
     created_at: new Date().toISOString(),
     corpus_blocks: status.total_blocks,
     embedded_blocks: status.cached_blocks,

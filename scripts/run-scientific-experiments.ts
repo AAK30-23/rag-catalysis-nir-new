@@ -75,7 +75,7 @@ async function evaluateAnswerSuite(
   cases: EvalCaseV2[],
   opts: {
     name: string;
-    mode: "clean_hybrid_reranked" | "legacy_baseline" | "simple_raw_bm25";
+    mode: import("../server/ragPipeline").PipelineMode;
     topBlocks: number;
     topTables: number;
   }
@@ -178,12 +178,12 @@ async function runRetrievalAblation(
 
     const configs: Array<{ key: string; opts: Parameters<HybridRetriever["searchHybridBlocks"]>[1] }> = [
       { key: "bm25_only (evidence blocks)", opts: { topK: 20, useBm25Channel: true, useSemanticChannel: false, rerankMode: "none", useLlmRerank: false, ...scoped } },
-      { key: "semantic_only (local_subword_tfidf)", opts: { topK: 20, useBm25Channel: false, useSemanticChannel: true, allowLocalSemanticFallback: true, rerankMode: "none", useLlmRerank: false, ...scoped } },
-      { key: "hybrid_rrf_5_1 (no rerank)", opts: { topK: 20, useBm25Channel: true, useSemanticChannel: true, allowLocalSemanticFallback: true, rrfWeightBm25: 5, rrfWeightSemantic: 1, rerankMode: "none", useLlmRerank: false, ...scoped } },
-      { key: "hybrid_rrf_3.2_0.8 (no rerank)", opts: { topK: 20, useBm25Channel: true, useSemanticChannel: true, allowLocalSemanticFallback: true, rrfWeightBm25: 3.2, rrfWeightSemantic: 0.8, rerankMode: "none", useLlmRerank: false, ...scoped } },
-      { key: "hybrid_rrf_1_1 (no rerank)", opts: { topK: 20, useBm25Channel: true, useSemanticChannel: true, allowLocalSemanticFallback: true, rrfWeightBm25: 1, rrfWeightSemantic: 1, rerankMode: "none", useLlmRerank: false, ...scoped } },
-      { key: "hybrid_deterministic_rerank", opts: { topK: 20, useBm25Channel: true, useSemanticChannel: true, rerankMode: "deterministic", useLlmRerank: false, ...scoped } },
-      { key: "hybrid_pairwise_cross_encoder", opts: { topK: 20, useBm25Channel: true, useSemanticChannel: true, rerankMode: "pairwise_cross_encoder", useLlmRerank: false, ...scoped } },
+      { key: "semantic_only (local_subword_tfidf)", opts: { topK: 20, useBm25Channel: false, useSemanticChannel: true, allowLocalSemanticFallback: true, useGeminiEmbeddings: true, rerankMode: "none", useLlmRerank: false, ...scoped } },
+      { key: "hybrid_rrf_5_1 (no rerank)", opts: { topK: 20, useBm25Channel: true, useSemanticChannel: true, allowLocalSemanticFallback: true, useGeminiEmbeddings: true, rrfWeightBm25: 5, rrfWeightSemantic: 1, rerankMode: "none", useLlmRerank: false, ...scoped } },
+      { key: "hybrid_rrf_3.2_0.8 (no rerank)", opts: { topK: 20, useBm25Channel: true, useSemanticChannel: true, allowLocalSemanticFallback: true, useGeminiEmbeddings: true, rrfWeightBm25: 3.2, rrfWeightSemantic: 0.8, rerankMode: "none", useLlmRerank: false, ...scoped } },
+      { key: "hybrid_rrf_1_1 (no rerank)", opts: { topK: 20, useBm25Channel: true, useSemanticChannel: true, allowLocalSemanticFallback: true, useGeminiEmbeddings: true, rrfWeightBm25: 1, rrfWeightSemantic: 1, rerankMode: "none", useLlmRerank: false, ...scoped } },
+      { key: "hybrid_deterministic_rerank", opts: { topK: 20, useBm25Channel: true, useSemanticChannel: true, useGeminiEmbeddings: true, rerankMode: "deterministic", useLlmRerank: false, ...scoped } },
+      { key: "hybrid_pairwise_cross_encoder", opts: { topK: 20, useBm25Channel: true, useSemanticChannel: true, useGeminiEmbeddings: true, rerankMode: "pairwise_cross_encoder", useLlmRerank: false, ...scoped } },
     ];
 
     for (const cfg of configs) {
@@ -246,10 +246,15 @@ async function main() {
       ? "gemini-embedding-2"
       : "local_subword_tfidf (offline; gemini_configured=false)";
 
+  const vectorScanBenchmark = retriever.benchmarkVectorScan(200);
+  const cloudActive = embStatus.gemini_configured && embStatus.cached_blocks > 0;
+
   // 1. End-to-End Baseline & System Comparison (Dev v3: 24 dev + 4 controls)
   const baselineConfigs = [
-    { name: "Simple RAG (raw page BM25 across A01-A11, no tables)", mode: "simple_raw_bm25" as const, topBlocks: 6, topTables: 0 },
+    { name: "Simple LangChain-style RAG (fixed chunks, vector-only, no tables/rerank)", mode: "simple_langchain_rag" as const, topBlocks: 6, topTables: 0 },
+    { name: "Simple BM25 RAG (raw pages across A01-A11, no tables/rerank)", mode: "simple_raw_bm25" as const, topBlocks: 6, topTables: 0 },
     { name: "Legacy 39-rule Baseline (chunks.jsonl A01-A08, no tables)", mode: "legacy_baseline" as const, topBlocks: 6, topTables: 0 },
+    { name: "Papers Manual + Reranking (text+figures hybrid+rerank, no curated tables)", mode: "papers_manual_reranked" as const, topBlocks: 12, topTables: 0 },
     { name: "Clean Hybrid v2 (tables disabled)", mode: "clean_hybrid_reranked" as const, topBlocks: 12, topTables: 0 },
     { name: "Clean Hybrid v2 (full + validated tables)", mode: "clean_hybrid_reranked" as const, topBlocks: 12, topTables: 4 },
   ];
@@ -283,15 +288,19 @@ async function main() {
     corpus_blocks: store.blocks.length,
     embedding_status: embStatus,
     active_semantic_label: activeSemanticLabel,
-    execution_mode: "offline_extractive_and_local_hybrid (GEMINI_API_KEY not configured in local CI environment)",
+    execution_mode: cloudActive
+      ? "cloud_gemini_embedding2_plus_llm (GEMINI_API_KEY configured)"
+      : "offline_extractive_and_local_hybrid (GEMINI_API_KEY not configured in local CI environment)",
+    vector_scan_benchmark: vectorScanBenchmark,
     baseline_comparison: baselineComparison,
     retrieval_ablation_unscoped: retrievalUnscoped,
     retrieval_ablation_scoped: retrievalScoped,
     topk_context_sweep: topKSweep,
   };
 
-  const outJson = path.join(process.cwd(), "reports", "experiments_dev_v3.json");
-  const outMd = path.join(process.cwd(), "reports", "experiments_dev_v3_summary.md");
+  const baseName = process.env.EXPERIMENTS_OUT_NAME?.trim() || (cloudActive ? "experiments_dev_v3_gemini" : "experiments_dev_v3");
+  const outJson = path.join(process.cwd(), "reports", `${baseName}.json`);
+  const outMd = path.join(process.cwd(), "reports", `${baseName}_summary.md`);
   fs.mkdirSync(path.dirname(outJson), { recursive: true });
   fs.writeFileSync(outJson, JSON.stringify(report, null, 2), "utf8");
 
@@ -301,18 +310,20 @@ async function main() {
   const mdLines: string[] = [
     "# Controlled Scientific Experiments & Ablations (Dev v3, 28 cases)",
     "",
-    `- Generated: ${report.generated_at}`,
+    "- Generated: " + report.generated_at,
     `- Corpus: ${report.corpus_sources} PDFs (A01–A11), ${report.corpus_pages} unique pages, ${report.corpus_blocks} evidence blocks`,
-    `- Semantic backend in offline run: \`${activeSemanticLabel}\` (cached Gemini vectors: ${embStatus.cached_blocks}/${embStatus.total_blocks})`,
+    `- Execution mode: \`${report.execution_mode}\``,
+    `- Semantic backend: \`${activeSemanticLabel}\` (cached Gemini vectors: ${embStatus.cached_blocks}/${embStatus.total_blocks})`,
+    `- In-memory vector scan benchmark (${vectorScanBenchmark.scan_backend}, N=${vectorScanBenchmark.total_blocks}, D=${vectorScanBenchmark.dimensions}): mean=${vectorScanBenchmark.mean_scan_ms} ms/query, p95=${vectorScanBenchmark.p95_scan_ms} ms, RAM=${vectorScanBenchmark.estimated_dense_ram_mb} MB`,
     `- Blind Test v2 status: isolated (0 blind_test cases accessed)`,
     "",
     "## 1. End-to-End Baseline & System Comparison (Dev v3: 24 dev + 4 abstention controls)",
     "",
-    "| System configuration | Key-Fact Token Cov. | Numeric Token Cov. | Citation Precision | Citation Recall | Gold Table Cited | Abstention Accuracy | Mean Latency (s) |",
-    "|---|---:|---:|---:|---:|---:|---:|---:|",
+    "| System configuration | Key-Fact Token Cov. | Numeric Token Cov. | Strict Key-Fact Cov. | Row×Col Table Assertion Acc. | Citation Precision | Citation Recall | Gold Table Cited | Abstention Accuracy | Mean Latency (s) |",
+    "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ...baselineComparison.map(
       (b) =>
-        `| ${b.configuration} | ${pct(b.summary.key_fact_token_coverage)} | ${pct(b.summary.numeric_token_coverage)} | ${pct(b.summary.mean_citation_precision)} | ${pct(b.summary.mean_citation_recall)} | ${pct(b.summary.gold_table_citation_rate)} | ${pct(b.summary.correct_abstention_rate)} | ${b.summary.mean_elapsed_seconds} |`
+        `| ${b.configuration} | ${pct(b.summary.key_fact_token_coverage)} | ${pct(b.summary.numeric_token_coverage)} | ${pct(b.summary.mean_key_fact_coverage)} | ${pct(b.summary.table_assertion_accuracy)} | ${pct(b.summary.mean_citation_precision)} | ${pct(b.summary.mean_citation_recall)} | ${pct(b.summary.gold_table_citation_rate)} | ${pct(b.summary.correct_abstention_rate)} | ${b.summary.mean_elapsed_seconds} |`
     ),
     "",
     "## 2. Retrieval Channel & Reranker Ablation — Cross-Corpus Unscoped (24 Dev v3 cases)",
@@ -341,17 +352,17 @@ async function main() {
     "",
     "## 4. Context Budget Sensitivity (Clean Hybrid v2, Top-K Blocks / Tables)",
     "",
-    "| Budget | Key-Fact Token Cov. | Numeric Token Cov. | Citation Recall | Gold Table Cited | Abstention Accuracy | Mean Latency (s) |",
-    "|---|---:|---:|---:|---:|---:|---:|",
+    "| Budget | Key-Fact Token Cov. | Numeric Token Cov. | Row×Col Table Assertion Acc. | Citation Recall | Gold Table Cited | Abstention Accuracy | Mean Latency (s) |",
+    "|---|---:|---:|---:|---:|---:|---:|---:|",
     ...topKSweep.map(
       (t) =>
-        `| ${t.configuration} | ${pct(t.summary.key_fact_token_coverage)} | ${pct(t.summary.numeric_token_coverage)} | ${pct(t.summary.mean_citation_recall)} | ${pct(t.summary.gold_table_citation_rate)} | ${pct(t.summary.correct_abstention_rate)} | ${t.summary.mean_elapsed_seconds} |`
+        `| ${t.configuration} | ${pct(t.summary.key_fact_token_coverage)} | ${pct(t.summary.numeric_token_coverage)} | ${pct(t.summary.table_assertion_accuracy)} | ${pct(t.summary.mean_citation_recall)} | ${pct(t.summary.gold_table_citation_rate)} | ${pct(t.summary.correct_abstention_rate)} | ${t.summary.mean_elapsed_seconds} |`
     ),
     "",
   ];
 
   fs.writeFileSync(outMd, mdLines.join("\n"), "utf8");
-  console.log(JSON.stringify({ json: "reports/experiments_dev_v3.json", md: "reports/experiments_dev_v3_summary.md", baselineComparison, topKSweep }, null, 2));
+  console.log(JSON.stringify({ json: path.relative(process.cwd(), outJson), md: path.relative(process.cwd(), outMd), vectorScanBenchmark, baselineComparison, topKSweep }, null, 2));
 }
 
 main().catch((err) => {

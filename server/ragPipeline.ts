@@ -33,9 +33,16 @@ export interface SelectedEvidenceItem {
   markdown?: string;
 }
 
+export type PipelineMode =
+  | "clean_hybrid_reranked"
+  | "papers_manual_reranked"
+  | "simple_langchain_rag"
+  | "legacy_baseline"
+  | "simple_raw_bm25";
+
 export interface PipelineEvidenceManifest {
   query: string;
-  pipeline_mode: "clean_hybrid_reranked" | "legacy_baseline" | "simple_raw_bm25";
+  pipeline_mode: PipelineMode;
   semantic_backend: string;
   reranker_backend: string;
   bridged_terms: string[];
@@ -98,7 +105,7 @@ export class RagPipeline {
     options: {
       topBlocks?: number;
       topTables?: number;
-      mode?: "clean_hybrid_reranked" | "legacy_baseline" | "simple_raw_bm25";
+      mode?: PipelineMode;
       minRelevanceScore?: number;
     } = {}
   ): Promise<{
@@ -181,14 +188,22 @@ export class RagPipeline {
       };
     }
 
-    // Clean Hybrid v2 + Reranking + Relevance Gate
-    const sourceIntent = this.resolveSourceIntent(query);
+    // Clean Hybrid v2 / Teacher Baselines (simple_langchain_rag, papers_manual_reranked)
+    const isLangChainStyle = mode === "simple_langchain_rag";
+    const isPapersManualReranked = mode === "papers_manual_reranked";
+    const sourceIntent = isLangChainStyle ? new Set<string>() : this.resolveSourceIntent(query);
     const searchOut = await this.retriever.searchHybridBlocks(query, {
       topK: Math.max(topBlocks + 4, 12),
       sourceIds: sourceIntent.size === 1 ? Array.from(sourceIntent) : undefined,
-      useLlmRerank: isGeminiConfigured() && sourceIntent.size !== 1,
+      useBm25Channel: !isLangChainStyle,
+      useSemanticChannel: true,
+      allowLocalSemanticFallback: isLangChainStyle,
+      disableQueryBridge: isLangChainStyle,
+      rerankMode: isLangChainStyle ? "none" : "deterministic",
+      useLlmRerank: !isLangChainStyle && !isPapersManualReranked && isGeminiConfigured() && sourceIntent.size !== 1,
       useGeminiEmbeddings: true,
-      minRelevanceScore: options.minRelevanceScore ?? 0.22,
+      blockTypes: isLangChainStyle ? ["text_chunk"] : isPapersManualReranked ? ["text_chunk", "figure_caption"] : undefined,
+      minRelevanceScore: isLangChainStyle ? 0.1 : (options.minRelevanceScore ?? 0.22),
     });
 
     const chosenMap = new Map<string, BlockSearchHit>();
@@ -204,6 +219,9 @@ export class RagPipeline {
     }
 
     const queryRequestsTable =
+      !isLangChainStyle &&
+      !isPapersManualReranked &&
+      topTables > 0 &&
       /таблиц|table|row|column|строк|столбц/i.test(query) &&
       !/рисунк|figure|график|plot|chart/i.test(query);
     let addedTables = 0;
@@ -312,7 +330,7 @@ export class RagPipeline {
       selectedBlocks,
       manifest: {
         query,
-        pipeline_mode: "clean_hybrid_reranked",
+        pipeline_mode: mode,
         semantic_backend: searchOut.semantic_backend,
         reranker_backend: searchOut.reranker_backend,
         bridged_terms: searchOut.bridged_terms,
@@ -568,7 +586,7 @@ export class RagPipeline {
       topBlocks?: number;
       topTables?: number;
       contextOnly?: boolean;
-      mode?: "clean_hybrid_reranked" | "legacy_baseline" | "simple_raw_bm25";
+      mode?: PipelineMode;
       minRelevanceScore?: number;
       runSemanticJudge?: boolean;
     } = {}
@@ -660,7 +678,7 @@ export class RagPipeline {
     const systemPrompt =
       "Ты — научный ассистент по гетерогенному катализу и водородным технологиям. Отвечай на русском языке строго на основе предоставленных доказательств. " +
       "Правила: (1) Каждое фактическое утверждение, пункт списка и каждая строка данных в Markdown-таблице ДОЛЖНЫ содержать точную ссылку вида [A01, PDF p. 9] или [A02, PDF p. 4, Table 2]. " +
-      "(2) Дословно сохраняй знаки неравенства (<, >, ≥, ≤), погрешности (±), отрицательные знаки (например -4 п.п.) и единицы измерения. " +
+      "(2) При вопросах по таблице воспроизведи релевантные строки в Markdown-таблице, сохраняя точные заголовки столбцов, порядок компонентов, единицы измерения (bar, K, m/s, mm, h-1, s-1, kJ/mol, %), знаки неравенства (<, >, ≥, ≤), погрешности (±) и прочерки (—); дополнительно кратко продублируй ключевые числа с единицами в тексте (например: 1 bar, 3 bar, 70.75 eV, 170.8 s-1, φ = 0.90). " +
       "(3) Если сравниваются разные статьи (например A01 и A02 или A05/A07/A08), чётко разделяй их и прямо указывай, если метрики/условия несопоставимы и их нельзя усреднять. Для обзорных статей (role: review) формулируй выводы как обобщение авторов обзора. " +
       "(4) Если в фрагментах нет ответа на вопрос или спрашивается о катализаторе/веществе, отсутствующем в контексте, напиши прямо: «В предоставленных фрагментах корпуса недостаточно данных для ответа на этот вопрос.» и не выдумывай факты.";
     const userPrompt = `ВОПРОС:\n${question}\n\nДОКАЗАТЕЛЬСТВА:\n${contextMarkdown}`;

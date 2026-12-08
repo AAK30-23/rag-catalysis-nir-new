@@ -82,6 +82,18 @@ jobs:
           path: reports/live_answer_benchmark_dev_v3.json
           if-no-files-found: error
 
+      - name: Run controlled Dev v3 scientific experiments and teacher baselines
+        run: npm run experiments:dev:v3
+
+      - name: Upload Dev v3 scientific experiment reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: dev-v3-scientific-experiments
+          path: |
+            reports/experiments_dev_v3.json
+            reports/experiments_dev_v3_summary.md
+          if-no-files-found: error
+
       - name: Upload corpus audit report
         uses: actions/upload-artifact@v4
         with:

@@ -46,6 +46,15 @@ function isTransientOrOverloadError(err: unknown): boolean {
   );
 }
 
+function extractRetryDelayMs(err: unknown): number | null {
+  const msg = err instanceof Error ? err.message : String(err);
+  const m1 = msg.match(/Please retry in\s+([0-9]+(?:\.[0-9]+)?)s/i);
+  if (m1) return Math.min(65_000, Math.ceil(Number(m1[1]) * 1000) + 750);
+  const m2 = msg.match(/"retryDelay"\s*:\s*"(\d+)s"/i);
+  if (m2) return Math.min(65_000, Number(m2[1]) * 1000 + 750);
+  return null;
+}
+
 async function withRetry<T>(fn: () => Promise<T>, maxAttempts = 2): Promise<T> {
   let lastError: unknown;
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
@@ -56,37 +65,45 @@ async function withRetry<T>(fn: () => Promise<T>, maxAttempts = 2): Promise<T> {
       if (!isTransientOrOverloadError(err) || attempt === maxAttempts - 1) {
         throw err;
       }
-      await new Promise((r) => setTimeout(r, 500 * Math.pow(2, attempt)));
+      const hintedDelay = extractRetryDelayMs(err);
+      const waitMs = hintedDelay ?? 500 * Math.pow(2, attempt);
+      await new Promise((r) => setTimeout(r, waitMs));
     }
   }
   throw lastError;
 }
 
+let primaryTextModelCooldownUntil = 0;
+
 async function callWithTextModelFallback<T>(
   runner: (model: string, thinkingLevel: ThinkingLevel) => Promise<T>,
   requestedThinking: ThinkingLevel
 ): Promise<T> {
-  try {
-    return await withRetry(() => runner(GEMINI_TEXT_MODEL, requestedThinking), 2);
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    const shouldFallback =
-      isTransientOrOverloadError(err) ||
-      msg.includes("404") ||
-      msg.includes("NOT_FOUND");
-    if (!shouldFallback) {
-      throw err;
+  const useFallbackDirectly = Date.now() < primaryTextModelCooldownUntil;
+  if (!useFallbackDirectly) {
+    try {
+      return await withRetry(() => runner(GEMINI_TEXT_MODEL, requestedThinking), 2);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      const shouldFallback =
+        isTransientOrOverloadError(err) ||
+        msg.includes("404") ||
+        msg.includes("NOT_FOUND");
+      if (!shouldFallback) {
+        throw err;
+      }
+      primaryTextModelCooldownUntil = Date.now() + 180_000;
+      console.warn(
+        `Primary model ${GEMINI_TEXT_MODEL} unavailable (${msg.slice(0, 140)}), falling back to ${GEMINI_FALLBACK_TEXT_MODEL}`
+      );
     }
-    console.warn(
-      `Primary model ${GEMINI_TEXT_MODEL} unavailable (${msg.slice(0, 140)}), falling back to ${GEMINI_FALLBACK_TEXT_MODEL}`
-    );
-    const fallbackThinking =
-      requestedThinking === ThinkingLevel.LOW ? ThinkingLevel.MINIMAL : ThinkingLevel.LOW;
-    return await withRetry(
-      () => runner(GEMINI_FALLBACK_TEXT_MODEL, fallbackThinking),
-      2
-    );
   }
+  const fallbackThinking =
+    requestedThinking === ThinkingLevel.LOW ? ThinkingLevel.MINIMAL : ThinkingLevel.LOW;
+  return await withRetry(
+    () => runner(GEMINI_FALLBACK_TEXT_MODEL, fallbackThinking),
+    4
+  );
 }
 
 export function formatGeminiErrorMessage(err: unknown): string {
@@ -106,7 +123,10 @@ export function formatGeminiErrorMessage(err: unknown): string {
   return raw;
 }
 
-export async function embedTextsBatch(texts: string[]): Promise<number[][]> {
+export async function embedTextsBatch(
+  texts: string[],
+  taskType: "RETRIEVAL_DOCUMENT" | "RETRIEVAL_QUERY" = "RETRIEVAL_DOCUMENT"
+): Promise<number[][]> {
   if (texts.length === 0) return [];
   const ai = getGeminiClient();
   const vectors: number[][] = [];
@@ -118,11 +138,18 @@ export async function embedTextsBatch(texts: string[]): Promise<number[][]> {
       () =>
         ai.models.embedContent({
           model: GEMINI_EMBED_MODEL,
-          contents: batch,
+          contents: batch.map((text) => ({ parts: [{ text }] })),
+          config: {
+            outputDimensionality: 768,
+            taskType,
+          },
         }),
-      3
+      5
     );
     const embs = resp.embeddings ?? [];
+    if (embs.length !== batch.length) {
+      throw new Error(`Expected ${batch.length} embeddings from ${GEMINI_EMBED_MODEL}, got ${embs.length}`);
+    }
     for (const item of embs) {
       vectors.push(item.values ?? []);
     }
@@ -131,7 +158,7 @@ export async function embedTextsBatch(texts: string[]): Promise<number[][]> {
 }
 
 export async function embedSingleQuery(query: string): Promise<number[]> {
-  const result = await embedTextsBatch([query]);
+  const result = await embedTextsBatch([query], "RETRIEVAL_QUERY");
   return result[0] ?? [];
 }
 

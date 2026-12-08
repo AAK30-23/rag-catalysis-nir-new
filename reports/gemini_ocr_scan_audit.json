@@ -1,0 +1,27 @@
+{
+  "created_at": "2026-12-08T11:42:59.816Z",
+  "method": "Gemini multimodal OCR on an image-only PDF created by rasterizing original scientific paper A10, PDF page 3.",
+  "fixture": "reports/visual_audit/A10_p03_scan_fixture.pdf",
+  "temporary_source_id": "U01",
+  "ocr_pages_detected": [
+    1
+  ],
+  "used_gemini_multimodal": true,
+  "extracted_characters": 1576,
+  "expected_tokens": [
+    {
+      "token": "548",
+      "found": true
+    },
+    {
+      "token": "0.25",
+      "found": true
+    },
+    {
+      "token": "H2",
+      "found": true
+    }
+  ],
+  "passed": true,
+  "note": "This validates the image-only scan ingestion path on a rasterized real scientific page. It does not prove performance on skewed, degraded or handwritten archival scans."
+}

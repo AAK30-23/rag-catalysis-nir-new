@@ -376,9 +376,9 @@ export class HybridRetriever {
     const batch = missing.slice(0, maxToEmbed);
     if (batch.length > 0) {
       const texts = batch.map(
-        (b) => `[${b.source_id}, p.${b.page_pdf}, ${b.block_type}] ${b.title}\n${b.text.slice(0, 1800)}`
+        (b) => `[${b.source_id}, p.${b.page_pdf}, ${b.block_type}] ${b.title}\n${b.text.slice(0, 900)}`
       );
-      const vectors = await embedTextsBatch(texts);
+      const vectors = await embedTextsBatch(texts, "RETRIEVAL_DOCUMENT");
       batch.forEach((b, i) => {
         if (vectors[i] && vectors[i].length > 0) {
           this.denseVectors.set(b.block_id, {
@@ -478,6 +478,8 @@ export class HybridRetriever {
       useDeterministicRerank?: boolean;
       allowLocalSemanticFallback?: boolean;
       sourceIds?: string[];
+      blockTypes?: EvidenceBlock["block_type"][];
+      disableQueryBridge?: boolean;
       rrfWeightBm25?: number;
       rrfWeightSemantic?: number;
     } = {}
@@ -495,7 +497,12 @@ export class HybridRetriever {
     const topK = Math.max(1, Math.min(30, options.topK ?? 12));
     const minRelevance = options.minRelevanceScore ?? 0.22;
     const sourceFilter = options.sourceIds?.length ? new Set(options.sourceIds.map((id) => id.toUpperCase())) : null;
-    const { tokens: queryTokens, bridgedTerms } = expandGeneralScientificQuery(query);
+    const typeFilter = options.blockTypes?.length ? new Set(options.blockTypes) : null;
+    const expanded = options.disableQueryBridge
+      ? { tokens: tokenizeNormalized(query), bridgedTerms: [] as string[] }
+      : expandGeneralScientificQuery(query);
+    const queryTokens = expanded.tokens;
+    const bridgedTerms = expanded.bridgedTerms;
     const uniqueQueryTokens = Array.from(new Set(queryTokens));
 
     // 1. Lexical BM25 channel over all blocks
@@ -592,6 +599,8 @@ export class HybridRetriever {
 
     for (const pos of candidatePositions) {
       const block = this.store.blocks[pos];
+      if (typeFilter && !typeFilter.has(block.block_type)) continue;
+      if (sourceFilter && !sourceFilter.has(block.source_id.toUpperCase())) continue;
       const bm25Info = bm25RankMap.get(pos) ?? null;
       const semInfo = semRankMap.get(pos) ?? null;
 
@@ -759,6 +768,84 @@ export class HybridRetriever {
       bridged_terms: bridgedTerms,
       semantic_backend: semanticBackend,
       reranker_backend: rerankerBackend,
+    };
+  }
+
+  public benchmarkVectorScan(iterations = 200): {
+    total_blocks: number;
+    dense_cached_blocks: number;
+    dimensions: number;
+    cache_file_bytes: number;
+    estimated_dense_ram_mb: number;
+    scan_backend: "dense_float_cosine" | "local_sparse_tfidf";
+    iterations: number;
+    mean_scan_ms: number;
+    p95_scan_ms: number;
+    throughput_qps: number;
+  } {
+    const denseEntries: number[][] = [];
+    for (const b of this.store.blocks) {
+      const entry = this.denseVectors.get(b.block_id);
+      if (entry && entry.content_hash === b.content_hash && entry.values.length > 0) {
+        denseEntries.push(entry.values);
+      }
+    }
+    const cacheBytes = fs.existsSync(EMBED_CACHE_PATH) ? fs.statSync(EMBED_CACHE_PATH).size : 0;
+    const dims = denseEntries[0]?.length ?? 0;
+    const durations: number[] = [];
+
+    if (denseEntries.length > 0 && dims > 0) {
+      const probe = denseEntries[0];
+      for (let it = 0; it < iterations; it++) {
+        const t0 = performance.now();
+        let best = -1;
+        for (let i = 0; i < denseEntries.length; i++) {
+          const score = denseCosine(probe, denseEntries[i]);
+          if (score > best) best = score;
+        }
+        durations.push(performance.now() - t0);
+      }
+      durations.sort((a, b) => a - b);
+      const meanMs = durations.reduce((s, v) => s + v, 0) / durations.length;
+      const p95Ms = durations[Math.min(durations.length - 1, Math.floor(durations.length * 0.95))];
+      return {
+        total_blocks: this.store.blocks.length,
+        dense_cached_blocks: denseEntries.length,
+        dimensions: dims,
+        cache_file_bytes: cacheBytes,
+        estimated_dense_ram_mb: Number(((denseEntries.length * dims * 8) / (1024 * 1024)).toFixed(3)),
+        scan_backend: "dense_float_cosine",
+        iterations,
+        mean_scan_ms: Number(meanMs.toFixed(4)),
+        p95_scan_ms: Number(p95Ms.toFixed(4)),
+        throughput_qps: meanMs > 0 ? Math.round(1000 / meanMs) : 0,
+      };
+    }
+
+    const qSparse = this.localSemanticVecs[0] ?? buildCharTrigramVec("hydrogen catalytic combustion");
+    for (let it = 0; it < iterations; it++) {
+      const t0 = performance.now();
+      let best = -1;
+      for (let i = 0; i < this.localSemanticVecs.length; i++) {
+        const score = sparseCosine(qSparse, this.localSemanticVecs[i]);
+        if (score > best) best = score;
+      }
+      durations.push(performance.now() - t0);
+    }
+    durations.sort((a, b) => a - b);
+    const meanMs = durations.reduce((s, v) => s + v, 0) / durations.length;
+    const p95Ms = durations[Math.min(durations.length - 1, Math.floor(durations.length * 0.95))];
+    return {
+      total_blocks: this.store.blocks.length,
+      dense_cached_blocks: 0,
+      dimensions: 0,
+      cache_file_bytes: cacheBytes,
+      estimated_dense_ram_mb: 0,
+      scan_backend: "local_sparse_tfidf",
+      iterations,
+      mean_scan_ms: Number(meanMs.toFixed(4)),
+      p95_scan_ms: Number(p95Ms.toFixed(4)),
+      throughput_qps: meanMs > 0 ? Math.round(1000 / meanMs) : 0,
     };
   }
 }

@@ -34,7 +34,18 @@
         "5 bar",
         "8 bar"
       ],
-      "audit_note": "Table 1, PDF p.4; давление перечислено в строках p (bar)."
+      "table_assertions": [
+        {
+          "source_id": "A09",
+          "page_pdf": 4,
+          "table_id": "Table 1",
+          "row_label": "A1, A3, A5, A8",
+          "expected_cells": [
+            { "column_header": "Pressure", "value": "1, 3, 5, 8" }
+          ]
+        }
+      ],
+      "audit_note": "Table 1, PDF p.4; давление перечислено в столбце Pressure (bar)."
     },
     {
       "id": "D3-02",
@@ -60,6 +71,20 @@
         "CO 4.75%",
         "H2O 36.43%",
         "CO2 43.95%"
+      ],
+      "table_assertions": [
+        {
+          "source_id": "A09",
+          "page_pdf": 4,
+          "table_id": "Table 1",
+          "row_label": "A1, A3, A5, A8",
+          "expected_cells": [
+            { "column_header": "H2", "value": "0.63" },
+            { "column_header": "CO", "value": "4.75" },
+            { "column_header": "H2O", "value": "36.43" },
+            { "column_header": "CO2", "value": "43.95" }
+          ]
+        }
       ],
       "audit_note": "Table 1, PDF p.4; the original column order is H2, CO, H2O, CO2."
     },
@@ -212,6 +237,63 @@
         "O2 7.87%",
         "N2 1.03%"
       ],
+      "table_assertions": [
+        {
+          "source_id": "A10",
+          "page_pdf": 3,
+          "table_id": "Table 1",
+          "row_label": "CO",
+          "expected_cells": [
+            { "column_header": "Value", "value": "4.69" },
+            { "column_header": "Unit", "value": "%" }
+          ]
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 3,
+          "table_id": "Table 1",
+          "row_label": "H2",
+          "expected_cells": [
+            { "column_header": "Value", "value": "7.90" }
+          ]
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 3,
+          "table_id": "Table 1",
+          "row_label": "CO2",
+          "expected_cells": [
+            { "column_header": "Value", "value": "29.39" }
+          ]
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 3,
+          "table_id": "Table 1",
+          "row_label": "H2O",
+          "expected_cells": [
+            { "column_header": "Value", "value": "49.12" }
+          ]
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 3,
+          "table_id": "Table 1",
+          "row_label": "O2",
+          "expected_cells": [
+            { "column_header": "Value", "value": "7.87" }
+          ]
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 3,
+          "table_id": "Table 1",
+          "row_label": "N2",
+          "expected_cells": [
+            { "column_header": "Value", "value": "1.03" }
+          ]
+        }
+      ],
       "audit_note": "Table 1, PDF p.3."
     },
     {
@@ -259,6 +341,18 @@
         "Simulation 96.30%",
         "difference 3.45 percentage points"
       ],
+      "table_assertions": [
+        {
+          "source_id": "A10",
+          "page_pdf": 5,
+          "table_id": "Table 2",
+          "row_label": "H2 burnout rate (%)",
+          "expected_cells": [
+            { "column_header": "Experiment", "value": "99.75" },
+            { "column_header": "Simulation", "value": "96.30" }
+          ]
+        }
+      ],
       "audit_note": "Table 2, PDF p.5; difference calculated from the two reported values."
     },
     {
@@ -285,6 +379,28 @@
         "Experiment Tmax 923 K",
         "Simulation Twall 708 K",
         "Simulation Tmax 948 K"
+      ],
+      "table_assertions": [
+        {
+          "source_id": "A10",
+          "page_pdf": 5,
+          "table_id": "Table 2",
+          "row_label": "Maximum wall temperature",
+          "expected_cells": [
+            { "column_header": "Experiment", "value": "677" },
+            { "column_header": "Simulation", "value": "708" }
+          ]
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 5,
+          "table_id": "Table 2",
+          "row_label": "Maximum combustion temperature",
+          "expected_cells": [
+            { "column_header": "Experiment", "value": "923" },
+            { "column_header": "Simulation", "value": "948" }
+          ]
+        }
       ],
       "audit_note": "Table 2, PDF p.5."
     },
@@ -330,6 +446,37 @@
         "Tin 548 K",
         "vin 0.25 m/s",
         "φ 0.8"
+      ],
+      "table_assertions": [
+        {
+          "source_id": "A10",
+          "page_pdf": 3,
+          "table_id": "Table 1",
+          "row_label": "Tin",
+          "expected_cells": [
+            { "column_header": "Value", "value": "548" },
+            { "column_header": "Unit", "value": "K" }
+          ]
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 3,
+          "table_id": "Table 1",
+          "row_label": "vin",
+          "expected_cells": [
+            { "column_header": "Value", "value": "0.25" },
+            { "column_header": "Unit", "value": "m/s" }
+          ]
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 3,
+          "table_id": "Table 1",
+          "row_label": "equivalence ratio",
+          "expected_cells": [
+            { "column_header": "Value", "value": "0.8" }
+          ]
+        }
       ],
       "audit_note": "Table 1, PDF p.3."
     },
@@ -400,7 +547,36 @@
         "0.5% Pd/Al2O3",
         "5.0% Pd/Al2O3"
       ],
-      "audit_note": "Table 1, PDF p.3."
+      "table_assertions": [
+        {
+          "source_id": "A11",
+          "page_pdf": 4,
+          "table_id": "Table 1",
+          "row_label": "0.3% Pt/Al2O3",
+          "expected_cells": [
+            { "column_header": "BET", "value": "118.22" }
+          ]
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 4,
+          "table_id": "Table 1",
+          "row_label": "1.0% Pt/Al2O3",
+          "expected_cells": [
+            { "column_header": "BET", "value": "96.742" }
+          ]
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 4,
+          "table_id": "Table 1",
+          "row_label": "5.0% Pd/Al2O3",
+          "expected_cells": [
+            { "column_header": "BET", "value": "224.255" }
+          ]
+        }
+      ],
+      "audit_note": "Table 1, PDF p.4."
     },
     {
       "id": "D3-18",
@@ -428,6 +604,22 @@
         "0.00505 s",
         "0.01262 s",
         "0.02525 s"
+      ],
+      "table_assertions": [
+        {
+          "source_id": "A11",
+          "page_pdf": 4,
+          "table_id": "Table 2",
+          "row_label": "3",
+          "expected_cells": [
+            { "column_header": "GHSV 1 g", "value": "712800" },
+            { "column_header": "GHSV 2.5 g", "value": "285120" },
+            { "column_header": "GHSV 5 g", "value": "142560" },
+            { "column_header": "Residence time 1 g", "value": "0.00505" },
+            { "column_header": "Residence time 2.5 g", "value": "0.01262" },
+            { "column_header": "Residence time 5 g", "value": "0.02525" }
+          ]
+        }
       ],
       "audit_note": "Table 2, PDF p.4; values in the 3 LPM row."
     },
@@ -494,6 +686,19 @@
         "76.4 s-1",
         "39.3 s-1"
       ],
+      "table_assertions": [
+        {
+          "source_id": "A11",
+          "page_pdf": 11,
+          "table_id": "Table 3",
+          "row_label": "3.0",
+          "expected_cells": [
+            { "column_header": "1% Pt 1g", "value": "170.8" },
+            { "column_header": "1% Pt 2.5g", "value": "76.4" },
+            { "column_header": "1% Pt 5g", "value": "39.3" }
+          ]
+        }
+      ],
       "audit_note": "Table 3, PDF p.11; 3.0 LPM row and 1.0% Pt/Al2O3 columns."
     },
     {
@@ -519,6 +724,19 @@
         "72.872 kJ/mol",
         "49.075 kJ/mol",
         "41.215 kJ/mol"
+      ],
+      "table_assertions": [
+        {
+          "source_id": "A11",
+          "page_pdf": 11,
+          "table_id": "Table 4",
+          "row_label": "0.5% Pd/Al2O3",
+          "expected_cells": [
+            { "column_header": "1 g", "value": "72.872" },
+            { "column_header": "2.5 g", "value": "49.075" },
+            { "column_header": "5 g", "value": "41.215" }
+          ]
+        }
       ],
       "audit_note": "Table 4, PDF p.11."
     },

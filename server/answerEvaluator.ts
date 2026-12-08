@@ -85,8 +85,9 @@ const UNIT_RE = /(?:%|ppm|ppb|°\s*C|°C|мас\.%|об\.%|мл\/мин|ml\/min|
 function normalizeText(value: string): string {
   return value
     .toLowerCase()
-    .replace(/₂/g, "2").replace(/₃/g, "3").replace(/₄/g, "4")
-    .replace(/γ/g, "gamma").replace(/α/g, "alpha")
+    .replace(/₀/g, "0").replace(/₁/g, "1").replace(/₂/g, "2").replace(/₃/g, "3").replace(/₄/g, "4")
+    .replace(/⁵/g, "5").replace(/²/g, "2").replace(/⁻¹/g, "-1")
+    .replace(/[φϕΦ]/g, "phi").replace(/γ/g, "gamma").replace(/α/g, "alpha")
     .replace(/[−–—]/g, "-")
     .replace(/,/g, ".")
     .replace(/\s+/g, " ")
@@ -233,9 +234,14 @@ export function evaluateAnswerCase(
     const hasCitation = answer.toLowerCase().includes(ref.toLowerCase());
     const structuredMatch = assertion.row_label && assertion.expected_cells?.length
       ? markdownTables.some((table) => {
-          const row = table.rows.find((cells) =>
-            containsFact(cells[0] ?? "", assertion.row_label!)
-          );
+          const targetNorm = normalizeText(assertion.row_label!);
+          const row =
+            table.rows.find((cells) =>
+              cells.slice(0, 2).some((cell) => normalizeText(cell ?? "") === targetNorm)
+            ) ??
+            table.rows.find((cells) =>
+              cells.slice(0, 2).some((cell) => containsFact(cell ?? "", assertion.row_label!))
+            );
           if (!row) return false;
           return assertion.expected_cells!.every((expected) => {
             const headerIndex = table.headers.findIndex((header) =>
@@ -292,7 +298,7 @@ export async function runAnswerBenchmark(
   splitFilter: "all" | "dev" | "blind_test" | "diagnostic_controls" = "dev",
   options: {
     datasetFile?: "evaluation_dataset_v2.json" | "evaluation_dataset_v3.json";
-    mode?: "clean_hybrid_reranked" | "legacy_baseline" | "simple_raw_bm25";
+    mode?: import("./ragPipeline").PipelineMode;
     topBlocks?: number;
     topTables?: number;
     runSemanticJudge?: boolean;

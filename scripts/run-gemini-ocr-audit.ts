@@ -4,7 +4,7 @@ import { EvidenceStore } from "../server/evidenceStore";
 import { isGeminiConfigured } from "../server/geminiClient";
 
 async function main() {
-  process.env.RAG_DISABLE_MULTIMODAL_INGESTION = "1";
+  process.env.RAG_DISABLE_MULTIMODAL_INGESTION = "0";
   if (!isGeminiConfigured()) {
     throw new Error("GEMINI_API_KEY is required for this OCR audit. No OCR result will be simulated.");
   }

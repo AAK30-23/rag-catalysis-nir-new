@@ -1,0 +1,12 @@
+{
+  "fixture": "A10_p03_scan_fixture.pdf",
+  "pages": [
+    {
+      "page_pdf": 1,
+      "text_characters": 0,
+      "needs_ocr": true
+    }
+  ],
+  "passed": true,
+  "note": "The fixture is a raster-only rendering of original A10 PDF p.3. This verifies low-text scan detection, not OCR recognition accuracy."
+}
