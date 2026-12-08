@@ -1,7 +1,7 @@
 {
   "dataset_name": "Scientific RAG Development Benchmark v3 — expanded SOFC and catalytic hydrogen combustion corpus",
   "dataset_version": "dev-v3.0-draft",
-  "status": "Draft development set. 24 answerable questions and 4 out-of-corpus abstention controls. Source/page references and numeric gold facts were checked against the original publisher-hosted PDFs/text. Local PDF.js/Gemini extraction and table-cell association still require independent verification before the dataset is frozen. Blind Test v2 is not included and must not be used for tuning.",
+  "status": "Development/tuning set. 24 answerable Dev questions and 4 out-of-corpus abstention controls; zero blind cases. Gold pages and key numeric facts are checked against source publications. Seven structured tables (237 cells) have visual audits; 22 row/column assertions are present across 11 Dev cases. Graph-derived values remain approximate. Keep this dataset separate from the frozen Blind v3.1 evaluation set.",
   "corpus_sources": [
     "A09",
     "A10",
