@@ -2,7 +2,7 @@
 
 **Dataset:** `evaluation_dataset_blind_v3.json`  
 **Version:** `blind-v3.1`  
-**Status:** frozen evaluation candidate; automated leakage tests are included in the unit-test suite. Retrieval and answer benchmark reports are pending a single execution after Dev tuning is frozen.
+**Status:** frozen and executed exactly once. GitHub Actions #461 completed successfully; both retrieval and answer benchmark reports were uploaded. Results and post-hoc metric audit: [blind_v3_1_results_audit.md](blind_v3_1_results_audit.md).
 
 ## 1. Composition
 
@@ -57,24 +57,17 @@ The Blind v3.1 set uses the same source corpus A01–A11 as the RAG application.
 
 The helper `auditBlindDatasetIsolation` implements these checks. Both Blind v3.1 runner scripts execute this guard before building the benchmark report and terminate if an overlap is found.
 
-The unit test also checks the fixed composition (10 answerable, 2 abstentions) and includes a synthetic fixture proving that the guard detects a reused page, question and key fact. The current Actions run #437 passed the 29-test suite, including this isolation test.
+The unit test also checks the fixed composition (10 answerable, 2 abstentions) and includes a synthetic fixture proving that the guard detects a reused page, question and key fact. The one-time Actions run #461 passed all 29 tests and the runtime isolation guard returned passed=true with zero overlaps.
 
 **Scope limitation:** shared source documents are intentionally indexed by the RAG system; this is not a document-level holdout or an external-corpus generalization test. A future study of transfer to unseen publications should add a separate set of PDFs not used in development.
 
-## 5. One-time execution policy
+## 5. One-time execution record and policy
 
-Blind v3.1 is not a Dev/tuning set. Run only after:
-1. Dev v3 questions, evidence annotations, retrieval settings and answer-generation configuration are frozen;
-2. the exact candidate configuration is recorded;
-3. no further parameter or prompt changes are planned based on development performance.
+The candidate was frozen in `reports/blind_v3_1_run_manifest.md` and executed once by GitHub Actions #461. The commit message carried `[run-blind-test-v3]`, which activated only the new v3.1 retrieval and answer benchmark jobs. Both jobs and both artifact uploads succeeded; the historical v2 blind steps were skipped.
 
-The GitHub Actions workflow contains gated retrieval and answer benchmark steps. They run only when the final commit message contains `[run-blind-test-v3]`. On completion, two artifacts are uploaded:
-- `live_retrieval_benchmark_blind_v3.json`;
-- `live_answer_benchmark_blind_v3.json`.
+The recorded backend was local extractive fallback with Gemini embeddings 0/946. This is an offline evaluation, not a Gemini cloud result. The full run and artifact metadata are linked from [the Actions run](https://github.com/AAK30-23/rag-catalysis-nir-new/actions/runs/48118111549).
 
-The answer benchmark report records the generation backend and embedding status. A local/offline run must be labelled as such; it must not be presented as a Gemini cloud result.
-
-Do not rerun this version after inspecting results. If the system is subsequently modified, create a new blind dataset or a new prospectively defined evaluation protocol.
+Do not rerun this dataset or use its results for tuning. If the system is subsequently modified, create a new blind dataset or a new prospectively defined evaluation protocol.
 
 ## 6. Metrics to report
 
@@ -82,4 +75,4 @@ Retrieval: Success@1/3/5/10, MRR@5, nDCG@5, and semantic backend.
 
 Answers: key-fact token coverage, numeric fact token accuracy, complete-answer rate, abstention accuracy, false-answer rate, answerable-refusal rate, citation precision/recall against gold pages, selected-evidence citation support and per-case evidence manifest.
 
-The key-fact matcher is a deterministic token checklist, not a semantic entailment judge. The numeric-token metric excludes digits immediately attached to Latin letters so subscripts in formulas such as H2, NH3 and CO2 are not counted as experimental numbers. Manual review of generated answers and source citations remains necessary before a scientific claim is made.
+The key-fact matcher is a deterministic token checklist, not a semantic entailment judge. The numeric-token metric excludes digits immediately attached to Latin letters so subscripts in formulas such as H2, NH3 and CO2 are not counted as experimental numbers. The original answer artifact contains an aggregate citation-recall bug (2.3, caused by counting repeated citations as distinct gold pages); the corrected strict unique-page recall is 3/10 = 30.0%, as documented in `blind_v3_1_results_audit.md`. Manual review of generated answers and source citations remains necessary before a scientific claim is made.
