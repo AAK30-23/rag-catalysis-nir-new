@@ -4,7 +4,7 @@ import { EvidenceStore } from "../server/evidenceStore";
 import { isGeminiConfigured } from "../server/geminiClient";
 import { RagPipeline } from "../server/ragPipeline";
 import { HybridRetriever } from "../server/retrieval";
-import { auditBlindDatasetIsolation } from "../server/evaluator";
+import { aggregateCitationMetrics, auditBlindDatasetIsolation } from "../server/evaluator";
 
 function normalize(value: string): string {
   return value
@@ -56,10 +56,14 @@ function citationAudit(
     goldPages.map((page) => [`${page.source_id.toUpperCase()}:${Number(page.page_pdf)}`, page]),
   ).values());
   const goldMatches = refs.filter((ref) => goldPagesUnique.some((page) => isSamePage(ref, page)));
+  const uniqueGoldPageMatches = new Set(goldMatches.map((ref) => `${ref.source_id}:${ref.page_pdf}`));
+  const uniqueCitedPages = new Set(refs.map((ref) => `${ref.source_id}:${ref.page_pdf}`));
   return {
     citation_count: refs.length,
     gold_page_count: goldPagesUnique.length,
     gold_citation_matches: goldMatches.length,
+    unique_gold_page_matches: uniqueGoldPageMatches.size,
+    unique_cited_page_count: uniqueCitedPages.size,
     gold_citation_precision: refs.length ? Number((goldMatches.length / refs.length).toFixed(4)) : null,
     gold_citation_recall: goldPagesUnique.length ? Number((new Set(goldMatches.map((ref) => `${ref.source_id}:${ref.page_pdf}`)).size / goldPagesUnique.length).toFixed(4)) : null,
     citations_supported_by_selected_evidence: refs.length > 0 && unsupported.length === 0,
@@ -116,6 +120,8 @@ async function main() {
   let emittedCitations = 0;
   let goldCitationMatches = 0;
   let expectedGoldPages = 0;
+  let uniqueGoldPageMatches = 0;
+  let uniqueCitedPages = 0;
 
   for (const item of cases) {
     const result = await pipeline.answerQuestion(item.question, {
@@ -152,6 +158,8 @@ async function main() {
     emittedCitations += citation.citation_count;
     goldCitationMatches += citation.gold_citation_matches;
     expectedGoldPages += citation.gold_page_count;
+    uniqueGoldPageMatches += citation.unique_gold_page_matches;
+    uniqueCitedPages += citation.unique_cited_page_count;
     if (citation.citation_count > 0) casesWithCitations += 1;
     if (citation.citations_supported_by_selected_evidence) citationsSupported += 1;
     elapsedTotal += result.elapsed_seconds;
@@ -194,8 +202,14 @@ async function main() {
       false_answer_rate: expectedAbstentions ? Number((falseAnswers / expectedAbstentions).toFixed(4)) : null,
       answerable_refusal_rate: answerable.length ? Number((answerableRefusals / answerable.length).toFixed(4)) : null,
       numeric_fact_token_accuracy: numericTokensTotal ? Number((numericTokensMatched / numericTokensTotal).toFixed(4)) : null,
-      citation_precision: emittedCitations ? Number((goldCitationMatches / emittedCitations).toFixed(4)) : null,
-      citation_recall: expectedGoldPages ? Number((goldCitationMatches / expectedGoldPages).toFixed(4)) : null,
+      ...aggregateCitationMetrics(perCase.map((item, index) => ({
+        citation_count: item.citations.citation_count,
+        gold_citation_matches: item.citations.gold_citation_matches,
+        gold_page_count: item.citations.gold_page_count,
+        unique_cited_page_count: item.citations.unique_cited_page_count,
+        unique_gold_page_matches: item.citations.unique_gold_page_matches,
+      }))),
+      citation_recall_unique_gold_pages: expectedGoldPages ? Number((uniqueGoldPageMatches / expectedGoldPages).toFixed(4)) : null,
       citation_supported_cases_rate: cases.length ? Number((citationsSupported / cases.length).toFixed(4)) : null,
       cases_with_citations_rate: cases.length ? Number((casesWithCitations / cases.length).toFixed(4)) : null,
       average_elapsed_seconds: cases.length ? Number((elapsedTotal / cases.length).toFixed(3)) : null,
