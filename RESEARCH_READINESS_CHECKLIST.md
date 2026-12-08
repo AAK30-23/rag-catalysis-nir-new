@@ -19,7 +19,7 @@
 | End-to-end answers Dev v3 | <span style="color:green">OFFLINE PASS</span>; CLOUD LLM PENDING | CI #456: Clean Hybrid с таблицами — key-fact token coverage 73.5%, numeric token coverage 84.2%, strict key-fact coverage 20.1%, citation precision/recall 79.2%/79.2%, gold tables cited 90.9%, row×column assertion accuracy 81.8%, abstention accuracy 100% на 4 controls. Отдельный answer baseline: 15/24 полных ответов (62.5%). Token coverage не является семантической гарантией правильности ответа. |
 | Gemini Embedding 2 | IMPLEMENTED; NOT MEASURED | Клиент настроен на `gemini-embedding-2` с размерностью 768; построитель требует фактически измеренные 768 значений и полное покрытие. В репозитории нет подтверждённого отчёта 946/946 и облачных retrieval-метрик. |
 | Blind Test v2 | FROZEN HISTORICAL | Исторический blind-набор использован однократно; результаты сохранены в `BLIND_TEST_ANALYSIS.md`. Не использовать для настройки. |
-| Blind Test v3.1 | FROZEN; ONE-TIME RUN PENDING | 10 answerable + 2 abstention controls. Эталонные страницы не пересекаются со страницами Audited v2/Dev v3; вопросы и key facts проверяет leakage guard. 29/29 тестов подтвердили состав и guard. Набор использует тот же корпус документов, поэтому это hold-out вопросов/страниц, не тест на unseen publications. Следующий CI запускается однократно с маркером `[run-blind-test-v3]`; после просмотра его результатов этот набор не перезапускать. |
+| Blind Test v3.1 | FROZEN; EXECUTED ONCE | GitHub Actions #461 завершился успешно: retrieval и answer benchmark завершены, оба отчёта сохранены. Leakage guard: 0 пересечений с Audited v2/Dev v3. Retrieval: best local subword TF-IDF MRR@5 0.4950/nDCG@5 0.5948; deterministic reranker и BM25 EvidenceBlocks — MRR@5 0.4667. Answers: key-fact token coverage 50%, strict complete rate 30%, numeric token accuracy 64.71%, abstention accuracy 2/2. Strict unique-gold-page citation recall после исправления агрегирования — 30%. Backend local extractive, Gemini cache 0/946. Набор использует тот же корпус, поэтому это page/question hold-out, не unseen-publications test. Не запускать повторно. Подробности: `reports/blind_v3_1_results_audit.md`. |
 
 ## Последние подтверждённые Dev v3 измерения
 
@@ -35,11 +35,11 @@
 
 ## Оставшиеся этапы
 
-1. Однократно выполнить Blind v3.1 на зафиксированной конфигурации Dev после последнего полного CI. Не использовать результаты blind для настройки и не запускать повторно.
-2. Обновить final report результатами Blind v3.1; провести ручную проверку per-case ответов/цитат.
+1. Провести ручную финальную ревизию всех 12 Blind v3.1 per-case ответов и доказательств. Строгие показатели и известная поправка citation recall уже внесены в `reports/blind_v3_1_results_audit.md`; датасет не перезапускать.
+2. Исправить citation-recall aggregation для будущих benchmark-версий до создания нового blind набора. Blind v3.1 использовал сохранённый raw artifact; официально сообщать corrected strict recall 30%, а не исходное ошибочное 2.3.
 3. С отдельного разрешения владельца API выполнить workflow `Gemini Dev v3 Experiments` с `GEMINI_API_KEY`: построение 768-мерного индекса 946/946, сравнение BM25/Dense/Hybrid, облачный answer benchmark и LLM-as-a-judge. Этот workflow расходует API credits, поэтому не запускается без соответствующего разрешения.
-4. Запустить необязательный Gemini chart audit после улучшения/подтверждения extraction quality. Текущие графические значения остаются provisional.
-5. Если исследование будет заявлять переносимость на новые публикации, создать отдельный document-level hold-out из статей, которых нет в A01–A11.
+4. Выполнить Gemini chart audit после улучшения/подтверждения extraction quality. Текущие графические значения остаются provisional.
+5. Для исследования переносимости на новые публикации создать отдельный document-level hold-out из статей, которых нет в A01–A11.
 
 ## Повторяемые команды без API
 
