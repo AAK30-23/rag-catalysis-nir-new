@@ -105,7 +105,7 @@ async function main() {
     const normalizedAnswer = normalize(answer);
     const facts = (item.key_facts ?? []) as string[];
     const matched = facts.filter((fact) => matchesFact(fact, normalizedAnswer));
-    const numericTokens = Array.from(new Set(facts.flatMap((fact) => fact.match(/\\d+(?:\\.\\d+)?/g) ?? [])));
+    const numericTokens = Array.from(new Set(facts.flatMap((fact) => fact.match(/\d+(?:\.\d+)?/g) ?? [])));
     const matchedNumericTokens = numericTokens.filter((token) => normalizedAnswer.includes(normalize(token)));
     numericTokensTotal += numericTokens.length;
     numericTokensMatched += matchedNumericTokens.length;
