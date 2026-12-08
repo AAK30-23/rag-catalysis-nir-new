@@ -34,25 +34,20 @@ npm run benchmark:answers:controls # historical Audited v2 abstention controls
 
 Команды `benchmark:*:dev:v3` и `experiments:dev:v3` — это циклы настройки. Их результаты необходимо маркировать по фактическому backend: локальный TF-IDF fallback не следует обозначать как Gemini semantic search.
 
-## 3. Одноразовая независимая оценка Blind v3.1
+## 3. Blind v3.1 — выполнен однократно
 
-`evaluation_dataset_blind_v3.json` содержит 10 вопросов с ожидаемым ответом и два контрольных вопроса с ожидаемым abstention. Эталонные страницы не пересекаются со страницами Audited v2 и Dev v3; вопросы и key facts дополнительно проходят автоматическую проверку на точные совпадения.
+`evaluation_dataset_blind_v3.json` содержит 10 вопросов с ожидаемым ответом и два контрольных вопроса с ожидаемым abstention. Эталонные страницы, нормализованные вопросы и key facts не пересекаются с Audited v2 и Dev v3. Автоматический leakage guard успешно прошёл как в unit tests, так и при запуске benchmark.
 
-**Запускайте Blind v3.1 только после завершения настройки Dev и заморозки конфигурации. Не меняйте параметры, промпты, reranking и правила поиска по результатам blind-теста и не запускайте этот же набор повторно.**
+**Blind v3.1 уже выполнен один раз. Не запускайте его повторно и не используйте результаты для настройки системы.** Однократный запуск: [GitHub Actions #461](https://github.com/AAK30-23/rag-catalysis-nir-new/actions/runs/48118111549), commit `76ae0bcb5155ee7d4913b8f3fc5f62cb097f2d85`.
 
-Одноразовый запуск в GitHub Actions подготовлен через CI commit marker `[run-blind-test-v3]`. Он запускает:
-- `npm run benchmark:retrieval:blind:v3`;
-- `npm run benchmark:answers:blind:v3`;
-- загрузку двух отчётов в артефакты GitHub Actions.
+Результаты и ручной аудит:
+- `reports/blind_v3_1_results_audit.md` — retrieval/answer метрики, разбор кейсов, исправление некорректного citation recall.
+- `reports/blind_v3_1_dataset_audit.md` — состав и правила независимости.
+- `reports/blind_v3_1_run_manifest.md` — зафиксированная версия кандидата и параметры прогона.
 
-Локальные команды (не используйте для повторных прогонов после просмотра результатов):
+Важные результаты: best local subword TF-IDF MRR@5=0.4950; deterministic reranking/BM25 EvidenceBlocks MRR@5=0.4667; strict complete-answer rate 30%; abstention accuracy 2/2. Это offline extractive benchmark, а не Gemini cloud run. Blind v3.1 использует тот же корпус A01–A11, поэтому это hold-out вопросов/страниц, не тест на полностью новых публикациях.
 
-```bash
-npm run benchmark:retrieval:blind:v3
-npm run benchmark:answers:blind:v3
-```
-
-Скрипты перед запуском проверяют версию датасета, состав 10+2 и отсутствие точных пересечений страниц, вопросов и key facts с Audited v2 и Dev v3. Важно: Blind v3.1 использует те же исходные публикации A01–A11, поэтому это hold-out вопросов/страниц внутри общего корпуса, а не тест на полностью новых статьях.
+Скрипты и workflow сохранены для последующих версий. Для будущего независимого тестирования создайте новый dataset/version и исправьте citation-recall aggregation прежде, чем выполнять следующий one-time run.
 
 ## 4. Облачный прогон Gemini (требует API credits)
 
