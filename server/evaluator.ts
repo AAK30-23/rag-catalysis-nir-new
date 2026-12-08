@@ -213,8 +213,8 @@ export function auditBlindDatasetIsolation(
       .toLowerCase()
       .replace(/[₀₁₂₃₄₅₆₇₈₉]/g, (digit) => String("₀₁₂₃₄₅₆₇₈₉".indexOf(digit)))
       .replace(/−/g, "-")
-      .replace(/[^\\p{L}\\p{N}]+/gu, " ")
-      .replace(/\\s+/g, " ")
+      .replace(/[^\p{L}\p{N}]+/gu, " ")
+      .replace(/\s+/g, " ")
       .trim();
 
   const overlappingPages: string[] = [];
@@ -322,9 +322,9 @@ export async function runLiveRetrievalBenchmark(
   };
 
   for (const tc of answerable) {
-    // Dev v3 uses the same author/title source-intent resolver as the live answer pipeline.
-    // V2 and Blind Test v2 remain untouched and isolated.
-    const sourceIds = datasetFile === "evaluation_dataset_v3.json" ? resolveSourceIntent(tc.question, _store.sources) : [];
+    // Dev v3 and Blind v3 use the same author/title source-intent resolver as the live answer pipeline.
+    // Audited v2 and the historical Blind Test v2 retain their original ranking protocol.
+    const sourceIds = datasetFile === "evaluation_dataset_v3.json" || datasetFile === "evaluation_dataset_blind_v3.json" ? resolveSourceIntent(tc.question, _store.sources) : [];
     const scopedOptions = sourceIds.length === 1 ? { sourceIds } : {};
     const rawHits = retriever.rankLegacyBm25Raw(tc.question, 15).map((h) => ({
       source_id: h.source_id,
