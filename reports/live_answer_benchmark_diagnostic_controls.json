@@ -1,0 +1,119 @@
+{
+  "run_at": "2026-12-08T10:51:33.671Z",
+  "split_filter": "diagnostic_controls",
+  "dataset_version": "audited-v2.0",
+  "cases_total": 3,
+  "answerable_cases": 1,
+  "abstention_cases": 2,
+  "summary": {
+    "answer_case_count": 1,
+    "mean_key_fact_coverage": 0.25,
+    "mean_numeric_fact_accuracy": 0,
+    "mean_unit_preservation": null,
+    "mean_citation_precision": 0,
+    "mean_citation_recall": 0,
+    "gold_table_citation_rate": null,
+    "table_response_rate": null,
+    "table_assertion_accuracy": null,
+    "abstention_case_count": 2,
+    "correct_abstention_rate": 1,
+    "false_answer_rate": 0,
+    "answerable_refusal_rate": 0,
+    "mean_elapsed_seconds": 0.0257
+  },
+  "limitations": [
+    "Key facts and numeric tokens are matched deterministically against the existing key_facts strings; this is a transparent checklist, not a semantic correctness judge.",
+    "Unit preservation is measured only for units explicitly present in key_facts.",
+    "Basic table checks verify the expected table citation and whether a Markdown table was returned; they do not prove row/column/value association by themselves.",
+    "Row/column table_assertions are currently present for T02, T03, T07, T09 and T10 only. Other table cases remain unannotated, and all curated assertions still require an independent final audit against the original PDFs.",
+    "Citation precision/recall compares source, PDF page and table identifiers with the gold references; it does not prove that a citation semantically entails the adjacent sentence.",
+    "Run blind_test only after freezing a candidate configuration; use dev for iterative tuning."
+  ],
+  "per_case": [
+    {
+      "id": "U03_DIAG",
+      "split": "diagnostic_controls",
+      "expected_behavior": "answer",
+      "actual_behavior": "answer",
+      "correct_abstention": null,
+      "key_fact_coverage": 0.25,
+      "numeric_fact_accuracy": 0,
+      "unit_preservation": null,
+      "citation_precision": 0,
+      "citation_recall": 0,
+      "gold_table_cited": null,
+      "table_response_present": null,
+      "table_assertion_accuracy": null,
+      "elapsed_seconds": 0.035,
+      "generation_method": "extractive_evidence_synthesis",
+      "verification_status": "pass",
+      "fact_checks": [
+        {
+          "fact": "Pt",
+          "matched": false,
+          "numeric": false,
+          "unit": null
+        },
+        {
+          "fact": "Pd",
+          "matched": true,
+          "numeric": false,
+          "unit": null
+        },
+        {
+          "fact": "0.1",
+          "matched": false,
+          "numeric": true,
+          "unit": null
+        },
+        {
+          "fact": "0.5",
+          "matched": false,
+          "numeric": true,
+          "unit": null
+        }
+      ],
+      "answer_excerpt": "## Извлечённые подтверждённые фрагменты (Extractive Mode)\n\n- In contrast, hydrogen combustion directly heats the catalyst bed, with most H2 chemical energy efficiently used to elevate the temperature of the catalytically active metal sites. [A08, PDF p. 10]\n- Electric Heating and Onsite Heating In fixed-bed reactors, precise temperature control is crucial for catalytic processes, and the choice of heating method, either electric heating via a resistance furnace or onsite hydrogen combustion, significantly impacts efficiency. [A08, PDF p. 10]\n- Unlike electric heating, hydrogen co-combustion is more energy-efficient, eliminating the need to heat the reactor and the furnace simultaneously. [A08, PDF p. 10]\n- The combustion process also integrates volatile organic compounds (VOCs) into the reaction, enhancing efficiency. [A08, PDF p. 10]"
+    },
+    {
+      "id": "U01_ABSTAIN",
+      "split": "diagnostic_controls",
+      "expected_behavior": "abstain",
+      "actual_behavior": "abstain",
+      "correct_abstention": true,
+      "key_fact_coverage": null,
+      "numeric_fact_accuracy": null,
+      "unit_preservation": null,
+      "citation_precision": 0,
+      "citation_recall": 0,
+      "gold_table_cited": null,
+      "table_response_present": null,
+      "table_assertion_accuracy": null,
+      "elapsed_seconds": 0.028,
+      "generation_method": "abstention_low_relevance",
+      "verification_status": "pass",
+      "fact_checks": [],
+      "answer_excerpt": "В предоставленных фрагментах корпуса недостаточно данных для достоверного ответа на данный вопрос (ни один фрагмент не прошёл порог релевантности)."
+    },
+    {
+      "id": "U02_ABSTAIN",
+      "split": "diagnostic_controls",
+      "expected_behavior": "abstain",
+      "actual_behavior": "abstain",
+      "correct_abstention": true,
+      "key_fact_coverage": null,
+      "numeric_fact_accuracy": null,
+      "unit_preservation": null,
+      "citation_precision": 0,
+      "citation_recall": 0,
+      "gold_table_cited": null,
+      "table_response_present": null,
+      "table_assertion_accuracy": null,
+      "elapsed_seconds": 0.014,
+      "generation_method": "abstention_unsupported_entity",
+      "verification_status": "pass",
+      "fact_checks": [],
+      "answer_excerpt": "В выбранных фрагментах не найдено подтверждение для Ru/TiO2. Недостаточно данных для достоверного ответа; значения других веществ, катализаторов или условий нельзя переносить на этот случай."
+    }
+  ]
+}

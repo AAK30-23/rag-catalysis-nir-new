@@ -5,6 +5,7 @@ export interface EmbeddingStatus {
   cached_blocks: number;
   total_blocks: number;
   coverage_ratio: number;
+  per_source?: Array<{ source_id: string; cached: number; total: number; ratio: number }>;
 }
 
 export interface SourceInfo {
@@ -106,6 +107,8 @@ export interface VerificationReport {
   numeric_checks: NumericCheckItem[];
   numeric_issues_count: number;
   inequality_warnings: string[];
+  table_alignment_issues?: string[];
+  unit_issues?: string[];
   semantic_audit: {
     status: "llm_verified" | "deterministic_only" | "skipped";
     is_faithful: boolean | null;
@@ -143,7 +146,7 @@ export interface SelectedEvidenceItem {
 
 export interface PipelineEvidenceManifest {
   query: string;
-  pipeline_mode: "clean_hybrid_reranked" | "legacy_baseline";
+  pipeline_mode: "clean_hybrid_reranked" | "legacy_baseline" | "simple_raw_bm25";
   semantic_backend: string;
   reranker_backend: string;
   bridged_terms: string[];
@@ -158,11 +161,13 @@ export interface AnswerResponse {
     | "cloud_llm"
     | "extractive_evidence_synthesis"
     | "context_only"
-    | "abstention_low_relevance";
+    | "abstention_low_relevance"
+    | "abstention_unsupported_entity";
   model: string;
   elapsed_seconds: number;
   answer: string | null;
   verification: VerificationReport | null;
+  correction_attempts?: number;
   manifest: PipelineEvidenceManifest;
   context_markdown: string;
   notices: string[];
@@ -307,6 +312,12 @@ export interface BenchmarkResponse {
     case_count?: number;
   };
   dataset_v2: {
+    dataset_name: string;
+    dataset_version: string;
+    status: string;
+    cases: EvalCaseV2[];
+  };
+  dataset_v3?: {
     dataset_name: string;
     dataset_version: string;
     status: string;

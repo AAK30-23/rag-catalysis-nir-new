@@ -35,7 +35,7 @@ export interface SelectedEvidenceItem {
 
 export interface PipelineEvidenceManifest {
   query: string;
-  pipeline_mode: "clean_hybrid_reranked" | "legacy_baseline";
+  pipeline_mode: "clean_hybrid_reranked" | "legacy_baseline" | "simple_raw_bm25";
   semantic_backend: string;
   reranker_backend: string;
   bridged_terms: string[];
@@ -98,7 +98,7 @@ export class RagPipeline {
     options: {
       topBlocks?: number;
       topTables?: number;
-      mode?: "clean_hybrid_reranked" | "legacy_baseline";
+      mode?: "clean_hybrid_reranked" | "legacy_baseline" | "simple_raw_bm25";
       minRelevanceScore?: number;
     } = {}
   ): Promise<{
@@ -110,13 +110,17 @@ export class RagPipeline {
     const topBlocks = Math.max(1, Math.min(16, options.topBlocks ?? 10));
     const topTables = Math.max(0, Math.min(6, options.topTables ?? 1));
 
-    if (mode === "legacy_baseline") {
-      // Explicit legacy baseline mode for audit demonstration (overfitted BM25 + full pages)
-      const legacyPages = this.retriever.rankLegacyOverfittedBm25(query, topBlocks);
+    if (mode === "legacy_baseline" || mode === "simple_raw_bm25") {
+      const legacyPages =
+        mode === "simple_raw_bm25"
+          ? this.retriever.rankRawPageBm25(query, topBlocks)
+          : this.retriever.rankLegacyOverfittedBm25(query, topBlocks);
       const selected: EvidenceBlock[] = [];
       const manifestItems: SelectedEvidenceItem[] = [];
       const lines: string[] = [
-        "# Контекст (Legacy Baseline: постраничный BM25)",
+        mode === "simple_raw_bm25"
+          ? "# Контекст (Simple RAG Baseline: raw BM25 по страницам)"
+          : "# Контекст (Legacy Baseline: постраничный BM25 с 39 правилами)",
         "",
         `Вопрос: ${query}`,
         "",
@@ -166,7 +170,7 @@ export class RagPipeline {
         selectedBlocks: selected,
         manifest: {
           query,
-          pipeline_mode: "legacy_baseline",
+          pipeline_mode: mode,
           semantic_backend: "none",
           reranker_backend: "none",
           bridged_terms: [],
@@ -463,7 +467,7 @@ export class RagPipeline {
     const lines: string[] = [];
     const graphSummary = this.buildFigureDerivedSummary(query, selectedBlocks);
     if (graphSummary.length > 0) {
-      return ["## Приблизительные значения с графика", "", ...graphSummary].join("\\n");
+      return ["## Приблизительные значения с графика", "", ...graphSummary].join("\n");
     }
 
     const topTables = selectedBlocks.filter((b) => b.block_type === "table").slice(0, 2);
@@ -564,8 +568,9 @@ export class RagPipeline {
       topBlocks?: number;
       topTables?: number;
       contextOnly?: boolean;
-      mode?: "clean_hybrid_reranked" | "legacy_baseline";
+      mode?: "clean_hybrid_reranked" | "legacy_baseline" | "simple_raw_bm25";
       minRelevanceScore?: number;
+      runSemanticJudge?: boolean;
     } = {}
   ): Promise<RagAnswerResult> {
     const started = performance.now();
@@ -681,7 +686,7 @@ export class RagPipeline {
       question,
       answer: answerText,
       selectedBlocks,
-      runSemanticJudge: isGeminiConfigured(),
+      runSemanticJudge: options.runSemanticJudge ?? isGeminiConfigured(),
     });
 
     let correctionAttempts = 0;
@@ -727,7 +732,7 @@ export class RagPipeline {
             question,
             answer: answerText,
             selectedBlocks,
-            runSemanticJudge: true,
+            runSemanticJudge: options.runSemanticJudge ?? true,
           });
           notices.push("Выполнено автоматическое уточнение ответа по замечаниям верификатора (1 итерация).");
         }

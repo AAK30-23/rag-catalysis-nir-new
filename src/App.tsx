@@ -84,9 +84,9 @@ export default function App() {
 
   // Q&A state
   const [question, setQuestion] = useState(PRESET_QUESTIONS[0].question);
-  const [pipelineMode, setPipelineMode] = useState<"clean_hybrid_reranked" | "legacy_baseline">(
-    "clean_hybrid_reranked"
-  );
+  const [pipelineMode, setPipelineMode] = useState<
+    "clean_hybrid_reranked" | "legacy_baseline" | "simple_raw_bm25"
+  >("clean_hybrid_reranked");
   const [topBlocks, setTopBlocks] = useState(8);
   const [topTables, setTopTables] = useState(1);
   const [minRelevanceScore, setMinRelevanceScore] = useState(0.22);
@@ -134,9 +134,12 @@ export default function App() {
   const [drawerLoading, setDrawerLoading] = useState(false);
 
   // Live Benchmark runner state
+  const [benchmarkDataset, setBenchmarkDataset] = useState<
+    "evaluation_dataset_v3.json" | "evaluation_dataset_v2.json"
+  >("evaluation_dataset_v3.json");
   const [benchmarkSplit, setBenchmarkSplit] = useState<
     "all" | "dev" | "blind_test" | "diagnostic_controls"
-  >("all");
+  >("dev");
   const [liveBenchLoading, setLiveBenchLoading] = useState(false);
   const [liveBenchReport, setLiveBenchReport] = useState<LiveBenchmarkReport | null>(null);
   const [liveBenchError, setLiveBenchError] = useState<string | null>(null);
@@ -144,6 +147,8 @@ export default function App() {
   const [answerBenchLoading, setAnswerBenchLoading] = useState(false);
   const [answerBenchSplit, setAnswerBenchSplit] = useState<"dev" | "blind_test" | "diagnostic_controls" | "all">("dev");
   const [answerBenchError, setAnswerBenchError] = useState<string | null>(null);
+  const [extractingCharts, setExtractingCharts] = useState(false);
+  const [chartExtractMsg, setChartExtractMsg] = useState<string | null>(null);
 
   const loadCorpus = async () => {
     try {
@@ -332,6 +337,24 @@ export default function App() {
     setActiveTab("inspector");
   };
 
+  const handleExtractCharts = async (sourceId: string) => {
+    setExtractingCharts(true);
+    setChartExtractMsg(null);
+    try {
+      const resp = await fetch(`/api/corpus/${encodeURIComponent(sourceId)}/extract-charts`, {
+        method: "POST",
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || "Ошибка оцифровки графиков");
+      setChartExtractMsg(`Извлечено графиков из ${sourceId}: ${data.charts_extracted}`);
+      await loadCorpus();
+    } catch (err) {
+      setChartExtractMsg(err instanceof Error ? err.message : "Ошибка оцифровки графиков");
+    } finally {
+      setExtractingCharts(false);
+    }
+  };
+
   const runLiveBenchmark = async () => {
     setLiveBenchLoading(true);
     setLiveBenchError(null);
@@ -339,7 +362,7 @@ export default function App() {
       const resp = await fetch("/api/benchmark/run", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ split: answerBenchSplit }),
+        body: JSON.stringify({ split: benchmarkSplit, datasetFile: benchmarkDataset }),
       });
       const data = await resp.json();
       if (!resp.ok) throw new Error(data.error || "Ошибка запуска бенчмарка");
@@ -358,7 +381,7 @@ export default function App() {
       const resp = await fetch("/api/benchmark/answers", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ split: benchmarkSplit }),
+        body: JSON.stringify({ split: answerBenchSplit, datasetFile: benchmarkDataset }),
       });
       const data = await resp.json();
       if (!resp.ok) throw new Error(data.error || "Ошибка answer benchmark");
@@ -517,7 +540,7 @@ export default function App() {
                     <label className="block text-[11px] font-medium text-slate-600">
                       Архитектура конвейера
                     </label>
-                    <div className="mt-1 grid grid-cols-2 gap-1.5">
+                    <div className="mt-1 grid grid-cols-3 gap-1.5">
                       <button
                         type="button"
                         onClick={() => setPipelineMode("clean_hybrid_reranked")}
@@ -538,7 +561,18 @@ export default function App() {
                             : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                         }`}
                       >
-                        Legacy Baseline
+                        Legacy 39-rule
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPipelineMode("simple_raw_bm25")}
+                        className={`rounded border px-2 py-1.5 text-left text-[11px] font-medium ${
+                          pipelineMode === "simple_raw_bm25"
+                            ? "border-slate-700 bg-slate-100 text-slate-900"
+                            : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                        }`}
+                      >
+                        Simple BM25
                       </button>
                     </div>
                   </div>
@@ -770,6 +804,24 @@ export default function App() {
                       {qaResult.verification.inequality_warnings.length > 0 && (
                         <div className="mt-3 rounded border border-rose-200 bg-rose-50 p-2.5 text-xs text-rose-800">
                           {qaResult.verification.inequality_warnings.map((w, i) => (
+                            <p key={i}>{w}</p>
+                          ))}
+                        </div>
+                      )}
+
+                      {(qaResult.verification.table_alignment_issues?.length ?? 0) > 0 && (
+                        <div className="mt-3 rounded border border-rose-200 bg-rose-50 p-2.5 text-xs text-rose-800">
+                          <p className="font-medium">Нарушение соответствия строка × столбец таблицы:</p>
+                          {qaResult.verification.table_alignment_issues!.map((w, i) => (
+                            <p key={i}>{w}</p>
+                          ))}
+                        </div>
+                      )}
+
+                      {(qaResult.verification.unit_issues?.length ?? 0) > 0 && (
+                        <div className="mt-3 rounded border border-rose-200 bg-rose-50 p-2.5 text-xs text-rose-800">
+                          <p className="font-medium">Конфликт единиц измерения:</p>
+                          {qaResult.verification.unit_issues!.map((w, i) => (
                             <p key={i}>{w}</p>
                           ))}
                         </div>
@@ -1211,19 +1263,36 @@ export default function App() {
                   </button>
                 </div>
 
-                <select
-                  value={corpusSourceFilter}
-                  onChange={(e) => setCorpusSourceFilter(e.target.value)}
-                  className="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-800"
-                >
-                  <option value="ALL">Все источники ({corpus.sources.length})</option>
-                  {corpus.sources.map((s) => (
-                    <option key={s.source_id} value={s.source_id}>
-                      {s.source_id} — {s.short_name}
-                    </option>
-                  ))}
-                </select>
+                <div className="flex flex-wrap items-center gap-2">
+                  {corpusBlockView === "figures" && corpusSourceFilter !== "ALL" && (
+                    <button
+                      type="button"
+                      disabled={extractingCharts}
+                      onClick={() => handleExtractCharts(corpusSourceFilter)}
+                      className="rounded-md border border-blue-300 bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-800 hover:bg-blue-100 disabled:opacity-50"
+                    >
+                      {extractingCharts
+                        ? "Оцифровка графиков..."
+                        : `Оцифровать графики (${corpusSourceFilter})`}
+                    </button>
+                  )}
+                  <select
+                    value={corpusSourceFilter}
+                    onChange={(e) => setCorpusSourceFilter(e.target.value)}
+                    className="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-800"
+                  >
+                    <option value="ALL">Все источники ({corpus.sources.length})</option>
+                    {corpus.sources.map((s) => (
+                      <option key={s.source_id} value={s.source_id}>
+                        {s.source_id} — {s.short_name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
+              {chartExtractMsg && (
+                <p className="mt-2 font-mono text-xs text-slate-700">{chartExtractMsg}</p>
+              )}
 
               {corpusBlockView === "tables" ? (
                 <div className="mt-4 space-y-4">
@@ -1447,25 +1516,48 @@ export default function App() {
                     Отдельно запускает полный RAG для каждого кейса и проверяет key facts, числа, единицы, ссылки на страницы/таблицы и корректность отказов. Для настройки используй dev; blind_test запускай только для итоговой проверки.
                   </p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <select
+                    value={benchmarkDataset}
+                    onChange={(e) => {
+                      const nextDs = e.target.value as "evaluation_dataset_v3.json" | "evaluation_dataset_v2.json";
+                      setBenchmarkDataset(nextDs);
+                      if (nextDs === "evaluation_dataset_v3.json" && answerBenchSplit === "blind_test") {
+                        setAnswerBenchSplit("dev");
+                      }
+                      if (nextDs === "evaluation_dataset_v3.json" && benchmarkSplit === "blind_test") {
+                        setBenchmarkSplit("dev");
+                      }
+                    }}
+                    className="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium"
+                  >
+                    <option value="evaluation_dataset_v3.json">Dev v3 (A01–A11, 28 кейсов)</option>
+                    <option value="evaluation_dataset_v2.json">Audited v2 (18 кейсов)</option>
+                  </select>
                   <select
                     value={answerBenchSplit}
                     onChange={(e) => setAnswerBenchSplit(e.target.value as "dev" | "blind_test" | "diagnostic_controls" | "all")}
                     className="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium"
                   >
-                    <option value="dev">Dev (8 кейсов)</option>
-                    <option value="diagnostic_controls">Diagnostic controls (3)</option>
-                    <option value="blind_test">Blind test (7, итоговый)</option>
-                    <option value="all">Все 18 кейсов</option>
+                    <option value="dev">
+                      {benchmarkDataset === "evaluation_dataset_v3.json" ? "Dev v3 (24 кейса)" : "Dev v2 (8 кейсов)"}
+                    </option>
+                    <option value="diagnostic_controls">
+                      {benchmarkDataset === "evaluation_dataset_v3.json" ? "Controls v3 (4)" : "Controls v2 (3)"}
+                    </option>
+                    {benchmarkDataset === "evaluation_dataset_v2.json" && (
+                      <option value="blind_test">Blind test v2 (7, архив)</option>
+                    )}
+                    <option value="all">Все кейсы набора</option>
                   </select>
                   <button
-                  type="button"
-                  disabled={answerBenchLoading}
-                  onClick={runAnswerBenchmarkUI}
-                  className="inline-flex items-center gap-1.5 rounded-md bg-indigo-700 px-4 py-1.5 text-xs font-medium text-white hover:bg-indigo-800 disabled:opacity-50"
-                >
-                  <Play className="h-3.5 w-3.5" />
-                  {answerBenchLoading ? "Генерация ответов..." : "Оценить ответы"}
+                    type="button"
+                    disabled={answerBenchLoading}
+                    onClick={runAnswerBenchmarkUI}
+                    className="inline-flex items-center gap-1.5 rounded-md bg-indigo-700 px-4 py-1.5 text-xs font-medium text-white hover:bg-indigo-800 disabled:opacity-50"
+                  >
+                    <Play className="h-3.5 w-3.5" />
+                    {answerBenchLoading ? "Генерация ответов..." : "Оценить ответы"}
                   </button>
                 </div>
               </div>
@@ -1574,9 +1666,11 @@ export default function App() {
                     }
                     className="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium"
                   >
-                    <option value="all">Все T01–T15 (15 кейсов)</option>
-                    <option value="dev">Split: dev (8 кейсов)</option>
-                    <option value="blind_test">Split: blind_test (7 кейсов)</option>
+                    <option value="all">Все кейсы ({benchmarkDataset === "evaluation_dataset_v3.json" ? "28" : "18"})</option>
+                    <option value="dev">Split: dev</option>
+                    {benchmarkDataset === "evaluation_dataset_v2.json" && (
+                      <option value="blind_test">Split: blind_test (архив)</option>
+                    )}
                     <option value="diagnostic_controls">Контроль: diagnostic_controls</option>
                   </select>
                   <button
@@ -1727,10 +1821,16 @@ export default function App() {
 
                 <div className="rounded-lg border border-slate-200 bg-white p-5">
                   <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                    Реестр кейсов Audited v2 ({benchmark.dataset_v2?.cases?.length ?? 0})
+                    Реестр кейсов{" "}
+                    {benchmarkDataset === "evaluation_dataset_v3.json"
+                      ? `Dev v3 (${benchmark.dataset_v3?.cases?.length ?? 0})`
+                      : `Audited v2 (${benchmark.dataset_v2?.cases?.length ?? 0})`}
                   </h3>
                   <div className="mt-3 max-h-72 space-y-2 overflow-y-auto pr-1">
-                    {(benchmark.dataset_v2?.cases ?? []).map((tc) => (
+                    {((benchmarkDataset === "evaluation_dataset_v3.json"
+                      ? benchmark.dataset_v3?.cases
+                      : benchmark.dataset_v2?.cases) ?? []
+                    ).map((tc) => (
                       <div
                         key={tc.id}
                         className="flex items-start justify-between gap-2 rounded border border-slate-200 p-2.5 text-xs"

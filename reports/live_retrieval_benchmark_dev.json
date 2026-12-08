@@ -1,0 +1,435 @@
+{
+  "run_at": "2026-12-08T10:51:28.584Z",
+  "split_filter": "dev",
+  "semantic_backend": "disabled",
+  "semantic_only_backend": "local_subword_tfidf",
+  "cases_total": 8,
+  "answerable_cases": 8,
+  "summary_by_method": [
+    {
+      "method": "bm25_raw (legacy)",
+      "cases_evaluated": 8,
+      "success_at_1": 0.375,
+      "success_at_3": 0.875,
+      "success_at_5": 1,
+      "success_at_10": 1,
+      "mrr_at_5": 0.6292,
+      "ndcg_at_5": 0.7225
+    },
+    {
+      "method": "bm25_overfitted_39rules (legacy)",
+      "cases_evaluated": 8,
+      "success_at_1": 0.625,
+      "success_at_3": 0.75,
+      "success_at_5": 1,
+      "success_at_10": 1,
+      "mrr_at_5": 0.7438,
+      "ndcg_at_5": 0.8061
+    },
+    {
+      "method": "bm25_only (clean evidence blocks)",
+      "cases_evaluated": 8,
+      "success_at_1": 0.625,
+      "success_at_3": 0.875,
+      "success_at_5": 1,
+      "success_at_10": 1,
+      "mrr_at_5": 0.7813,
+      "ndcg_at_5": 0.8366
+    },
+    {
+      "method": "semantic_only (clean evidence blocks)",
+      "cases_evaluated": 8,
+      "success_at_1": 0.5,
+      "success_at_3": 0.5,
+      "success_at_5": 0.625,
+      "success_at_10": 0.625,
+      "mrr_at_5": 0.525,
+      "ndcg_at_5": 0.5484
+    },
+    {
+      "method": "hybrid_rrf (without reranking)",
+      "cases_evaluated": 8,
+      "success_at_1": 0.625,
+      "success_at_3": 0.875,
+      "success_at_5": 1,
+      "success_at_10": 1,
+      "mrr_at_5": 0.7813,
+      "ndcg_at_5": 0.8366
+    },
+    {
+      "method": "hybrid_deterministic_rerank",
+      "cases_evaluated": 8,
+      "success_at_1": 0.75,
+      "success_at_3": 1,
+      "success_at_5": 1,
+      "success_at_10": 1,
+      "mrr_at_5": 0.8542,
+      "ndcg_at_5": 0.8914
+    }
+  ],
+  "table_retrieval_summary": {
+    "cases_with_gold_tables": 7,
+    "hit_at_1": 0.7143,
+    "hit_at_3": 0.8571,
+    "mrr": 0.7619
+  },
+  "abstention_controls": {
+    "cases_total": 0,
+    "case_ids": [],
+    "note": "Контрольные кейсы перечислены, но retrieval benchmark не оценивает корректность отказа. Для этого нужен отдельный answer/abstention benchmark."
+  },
+  "per_case": [
+    {
+      "id": "T02",
+      "split": "dev",
+      "question": "Какая конверсия H₂ указана в таблице 3 статьи Arzac et al. для образца 0.25Pt/pine-aqueous в первом цикле при расходах 200, 400 и 1000 мл/мин с 3 об.% H₂, а также при 1000 мл/мин с 4 об.% H₂? Представь результат таблицей.",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A01",
+          "page_pdf": 9
+        }
+      ],
+      "ranks": {
+        "bm25_raw": 2,
+        "legacy_overfitted_bm25": 1,
+        "bm25_only": 1,
+        "semantic_only": 1,
+        "hybrid_rrf": 1,
+        "hybrid_reranked": 1,
+        "clean_hybrid_v2": 1
+      },
+      "top_clean_pages": [
+        {
+          "source_id": "A01",
+          "page_pdf": 9
+        },
+        {
+          "source_id": "A01",
+          "page_pdf": 8
+        },
+        {
+          "source_id": "A01",
+          "page_pdf": 11
+        },
+        {
+          "source_id": "A01",
+          "page_pdf": 5
+        },
+        {
+          "source_id": "A01",
+          "page_pdf": 10
+        }
+      ],
+      "gold_table_rank": 1
+    },
+    {
+      "id": "T03",
+      "split": "dev",
+      "question": "Для катализатора 0.5Pt/pine-aqueous при расходе 1000 мл/мин и 4 об.% H₂ как изменилась конверсия между первым и вторым циклом по таблице 3 статьи Arzac et al.? Укажи оба значения и изменение в процентных пунктах.",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A01",
+          "page_pdf": 9
+        }
+      ],
+      "ranks": {
+        "bm25_raw": 2,
+        "legacy_overfitted_bm25": 1,
+        "bm25_only": 1,
+        "semantic_only": null,
+        "hybrid_rrf": 1,
+        "hybrid_reranked": 1,
+        "clean_hybrid_v2": 1
+      },
+      "top_clean_pages": [
+        {
+          "source_id": "A01",
+          "page_pdf": 9
+        },
+        {
+          "source_id": "A01",
+          "page_pdf": 11
+        },
+        {
+          "source_id": "A01",
+          "page_pdf": 6
+        },
+        {
+          "source_id": "A04",
+          "page_pdf": 17
+        },
+        {
+          "source_id": "A01",
+          "page_pdf": 8
+        }
+      ],
+      "gold_table_rank": 1
+    },
+    {
+      "id": "T04",
+      "split": "dev",
+      "question": "Какая конверсия указана для катализатора 0.5Pt/pine-freeze drying при смеси 1 об.% H₂/воздух и расходах 200 и 600 мл/мин? Рассчитай изменение в процентных пунктах.",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A01",
+          "page_pdf": 11
+        }
+      ],
+      "ranks": {
+        "bm25_raw": 3,
+        "legacy_overfitted_bm25": 2,
+        "bm25_only": 2,
+        "semantic_only": 15,
+        "hybrid_rrf": 2,
+        "hybrid_reranked": 2,
+        "clean_hybrid_v2": 2
+      },
+      "top_clean_pages": [
+        {
+          "source_id": "A01",
+          "page_pdf": 9
+        },
+        {
+          "source_id": "A01",
+          "page_pdf": 11
+        },
+        {
+          "source_id": "A01",
+          "page_pdf": 10
+        },
+        {
+          "source_id": "A01",
+          "page_pdf": 6
+        },
+        {
+          "source_id": "A01",
+          "page_pdf": 5
+        }
+      ],
+      "gold_table_rank": null
+    },
+    {
+      "id": "T06",
+      "split": "dev",
+      "question": "Согласно подписи к рисунку 8 в статье Arzac et al., какие четыре условия смеси H₂/воздух соответствуют меткам (1)–(4)?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A01",
+          "page_pdf": 9
+        }
+      ],
+      "ranks": {
+        "bm25_raw": 5,
+        "legacy_overfitted_bm25": 5,
+        "bm25_only": 4,
+        "semantic_only": null,
+        "hybrid_rrf": 4,
+        "hybrid_reranked": 1,
+        "clean_hybrid_v2": 1
+      },
+      "top_clean_pages": [
+        {
+          "source_id": "A01",
+          "page_pdf": 9
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 3
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 4
+        },
+        {
+          "source_id": "A06",
+          "page_pdf": 5
+        },
+        {
+          "source_id": "A04",
+          "page_pdf": 9
+        }
+      ],
+      "gold_table_rank": null
+    },
+    {
+      "id": "T07",
+      "split": "dev",
+      "question": "Согласно таблице 2 исследования влияния активного металла на сжигание отходящего газа SOFC, укажи состав (а) модельной смеси отходящего газа и (б) потока на входе в реактор для N₂, H₂, NH₃, H₂O и O₂.",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A02",
+          "page_pdf": 4
+        }
+      ],
+      "ranks": {
+        "bm25_raw": 2,
+        "legacy_overfitted_bm25": 1,
+        "bm25_only": 1,
+        "semantic_only": 1,
+        "hybrid_rrf": 1,
+        "hybrid_reranked": 1,
+        "clean_hybrid_v2": 1
+      },
+      "top_clean_pages": [
+        {
+          "source_id": "A02",
+          "page_pdf": 4
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 3
+        },
+        {
+          "source_id": "A03",
+          "page_pdf": 6
+        },
+        {
+          "source_id": "A02",
+          "page_pdf": 3
+        },
+        {
+          "source_id": "A02",
+          "page_pdf": 2
+        }
+      ],
+      "gold_table_rank": 1
+    },
+    {
+      "id": "T08",
+      "split": "dev",
+      "question": "Извлеки из таблицы 1 исследования отходящего газа SOFC массовую долю металла (XRF, мас.%) и размер частиц (TEM, нм) для Pt/Al₂O₃, Pd/Al₂O₃ и Rh/Al₂O₃.",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A02",
+          "page_pdf": 3
+        }
+      ],
+      "ranks": {
+        "bm25_raw": 1,
+        "legacy_overfitted_bm25": 1,
+        "bm25_only": 1,
+        "semantic_only": 1,
+        "hybrid_rrf": 1,
+        "hybrid_reranked": 1,
+        "clean_hybrid_v2": 1
+      },
+      "top_clean_pages": [
+        {
+          "source_id": "A02",
+          "page_pdf": 3
+        },
+        {
+          "source_id": "A02",
+          "page_pdf": 9
+        },
+        {
+          "source_id": "A03",
+          "page_pdf": 3
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 11
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 4
+        }
+      ],
+      "gold_table_rank": 1
+    },
+    {
+      "id": "T10",
+      "split": "dev",
+      "question": "У каких катализаторов в таблице 3 исследования отходящего газа SOFC самая низкая и самая высокая температура light-off H₂ при 50% конверсии? Укажи соответствующие значения.",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A02",
+          "page_pdf": 9
+        }
+      ],
+      "ranks": {
+        "bm25_raw": 1,
+        "legacy_overfitted_bm25": 4,
+        "bm25_only": 2,
+        "semantic_only": 1,
+        "hybrid_rrf": 2,
+        "hybrid_reranked": 3,
+        "clean_hybrid_v2": 3
+      },
+      "top_clean_pages": [
+        {
+          "source_id": "A03",
+          "page_pdf": 6
+        },
+        {
+          "source_id": "A02",
+          "page_pdf": 4
+        },
+        {
+          "source_id": "A02",
+          "page_pdf": 9
+        },
+        {
+          "source_id": "A03",
+          "page_pdf": 2
+        },
+        {
+          "source_id": "A02",
+          "page_pdf": 6
+        }
+      ],
+      "gold_table_rank": 3
+    },
+    {
+      "id": "T12",
+      "split": "dev",
+      "question": "Из таблицы 1 исследования влияния носителя на сжигание отходящего газа SOFC извлеки для Pt/Al₂O₃, Pt/SiO₂ и Pt/TiO₂ массовую долю Pt, удельную поверхность BET и размер частиц TEM. Представь данные таблицей и сохрани единицы измерения.",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A03",
+          "page_pdf": 3
+        }
+      ],
+      "ranks": {
+        "bm25_raw": 1,
+        "legacy_overfitted_bm25": 1,
+        "bm25_only": 1,
+        "semantic_only": 5,
+        "hybrid_rrf": 1,
+        "hybrid_reranked": 1,
+        "clean_hybrid_v2": 1
+      },
+      "top_clean_pages": [
+        {
+          "source_id": "A03",
+          "page_pdf": 3
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 4
+        },
+        {
+          "source_id": "A02",
+          "page_pdf": 3
+        },
+        {
+          "source_id": "A03",
+          "page_pdf": 13
+        },
+        {
+          "source_id": "A03",
+          "page_pdf": 5
+        }
+      ],
+      "gold_table_rank": 1
+    }
+  ]
+}

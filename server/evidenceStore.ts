@@ -116,6 +116,101 @@ interface DoclingDocReport {
   tables: DoclingTableReportEntry[];
 }
 
+export interface ChartPoint {
+  x: string;
+  y: string;
+  note?: string;
+}
+
+export interface ChartDataSummary {
+  source_id: string;
+  page_pdf: number;
+  figure_id: string;
+  title: string;
+  x_label: string;
+  x_unit: string;
+  y_label: string;
+  y_unit: string;
+  series: Array<{
+    name: string;
+    points: ChartPoint[];
+  }>;
+  summary_text: string;
+  extraction_method: string;
+  extracted_at: string;
+}
+
+export interface TableValidationResult {
+  passed: boolean;
+  cellMatchRatio: number | null;
+  issues: string[];
+}
+
+export function validateTableAgainstPageText(
+  headers: string[],
+  rows: string[][],
+  pageText: string,
+  pageNeedsOcr: boolean
+): TableValidationResult {
+  const issues: string[] = [];
+  if (headers.length < 2) {
+    issues.push("Слишком мало столбцов (< 2).");
+  }
+  if (rows.length < 1) {
+    issues.push("В таблице отсутствуют строки данных.");
+  }
+
+  const normalizedPage = normalizeForIndexing(pageText).replace(/,/g, ".");
+  const numericTokens: string[] = [];
+  for (const row of rows) {
+    for (let i = 1; i < row.length; i++) {
+      const cell = normalizeForIndexing(String(row[i] ?? "")).replace(/,/g, ".");
+      const matches = cell.match(/\d+(?:\.\d+)?/g);
+      if (matches) numericTokens.push(...matches);
+    }
+  }
+
+  if (pageNeedsOcr || normalizedPage.replace(/\s+/g, "").length < 80) {
+    if (pageNeedsOcr) {
+      issues.push("Страница требует OCR: автосверка числовых ячеек с текстом невозможна.");
+    }
+    return {
+      passed: issues.length === 0,
+      cellMatchRatio: null,
+      issues,
+    };
+  }
+
+  if (numericTokens.length === 0) {
+    return {
+      passed: issues.length === 0,
+      cellMatchRatio: 1,
+      issues,
+    };
+  }
+
+  let matched = 0;
+  for (const num of numericTokens) {
+    const esc = num.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    if (new RegExp(`(?<![0-9.])${esc}(?![0-9.])`).test(normalizedPage)) {
+      matched++;
+    }
+  }
+
+  const ratio = Number((matched / numericTokens.length).toFixed(4));
+  if (numericTokens.length >= 2 && ratio < 0.7) {
+    issues.push(
+      `Числовые ячейки таблицы не подтверждены текстом страницы PDF (совпало ${matched} из ${numericTokens.length}, ${(ratio * 100).toFixed(1)}%).`
+    );
+  }
+
+  return {
+    passed: issues.length === 0,
+    cellMatchRatio: ratio,
+    issues,
+  };
+}
+
 const ROOT_DIR = process.cwd();
 const CHUNKS_PATH = path.join(ROOT_DIR, "data_processed", "chunks.jsonl");
 const SOURCES_CSV_PATH = path.join(ROOT_DIR, "sources_manifest.csv");
@@ -126,8 +221,10 @@ const UPLOAD_DIR = process.env.RAG_UPLOAD_DIR?.trim()
   : path.join(ROOT_DIR, "data_processed", "uploaded_docs");
 const UPLOAD_PDF_DIR = path.join(UPLOAD_DIR, "pdfs");
 const UPLOAD_MANIFEST_PATH = path.join(UPLOAD_DIR, "uploaded_manifest.json");
+const EXTRACTED_CHARTS_PATH = path.join(ROOT_DIR, "data_processed", "extracted_charts.json");
 const DATASET_V1_PATH = path.join(ROOT_DIR, "evaluation_dataset.json");
 const DATASET_V2_PATH = path.join(ROOT_DIR, "evaluation_dataset_v2.json");
+const DATASET_V3_PATH = path.join(ROOT_DIR, "evaluation_dataset_v3.json");
 
 function sha1Short(text: string): string {
   return crypto.createHash("sha1").update(text).digest("hex").slice(0, 12);
@@ -606,6 +703,7 @@ export class EvidenceStore {
   public textBlocks: EvidenceBlock[] = [];
   public datasetV1: Record<string, unknown> = {};
   public datasetV2: Record<string, unknown> = {};
+  public datasetV3: Record<string, unknown> = {};
   public benchmarkSummary: Record<string, unknown> = {};
   public contextFormatSummary: Record<string, unknown> = {};
   public structuredGenV2Summary: Record<string, unknown> = {};
@@ -783,6 +881,49 @@ export class EvidenceStore {
     }
 
     
+    // Merge runtime-digitized charts saved in extracted_charts.json
+    for (const chart of this.loadExtractedCharts()) {
+      const existing = figureBlocks.find(
+        (b) =>
+          b.source_id.toUpperCase() === chart.source_id.toUpperCase() &&
+          b.page_pdf === chart.page_pdf &&
+          (b.figure_id ?? "").toLowerCase() === chart.figure_id.toLowerCase()
+      );
+      const chartText = [
+        `${chart.figure_id}. ${chart.title}`,
+        `Оси: X=${chart.x_label} (${chart.x_unit}), Y=${chart.y_label} (${chart.y_unit}).`,
+        chart.summary_text,
+        ...chart.series.map(
+          (s) => `${s.name}: ${s.points.map((pt) => `${pt.x}${chart.x_unit ? ` ${chart.x_unit}` : ""} -> ${pt.y}${chart.y_unit ? ` ${chart.y_unit}` : ""}`).join("; ")}`
+        ),
+      ].join("\n");
+      if (existing) {
+        existing.text = `${existing.text}\n${chartText}`;
+        existing.normalized_text = normalizeForIndexing(existing.text);
+        existing.content_hash = sha1Short(existing.text);
+        existing.extraction_method = chart.extraction_method;
+        existing.quality_status = "chart_digitized";
+      } else {
+        figureBlocks.push({
+          block_id: `chart_${chart.source_id}_p${chart.page_pdf}_${chart.figure_id.replace(/[^a-z0-9]/gi, "")}`,
+          content_hash: sha1Short(chartText),
+          block_type: "figure_caption",
+          source_id: chart.source_id,
+          file_name: this.sources.find((s) => s.source_id === chart.source_id)?.local_filename ?? "",
+          page_pdf: chart.page_pdf,
+          section_title: `Оцифрованный график (${chart.figure_id})`,
+          title: `${chart.figure_id} · ${chart.title}`,
+          figure_id: chart.figure_id,
+          text: chartText,
+          normalized_text: normalizeForIndexing(chartText),
+          document_role: roleMap.get(chart.source_id) ?? "corpus",
+          is_user_uploaded: false,
+          extraction_method: chart.extraction_method,
+          quality_status: "chart_digitized",
+        });
+      }
+    }
+
     // 3. Load curated tables + all 18 Docling tables + uploaded PDF tables
     const tableBlocks = this.loadAllTables(roleMap, uploadedDocs);
 
@@ -793,9 +934,21 @@ export class EvidenceStore {
 
     this.datasetV1 = this.readJsonSafe(DATASET_V1_PATH);
     this.datasetV2 = this.readJsonSafe(DATASET_V2_PATH);
+    this.datasetV3 = this.readJsonSafe(DATASET_V3_PATH);
     this.benchmarkSummary = this.readJsonSafe(path.join(REPORTS_DIR, "retrieval_benchmark_unified.json"));
     this.contextFormatSummary = this.readJsonSafe(path.join(REPORTS_DIR, "context_format_official_summary.json"));
     this.structuredGenV2Summary = this.readJsonSafe(path.join(REPORTS_DIR, "structured_generation_v2_evaluation.json"));
+  }
+
+  private loadExtractedCharts(): ChartDataSummary[] {
+    if (!fs.existsSync(EXTRACTED_CHARTS_PATH)) return [];
+    try {
+      const raw = fs.readFileSync(EXTRACTED_CHARTS_PATH, "utf-8");
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? (parsed as ChartDataSummary[]) : [];
+    } catch {
+      return [];
+    }
   }
 
   private readJsonSafe(filePath: string): Record<string, unknown> {
@@ -1004,7 +1157,13 @@ export class EvidenceStore {
         const tableKey = `${uDoc.source.source_id}:p${tbl.page_pdf}:${tbl.table_id}`;
         const markdown = rowsToMarkdown(tbl.title, tbl.headers, tbl.rows);
         const fullText = `${tbl.table_id} ${tbl.title}\n${markdown}`;
-        const passed = tbl.headers.length >= 2 && tbl.rows.length >= 1;
+        const pageRec = uDoc.pages.find((p) => p.page_pdf === tbl.page_pdf);
+        const validation = validateTableAgainstPageText(
+          tbl.headers,
+          tbl.rows,
+          pageRec?.text ?? "",
+          Boolean(pageRec?.needs_ocr)
+        );
         byTableKey.set(tableKey, {
           block_id: `tbl_${uDoc.source.source_id}_p${tbl.page_pdf}_${tbl.table_id.replace(/\s+/g, "_")}`,
           content_hash: sha1Short(fullText),
@@ -1020,11 +1179,11 @@ export class EvidenceStore {
           normalized_text: normalizeForIndexing(fullText),
           markdown,
           structured_rows: { headers: tbl.headers, rows: tbl.rows },
-          validation_passed: passed,
-          validation_issues: passed ? [] : ["Недостаточно строк/столбцов"],
+          validation_passed: validation.passed,
+          validation_issues: validation.issues,
           extraction_method: tbl.extraction_method,
-          quality_status: "uploaded_extracted",
-          limitations: [],
+          quality_status: validation.passed ? "uploaded_extracted" : "uploaded_flagged",
+          limitations: validation.issues,
           document_role: uDoc.source.role || "uploaded",
           is_user_uploaded: true,
         });
@@ -1066,19 +1225,75 @@ export class EvidenceStore {
     blocks_added: number;
     used_gemini_multimodal: boolean;
   }> {
+    if (!params.buffer || params.buffer.length === 0) {
+      const err = new Error("Передан пустой PDF-файл.") as Error & { code?: string };
+      err.code = "PDF_INVALID";
+      throw err;
+    }
+    if (params.buffer.length > 25 * 1024 * 1024) {
+      const err = new Error("Размер PDF превышает допустимый предел 25 МБ.") as Error & { code?: string };
+      err.code = "PDF_TOO_LARGE";
+      throw err;
+    }
+    if (params.buffer.subarray(0, 5).toString("ascii") !== "%PDF-") {
+      const err = new Error("Файл не является корректным PDF (отсутствует сигнатура %PDF-).") as Error & { code?: string };
+      err.code = "PDF_INVALID";
+      throw err;
+    }
+
     const uploadedDocs = this.loadUploadedDocs();
+    const isCorpusSource = Boolean(params.sourceId);
+    const pdfSha256 = crypto.createHash("sha256").update(params.buffer).digest("hex");
+
+    if (!isCorpusSource) {
+      const dupDoc = uploadedDocs.find(
+        (d) => d.source.is_user_uploaded !== false && d.pdf_sha256 === pdfSha256
+      );
+      if (dupDoc) {
+        const err = new Error(
+          `Этот PDF уже загружен как ${dupDoc.source.source_id} (${dupDoc.source.local_filename}). Повторная загрузка дубликата отклонена.`
+        ) as Error & { code?: string };
+        err.code = "PDF_DUPLICATE";
+        throw err;
+      }
+    }
+
     const existingNums = uploadedDocs
       .map((d) => Number(d.source.source_id.replace(/^U/i, "")))
       .filter((n) => Number.isFinite(n));
     const nextNum = existingNums.length > 0 ? Math.max(...existingNums) + 1 : 1;
     const sourceId = params.sourceId ?? `U${String(nextNum).padStart(2, "0")}`;
-    const isCorpusSource = Boolean(params.sourceId);
 
     const safeFileName = isCorpusSource
       ? path.basename(params.originalName)
       : `${sourceId}_${path.basename(params.originalName).replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-    // Parse the PDF before persisting it so malformed files do not leave orphaned uploads.
-    let pages = await extractPagesWithPdfJs(params.buffer);
+
+    // Parse the PDF before persisting it so malformed or encrypted files do not leave orphaned uploads.
+    let pages: Array<{ page_pdf: number; text: string; needs_ocr: boolean }>;
+    try {
+      pages = await extractPagesWithPdfJs(params.buffer);
+    } catch (parseErr) {
+      const errName = (parseErr as { name?: string })?.name ?? "";
+      const errMsg = parseErr instanceof Error ? parseErr.message : String(parseErr);
+      if (/password|encrypted/i.test(`${errName} ${errMsg}`)) {
+        const err = new Error(
+          "Зашифрованный или защищённый паролем PDF не поддерживается для автоматического индексирования."
+        ) as Error & { code?: string };
+        err.code = "PDF_ENCRYPTED";
+        throw err;
+      }
+      const err = new Error(
+        `Повреждённый PDF-файл: не удалось разобрать структуру документа (${errMsg}).`
+      ) as Error & { code?: string };
+      err.code = "PDF_CORRUPT";
+      throw err;
+    }
+    if (pages.length === 0) {
+      const err = new Error("PDF-документ не содержит страниц.") as Error & { code?: string };
+      err.code = "PDF_CORRUPT";
+      throw err;
+    }
+
     const ocrPagesDetected = pages.filter((p) => p.needs_ocr).map((p) => p.page_pdf);
     let tables: UploadedDocRecord["tables"] = [];
     let figures: UploadedDocRecord["figures"] = [];
@@ -1271,6 +1486,125 @@ export class EvidenceStore {
       figures_extracted: figures.length,
       blocks_added: blocksAdded,
       used_gemini_multimodal: usedGeminiMultimodal,
+    };
+  }
+
+  public async extractChartsFromPdfSource(sourceId: string): Promise<{
+    source_id: string;
+    charts_extracted: number;
+    charts: ChartDataSummary[];
+  }> {
+    if (!isGeminiConfigured()) {
+      throw new Error("GEMINI_API_KEY не задан: оцифровка графиков требует мультимодальную модель.");
+    }
+    const normalizedId = sourceId.toUpperCase();
+    const pdfPath = this.getPdfPath(normalizedId);
+    if (!pdfPath || !fs.existsSync(pdfPath)) {
+      throw new Error(`Исходный PDF для ${normalizedId} не найден.`);
+    }
+    const buffer = fs.readFileSync(pdfPath);
+    if (buffer.length > 20 * 1024 * 1024) {
+      throw new Error(`PDF ${normalizedId} превышает 20 МБ для прямой мультимодальной передачи.`);
+    }
+
+    const extracted = await generateStructuredObject<{
+      charts: Array<{
+        page_pdf: number;
+        figure_id: string;
+        title: string;
+        x_label: string;
+        x_unit: string;
+        y_label: string;
+        y_unit: string;
+        series: Array<{ name: string; points: Array<{ x: string; y: string; note?: string }> }>;
+        summary_text: string;
+      }>;
+    }>({
+      systemInstruction:
+        "Ты — научный экстрактор графиков из PDF. Извлеки числовые точки с ключевых графиков конверсии, T50, селективности или кинетических кривых, честно указывая единицы и оси. Не выдумывай точки, которых нет на осях.",
+      contents: {
+        parts: [
+          {
+            inlineData: {
+              mimeType: "application/pdf",
+              data: buffer.toString("base64"),
+            },
+          },
+          {
+            text: `Для источника ${normalizedId} оцифруй основные количественные графики (Fig. N, 1-based page_pdf, оси, серии и читаемые значения точек).`,
+          },
+        ],
+      },
+      responseSchema: {
+        type: Type.OBJECT,
+        properties: {
+          charts: {
+            type: Type.ARRAY,
+            items: {
+              type: Type.OBJECT,
+              properties: {
+                page_pdf: { type: Type.INTEGER },
+                figure_id: { type: Type.STRING },
+                title: { type: Type.STRING },
+                x_label: { type: Type.STRING },
+                x_unit: { type: Type.STRING },
+                y_label: { type: Type.STRING },
+                y_unit: { type: Type.STRING },
+                series: {
+                  type: Type.ARRAY,
+                  items: {
+                    type: Type.OBJECT,
+                    properties: {
+                      name: { type: Type.STRING },
+                      points: {
+                        type: Type.ARRAY,
+                        items: {
+                          type: Type.OBJECT,
+                          properties: {
+                            x: { type: Type.STRING },
+                            y: { type: Type.STRING },
+                            note: { type: Type.STRING },
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+                summary_text: { type: Type.STRING },
+              },
+            },
+          },
+        },
+      },
+      thinkingLevel: ThinkingLevel.LOW,
+    });
+
+    const now = new Date().toISOString();
+    const newCharts: ChartDataSummary[] = (extracted.charts ?? []).map((c, idx) => ({
+      source_id: normalizedId,
+      page_pdf: Math.max(1, Number(c.page_pdf || 1)),
+      figure_id: c.figure_id?.trim() || `Fig. ${idx + 1}`,
+      title: cleanPdfText(c.title || `Fig. ${idx + 1}`),
+      x_label: cleanPdfText(c.x_label || "x"),
+      x_unit: cleanPdfText(c.x_unit || ""),
+      y_label: cleanPdfText(c.y_label || "y"),
+      y_unit: cleanPdfText(c.y_unit || ""),
+      series: Array.isArray(c.series) ? c.series : [],
+      summary_text: cleanPdfText(c.summary_text || ""),
+      extraction_method: "Gemini Multimodal Visual Chart Digitizer (provisional)",
+      extracted_at: now,
+    }));
+
+    const existing = this.loadExtractedCharts().filter(
+      (c) => c.source_id.toUpperCase() !== normalizedId
+    );
+    writeJsonAtomically(EXTRACTED_CHARTS_PATH, [...existing, ...newCharts]);
+    this.reload();
+
+    return {
+      source_id: normalizedId,
+      charts_extracted: newCharts.length,
+      charts: newCharts,
     };
   }
 

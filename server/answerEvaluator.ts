@@ -129,15 +129,22 @@ function round(value: number): number {
   return Number(value.toFixed(4));
 }
 
-function isAbstention(answer: string): boolean {
+function isAbstention(answer: string, generationMethod?: string): boolean {
   if (!answer.trim()) return false;
   const nonEmptyLines = answer.split(/\r?\n/).filter((line) => line.trim()).length;
+  const hasCitations = new RegExp(CITATION_RE.source, "i").test(answer);
+  const hasTable = /\|[^\n]*\|/.test(answer);
+  const isExplicitAbstentionTemplate =
+    /^В\s+(?:выбранных|предоставленных)\s+фрагментах\s+(?:не\s+найдено\s+подтверждение|корпуса\s+недостаточно\s+данных)/i.test(answer.trim());
+  if (isExplicitAbstentionTemplate || generationMethod?.startsWith("abstention_")) {
+    return nonEmptyLines <= 3 && !hasCitations && !hasTable;
+  }
   const containsNumericClaim = /(?:^|[^\p{L}])\d+(?:[.,]\d+)?\s*(?:%|ppm|ppb|°C|мл\/мин|ml\/min|м²\/г|нм|nm|бар|bar)/iu.test(answer);
   return ABSTENTION_RE.test(answer) &&
     nonEmptyLines <= 3 &&
     !containsNumericClaim &&
-    !new RegExp(CITATION_RE.source, "i").test(answer) &&
-    !/\|[^\n]*\|/.test(answer);
+    !hasCitations &&
+    !hasTable;
 }
 
 export function parseMarkdownTables(answer: string): Array<{ headers: string[]; rows: string[][] }> {
@@ -175,7 +182,7 @@ export function evaluateAnswerCase(
     verification_status: string | null;
   }
 ): AnswerCaseResult {
-  const actualBehavior = isAbstention(answer) ? "abstain" : "answer";
+  const actualBehavior = isAbstention(answer, metadata.generation_method) ? "abstain" : "answer";
   const factChecks = testCase.key_facts.map((fact) => ({
     fact,
     matched: containsFact(answer, fact),
@@ -282,23 +289,37 @@ function mean(values: Array<number | null>): number | null {
 
 export async function runAnswerBenchmark(
   pipeline: RagPipeline,
-  splitFilter: "all" | "dev" | "blind_test" | "diagnostic_controls" = "dev"
+  splitFilter: "all" | "dev" | "blind_test" | "diagnostic_controls" = "dev",
+  options: {
+    datasetFile?: "evaluation_dataset_v2.json" | "evaluation_dataset_v3.json";
+    mode?: "clean_hybrid_reranked" | "legacy_baseline" | "simple_raw_bm25";
+    topBlocks?: number;
+    topTables?: number;
+    runSemanticJudge?: boolean;
+  } = {}
 ): Promise<AnswerBenchmarkReport> {
-  const datasetPath = path.join(process.cwd(), "evaluation_dataset_v2.json");
+  const datasetFile = options.datasetFile ?? "evaluation_dataset_v2.json";
+  if (!["evaluation_dataset_v2.json", "evaluation_dataset_v3.json"].includes(datasetFile)) {
+    throw new Error("Unsupported datasetFile for answer benchmark.");
+  }
+  const datasetPath = path.join(process.cwd(), datasetFile);
   const dataset = JSON.parse(fs.readFileSync(datasetPath, "utf-8")) as {
     dataset_version: string;
     cases: AnswerEvalCase[];
   };
   const cases = dataset.cases.filter((item) => splitFilter === "all" || item.split === splitFilter);
   const perCase: AnswerCaseResult[] = [];
+  const defaultTopBlocks = datasetFile === "evaluation_dataset_v3.json" ? 12 : 8;
+  const defaultTopTables = datasetFile === "evaluation_dataset_v3.json" ? 4 : 1;
 
   // Sequential execution limits API bursts and makes latency accounting clearer.
   for (const testCase of cases) {
     const result = await pipeline.answerQuestion(testCase.question, {
-      topBlocks: 8,
-      topTables: 1,
-      mode: "clean_hybrid_reranked",
+      topBlocks: options.topBlocks ?? defaultTopBlocks,
+      topTables: options.topTables ?? defaultTopTables,
+      mode: options.mode ?? "clean_hybrid_reranked",
       minRelevanceScore: 0.22,
+      runSemanticJudge: options.runSemanticJudge ?? false,
     });
     perCase.push(evaluateAnswerCase(testCase, result.answer ?? "", {
       elapsed_seconds: result.elapsed_seconds,

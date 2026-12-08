@@ -8,7 +8,7 @@
     "build": "vite build",
     "start": "tsx server.ts --prod",
     "lint": "tsc --noEmit",
-    "test": "tsx --test tests/evaluator.test.ts",
+    "test": "tsx --test tests/evaluator.test.ts tests/rag.test.ts",
     "corpus:check": "tsx scripts/check-corpus.ts",
     "benchmark:retrieval:dev": "tsx scripts/run-retrieval-benchmark.ts dev",
     "smoke:test": "tsx scripts/smoke-test.ts",
@@ -22,7 +22,8 @@
     "audit:corpus": "tsx scripts/audit-source-pdfs.ts",
     "benchmark:answers:dev:v3": "tsx scripts/run-answer-benchmark-v3.ts",
     "ocr:gemini:audit": "tsx scripts/run-gemini-ocr-audit.ts",
-    "audit:scan-fixture": "tsx scripts/audit-scan-fixture.ts"
+    "audit:scan-fixture": "tsx scripts/audit-scan-fixture.ts",
+    "experiments:dev:v3": "tsx scripts/run-scientific-experiments.ts"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",

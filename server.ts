@@ -196,46 +196,68 @@ async function startServer() {
     res.sendFile(pdfPath);
   });
 
-  app.post("/api/ingest/pdf", upload.single("file"), async (req, res) => {
-    const file = req.file;
-    if (!file) {
-      res.status(400).json({ error: "PDF-файл не передан (поле 'file')." });
-      return;
-    }
-    const hasPdfExtension = file.originalname.toLowerCase().endsWith(".pdf");
-    const hasPdfMimeType = file.mimetype === "application/pdf";
-    const hasPdfSignature = file.buffer.subarray(0, 5).toString("ascii") === "%PDF-";
-    if ((!hasPdfExtension && !hasPdfMimeType) || !hasPdfSignature) {
-      res.status(400).json({
-        error: "Файл не прошёл проверку формата PDF: проверь расширение, MIME-тип и сигнатуру файла.",
-      });
-      return;
-    }
-
-    try {
-      const result = await store.ingestUploadedPdf({
-        originalName: file.originalname,
-        buffer: file.buffer,
-        title: typeof req.body?.title === "string" ? req.body.title : undefined,
-        role: typeof req.body?.role === "string" ? req.body.role : "uploaded",
-      });
-      retriever.rebuildIndices();
-      if (isGeminiConfigured()) {
-        try {
-          await retriever.ensureEmbeddingsForCorpus(64, result.source.source_id);
-        } catch (embErr) {
-          console.warn("Auto-embedding new document skipped:", embErr);
+  app.post("/api/ingest/pdf", (req, res) => {
+    upload.single("file")(req, res, async (uploadErr) => {
+      if (uploadErr) {
+        if (uploadErr instanceof multer.MulterError && uploadErr.code === "LIMIT_FILE_SIZE") {
+          res.status(413).json({ error: "Размер PDF превышает допустимый предел 25 МБ." });
+          return;
         }
+        res.status(400).json({ error: uploadErr instanceof Error ? uploadErr.message : "Ошибка загрузки файла." });
+        return;
       }
-      res.json({
-        status: "ingested",
-        ...result,
-        embeddings: retriever.getEmbeddingStatus(),
-      });
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : "Ошибка при разборе PDF.";
-      res.status(500).json({ error: msg });
-    }
+
+      const file = req.file;
+      if (!file) {
+        res.status(400).json({ error: "PDF-файл не передан (поле 'file')." });
+        return;
+      }
+      const hasPdfExtension = file.originalname.toLowerCase().endsWith(".pdf");
+      const hasPdfMimeType = file.mimetype === "application/pdf";
+      const hasPdfSignature = file.buffer.subarray(0, 5).toString("ascii") === "%PDF-";
+      if ((!hasPdfExtension && !hasPdfMimeType) || !hasPdfSignature) {
+        res.status(400).json({
+          error: "Файл не прошёл проверку формата PDF: проверь расширение, MIME-тип и сигнатуру файла.",
+        });
+        return;
+      }
+
+      try {
+        const result = await store.ingestUploadedPdf({
+          originalName: file.originalname,
+          buffer: file.buffer,
+          title: typeof req.body?.title === "string" ? req.body.title : undefined,
+          role: typeof req.body?.role === "string" ? req.body.role : "uploaded",
+        });
+        retriever.rebuildIndices();
+        if (isGeminiConfigured()) {
+          try {
+            await retriever.ensureEmbeddingsForCorpus(64, result.source.source_id);
+          } catch (embErr) {
+            console.warn("Auto-embedding new document skipped:", embErr);
+          }
+        }
+        res.json({
+          status: "ingested",
+          ...result,
+          embeddings: retriever.getEmbeddingStatus(),
+        });
+      } catch (err) {
+        const errWithCode = err as Error & { code?: string };
+        const msg = errWithCode instanceof Error ? errWithCode.message : "Ошибка при разборе PDF.";
+        const statusCode =
+          errWithCode.code === "PDF_DUPLICATE"
+            ? 409
+            : errWithCode.code === "PDF_TOO_LARGE"
+            ? 413
+            : errWithCode.code === "PDF_ENCRYPTED" || errWithCode.code === "PDF_CORRUPT"
+            ? 422
+            : errWithCode.code === "PDF_INVALID"
+            ? 400
+            : 500;
+        res.status(statusCode).json({ error: msg, code: errWithCode.code });
+      }
+    });
   });
 
   app.post("/api/corpus/:sourceId/extract-charts", async (req, res) => {
@@ -379,7 +401,9 @@ async function startServer() {
     }
 
     const mode =
-      req.body?.mode === "legacy_baseline" ? "legacy_baseline" : "clean_hybrid_reranked";
+      req.body?.mode === "legacy_baseline" || req.body?.mode === "simple_raw_bm25"
+        ? req.body.mode
+        : "clean_hybrid_reranked";
 
     try {
       const result = await pipeline.answerQuestion(question, {
@@ -397,6 +421,11 @@ async function startServer() {
 
   app.post("/api/benchmark/answers", async (req, res) => {
     const splitRaw = String(req.body?.split ?? "dev");
+    const datasetRaw = String(req.body?.datasetFile ?? "evaluation_dataset_v2.json");
+    const datasetFile =
+      datasetRaw === "evaluation_dataset_v3.json" || splitRaw === "dev_v3"
+        ? "evaluation_dataset_v3.json"
+        : "evaluation_dataset_v2.json";
     const split: "all" | "dev" | "blind_test" | "diagnostic_controls" =
       splitRaw === "all" ||
       splitRaw === "blind_test" ||
@@ -405,7 +434,7 @@ async function startServer() {
         : "dev";
 
     try {
-      const report = await runAnswerBenchmark(pipeline, split);
+      const report = await runAnswerBenchmark(pipeline, split, { datasetFile });
       res.json(report);
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Ошибка answer benchmark";
@@ -417,6 +446,7 @@ async function startServer() {
     res.json({
       dataset_v1: store.datasetV1,
       dataset_v2: store.datasetV2,
+      dataset_v3: store.datasetV3,
       retrieval_benchmark: store.benchmarkSummary,
       context_format_experiment: store.contextFormatSummary,
       structured_gen_v2: store.structuredGenV2Summary,
@@ -425,17 +455,21 @@ async function startServer() {
 
   app.post("/api/benchmark/run", async (req, res) => {
     const splitRaw = String(req.body?.split ?? "all");
-    const split: "all" | "dev" | "dev_v3" | "blind_test" | "diagnostic_controls" =
+    const datasetRaw = String(req.body?.datasetFile ?? "evaluation_dataset_v2.json");
+    const datasetFile =
+      datasetRaw === "evaluation_dataset_v3.json" || splitRaw === "dev_v3"
+        ? "evaluation_dataset_v3.json"
+        : "evaluation_dataset_v2.json";
+    const split: "all" | "dev" | "blind_test" | "diagnostic_controls" =
       splitRaw === "dev" ||
-      splitRaw === "dev_v3" ||
-      splitRaw === "blind_test" ||
-      splitRaw === "diagnostic_controls"
+      splitRaw === "dev_v3"
+        ? "dev"
+        : splitRaw === "blind_test" || splitRaw === "diagnostic_controls"
         ? splitRaw
         : "all";
-    const runEndToEnd = Boolean(req.body?.runEndToEnd ?? false);
 
     try {
-      const report = await runLiveRetrievalBenchmark(store, retriever, split, { runEndToEnd });
+      const report = await runLiveRetrievalBenchmark(store, retriever, split, datasetFile);
       res.json(report);
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Ошибка запуска бенчмарка";

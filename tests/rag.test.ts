@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { runAnswerBenchmark } from "../server/answerEvaluator";
 import { runLiveRetrievalBenchmark } from "../server/evaluator";
 import { EvidenceStore, validateTableAgainstPageText } from "../server/evidenceStore";
 import { RagPipeline } from "../server/ragPipeline";
@@ -21,17 +23,25 @@ test("Text normalization & scientific bilingual bridge", () => {
   assert.ok(bridged.bridgedTerms.some((t) => ["surrogate", "catalyst", "temperature"].includes(t)));
 });
 
-test("Corpus integrity: all 8 sources A01-A08 and physical PDFs exist", () => {
-  const store = new EvidenceStore();
-  assert.equal(store.sources.length, 8);
-  assert.ok(store.pages.size >= 125);
-  assert.ok(store.blocks.length >= 350);
+test("Corpus integrity: all 11 sources A01-A11 and physical PDFs exist", async () => {
+  const prev = process.env.RAG_DISABLE_MULTIMODAL_INGESTION;
+  process.env.RAG_DISABLE_MULTIMODAL_INGESTION = "1";
+  try {
+    const store = new EvidenceStore();
+    await store.ingestBaseCorpusPdfs();
+    assert.equal(store.sources.length, 11);
+    assert.equal(store.pages.size, 165);
+    assert.ok(store.blocks.length >= 450);
 
-  const pdfDir = path.join(process.cwd(), "corpus", "data", "pdf");
-  for (const src of store.sources) {
-    const fullPath = path.join(pdfDir, src.local_filename);
-    assert.ok(fs.existsSync(fullPath), `Missing PDF for ${src.source_id}: ${src.local_filename}`);
-    assert.ok(fs.statSync(fullPath).size > 50_000, `PDF too small: ${src.local_filename}`);
+    const pdfDir = path.join(process.cwd(), "corpus", "data", "pdf");
+    for (const src of store.sources) {
+      const fullPath = path.join(pdfDir, src.local_filename);
+      assert.ok(fs.existsSync(fullPath), `Missing PDF for ${src.source_id}: ${src.local_filename}`);
+      assert.ok(fs.statSync(fullPath).size > 50_000, `PDF too small: ${src.local_filename}`);
+    }
+  } finally {
+    if (prev === undefined) delete process.env.RAG_DISABLE_MULTIMODAL_INGESTION;
+    else process.env.RAG_DISABLE_MULTIMODAL_INGESTION = prev;
   }
 });
 
@@ -72,6 +82,88 @@ test("Table ingestion validator catches fabricated or mismatched numeric cells",
   assert.ok(tampered.issues.length > 0);
 });
 
+test("Upload lifecycle rejects duplicates (SHA-256), corrupt PDFs, invalid signatures, and oversized buffers", async () => {
+  const prevDir = process.env.RAG_UPLOAD_DIR;
+  const prevMultimodal = process.env.RAG_DISABLE_MULTIMODAL_INGESTION;
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "rag-upload-robustness-"));
+  process.env.RAG_UPLOAD_DIR = tmpDir;
+  process.env.RAG_DISABLE_MULTIMODAL_INGESTION = "1";
+
+  try {
+    const store = new EvidenceStore();
+    const a01Bytes = fs.readFileSync(
+      path.join(process.cwd(), "corpus", "data", "pdf", "A01_Arzac_2016_SiC_monoliths.pdf")
+    );
+
+    // 1. Valid upload creates U01
+    const first = await store.ingestUploadedPdf({
+      originalName: "copy.pdf",
+      buffer: a01Bytes,
+      title: "Copy A01",
+    });
+    assert.equal(first.source.source_id, "U01");
+    assert.equal(first.pages_extracted, 12);
+
+    // 2. Duplicate upload of identical bytes must be rejected without creating U02
+    await assert.rejects(
+      () => store.ingestUploadedPdf({ originalName: "copy-again.pdf", buffer: a01Bytes }),
+      (err: Error & { code?: string }) => err.code === "PDF_DUPLICATE"
+    );
+    assert.ok(!store.sources.some((s) => s.source_id === "U02"));
+
+    // 3. Corrupt %PDF- buffer must be rejected cleanly
+    await assert.rejects(
+      () =>
+        store.ingestUploadedPdf({
+          originalName: "corrupt.pdf",
+          buffer: Buffer.from("%PDF-1.4\n1 0 obj\n<<>>\nendobj\ngarbage-not-a-valid-xref"),
+        }),
+      (err: Error & { code?: string }) => err.code === "PDF_CORRUPT"
+    );
+
+    // 4. Non-PDF signature must be rejected cleanly
+    await assert.rejects(
+      () =>
+        store.ingestUploadedPdf({
+          originalName: "fake.pdf",
+          buffer: Buffer.from("plain text file disguised as pdf"),
+        }),
+      (err: Error & { code?: string }) => err.code === "PDF_INVALID"
+    );
+
+    // 5. Oversized buffer (>25 MB) must be rejected cleanly
+    const oversized = Buffer.alloc(25 * 1024 * 1024 + 16);
+    Buffer.from("%PDF-1.4\n").copy(oversized);
+    await assert.rejects(
+      () => store.ingestUploadedPdf({ originalName: "huge.pdf", buffer: oversized }),
+      (err: Error & { code?: string }) => err.code === "PDF_TOO_LARGE"
+    );
+
+    // 6. Encrypted PDF dictionary must be rejected cleanly (PDF_ENCRYPTED or PDF_CORRUPT)
+    const encryptedStub = Buffer.from(
+      "%PDF-1.4\n" +
+        "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n" +
+        "2 0 obj\n<< /Type /Pages /Count 0 /Kids [] >>\nendobj\n" +
+        "3 0 obj\n<< /Filter /Standard /V 1 /R 2 /Length 40 /P -4 /O (0123456789abcdef0123456789abcdef) /U (0123456789abcdef0123456789abcdef) >>\nendobj\n" +
+        "trailer\n<< /Size 4 /Root 1 0 R /Encrypt 3 0 R >>\n%%EOF"
+    );
+    await assert.rejects(
+      () => store.ingestUploadedPdf({ originalName: "locked.pdf", buffer: encryptedStub }),
+      (err: Error & { code?: string }) => err.code === "PDF_ENCRYPTED" || err.code === "PDF_CORRUPT"
+    );
+
+    // 7. Deletion cleans up U01
+    assert.equal(store.deleteUploadedDoc("U01"), true);
+    assert.ok(!store.sources.some((s) => s.source_id === "U01"));
+  } finally {
+    if (prevDir === undefined) delete process.env.RAG_UPLOAD_DIR;
+    else process.env.RAG_UPLOAD_DIR = prevDir;
+    if (prevMultimodal === undefined) delete process.env.RAG_DISABLE_MULTIMODAL_INGESTION;
+    else process.env.RAG_DISABLE_MULTIMODAL_INGESTION = prevMultimodal;
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
 test("Hybrid retrieval + Pairwise Cross-Encoder ranks A02 Table 2 and abstains cleanly on unseen catalysts", async () => {
   const store = new EvidenceStore();
   const retriever = new HybridRetriever(store);
@@ -82,7 +174,9 @@ test("Hybrid retrieval + Pairwise Cross-Encoder ranks A02 Table 2 and abstains c
   );
   assert.equal(tableQuery.reranker_backend, "pairwise_cross_encoder");
   assert.ok(
-    tableQuery.table_hits.some((t) => t.block.source_id === "A02" && t.block.page_pdf === 4 && t.block.table_id === "Table 2"),
+    tableQuery.table_hits.some(
+      (t) => t.block.source_id === "A02" && t.block.page_pdf === 4 && t.block.table_id === "Table 2"
+    ),
     "A02 Table 2 should be retrieved in table_hits"
   );
 
@@ -160,22 +254,41 @@ test("Verifier catches Row x Column swap, unit mismatch, missing < sign, and uns
   assert.equal(cleanReport.unit_issues.length, 0);
 });
 
-test("End-to-end RagPipeline answers composition query cleanly & benchmark dev_v3 runs", async () => {
-  const store = new EvidenceStore();
-  const retriever = new HybridRetriever(store);
-  const pipeline = new RagPipeline(store, retriever);
+test("End-to-end RagPipeline, Simple BM25 baseline, and Dev v3 benchmark execute cleanly", async () => {
+  const prev = process.env.RAG_DISABLE_MULTIMODAL_INGESTION;
+  process.env.RAG_DISABLE_MULTIMODAL_INGESTION = "1";
+  try {
+    const store = new EvidenceStore();
+    await store.ingestBaseCorpusPdfs();
+    const retriever = new HybridRetriever(store);
+    const pipeline = new RagPipeline(store, retriever);
 
-  const ans = await pipeline.answerQuestion(
-    "Какой состав модельного отходящего газа SOFC off-gas surrogate и потока на входе в реактор?",
-    { topBlocks: 6, topTables: 2, mode: "clean_hybrid_reranked" }
-  );
-  assert.ok(ans.answer && ans.answer.includes("56.8"));
-  assert.ok(ans.verification?.all_citations_in_retrieved_evidence);
+    const ans = await pipeline.answerQuestion(
+      "Какой состав модельного отходящего газа SOFC off-gas surrogate и потока на входе в реактор?",
+      { topBlocks: 6, topTables: 2, mode: "clean_hybrid_reranked" }
+    );
+    assert.ok(ans.answer && ans.answer.includes("56.8"));
+    assert.ok(ans.verification?.all_citations_in_retrieved_evidence);
 
-  const report = await runLiveRetrievalBenchmark(store, retriever, "dev_v3", { runEndToEnd: true });
-  assert.equal(report.cases_total, 6);
-  assert.equal(report.answerable_cases, 5);
-  assert.equal(report.abstain_cases, 1);
-  assert.equal(report.end_to_end_summary.executed, true);
-  assert.ok(report.abstention_summary.abstention_accuracy >= 0.99);
+    const simple = await pipeline.answerQuestion(
+      "SOFC off-gas surrogate composition N2 H2 NH3",
+      { topBlocks: 4, topTables: 0, mode: "simple_raw_bm25" }
+    );
+    assert.equal(simple.manifest.pipeline_mode, "simple_raw_bm25");
+
+    const report = await runLiveRetrievalBenchmark(store, retriever, "dev", "evaluation_dataset_v3.json");
+    assert.equal(report.cases_total, 24);
+    assert.equal(report.answerable_cases, 24);
+    assert.equal(report.summary_by_method.length, 6);
+
+    const abstentionReport = await runAnswerBenchmark(pipeline, "diagnostic_controls", {
+      datasetFile: "evaluation_dataset_v3.json",
+    });
+    assert.equal(abstentionReport.cases_total, 4);
+    assert.equal(abstentionReport.abstention_cases, 4);
+    assert.equal(abstentionReport.summary.correct_abstention_rate, 1);
+  } finally {
+    if (prev === undefined) delete process.env.RAG_DISABLE_MULTIMODAL_INGESTION;
+    else process.env.RAG_DISABLE_MULTIMODAL_INGESTION = prev;
+  }
 });

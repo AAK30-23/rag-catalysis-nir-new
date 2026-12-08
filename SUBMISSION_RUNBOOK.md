@@ -1,126 +1,75 @@
 # Runbook: установка, проверка и демонстрация
 
-Инструкция относится к текущей TypeScript/React/Express версии репозитория. Старые команды Python и Ollama к этой версии не относятся.
+Инструкция относится к актуальной TypeScript / React 19 / Express версии `Catalysis RAG Workbench` (корпус `A01–A11`, наборы `Audited v2` и `Dev v3`).
 
-## 1. Требования и установка
+## 1. Установка и окружение
 
 Требуется Node.js 20+ и npm.
 
-```powershell
+```bash
 npm install
-Copy-Item .env.example .env
+cp .env.example .env
 ```
 
-Для генерации Gemini, плотных embeddings и Gemini multimodal extraction укажи GEMINI_API_KEY в локальном .env. Не добавляй .env в Git. Без ключа система работает в ограниченном режиме: BM25 + deterministic ranking; полноценная генерация и dense embeddings недоступны.
+В `.env` (или в переменных окружения Render / GitHub Actions Secrets) задайте `GEMINI_API_KEY=...` для облачной LLM-генерации, `Gemini Embedding 2`, Gemini OCR и извлечения данных графиков. Не коммитьте `.env` в Git. Без ключа система честно работает в локальном extractive/детерминированном режиме.
 
-## 2. Проверки
+## 2. Полный локальный контрольный прогон (без расхода API)
 
-```powershell
-npm run lint
-npm test
-npm run build
-npm run corpus:check
-npm run benchmark:retrieval:dev
-npm run benchmark:answers:dev
-npm run benchmark:answers:controls
-npm run smoke:test
-# Только один раз после фиксации конфигурации:
-npm run benchmark:retrieval:blind
-npm run benchmark:answers:blind
+```bash
+npm run lint                       # tsc --noEmit (0 ошибок)
+npm test                           # 26/26 тестов (tests/evaluator.test.ts + tests/rag.test.ts)
+npm run build                      # production-сборка Vite
+npm run corpus:check               # аудит 11 PDF A01–A11 (165 стр.) -> corpus_check_report.json
+npm run smoke:test                 # API/upload/restart/delete smoke test
+npm run audit:corpus               # постраничный аудит текстового слоя -> reports/corpus_ingestion_audit.json
+npm run benchmark:retrieval:dev:v3 # Dev v3 retrieval ablation -> reports/live_retrieval_benchmark_dev_v3_dev.json
+npm run benchmark:answers:dev:v3   # Dev v3 answer benchmark -> reports/live_answer_benchmark_dev_v3.json
+npm run experiments:dev:v3         # Simple RAG vs Legacy vs Hybrid + RRF/Top-K -> reports/experiments_dev_v3.json
+npm run benchmark:retrieval:dev    # Audited v2 Dev retrieval (8 кейсов)
+npm run benchmark:answers:dev      # Audited v2 Dev answers (8 кейсов)
+npm run benchmark:answers:controls # Audited v2 diagnostic_controls (3 кейса)
 ```
 
-Назначение:
-- lint — TypeScript type-check через tsc --noEmit;
-- test — unit-тесты retrieval, answer evaluator, OCR status, table assertions и atomic manifest persistence;
-- build — production-сборка frontend через Vite;
-- corpus:check — проверка PDF сигнатур, чтения PDF.js, числа страниц и текстовой плотности;
-- benchmark:retrieval:dev — воспроизводимый Dev retrieval ablation, JSON сохраняется в reports/live_retrieval_benchmark_dev.json;
-- benchmark:answers:dev — отдельная оценка end-to-end ответов, JSON сохраняется в reports/live_answer_benchmark_dev.json;
-- benchmark:answers:controls — отдельная проверка diagnostic_controls, включая ожидаемые отказы.
-- smoke:test — runtime/API smoke test, включая загрузку PDF, перезапуск сервера и удаление загруженного файла.
+## 3. Облачный прогон с `GEMINI_API_KEY` (вручную или GitHub Actions `Gemini Dev v3 Experiments`)
 
-GitHub Actions дополнительно сохраняет артефакты corpus-audit-report, retrieval-benchmark-dev, answer-benchmark-dev и answer-benchmark-controls; также запускает runtime/API lifecycle smoke test. Последний полный успешный прогон — run #150: 17 unit tests, Dev/diagnostic benchmarks, runtime smoke и одноразовый Blind Test прошли. Последний подтверждённый corpus audit: 8/8 PDF, 130 страниц, нет пропущенных файлов и страниц, требующих OCR/low-text review.
+```bash
+# 1. Сборка 768-мерного кэша Gemini Embedding 2 по всем блокам A01–A11
+npm run embeddings:gemini:build
+REQUIRE_GEMINI_EMBEDDINGS=1 npm run benchmark:retrieval:dev:v3
 
-## 3. Запуск приложения
+# 2. Облачный answer benchmark + LLM-as-a-judge
+RUN_CLOUD_ANSWER_BENCHMARK=1 RUN_SEMANTIC_JUDGE=1 npm run benchmark:answers:dev:v3
 
-Режим разработки:
+# 3. Тест OCR на растровом скане A10_p03_scan_fixture.pdf (требуются poppler-utils и python3-pil)
+bash scripts/render-dev-v3-audit-pages.sh
+npm run audit:scan-fixture
+npm run ocr:gemini:audit
+```
 
-```powershell
+## 4. Запуск веб-приложения
+
+```bash
+# Разработка (порт 3000)
 npm run dev
-```
 
-Production:
-
-```powershell
+# Production
 npm run build
 npm start
 ```
 
-Открой адрес, который напечатает сервер. По умолчанию используется порт 3000.
+Основные API-эндпоинты:
+- `GET /api/health` — статус сервера, корпуса, кэша `Gemini Embedding 2` и покрытия по источникам;
+- `GET /api/corpus` — список источников, страниц, таблиц и рисунков/графиков;
+- `POST /api/search` — сравнительный поиск (`simple_raw_bm25`, `legacy_baseline`, `clean_hybrid_v2`, `pairwise_cross_encoder`);
+- `POST /api/answer` — ответ с манифестом доказательств, верификацией (цитаты, числа, единицы, `Row × Column`) и автокоррекцией;
+- `POST /api/ingest/pdf` — загрузка нового PDF (проверки `%PDF-`, 25 МБ, SHA-256 дубликат `409`, corrupt/encrypted `422`);
+- `POST /api/corpus/document/:sourceId/extract-charts` — оцифровка графиков через Gemini;
+- `GET /api/benchmark`, `POST /api/benchmark/run`, `POST /api/benchmark/answers` — прогоны `Audited v2` и `Dev v3`.
 
-## 4. Проверка API и интерфейса
+## 5. Сценарии проверки интерфейса перед сдачей
 
-Проверь:
-- GET /api/health — состояние сервера, корпус и embeddings;
-- GET /api/corpus — документы, страницы, таблицы и рисунки;
-- POST /api/search — retrieval и фактически использованные backends;
-- POST /api/answer — ответ с evidence и verification;
-- POST /api/benchmark/run — retrieval benchmark;
-- POST /api/benchmark/answers — end-to-end answer benchmark.
-
-В интерфейсе открой Q&A, Search Lab, Corpus, Inspector и Benchmark. Для каждого сценария сохрани результат и ошибки; наличие кнопки не является доказательством, что сценарий проверен.
-
-## 5. Retrieval и интерпретация
-
-Основной retrieval:
-- BM25 по clean EvidenceBlocks;
-- Gemini Embedding 2 + RRF, если API настроен и покрытие dense embedding cache достаточно;
-- если dense embeddings недоступны, локальный character-trigram fallback не смешивается с BM25, а hybrid-путь работает как BM25;
-- deterministic multi-signal reranking включён по умолчанию после выигрыша на Dev ablation;
-- Gemini LLM reranking — дополнительный необязательный режим.
-
-Semantic-only benchmark при отсутствии Gemini может использовать character-trigram/subword TF-IDF. Это диагностический baseline, а не neural semantic retrieval.
-
-Последний Dev ablation на 8 кейсах (без Gemini API):
-- BM25-only: MRR@5 0.8125, nDCG@5 0.8616;
-- semantic-only local trigram: MRR@5 0.5938, nDCG@5 0.6327;
-- hybrid RRF без reranking: MRR@5 0.8125, nDCG@5 0.8616;
-- hybrid + deterministic reranking: MRR@5 0.8750, nDCG@5 0.9077.
-
-Эти числа относятся только к Dev retrieval и не являются end-to-end answer accuracy.
-
-Последний answer benchmark (8 Dev-кейсов, extractive/no-Gemini режим): key fact coverage, numeric accuracy, unit preservation, citation precision/recall, gold-table citation rate, table response rate и row/column assertion accuracy — 1.00. Это детерминированные проверки по текущей gold-разметке, а не семантический judge. Diagnostic Controls: 2/2 ожидаемых отказа корректны, false-answer rate = 0. Один answerable diagnostic control пока имеет низкое покрытие и требует аудита.
-
-Blind Test v2 уже выполнен один раз в GitHub Actions run #150. Не запускай его повторно и не используй эти семь кейсов для настройки. Результаты: retrieval MRR@5 0.5476 для BM25-only и 0.5000 для deterministic reranking; answer key-fact coverage 0.1786. Подробный анализ — в BLIND_TEST_ANALYSIS.md. Для следующего исследовательского цикла нужен новый Dev-набор и новый Blind Test v3.
-
-## 6. Проверка новых документов и lifecycle
-
-Выполни вручную:
-1. Загрузить валидный PDF.
-2. Проверить источник, страницы, текстовые блоки, таблицы, рисунки и предупреждения OCR.
-3. Выполнить поиск и Q&A по загруженному документу.
-4. Перезапустить сервер и проверить сохранность PDF и manifest.
-5. Удалить пользовательский документ.
-6. Убедиться, что PDF, metadata и evidence-блоки исчезли из корпуса и индексов.
-7. Повторно загрузить файл и убедиться, что не появляются дубликаты.
-
-Также отдельно проверить corrupt, encrypted, oversized, duplicate-name и multi-page PDF. Эти сценарии пока не считаются полностью закрытыми только по CI.
-
-## 7. Ограничения извлечения
-
-- PDF.js извлекает текстовый слой, но не выполняет OCR сканов.
-- OCR через Gemini зависит от API и должен подтверждаться на сканах.
-- Таблицы требуют проверки строк, столбцов, объединённых ячеек и единиц.
-- Подпись к рисунку не равна извлечению осей, серий и числовых данных графика.
-- Verifier проверяет отдельные признаки, но не доказывает автоматически каждое научное утверждение.
-
-## 8. Перед демонстрацией
-
-- [ ] npm run lint, npm test, npm run build завершились успешно.
-- [ ] npm run corpus:check завершился со статусом OK.
-- [ ] Приложение запускается на целевом окружении.
-- [ ] Проверены Q&A, Search Lab, Corpus, Inspector и Benchmark.
-- [ ] Проверена загрузка, перезапуск и удаление тестового PDF.
-- [ ] Retrieval и answer metrics представлены отдельно.
-- [ ] Blind Test запускается после фиксации конфигурации.
-- [ ] Все численные выводы подтверждаются сохранёнными JSON-отчётами.
+1. **Вкладка «Вопросы» (Q&A):** сравнить ответы в режимах `Hybrid + Reranker` и `Simple BM25`; проверить карточку верификации (цитаты, числа, единицы, `Строка × Столбец`, попытки автокоррекции) и отказ на вопросе с несуществующим катализатором (`NiO/ZrO2-CeO2` или `Au/CeO2 10 bar`).
+2. **Вкладка «Search Lab»:** выполнить запрос и сверить выдачу BM25 vs Hybrid / Pairwise Cross-Encoder.
+3. **Вкладка «Корпус и графики»:** загрузить новый PDF, проверить отклонение дубликата (`409`) и битого файла (`422`), проверить кнопку оцифровки графиков и удаление пользовательского документа.
+4. **Вкладка «Инспектор»:** просмотреть исходную страницу PDF рядом с текстом и таблицей.
+5. **Вкладка «Бенчмарк»:** переключить набор на `Dev v3 (A09–A11, 28 кейсов)`, запустить Retrieval и Answer Benchmark, убедиться в консистентности метрик.

@@ -1,0 +1,87 @@
+{
+  "run_at": "2026-12-08T10:51:25.457Z",
+  "split_filter": "diagnostic_controls",
+  "semantic_backend": "disabled",
+  "semantic_only_backend": "not_used",
+  "cases_total": 4,
+  "answerable_cases": 0,
+  "summary_by_method": [
+    {
+      "method": "bm25_raw (legacy)",
+      "cases_evaluated": 0,
+      "success_at_1": 0,
+      "success_at_3": 0,
+      "success_at_5": 0,
+      "success_at_10": 0,
+      "mrr_at_5": 0,
+      "ndcg_at_5": 0
+    },
+    {
+      "method": "bm25_overfitted_39rules (legacy)",
+      "cases_evaluated": 0,
+      "success_at_1": 0,
+      "success_at_3": 0,
+      "success_at_5": 0,
+      "success_at_10": 0,
+      "mrr_at_5": 0,
+      "ndcg_at_5": 0
+    },
+    {
+      "method": "bm25_only (clean evidence blocks)",
+      "cases_evaluated": 0,
+      "success_at_1": 0,
+      "success_at_3": 0,
+      "success_at_5": 0,
+      "success_at_10": 0,
+      "mrr_at_5": 0,
+      "ndcg_at_5": 0
+    },
+    {
+      "method": "semantic_only (clean evidence blocks)",
+      "cases_evaluated": 0,
+      "success_at_1": 0,
+      "success_at_3": 0,
+      "success_at_5": 0,
+      "success_at_10": 0,
+      "mrr_at_5": 0,
+      "ndcg_at_5": 0
+    },
+    {
+      "method": "hybrid_rrf (without reranking)",
+      "cases_evaluated": 0,
+      "success_at_1": 0,
+      "success_at_3": 0,
+      "success_at_5": 0,
+      "success_at_10": 0,
+      "mrr_at_5": 0,
+      "ndcg_at_5": 0
+    },
+    {
+      "method": "hybrid_deterministic_rerank",
+      "cases_evaluated": 0,
+      "success_at_1": 0,
+      "success_at_3": 0,
+      "success_at_5": 0,
+      "success_at_10": 0,
+      "mrr_at_5": 0,
+      "ndcg_at_5": 0
+    }
+  ],
+  "table_retrieval_summary": {
+    "cases_with_gold_tables": 0,
+    "hit_at_1": 0,
+    "hit_at_3": 0,
+    "mrr": 0
+  },
+  "abstention_controls": {
+    "cases_total": 4,
+    "case_ids": [
+      "D3-25",
+      "D3-26",
+      "D3-27",
+      "D3-28"
+    ],
+    "note": "Контрольные кейсы перечислены, но retrieval benchmark не оценивает корректность отказа. Для этого нужен отдельный answer/abstention benchmark."
+  },
+  "per_case": []
+}

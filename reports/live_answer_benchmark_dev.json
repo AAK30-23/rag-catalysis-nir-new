@@ -1,0 +1,460 @@
+{
+  "run_at": "2026-12-08T10:51:31.273Z",
+  "split_filter": "dev",
+  "dataset_version": "audited-v2.0",
+  "cases_total": 8,
+  "answerable_cases": 8,
+  "abstention_cases": 0,
+  "summary": {
+    "answer_case_count": 8,
+    "mean_key_fact_coverage": 1,
+    "mean_numeric_fact_accuracy": 1,
+    "mean_unit_preservation": 1,
+    "mean_citation_precision": 1,
+    "mean_citation_recall": 1,
+    "gold_table_citation_rate": 1,
+    "table_response_rate": 1,
+    "table_assertion_accuracy": 1,
+    "abstention_case_count": 0,
+    "correct_abstention_rate": null,
+    "false_answer_rate": null,
+    "answerable_refusal_rate": 0,
+    "mean_elapsed_seconds": 0.0209
+  },
+  "limitations": [
+    "Key facts and numeric tokens are matched deterministically against the existing key_facts strings; this is a transparent checklist, not a semantic correctness judge.",
+    "Unit preservation is measured only for units explicitly present in key_facts.",
+    "Basic table checks verify the expected table citation and whether a Markdown table was returned; they do not prove row/column/value association by themselves.",
+    "Row/column table_assertions are currently present for T02, T03, T07, T09 and T10 only. Other table cases remain unannotated, and all curated assertions still require an independent final audit against the original PDFs.",
+    "Citation precision/recall compares source, PDF page and table identifiers with the gold references; it does not prove that a citation semantically entails the adjacent sentence.",
+    "Run blind_test only after freezing a candidate configuration; use dev for iterative tuning."
+  ],
+  "per_case": [
+    {
+      "id": "T02",
+      "split": "dev",
+      "expected_behavior": "answer",
+      "actual_behavior": "answer",
+      "correct_abstention": null,
+      "key_fact_coverage": 1,
+      "numeric_fact_accuracy": 1,
+      "unit_preservation": 1,
+      "citation_precision": 1,
+      "citation_recall": 1,
+      "gold_table_cited": true,
+      "table_response_present": true,
+      "table_assertion_accuracy": 1,
+      "elapsed_seconds": 0.04,
+      "generation_method": "extractive_evidence_synthesis",
+      "verification_status": "pass",
+      "fact_checks": [
+        {
+          "fact": "100%",
+          "matched": true,
+          "numeric": true,
+          "unit": "%"
+        },
+        {
+          "fact": "200",
+          "matched": true,
+          "numeric": true,
+          "unit": null
+        },
+        {
+          "fact": "400",
+          "matched": true,
+          "numeric": true,
+          "unit": null
+        },
+        {
+          "fact": "1000",
+          "matched": true,
+          "numeric": true,
+          "unit": null
+        }
+      ],
+      "answer_excerpt": "**Steady state conversion for the studied catalysts as a function of the H2/air mixture flowrate, H2 concentration and cycle number** [A01, PDF p. 9, Table 3]\n\nОбразец | Цикл 1; 200 мл/мин; H₂ 3% | Цикл 1; 400 мл/мин; H₂ 3% | Цикл 1; 1000 мл/мин; H₂ 3% | Цикл 1; 1000 мл/мин; H₂ 4% | Цикл 2; 200 мл/мин; H₂ 3% | Цикл 2; 400 мл/мин; H₂ 3% | Цикл 2; 1000 мл/мин; H₂ 3% | Цикл 2; 1000 мл/мин; H₂ 4% | Источник\n--- | --- | --- | --- | --- | --- | --- | --- | --- | ---\n0.25Pt/pine-aqueous | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% | [A01, PDF p. 9, Table 3]\n0.5Pt/pine-aqueous | 100% | 100% | 100% | 100% | 100% | 100% | 96% | 96% | [A01, PDF p. 9, Table 3]\n0.5Pt/pine-freeze drying | 97% | 100% | 100% | 100% | 97% | 100% | 100% | 100% | [A01, PDF p. 9, Table 3]\n0.5Pt/pine-ethanolic | 100% | 100% | 100% | 100% | 95% | 100% | 100% | 100% | [A01, PDF p. 9, Table 3]\n0.5Pt/sapele-freeze dry"
+    },
+    {
+      "id": "T03",
+      "split": "dev",
+      "expected_behavior": "answer",
+      "actual_behavior": "answer",
+      "correct_abstention": null,
+      "key_fact_coverage": 1,
+      "numeric_fact_accuracy": 1,
+      "unit_preservation": 1,
+      "citation_precision": 1,
+      "citation_recall": 1,
+      "gold_table_cited": true,
+      "table_response_present": true,
+      "table_assertion_accuracy": 1,
+      "elapsed_seconds": 0.029,
+      "generation_method": "extractive_evidence_synthesis",
+      "verification_status": "warning",
+      "fact_checks": [
+        {
+          "fact": "100%",
+          "matched": true,
+          "numeric": true,
+          "unit": "%"
+        },
+        {
+          "fact": "96%",
+          "matched": true,
+          "numeric": true,
+          "unit": "%"
+        },
+        {
+          "fact": "-4",
+          "matched": true,
+          "numeric": true,
+          "unit": null
+        }
+      ],
+      "answer_excerpt": "**Steady state conversion for the studied catalysts as a function of the H2/air mixture flowrate, H2 concentration and cycle number** [A01, PDF p. 9, Table 3]\n\nОбразец | Цикл 1; 200 мл/мин; H₂ 3% | Цикл 1; 400 мл/мин; H₂ 3% | Цикл 1; 1000 мл/мин; H₂ 3% | Цикл 1; 1000 мл/мин; H₂ 4% | Цикл 2; 200 мл/мин; H₂ 3% | Цикл 2; 400 мл/мин; H₂ 3% | Цикл 2; 1000 мл/мин; H₂ 3% | Цикл 2; 1000 мл/мин; H₂ 4% | Источник\n--- | --- | --- | --- | --- | --- | --- | --- | --- | ---\n0.25Pt/pine-aqueous | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% | [A01, PDF p. 9, Table 3]\n0.5Pt/pine-aqueous | 100% | 100% | 100% | 100% | 100% | 100% | 96% | 96% | [A01, PDF p. 9, Table 3]\n0.5Pt/pine-freeze drying | 97% | 100% | 100% | 100% | 97% | 100% | 100% | 100% | [A01, PDF p. 9, Table 3]\n0.5Pt/pine-ethanolic | 100% | 100% | 100% | 100% | 95% | 100% | 100% | 100% | [A01, PDF p. 9, Table 3]\n0.5Pt/sapele-freeze dry"
+    },
+    {
+      "id": "T04",
+      "split": "dev",
+      "expected_behavior": "answer",
+      "actual_behavior": "answer",
+      "correct_abstention": null,
+      "key_fact_coverage": 1,
+      "numeric_fact_accuracy": 1,
+      "unit_preservation": null,
+      "citation_precision": 1,
+      "citation_recall": 1,
+      "gold_table_cited": true,
+      "table_response_present": true,
+      "table_assertion_accuracy": null,
+      "elapsed_seconds": 0.015,
+      "generation_method": "extractive_evidence_synthesis",
+      "verification_status": "fail",
+      "fact_checks": [
+        {
+          "fact": "69",
+          "matched": true,
+          "numeric": true,
+          "unit": null
+        },
+        {
+          "fact": "53",
+          "matched": true,
+          "numeric": true,
+          "unit": null
+        },
+        {
+          "fact": "-16",
+          "matched": true,
+          "numeric": true,
+          "unit": null
+        }
+      ],
+      "answer_excerpt": "Образец | Конверсия при 200 мл/мин | Конверсия при 600 мл/мин | Источник\n--- | --- | --- | ---\n0.5Pt/pine-freeze | 69% | 53% | [A01, PDF p. 11, Table 4]\nРасчёт изменения: 53 − 69 = -16 процентных пунктов."
+    },
+    {
+      "id": "T06",
+      "split": "dev",
+      "expected_behavior": "answer",
+      "actual_behavior": "answer",
+      "correct_abstention": null,
+      "key_fact_coverage": 1,
+      "numeric_fact_accuracy": 1,
+      "unit_preservation": 1,
+      "citation_precision": 1,
+      "citation_recall": 1,
+      "gold_table_cited": null,
+      "table_response_present": null,
+      "table_assertion_accuracy": null,
+      "elapsed_seconds": 0.019,
+      "generation_method": "extractive_evidence_synthesis",
+      "verification_status": "pass",
+      "fact_checks": [
+        {
+          "fact": "200",
+          "matched": true,
+          "numeric": true,
+          "unit": null
+        },
+        {
+          "fact": "400",
+          "matched": true,
+          "numeric": true,
+          "unit": null
+        },
+        {
+          "fact": "1000",
+          "matched": true,
+          "numeric": true,
+          "unit": null
+        },
+        {
+          "fact": "3%",
+          "matched": true,
+          "numeric": true,
+          "unit": "%"
+        },
+        {
+          "fact": "4%",
+          "matched": true,
+          "numeric": true,
+          "unit": "%"
+        }
+      ],
+      "answer_excerpt": "## Извлечённые подтверждённые фрагменты (Extractive Mode)\n\n- Temperature profiles for the: (b) 0.5Pt/pine-freeze drying sample; (c) 0.5Pt/MDF-freeze drying sample. (1): Mixture 200 ml min-1, 3% H2 v/v; (2): mixture 400 ml min-1, 3% H2 v/v; (3): mixture 1000 ml min-1, 3% H2 v/v; (4): mixture 1000 ml min-1, 4% H2 v/v. [A01, PDF p. 9]"
+    },
+    {
+      "id": "T07",
+      "split": "dev",
+      "expected_behavior": "answer",
+      "actual_behavior": "answer",
+      "correct_abstention": null,
+      "key_fact_coverage": 1,
+      "numeric_fact_accuracy": 1,
+      "unit_preservation": 1,
+      "citation_precision": 1,
+      "citation_recall": 1,
+      "gold_table_cited": true,
+      "table_response_present": true,
+      "table_assertion_accuracy": 1,
+      "elapsed_seconds": 0.016,
+      "generation_method": "extractive_evidence_synthesis",
+      "verification_status": "pass",
+      "fact_checks": [
+        {
+          "fact": "25%",
+          "matched": true,
+          "numeric": true,
+          "unit": "%"
+        },
+        {
+          "fact": "15%",
+          "matched": true,
+          "numeric": true,
+          "unit": "%"
+        },
+        {
+          "fact": "100 ppm",
+          "matched": true,
+          "numeric": true,
+          "unit": "ppm"
+        },
+        {
+          "fact": "60%",
+          "matched": true,
+          "numeric": true,
+          "unit": "%"
+        },
+        {
+          "fact": "56.8%",
+          "matched": true,
+          "numeric": true,
+          "unit": "%"
+        },
+        {
+          "fact": "5.9%",
+          "matched": true,
+          "numeric": true,
+          "unit": "%"
+        },
+        {
+          "fact": "35.8 ppm",
+          "matched": true,
+          "numeric": true,
+          "unit": "ppm"
+        },
+        {
+          "fact": "23.9%",
+          "matched": true,
+          "numeric": true,
+          "unit": "%"
+        },
+        {
+          "fact": "13.2%",
+          "matched": true,
+          "numeric": true,
+          "unit": "%"
+        }
+      ],
+      "answer_excerpt": "**Composition of the model off-gas surrogate and feed gas used for the catalytic tests** [A02, PDF p. 4, Table 2]\n\nComponent | SOFC Off-Gas Surrogate | Reactor Feed | Источник\n--- | --- | --- | ---\nN2 | 25% | 56.8% | [A02, PDF p. 4, Table 2]\nH2 | 15% | 5.9% | [A02, PDF p. 4, Table 2]\nNH3 | 100 ppm | 35.8 ppm | [A02, PDF p. 4, Table 2]\nH2O | 60% | 23.9% | [A02, PDF p. 4, Table 2]\nO2 | - | 13.2% | [A02, PDF p. 4, Table 2]\n"
+    },
+    {
+      "id": "T08",
+      "split": "dev",
+      "expected_behavior": "answer",
+      "actual_behavior": "answer",
+      "correct_abstention": null,
+      "key_fact_coverage": 1,
+      "numeric_fact_accuracy": 1,
+      "unit_preservation": null,
+      "citation_precision": 1,
+      "citation_recall": 1,
+      "gold_table_cited": true,
+      "table_response_present": true,
+      "table_assertion_accuracy": null,
+      "elapsed_seconds": 0.016,
+      "generation_method": "extractive_evidence_synthesis",
+      "verification_status": "pass",
+      "fact_checks": [
+        {
+          "fact": "5.28",
+          "matched": true,
+          "numeric": true,
+          "unit": null
+        },
+        {
+          "fact": "2.35",
+          "matched": true,
+          "numeric": true,
+          "unit": null
+        },
+        {
+          "fact": "4.9",
+          "matched": true,
+          "numeric": true,
+          "unit": null
+        },
+        {
+          "fact": "4.3",
+          "matched": true,
+          "numeric": true,
+          "unit": null
+        },
+        {
+          "fact": "5.79",
+          "matched": true,
+          "numeric": true,
+          "unit": null
+        },
+        {
+          "fact": "1.02",
+          "matched": true,
+          "numeric": true,
+          "unit": null
+        }
+      ],
+      "answer_excerpt": "**Table 1. Characterization results (XRD and TEM) for the prepared catalysts.** [A02, PDF p. 3, Table 1]\n\nCatalyst | Metal Loading (XRF)/wt.-% | Particle Size (TEM)/nm | Источник\n--- | --- | --- | ---\nPt/Al2O3 | 5.28 | 2.35 | [A02, PDF p. 3, Table 1]\nPd/Al2O3 | 4.90 | 4.30 | [A02, PDF p. 3, Table 1]\nRh/Al2O3 | 5.79 | 1.02 | [A02, PDF p. 3, Table 1]\nRu/Al2O3 | 6.50 | 50.3 | [A02, PDF p. 3, Table 1]\nIr/Al2O3 | 4.80 | 3.72 | [A02, PDF p. 3, Table 1]\nNi/Al2O3 | 5.01 | >30 nm | [A02, PDF p. 3, Table 1]\nFe/Al2O3 | 4.87 | >25 nm | [A02, PDF p. 3, Table 1]\nCu/Al2O3 | 10.35 | not measured | [A02, PDF p. 3, Table 1]\n"
+    },
+    {
+      "id": "T10",
+      "split": "dev",
+      "expected_behavior": "answer",
+      "actual_behavior": "answer",
+      "correct_abstention": null,
+      "key_fact_coverage": 1,
+      "numeric_fact_accuracy": 1,
+      "unit_preservation": null,
+      "citation_precision": 1,
+      "citation_recall": 1,
+      "gold_table_cited": true,
+      "table_response_present": true,
+      "table_assertion_accuracy": 1,
+      "elapsed_seconds": 0.016,
+      "generation_method": "extractive_evidence_synthesis",
+      "verification_status": "warning",
+      "fact_checks": [
+        {
+          "fact": "Pt/Al2O3",
+          "matched": true,
+          "numeric": false,
+          "unit": null
+        },
+        {
+          "fact": "<100",
+          "matched": true,
+          "numeric": true,
+          "unit": null
+        },
+        {
+          "fact": "Cu/Al2O3",
+          "matched": true,
+          "numeric": false,
+          "unit": null
+        },
+        {
+          "fact": "412",
+          "matched": true,
+          "numeric": true,
+          "unit": null
+        }
+      ],
+      "answer_excerpt": "**Comparison of the catalytic performance of different metal-based catalysts tested in this study** [A02, PDF p. 9, Table 3]\n\nCatalyst | H2 Light-Off (T50, °C) | NH3 Light-Off (T50, °C) | Источник\n--- | --- | --- | ---\nPt/Al2O3 | <100 °C | 125 | [A02, PDF p. 9, Table 3]\nPd/Al2O3 | 178 | 214 | [A02, PDF p. 9, Table 3]\nRh/Al2O3 | 243 | 244 | [A02, PDF p. 9, Table 3]\nRu/Al2O3 | 303 | 266 | [A02, PDF p. 9, Table 3]\nIr/Al2O3 | 267 | 275 | [A02, PDF p. 9, Table 3]\nNi/Al2O3 | 183 | 177 | [A02, PDF p. 9, Table 3]\nFe/Al2O3 | 257 | 254 | [A02, PDF p. 9, Table 3]\nCu/Al2O3 | 412 | 419 | [A02, PDF p. 9, Table 3]\n\nМинимальная температура light-off H₂: Pt/Al2O3 — <100 °C. Максимальная: Cu/Al2O3 — 412."
+    },
+    {
+      "id": "T12",
+      "split": "dev",
+      "expected_behavior": "answer",
+      "actual_behavior": "answer",
+      "correct_abstention": null,
+      "key_fact_coverage": 1,
+      "numeric_fact_accuracy": 1,
+      "unit_preservation": null,
+      "citation_precision": 1,
+      "citation_recall": 1,
+      "gold_table_cited": true,
+      "table_response_present": true,
+      "table_assertion_accuracy": null,
+      "elapsed_seconds": 0.016,
+      "generation_method": "extractive_evidence_synthesis",
+      "verification_status": "pass",
+      "fact_checks": [
+        {
+          "fact": "4.82 ± 0.14",
+          "matched": true,
+          "numeric": true,
+          "unit": null
+        },
+        {
+          "fact": "150.2",
+          "matched": true,
+          "numeric": true,
+          "unit": null
+        },
+        {
+          "fact": "2.35",
+          "matched": true,
+          "numeric": true,
+          "unit": null
+        },
+        {
+          "fact": "4.68 ± 0.14",
+          "matched": true,
+          "numeric": true,
+          "unit": null
+        },
+        {
+          "fact": "90.4",
+          "matched": true,
+          "numeric": true,
+          "unit": null
+        },
+        {
+          "fact": "2.37",
+          "matched": true,
+          "numeric": true,
+          "unit": null
+        },
+        {
+          "fact": "4.81 ± 0.14",
+          "matched": true,
+          "numeric": true,
+          "unit": null
+        },
+        {
+          "fact": "36.4",
+          "matched": true,
+          "numeric": true,
+          "unit": null
+        },
+        {
+          "fact": "1.36",
+          "matched": true,
+          "numeric": true,
+          "unit": null
+        }
+      ],
+      "answer_excerpt": "**Table 1. Catalyst characterisation data.** [A03, PDF p. 3, Table 1]\n\nCatalyst | Metal Concentration (XRF)/wt.% | BET Surface Area/m 2 g-1 | Particle Size (TEM)/nm | Источник\n--- | --- | --- | --- | ---\nPt/Al2O3 | 4.82 ± 0.14 | 150.2 | 2.35 | [A03, PDF p. 3, Table 1]\nPt/SiO2 | 4.68 ± 0.14 | 90.4 | 2.37 | [A03, PDF p. 3, Table 1]\nPt/TiO2 | 4.81 ± 0.14 | 36.4 | 1.36 | [A03, PDF p. 3, Table 1]\nIr/Al2O3 | 4.98 ± 0.15 | 151.6 | >6 | [A03, PDF p. 3, Table 1]\nIr/SiO2 | 4.80 ± 0.14 | 87.0 | 3.72 | [A03, PDF p. 3, Table 1]\nIr/TiO2 | 5.37 ± 0.16 | 36.9 | 1.60 | [A03, PDF p. 3, Table 1]\n"
+    }
+  ]
+}

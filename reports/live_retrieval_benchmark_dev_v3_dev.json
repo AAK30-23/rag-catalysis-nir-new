@@ -1,0 +1,1147 @@
+{
+  "run_at": "2026-12-08T10:48:09.810Z",
+  "split_filter": "dev",
+  "semantic_backend": "disabled",
+  "semantic_only_backend": "local_subword_tfidf",
+  "cases_total": 24,
+  "answerable_cases": 24,
+  "summary_by_method": [
+    {
+      "method": "bm25_raw (legacy)",
+      "cases_evaluated": 24,
+      "success_at_1": 0,
+      "success_at_3": 0,
+      "success_at_5": 0,
+      "success_at_10": 0,
+      "mrr_at_5": 0,
+      "ndcg_at_5": 0
+    },
+    {
+      "method": "bm25_overfitted_39rules (legacy)",
+      "cases_evaluated": 24,
+      "success_at_1": 0,
+      "success_at_3": 0,
+      "success_at_5": 0,
+      "success_at_10": 0,
+      "mrr_at_5": 0,
+      "ndcg_at_5": 0
+    },
+    {
+      "method": "bm25_only (clean evidence blocks)",
+      "cases_evaluated": 24,
+      "success_at_1": 0.5833,
+      "success_at_3": 0.9583,
+      "success_at_5": 0.9583,
+      "success_at_10": 0.9583,
+      "mrr_at_5": 0.7569,
+      "ndcg_at_5": 0.8107
+    },
+    {
+      "method": "semantic_only (clean evidence blocks)",
+      "cases_evaluated": 24,
+      "success_at_1": 0.375,
+      "success_at_3": 0.7083,
+      "success_at_5": 0.875,
+      "success_at_10": 0.9167,
+      "mrr_at_5": 0.5764,
+      "ndcg_at_5": 0.6345
+    },
+    {
+      "method": "hybrid_rrf (without reranking)",
+      "cases_evaluated": 24,
+      "success_at_1": 0.5833,
+      "success_at_3": 0.9583,
+      "success_at_5": 0.9583,
+      "success_at_10": 0.9583,
+      "mrr_at_5": 0.7569,
+      "ndcg_at_5": 0.8107
+    },
+    {
+      "method": "hybrid_deterministic_rerank",
+      "cases_evaluated": 24,
+      "success_at_1": 0.7083,
+      "success_at_3": 0.9583,
+      "success_at_5": 0.9583,
+      "success_at_10": 1,
+      "mrr_at_5": 0.8333,
+      "ndcg_at_5": 0.8713
+    }
+  ],
+  "table_retrieval_summary": {
+    "cases_with_gold_tables": 11,
+    "hit_at_1": 0.8182,
+    "hit_at_3": 0.8182,
+    "mrr": 0.8409
+  },
+  "abstention_controls": {
+    "cases_total": 0,
+    "case_ids": [],
+    "note": "Контрольные кейсы перечислены, но retrieval benchmark не оценивает корректность отказа. Для этого нужен отдельный answer/abstention benchmark."
+  },
+  "per_case": [
+    {
+      "id": "D3-01",
+      "split": "dev",
+      "question": "Из Table 1 статьи Arumugam et al. извлеки четыре значения давления, при которых исследовалось каталитическое сжигание SOFC off-gas. Укажи единицы.",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A09",
+          "page_pdf": 4
+        }
+      ],
+      "ranks": {
+        "bm25_raw": null,
+        "legacy_overfitted_bm25": null,
+        "bm25_only": null,
+        "semantic_only": null,
+        "hybrid_rrf": null,
+        "hybrid_reranked": 7,
+        "clean_hybrid_v2": 7
+      },
+      "top_clean_pages": [
+        {
+          "source_id": "A09",
+          "page_pdf": 2
+        },
+        {
+          "source_id": "A09",
+          "page_pdf": 9
+        },
+        {
+          "source_id": "A09",
+          "page_pdf": 10
+        },
+        {
+          "source_id": "A09",
+          "page_pdf": 5
+        },
+        {
+          "source_id": "A09",
+          "page_pdf": 1
+        }
+      ],
+      "gold_table_rank": 1
+    },
+    {
+      "id": "D3-02",
+      "split": "dev",
+      "question": "Из Table 1 статьи Arumugam et al. извлеки объёмный состав смеси Case A1 в порядке столбцов таблицы: H2, CO, H2O и CO2. Сохрани проценты и не перепутай компоненты.",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A09",
+          "page_pdf": 4
+        }
+      ],
+      "ranks": {
+        "bm25_raw": null,
+        "legacy_overfitted_bm25": null,
+        "bm25_only": 2,
+        "semantic_only": 10,
+        "hybrid_rrf": 2,
+        "hybrid_reranked": 2,
+        "clean_hybrid_v2": 2
+      },
+      "top_clean_pages": [
+        {
+          "source_id": "A09",
+          "page_pdf": 8
+        },
+        {
+          "source_id": "A09",
+          "page_pdf": 4
+        },
+        {
+          "source_id": "A09",
+          "page_pdf": 7
+        },
+        {
+          "source_id": "A09",
+          "page_pdf": 9
+        },
+        {
+          "source_id": "A09",
+          "page_pdf": 5
+        }
+      ],
+      "gold_table_rank": 1
+    },
+    {
+      "id": "D3-03",
+      "split": "dev",
+      "question": "Какова глобальная fuel-to-air equivalence ratio φ, принятая для всех исследованных случаев в статье Arumugam et al.?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A09",
+          "page_pdf": 5
+        }
+      ],
+      "ranks": {
+        "bm25_raw": null,
+        "legacy_overfitted_bm25": null,
+        "bm25_only": 1,
+        "semantic_only": 1,
+        "hybrid_rrf": 1,
+        "hybrid_reranked": 1,
+        "clean_hybrid_v2": 1
+      },
+      "top_clean_pages": [
+        {
+          "source_id": "A09",
+          "page_pdf": 5
+        },
+        {
+          "source_id": "A09",
+          "page_pdf": 9
+        },
+        {
+          "source_id": "A09",
+          "page_pdf": 8
+        },
+        {
+          "source_id": "A09",
+          "page_pdf": 3
+        },
+        {
+          "source_id": "A09",
+          "page_pdf": 10
+        }
+      ],
+      "gold_table_rank": null
+    },
+    {
+      "id": "D3-04",
+      "split": "dev",
+      "question": "Какие энергии связи двух пиков Pt 4f указаны в XPS-анализе поверхности платинового катализатора в статье Arumugam et al.? Укажи оба значения в эВ и объясни, что авторы заключили о наличии оксидов PtO и PtO2.",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A09",
+          "page_pdf": 5
+        }
+      ],
+      "ranks": {
+        "bm25_raw": null,
+        "legacy_overfitted_bm25": null,
+        "bm25_only": 1,
+        "semantic_only": null,
+        "hybrid_rrf": 1,
+        "hybrid_reranked": 1,
+        "clean_hybrid_v2": 1
+      },
+      "top_clean_pages": [
+        {
+          "source_id": "A09",
+          "page_pdf": 5
+        },
+        {
+          "source_id": "A09",
+          "page_pdf": 11
+        },
+        {
+          "source_id": "A09",
+          "page_pdf": 2
+        },
+        {
+          "source_id": "A09",
+          "page_pdf": 4
+        },
+        {
+          "source_id": "A09",
+          "page_pdf": 7
+        }
+      ],
+      "gold_table_rank": null
+    },
+    {
+      "id": "D3-05",
+      "split": "dev",
+      "question": "На какой осевой координате канала уже наблюдалось каталитическое зажигание H2 во всех случаях Fig. 5 в статье Arumugam et al.?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A09",
+          "page_pdf": 5
+        }
+      ],
+      "ranks": {
+        "bm25_raw": null,
+        "legacy_overfitted_bm25": null,
+        "bm25_only": 3,
+        "semantic_only": 1,
+        "hybrid_rrf": 3,
+        "hybrid_reranked": 1,
+        "clean_hybrid_v2": 1
+      },
+      "top_clean_pages": [
+        {
+          "source_id": "A09",
+          "page_pdf": 5
+        },
+        {
+          "source_id": "A09",
+          "page_pdf": 7
+        },
+        {
+          "source_id": "A09",
+          "page_pdf": 6
+        },
+        {
+          "source_id": "A09",
+          "page_pdf": 8
+        },
+        {
+          "source_id": "A09",
+          "page_pdf": 9
+        }
+      ],
+      "gold_table_rank": null
+    },
+    {
+      "id": "D3-06",
+      "split": "dev",
+      "question": "Какой диапазон отношения RH2 (wall-to-center H2 mole fraction ratio, пристенная концентрация H2 к концентрации в центре канала) получен для Group A при трёх давлениях в статье Arumugam et al.? Укажи проценты.",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A09",
+          "page_pdf": 5
+        }
+      ],
+      "ranks": {
+        "bm25_raw": null,
+        "legacy_overfitted_bm25": null,
+        "bm25_only": 1,
+        "semantic_only": 2,
+        "hybrid_rrf": 1,
+        "hybrid_reranked": 1,
+        "clean_hybrid_v2": 1
+      },
+      "top_clean_pages": [
+        {
+          "source_id": "A09",
+          "page_pdf": 5
+        },
+        {
+          "source_id": "A09",
+          "page_pdf": 6
+        },
+        {
+          "source_id": "A09",
+          "page_pdf": 8
+        },
+        {
+          "source_id": "A09",
+          "page_pdf": 7
+        },
+        {
+          "source_id": "A09",
+          "page_pdf": 9
+        }
+      ],
+      "gold_table_rank": null
+    },
+    {
+      "id": "D3-07",
+      "split": "dev",
+      "question": "Для low-FUR cases в статье Arumugam et al. укажи (а) нижнюю границу RH2, выше которой находились все предсказанные значения, и (б) верхнюю границу RCO на последней измерительной позиции x = 139 mm.",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A09",
+          "page_pdf": 7
+        }
+      ],
+      "ranks": {
+        "bm25_raw": null,
+        "legacy_overfitted_bm25": null,
+        "bm25_only": 2,
+        "semantic_only": 3,
+        "hybrid_rrf": 2,
+        "hybrid_reranked": 2,
+        "clean_hybrid_v2": 2
+      },
+      "top_clean_pages": [
+        {
+          "source_id": "A09",
+          "page_pdf": 8
+        },
+        {
+          "source_id": "A09",
+          "page_pdf": 7
+        },
+        {
+          "source_id": "A09",
+          "page_pdf": 6
+        },
+        {
+          "source_id": "A09",
+          "page_pdf": 5
+        },
+        {
+          "source_id": "A09",
+          "page_pdf": 9
+        }
+      ],
+      "gold_table_rank": null
+    },
+    {
+      "id": "D3-08",
+      "split": "dev",
+      "question": "При каких условиях в статье Arumugam et al. возникало homogeneous gas-phase ignition, и какие конверсии H2 и CO были достигнуты примерно к x = 36 mm? Раздели условие зажигания и результат конверсии.",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A09",
+          "page_pdf": 8
+        },
+        {
+          "source_id": "A09",
+          "page_pdf": 9
+        }
+      ],
+      "ranks": {
+        "bm25_raw": null,
+        "legacy_overfitted_bm25": null,
+        "bm25_only": 2,
+        "semantic_only": 2,
+        "hybrid_rrf": 2,
+        "hybrid_reranked": 2,
+        "clean_hybrid_v2": 2
+      },
+      "top_clean_pages": [
+        {
+          "source_id": "A09",
+          "page_pdf": 4
+        },
+        {
+          "source_id": "A09",
+          "page_pdf": 8
+        },
+        {
+          "source_id": "A09",
+          "page_pdf": 9
+        },
+        {
+          "source_id": "A09",
+          "page_pdf": 11
+        },
+        {
+          "source_id": "A09",
+          "page_pdf": 1
+        }
+      ],
+      "gold_table_rank": null
+    },
+    {
+      "id": "D3-09",
+      "split": "dev",
+      "question": "Из Table 1 статьи Yanyi et al. извлеки молярные доли CO, H2, CO2, H2O, O2 и N2 во входной смеси каталитического многоканального горелочного устройства. Сохрани порядок компонентов и проценты.",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A10",
+          "page_pdf": 3
+        }
+      ],
+      "ranks": {
+        "bm25_raw": null,
+        "legacy_overfitted_bm25": null,
+        "bm25_only": 1,
+        "semantic_only": 1,
+        "hybrid_rrf": 1,
+        "hybrid_reranked": 1,
+        "clean_hybrid_v2": 1
+      },
+      "top_clean_pages": [
+        {
+          "source_id": "A10",
+          "page_pdf": 3
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 2
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 7
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 5
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 4
+        }
+      ],
+      "gold_table_rank": 1
+    },
+    {
+      "id": "D3-10",
+      "split": "dev",
+      "question": "Каковы геометрические параметры honeycomb burner в работе Yanyi et al.: общая длина и диаметр горелки, число каналов и диаметр одного канала?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A10",
+          "page_pdf": 4
+        }
+      ],
+      "ranks": {
+        "bm25_raw": null,
+        "legacy_overfitted_bm25": null,
+        "bm25_only": 1,
+        "semantic_only": 1,
+        "hybrid_rrf": 1,
+        "hybrid_reranked": 1,
+        "clean_hybrid_v2": 1
+      },
+      "top_clean_pages": [
+        {
+          "source_id": "A10",
+          "page_pdf": 4
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 2
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 9
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 1
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 8
+        }
+      ],
+      "gold_table_rank": null
+    },
+    {
+      "id": "D3-11",
+      "split": "dev",
+      "question": "Сравни по Table 2 статьи Yanyi et al. выгорание H2 в эксперименте и численном моделировании. Укажи оба значения в процентах и разницу в процентных пунктах.",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A10",
+          "page_pdf": 5
+        }
+      ],
+      "ranks": {
+        "bm25_raw": null,
+        "legacy_overfitted_bm25": null,
+        "bm25_only": 3,
+        "semantic_only": 2,
+        "hybrid_rrf": 3,
+        "hybrid_reranked": 1,
+        "clean_hybrid_v2": 1
+      },
+      "top_clean_pages": [
+        {
+          "source_id": "A10",
+          "page_pdf": 5
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 4
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 3
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 8
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 9
+        }
+      ],
+      "gold_table_rank": 1
+    },
+    {
+      "id": "D3-12",
+      "split": "dev",
+      "question": "Какие максимальная температура стенки Twall и максимальная температура горения Tmax приведены в Table 2 статьи Yanyi et al. отдельно для эксперимента и моделирования? Сохрани K.",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A10",
+          "page_pdf": 5
+        }
+      ],
+      "ranks": {
+        "bm25_raw": null,
+        "legacy_overfitted_bm25": null,
+        "bm25_only": 2,
+        "semantic_only": 4,
+        "hybrid_rrf": 2,
+        "hybrid_reranked": 1,
+        "clean_hybrid_v2": 1
+      },
+      "top_clean_pages": [
+        {
+          "source_id": "A10",
+          "page_pdf": 5
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 4
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 11
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 3
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 7
+        }
+      ],
+      "gold_table_rank": 1
+    },
+    {
+      "id": "D3-13",
+      "split": "dev",
+      "question": "Какую mesh/grid сетку авторы Yanyi et al. выбрали после проверки grid independence и сколько cells она содержала?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A10",
+          "page_pdf": 4
+        }
+      ],
+      "ranks": {
+        "bm25_raw": null,
+        "legacy_overfitted_bm25": null,
+        "bm25_only": 1,
+        "semantic_only": 1,
+        "hybrid_rrf": 1,
+        "hybrid_reranked": 1,
+        "clean_hybrid_v2": 1
+      },
+      "top_clean_pages": [
+        {
+          "source_id": "A10",
+          "page_pdf": 4
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 5
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 2
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 1
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 7
+        }
+      ],
+      "gold_table_rank": null
+    },
+    {
+      "id": "D3-14",
+      "split": "dev",
+      "question": "По Table 1 статьи Yanyi et al. укажи входную температуру Tin, скорость vin и коэффициент эквивалентности φ для моделируемой смеси SOFC exhaust gas.",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A10",
+          "page_pdf": 3
+        }
+      ],
+      "ranks": {
+        "bm25_raw": null,
+        "legacy_overfitted_bm25": null,
+        "bm25_only": 1,
+        "semantic_only": 2,
+        "hybrid_rrf": 1,
+        "hybrid_reranked": 1,
+        "clean_hybrid_v2": 1
+      },
+      "top_clean_pages": [
+        {
+          "source_id": "A10",
+          "page_pdf": 3
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 2
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 10
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 1
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 11
+        }
+      ],
+      "gold_table_rank": 1
+    },
+    {
+      "id": "D3-15",
+      "split": "dev",
+      "question": "По текстовому описанию Figure 13A статьи Yanyi et al. как меняется выгорание H2 от 9-го к 17-му каналу? Авторы указывают, что остаточная доля H2 уменьшается примерно с 5% до 0.1%; вырази соответствующий диапазон выгорания.",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A10",
+          "page_pdf": 7
+        }
+      ],
+      "ranks": {
+        "bm25_raw": null,
+        "legacy_overfitted_bm25": null,
+        "bm25_only": 2,
+        "semantic_only": 2,
+        "hybrid_rrf": 2,
+        "hybrid_reranked": 2,
+        "clean_hybrid_v2": 2
+      },
+      "top_clean_pages": [
+        {
+          "source_id": "A10",
+          "page_pdf": 8
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 7
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 4
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 6
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 5
+        }
+      ],
+      "gold_table_rank": null
+    },
+    {
+      "id": "D3-16",
+      "split": "dev",
+      "question": "Согласно обсуждению Figures 13A-13B статьи Yanyi et al., насколько выгорание CO зависит от положения канала? Укажи среднюю остаточную долю CO на выходе (2.25%) и сопоставь с изменением остаточной доли H2 от 5% до 0.1%.",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A10",
+          "page_pdf": 7
+        }
+      ],
+      "ranks": {
+        "bm25_raw": null,
+        "legacy_overfitted_bm25": null,
+        "bm25_only": 2,
+        "semantic_only": 2,
+        "hybrid_rrf": 2,
+        "hybrid_reranked": 2,
+        "clean_hybrid_v2": 2
+      },
+      "top_clean_pages": [
+        {
+          "source_id": "A10",
+          "page_pdf": 8
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 7
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 5
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 4
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 3
+        }
+      ],
+      "gold_table_rank": null
+    },
+    {
+      "id": "D3-17",
+      "split": "dev",
+      "question": "По Table 1 статьи Mondal et al. перечисли все исследованные составы катализаторов Pt/Al2O3 и Pd/Al2O3 с массовой долей активного металла.",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A11",
+          "page_pdf": 4
+        }
+      ],
+      "ranks": {
+        "bm25_raw": null,
+        "legacy_overfitted_bm25": null,
+        "bm25_only": 1,
+        "semantic_only": 1,
+        "hybrid_rrf": 1,
+        "hybrid_reranked": 1,
+        "clean_hybrid_v2": 1
+      },
+      "top_clean_pages": [
+        {
+          "source_id": "A11",
+          "page_pdf": 4
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 8
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 11
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 1
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 6
+        }
+      ],
+      "gold_table_rank": 1
+    },
+    {
+      "id": "D3-18",
+      "split": "dev",
+      "question": "Из Table 2 статьи Mondal et al. извлеки для расхода 3 LPM значения GHSV и residence time при загрузке катализатора 1.0, 2.5 и 5.0 g. Сохрани единицы.",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A11",
+          "page_pdf": 4
+        }
+      ],
+      "ranks": {
+        "bm25_raw": null,
+        "legacy_overfitted_bm25": null,
+        "bm25_only": 1,
+        "semantic_only": 4,
+        "hybrid_rrf": 1,
+        "hybrid_reranked": 1,
+        "clean_hybrid_v2": 1
+      },
+      "top_clean_pages": [
+        {
+          "source_id": "A11",
+          "page_pdf": 4
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 11
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 8
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 1
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 3
+        }
+      ],
+      "gold_table_rank": 1
+    },
+    {
+      "id": "D3-19",
+      "split": "dev",
+      "question": "По графику Figure 11(b) статьи Mondal et al. оцени конверсию H2 при расходе 5 LPM для катализатора 1.0% Pt/Al2O3 при загрузках 1, 2.5 и 5 g. Отметь, что значения считываются приблизительно с графика.",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A11",
+          "page_pdf": 11
+        }
+      ],
+      "ranks": {
+        "bm25_raw": null,
+        "legacy_overfitted_bm25": null,
+        "bm25_only": 1,
+        "semantic_only": 2,
+        "hybrid_rrf": 1,
+        "hybrid_reranked": 1,
+        "clean_hybrid_v2": 1
+      },
+      "top_clean_pages": [
+        {
+          "source_id": "A11",
+          "page_pdf": 11
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 8
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 4
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 1
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 9
+        }
+      ],
+      "gold_table_rank": null
+    },
+    {
+      "id": "D3-20",
+      "split": "dev",
+      "question": "По Figure 12(b) статьи Mondal et al. оцени конверсию H2 при 5 LPM для 5.0% Pd/Al2O3 при загрузках 1 и 2.5 g. Укажи обе приблизительные величины.",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A11",
+          "page_pdf": 11
+        }
+      ],
+      "ranks": {
+        "bm25_raw": null,
+        "legacy_overfitted_bm25": null,
+        "bm25_only": 1,
+        "semantic_only": 1,
+        "hybrid_rrf": 1,
+        "hybrid_reranked": 1,
+        "clean_hybrid_v2": 1
+      },
+      "top_clean_pages": [
+        {
+          "source_id": "A11",
+          "page_pdf": 11
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 8
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 1
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 10
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 6
+        }
+      ],
+      "gold_table_rank": null
+    },
+    {
+      "id": "D3-21",
+      "split": "dev",
+      "question": "Из Table 3 статьи Mondal et al. извлеки константу скорости k при 3 LPM для 1.0% Pt/Al2O3 при загрузках 1, 2.5 и 5 g. Сохрани s^-1.",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A11",
+          "page_pdf": 11
+        }
+      ],
+      "ranks": {
+        "bm25_raw": null,
+        "legacy_overfitted_bm25": null,
+        "bm25_only": 1,
+        "semantic_only": 1,
+        "hybrid_rrf": 1,
+        "hybrid_reranked": 1,
+        "clean_hybrid_v2": 1
+      },
+      "top_clean_pages": [
+        {
+          "source_id": "A11",
+          "page_pdf": 11
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 8
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 4
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 1
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 9
+        }
+      ],
+      "gold_table_rank": 4
+    },
+    {
+      "id": "D3-22",
+      "split": "dev",
+      "question": "По Table 4 статьи Mondal et al. сравни энергию активации Ea для 0.5% Pd/Al2O3 при загрузках 1, 2.5 и 5 g. Укажи значения в kJ/mol.",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A11",
+          "page_pdf": 11
+        }
+      ],
+      "ranks": {
+        "bm25_raw": null,
+        "legacy_overfitted_bm25": null,
+        "bm25_only": 1,
+        "semantic_only": 1,
+        "hybrid_rrf": 1,
+        "hybrid_reranked": 1,
+        "clean_hybrid_v2": 1
+      },
+      "top_clean_pages": [
+        {
+          "source_id": "A11",
+          "page_pdf": 11
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 10
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 8
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 6
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 1
+        }
+      ],
+      "gold_table_rank": 1
+    },
+    {
+      "id": "D3-23",
+      "split": "dev",
+      "question": "Каковы размер каталитических гранул, объёмная доля H2 во входной смеси и диапазон расхода смеси в эксперименте Mondal et al.?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A11",
+          "page_pdf": 3
+        }
+      ],
+      "ranks": {
+        "bm25_raw": null,
+        "legacy_overfitted_bm25": null,
+        "bm25_only": 1,
+        "semantic_only": 4,
+        "hybrid_rrf": 1,
+        "hybrid_reranked": 1,
+        "clean_hybrid_v2": 1
+      },
+      "top_clean_pages": [
+        {
+          "source_id": "A11",
+          "page_pdf": 3
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 1
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 2
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 13
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 4
+        }
+      ],
+      "gold_table_rank": null
+    },
+    {
+      "id": "D3-24",
+      "split": "dev",
+      "question": "Как изменение загрузки катализатора влияет на режим контроля реакции в работе Mondal et al.? Объясни различие между низкой и высокой загрузкой и укажи, почему увеличение загрузки влияет на скорость реакции.",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A11",
+          "page_pdf": 10
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 11
+        }
+      ],
+      "ranks": {
+        "bm25_raw": null,
+        "legacy_overfitted_bm25": null,
+        "bm25_only": 2,
+        "semantic_only": 4,
+        "hybrid_rrf": 2,
+        "hybrid_reranked": 2,
+        "clean_hybrid_v2": 2
+      },
+      "top_clean_pages": [
+        {
+          "source_id": "A11",
+          "page_pdf": 12
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 10
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 11
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 1
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 2
+        }
+      ],
+      "gold_table_rank": null
+    }
+  ]
+}

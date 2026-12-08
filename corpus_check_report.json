@@ -1,37 +1,52 @@
 {
-  "generated_at": "2026-12-05",
+  "generated_at": "2026-12-08T10:50:43.488Z",
   "manifest_path": "sources_manifest.csv",
   "pdf_directory": "corpus/data/pdf",
-  "expected_pdf_count": 8,
-  "actual_pdf_count": 8,
+  "expected_pdf_count": 11,
+  "actual_pdf_count": 11,
   "missing_files": [],
   "invalid_files": [],
   "documents": [
     {
       "source_id": "A01",
       "filename": "A01_Arzac_2016_SiC_monoliths.pdf",
+      "title": "Monolithic supports based on biomorphic SiC for the catalytic combustion of hydrogen",
+      "status": "OK",
+      "valid_pdf_signature": true,
       "page_count": 12,
-      "status": "PDF_PRESENT"
+      "pages_without_text": [],
+      "pages_low_text": [],
+      "error": null
     },
     {
       "source_id": "A02",
       "filename": "A02_Weissenberger_2022_active_metal_SOFC_offgas.pdf",
+      "title": "Effect of the Active Metal on the NOx Formation during Catalytic Combustion of Ammonia SOFC Off-Gas",
+      "status": "OK",
+      "valid_pdf_signature": true,
       "page_count": 14,
-      "status": "PDF_PRESENT"
+      "pages_without_text": [],
+      "pages_low_text": [],
+      "error": null
     },
     {
       "source_id": "A03",
       "filename": "A03_Weissenberger_2025_support_SOFC_offgas.pdf",
+      "title": "Effect of the Catalyst Support on the NOx Formation During Combustion of NH3 SOFC Off-Gas",
+      "status": "OK",
+      "valid_pdf_signature": true,
       "page_count": 16,
-      "status": "PDF_PRESENT"
+      "pages_without_text": [],
+      "pages_low_text": [],
+      "error": null
     },
     {
       "source_id": "A04",
       "filename": "A04_Kozhukhova_2021_hydrogen_combustion_review.pdf",
-      "page_count": 32,
-      "status": "PDF_PRESENT",
-      "processed_docling_artifacts_present": true,
+      "title": "Catalytic Hydrogen Combustion for Domestic and Safety Applications: A Critical Review of Catalyst Materials and Technologies",
+      "status": "OK",
       "valid_pdf_signature": true,
+      "page_count": 32,
       "pages_without_text": [],
       "pages_low_text": [],
       "error": null
@@ -39,33 +54,80 @@
     {
       "source_id": "A05",
       "filename": "A05_Ullah_2024_oxygenated_VOC_cocombustion.pdf",
+      "title": "Facile Abatement of Oxygenated Volatile Organic Compounds via Hydrogen Co-Combustion over Pd/Al2O3 Catalyst as Onsite Heating Source",
+      "status": "OK",
+      "valid_pdf_signature": true,
       "page_count": 13,
-      "status": "PDF_PRESENT"
+      "pages_without_text": [],
+      "pages_low_text": [],
+      "error": null
     },
     {
       "source_id": "A06",
       "filename": "A06_Ullah_2024_aromatic_VOC_cocombustion.pdf",
+      "title": "Hydrogen Co-Combustion of Aromatic Volatile Organic Compounds over Pd/Al2O3 Catalyst",
+      "status": "OK",
+      "valid_pdf_signature": true,
       "page_count": 12,
-      "status": "PDF_PRESENT"
+      "pages_without_text": [],
+      "pages_low_text": [],
+      "error": null
     },
     {
       "source_id": "A07",
       "filename": "A07_Ullah_2024_PdPt_hydrogen_ignited_methanol.pdf",
+      "title": "Hydrogen-Ignited-Methanol Catalytic Co-Combustion of Aromatic Volatile Organic Compounds over PdPt/Al2O3 Bimetallic Catalyst",
+      "status": "OK",
+      "valid_pdf_signature": true,
       "page_count": 18,
-      "status": "PDF_PRESENT"
+      "pages_without_text": [],
+      "pages_low_text": [],
+      "error": null
     },
     {
       "source_id": "A08",
       "filename": "A08_Munsif_2024_PtCo_H2_driven_onsite_heating.pdf",
+      "title": "A Highly Efficient Catalytic Co-Combustion of Aromatic and Oxygenated Volatile Organic Compounds (VOCs) via H2-Driven Onsite Heating",
+      "status": "OK",
+      "valid_pdf_signature": true,
       "page_count": 13,
-      "status": "PDF_PRESENT"
+      "pages_without_text": [],
+      "pages_low_text": [],
+      "error": null
+    },
+    {
+      "source_id": "A09",
+      "filename": "A09_Arumugam_2025_Catalytic_and_gas_phase_combustion.pdf",
+      "title": "Catalytic and gas-phase combustion of SOFC off-gases over platinum surfaces: an experimental and numerical investigation at pressures up to 8 bar",
+      "status": "OK",
+      "valid_pdf_signature": true,
+      "page_count": 11,
+      "pages_without_text": [],
+      "pages_low_text": [],
+      "error": null
+    },
+    {
+      "source_id": "A10",
+      "filename": "A10_Numerical_investigation_on_the_exhaust_gas_combustion.pdf",
+      "title": "Numerical investigation on the exhaust gas combustion of an SOFC in a catalytic multichannel burner",
+      "status": "OK",
+      "valid_pdf_signature": true,
+      "page_count": 11,
+      "pages_without_text": [],
+      "pages_low_text": [],
+      "error": null
+    },
+    {
+      "source_id": "A11",
+      "filename": "A11_Impact_of_Catalyst_Quantity_on_Premixed_Ultralean_Hydrogen.pdf",
+      "title": "Impact of Catalyst Quantity on Premixed Ultralean Hydrogen/Air Combustion in a Packed Bed Reactor",
+      "status": "OK",
+      "valid_pdf_signature": true,
+      "page_count": 13,
+      "pages_without_text": [],
+      "pages_low_text": [],
+      "error": null
     }
   ],
-  "overall_status": "OK",
-  "notes": [
-    "A04 original PDF was restored in commit 26cb12d026f55f5f75b481c7df3ba285de298de1.",
-    "GitHub Actions run #37 executed npm run corpus:check: 8 expected, 8 found, no missing files, no invalid files, and no pages requiring OCR or low-text review.",
-    "A04 page range in the publisher's article pagination is 1–32; the automated PDF.js audit successfully parsed the uploaded file.",
-    "Run npm run corpus:check to regenerate this report from the actual local files, including exact page-level text-density details."
-  ]
+  "overall_status": "OK"
 }
