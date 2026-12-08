@@ -221,13 +221,13 @@ Citation support against selected evidence (10/10 answerable cases) не озн�
 
 | Задача | Текущий статус |
 |---|---|
-| PDF/React/API-проект, базовые unit/integration проверки | Проверяется CI; последняя редакция включает новые тесты изоляции Blind v3.1 |
-| PDF renderer в GitHub Actions | В workflow добавлена установка `poppler-utils`; требуется успешное завершение полного run |
+| PDF/React/API-проект, базовые unit/integration проверки | PASS в GitHub Actions #461: 29/29 tests, lint, build, smoke tests, corpus audit, Dev v3 и one-time Blind v3.1 benchmarks |
+| PDF renderer и raster-only scan fixture | PASS в GitHub Actions #461 после установки `poppler-utils` и `python3-pil` |
 | Gemini Embedding 2 | Код сборки и проверка 768 измерений реализованы; реальное покрытие 946/946 в текущих отчётах не подтверждено |
 | BM25 vs Dense vs Hybrid с реальными Gemini-векторами | Требует запуска Gemini workflow с `GEMINI_API_KEY` |
 | Облачная генерация и LLM-as-a-judge | Требует отдельного платного API-запуска |
-| Расширенная проверка OCR и графиков | Есть один OCR smoke test; полный облачный аудит графиков ожидает запуска |
-| Blind Test v3.1 | Датасет заморожен, проверка утечки и одноразовые benchmark jobs добавлены; отчёты retrieval/answer появятся только после специального финального запуска CI |
+| OCR и графики | Один Gemini OCR smoke test успешен; общий OCR quality benchmark и Gemini chart digitization audit остаются pending |
+| Blind Test v3.1 | Выполнен один раз в CI #461; leakage guard passed. Retrieval/answer метрики и citation recall correction: `reports/blind_v3_1_results_audit.md`. Не повторять и не использовать для настройки |
 
 ## 10. Вывод
 
