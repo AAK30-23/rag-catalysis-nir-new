@@ -368,7 +368,7 @@ export async function runAnswerBenchmark(
       "Key facts and numeric tokens are matched deterministically against the existing key_facts strings; this is a transparent checklist, not a semantic correctness judge.",
       "Unit preservation is measured only for units explicitly present in key_facts.",
       "Basic table checks verify the expected table citation and whether a Markdown table was returned; they do not prove row/column/value association by themselves.",
-      "Row/column table_assertions are currently present for T02, T03, T07, T09 and T10 only. Other table cases remain unannotated, and all curated assertions still require an independent final audit against the original PDFs.",
+      "Row/column assertions are present for Audited v2 cases T02, T03, T07, T09 and T10, and for Dev v3 cases D3-01, D3-02, D3-09, D3-11, D3-12, D3-14, D3-17, D3-18, D3-21 and D3-22 (20 assertions across 10 Dev v3 cases). D3-24 references two gold tables but has no row/column assertions. Structural consistency is tested; this does not replace source-page verification of every extracted cell.",
       "Citation precision/recall compares source, PDF page and table identifiers with the gold references; it does not prove that a citation semantically entails the adjacent sentence.",
       "Run blind_test only after freezing a candidate configuration; use dev for iterative tuning."
     ],
