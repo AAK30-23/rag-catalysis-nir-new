@@ -8,6 +8,7 @@ import { EvidenceStore, extractFigureCaptionsFromPage, getOcrPageStatus, writeJs
 import { HybridRetriever } from "../server/retrieval";
 import { RagPipeline } from "../server/ragPipeline";
 import {
+  aggregateCitationMetrics,
   auditBlindDatasetIsolation,
   computePageMetrics,
   selectBenchmarkCases,
@@ -656,4 +657,29 @@ test("Blind isolation guard detects reused pages, questions and key facts", () =
   assert.equal(report.overlapping_pages.length, 1);
   assert.equal(report.duplicate_questions.length, 1);
   assert.equal(report.duplicate_key_facts.length, 1);
+});
+
+
+test("citation recall counts unique gold pages, not repeated citation occurrences", () => {
+  const metrics = aggregateCitationMetrics([
+    {
+      citation_count: 9,
+      gold_citation_matches: 9,
+      gold_page_count: 1,
+      unique_cited_page_count: 1,
+      unique_gold_page_matches: 1,
+    },
+    {
+      citation_count: 1,
+      gold_citation_matches: 0,
+      gold_page_count: 1,
+      unique_cited_page_count: 1,
+      unique_gold_page_matches: 0,
+    },
+  ]);
+
+  assert.equal(metrics.citation_precision, 0.9);
+  assert.equal(metrics.citation_page_precision, 0.5);
+  assert.equal(metrics.citation_recall, 0.5);
+  assert.ok((metrics.citation_recall ?? 0) <= 1);
 });
