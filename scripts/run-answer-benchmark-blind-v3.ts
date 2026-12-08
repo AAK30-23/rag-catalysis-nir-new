@@ -32,19 +32,39 @@ function matchesFact(fact: string, normalizedAnswer: string): boolean {
   return tokens.length > 0 && tokens.every((token) => normalizedAnswer.includes(token));
 }
 
-function citationAudit(answer: string, selected: Array<{ source_id: string; page_pdf: number; table_id?: string }>) {
+function citationAudit(
+  answer: string,
+  selected: Array<{ source_id: string; page_pdf: number; table_id?: string }>,
+  goldPages: Array<{ source_id: string; page_pdf: number }>,
+) {
   const regex = /\[([A-Z]\d+),\s*PDF\s*p\.\s*(\d+)(?:,\s*(Table\s*\d+))?\]/gi;
   const refs = Array.from(answer.matchAll(regex), (match) => ({
     source_id: match[1].toUpperCase(),
     page_pdf: Number(match[2]),
     table_id: match[3]?.replace(/\s+/g, " ").toLowerCase() ?? null,
   }));
+  const isSamePage = (
+    left: { source_id: string; page_pdf: number },
+    right: { source_id: string; page_pdf: number },
+  ) => left.source_id.toUpperCase() === right.source_id.toUpperCase() &&
+    Number(left.page_pdf) === Number(right.page_pdf);
   const unsupported = refs.filter((ref) => !selected.some((block) =>
-    block.source_id.toUpperCase() === ref.source_id &&
-    Number(block.page_pdf) === ref.page_pdf &&
+    isSamePage(ref, block) &&
     (!ref.table_id || block.table_id?.replace(/\s+/g, " ").toLowerCase() === ref.table_id)
   ));
-  return { citation_count: refs.length, citations_supported_by_selected_evidence: refs.length > 0 && unsupported.length === 0, unsupported_citations: unsupported };
+  const goldPagesUnique = Array.from(new Map(
+    goldPages.map((page) => [`${page.source_id.toUpperCase()}:${Number(page.page_pdf)}`, page]),
+  ).values());
+  const goldMatches = refs.filter((ref) => goldPagesUnique.some((page) => isSamePage(ref, page)));
+  return {
+    citation_count: refs.length,
+    gold_page_count: goldPagesUnique.length,
+    gold_citation_matches: goldMatches.length,
+    gold_citation_precision: refs.length ? Number((goldMatches.length / refs.length).toFixed(4)) : null,
+    gold_citation_recall: goldPagesUnique.length ? Number((new Set(goldMatches.map((ref) => `${ref.source_id}:${ref.page_pdf}`)).size / goldPagesUnique.length).toFixed(4)) : null,
+    citations_supported_by_selected_evidence: refs.length > 0 && unsupported.length === 0,
+    unsupported_citations: unsupported,
+  };
 }
 
 async function main() {
@@ -93,6 +113,9 @@ async function main() {
   let answerableRefusals = 0;
   let numericTokensTotal = 0;
   let numericTokensMatched = 0;
+  let emittedCitations = 0;
+  let goldCitationMatches = 0;
+  let expectedGoldPages = 0;
 
   for (const item of cases) {
     const result = await pipeline.answerQuestion(item.question, {
@@ -109,7 +132,7 @@ async function main() {
     const matchedNumericTokens = numericTokens.filter((token) => normalizedAnswer.includes(normalize(token)));
     numericTokensTotal += numericTokens.length;
     numericTokensMatched += matchedNumericTokens.length;
-    const citation = citationAudit(answer, result.manifest.selected_blocks);
+    const citation = citationAudit(answer, result.manifest.selected_blocks, item.gold_pages ?? []);
     const isExpectedAbstain = item.expected_behavior === "abstain";
     const isActualAbstain =
       result.generation_method === "abstention_low_relevance" ||
@@ -126,6 +149,9 @@ async function main() {
     } else if (isActualAbstain) {
       answerableRefusals += 1;
     }
+    emittedCitations += citation.citation_count;
+    goldCitationMatches += citation.gold_citation_matches;
+    expectedGoldPages += citation.gold_page_count;
     if (citation.citation_count > 0) casesWithCitations += 1;
     if (citation.citations_supported_by_selected_evidence) citationsSupported += 1;
     elapsedTotal += result.elapsed_seconds;
@@ -168,6 +194,8 @@ async function main() {
       false_answer_rate: expectedAbstentions ? Number((falseAnswers / expectedAbstentions).toFixed(4)) : null,
       answerable_refusal_rate: answerable.length ? Number((answerableRefusals / answerable.length).toFixed(4)) : null,
       numeric_fact_token_accuracy: numericTokensTotal ? Number((numericTokensMatched / numericTokensTotal).toFixed(4)) : null,
+      citation_precision: emittedCitations ? Number((goldCitationMatches / emittedCitations).toFixed(4)) : null,
+      citation_recall: expectedGoldPages ? Number((goldCitationMatches / expectedGoldPages).toFixed(4)) : null,
       citation_supported_cases_rate: cases.length ? Number((citationsSupported / cases.length).toFixed(4)) : null,
       cases_with_citations_rate: cases.length ? Number((casesWithCitations / cases.length).toFixed(4)) : null,
       average_elapsed_seconds: cases.length ? Number((elapsedTotal / cases.length).toFixed(3)) : null,
