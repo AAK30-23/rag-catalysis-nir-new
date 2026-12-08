@@ -597,12 +597,12 @@ test("Dev v3 table assertions reference declared gold tables and specific row/co
     }
   }
 
-  assert.equal(assertionCount, 20);
-  assert.equal(casesWithAssertions, 10);
+  assert.equal(assertionCount, 22);
+  assert.equal(casesWithAssertions, 11);
   const narrativeCase = dataset.cases.find((item) => item.id === "D3-24");
   assert.ok(narrativeCase);
   assert.equal(narrativeCase.gold_tables.length, 2);
-  assert.equal(narrativeCase.table_assertions?.length ?? 0, 0);
+  assert.equal(narrativeCase.table_assertions?.length ?? 0, 2);
 });
 
 test("Blind v3.1 contains 10 answerable cases and 2 abstention controls with no Dev v2/v3 leakage", () => {
