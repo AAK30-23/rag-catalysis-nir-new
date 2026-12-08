@@ -197,7 +197,7 @@ export async function runLiveRetrievalBenchmark(
   splitFilter: "all" | "dev" | "blind_test" | "diagnostic_controls" = "all",
   datasetFile = "evaluation_dataset_v2.json"
 ): Promise<LiveBenchmarkReport> {
-  if (!["evaluation_dataset_v2.json", "evaluation_dataset_v3.json"].includes(datasetFile)) {
+  if (!["evaluation_dataset_v2.json", "evaluation_dataset_v3.json", "evaluation_dataset_blind_v3.json"].includes(datasetFile)) {
     throw new Error("Unsupported benchmark dataset file.");
   }
   const datasetPath = path.join(process.cwd(), datasetFile);

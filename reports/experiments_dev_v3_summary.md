@@ -1,18 +1,22 @@
 # Controlled Scientific Experiments & Ablations (Dev v3, 28 cases)
 
-- Generated: 2026-12-08T10:49:48.551Z
+- Generated: 2026-12-08T12:30:39.830Z
 - Corpus: 11 PDFs (A01–A11), 165 unique pages, 946 evidence blocks
-- Semantic backend in offline run: `local_subword_tfidf (offline; gemini_configured=false)` (cached Gemini vectors: 0/946)
+- Execution mode: `offline_extractive_and_local_hybrid (GEMINI_API_KEY not configured in local CI environment)`
+- Semantic backend: `local_subword_tfidf (offline; gemini_configured=false)` (cached Gemini vectors: 0/946)
+- In-memory vector scan benchmark (local_sparse_tfidf, N=946, D=0): mean=31.6699 ms/query, p95=34.1035 ms, RAM=0 MB
 - Blind Test v2 status: isolated (0 blind_test cases accessed)
 
 ## 1. End-to-End Baseline & System Comparison (Dev v3: 24 dev + 4 abstention controls)
 
-| System configuration | Key-Fact Token Cov. | Numeric Token Cov. | Citation Precision | Citation Recall | Gold Table Cited | Abstention Accuracy | Mean Latency (s) |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Simple RAG (raw page BM25 across A01-A11, no tables) | 49.4% | 69.5% | 45.8% | 37.5% | 0.0% | 100.0% | 0.0093 |
-| Legacy 39-rule Baseline (chunks.jsonl A01-A08, no tables) | 2.4% | 30.5% | 0.0% | 0.0% | 0.0% | 75.0% | 0.0048 |
-| Clean Hybrid v2 (tables disabled) | 68.7% | 80.0% | 70.8% | 54.2% | 0.0% | 100.0% | 0.0141 |
-| Clean Hybrid v2 (full + validated tables) | 73.5% | 84.2% | 79.2% | 79.2% | 90.9% | 100.0% | 0.013 |
+| System configuration | Key-Fact Token Cov. | Numeric Token Cov. | Strict Key-Fact Cov. | Row×Col Table Assertion Acc. | Citation Precision | Citation Recall | Gold Table Cited | Abstention Accuracy | Mean Latency (s) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Simple LangChain-style RAG (fixed chunks, vector-only, no tables/rerank) | 20.5% | 47.4% | 1.4% | 0.0% | 29.2% | 22.9% | 0.0% | 100.0% | 0.0322 |
+| Simple BM25 RAG (raw pages across A01-A11, no tables/rerank) | 49.4% | 69.5% | 6.2% | 0.0% | 45.8% | 37.5% | 0.0% | 100.0% | 0.006 |
+| Legacy 39-rule Baseline (chunks.jsonl A01-A08, no tables) | 2.4% | 30.5% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 75.0% | 0.0035 |
+| Papers Manual + Reranking (text+figures hybrid+rerank, no curated tables) | 68.7% | 80.0% | 16.0% | 0.0% | 70.8% | 54.2% | 0.0% | 100.0% | 0.0114 |
+| Clean Hybrid v2 (tables disabled) | 68.7% | 80.0% | 16.0% | 0.0% | 70.8% | 54.2% | 0.0% | 100.0% | 0.0118 |
+| Clean Hybrid v2 (full + validated tables) | 73.5% | 84.2% | 20.1% | 90.0% | 79.2% | 79.2% | 90.9% | 100.0% | 0.011 |
 
 ## 2. Retrieval Channel & Reranker Ablation — Cross-Corpus Unscoped (24 Dev v3 cases)
 
@@ -54,8 +58,8 @@
 
 ## 4. Context Budget Sensitivity (Clean Hybrid v2, Top-K Blocks / Tables)
 
-| Budget | Key-Fact Token Cov. | Numeric Token Cov. | Citation Recall | Gold Table Cited | Abstention Accuracy | Mean Latency (s) |
-|---|---:|---:|---:|---:|---:|---:|
-| topK=4, tables=0 | 60.2% | 77.9% | 54.2% | 0.0% | 100.0% | 0.0135 |
-| topK=8, tables=2 | 71.1% | 83.2% | 79.2% | 90.9% | 100.0% | 0.0127 |
-| topK=12, tables=4 | 73.5% | 84.2% | 79.2% | 90.9% | 100.0% | 0.0123 |
+| Budget | Key-Fact Token Cov. | Numeric Token Cov. | Row×Col Table Assertion Acc. | Citation Recall | Gold Table Cited | Abstention Accuracy | Mean Latency (s) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| topK=4, tables=0 | 60.2% | 77.9% | 0.0% | 54.2% | 0.0% | 100.0% | 0.0104 |
+| topK=8, tables=2 | 71.1% | 83.2% | 90.0% | 79.2% | 90.9% | 100.0% | 0.0104 |
+| topK=12, tables=4 | 73.5% | 84.2% | 90.0% | 79.2% | 90.9% | 100.0% | 0.0116 |

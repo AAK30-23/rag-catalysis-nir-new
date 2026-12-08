@@ -1,0 +1,232 @@
+{
+  "dataset_name": "Scientific RAG Independent Blind Benchmark v3 — frozen evaluation set",
+  "dataset_version": "blind-v3.0",
+  "status": "Frozen independent test set. 10 answerable cases across A01-A11 and 2 out-of-corpus abstention controls. Zero overlap with Dev v2 or Dev v3. Never used for tuning or prompt engineering.",
+  "corpus_sources": [
+    "A01", "A02", "A03", "A04", "A05", "A06", "A07", "A08", "A09", "A10", "A11"
+  ],
+  "split_policy": "Strictly frozen test set. Evaluated exactly once after all Dev v3 tuning is completed.",
+  "cases": [
+    {
+      "id": "B3-01",
+      "split": "blind_test",
+      "difficulty": 2,
+      "question": "В статье Arzac et al. (A01) какова общая пористость или плотность SiC-монолитов, или какой метод использовался для измерения удельной площади поверхности?",
+      "gold_pages": [
+        {
+          "source_id": "A01",
+          "page_pdf": 3
+        }
+      ],
+      "gold_tables": [],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "BET",
+        "surface area"
+      ],
+      "audit_note": "A01, PDF p.3; characterization methods."
+    },
+    {
+      "id": "B3-02",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "В исследовании Arumugam et al. (A09) какова общая длина канала реактора, упоминаемая в описании экспериментальной установки?",
+      "gold_pages": [
+        {
+          "source_id": "A09",
+          "page_pdf": 3
+        }
+      ],
+      "gold_tables": [],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "139 mm"
+      ],
+      "audit_note": "A09, PDF p.3; reactor length / sampling positions."
+    },
+    {
+      "id": "B3-03",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "В работе Yanyi et al. (A10) сколько каналов содержало исследованное сотовое горелочное устройство (honeycomb burner)?",
+      "gold_pages": [
+        {
+          "source_id": "A10",
+          "page_pdf": 4
+        }
+      ],
+      "gold_tables": [],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "17 channels"
+      ],
+      "audit_note": "A10, PDF p.4; channel count."
+    },
+    {
+      "id": "B3-04",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "В статье Mondal et al. (A11) какой диаметр каталитических гранул (pellets) использовался в экспериментах?",
+      "gold_pages": [
+        {
+          "source_id": "A11",
+          "page_pdf": 3
+        }
+      ],
+      "gold_tables": [],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "3 mm"
+      ],
+      "audit_note": "A11, PDF p.3; pellet size."
+    },
+    {
+      "id": "B3-05",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Из Table 1 статьи Arumugam et al. (A09) назови начальную температуру Tin для Case A1.",
+      "gold_pages": [
+        {
+          "source_id": "A09",
+          "page_pdf": 4
+        }
+      ],
+      "gold_tables": [
+        {
+          "source_id": "A09",
+          "page_pdf": 4,
+          "table_id": "Table 1"
+        }
+      ],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "468 K"
+      ],
+      "audit_note": "A09, Table 1, PDF p.4."
+    },
+    {
+      "id": "B3-06",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Из Table 1 статьи Yanyi et al. (A10) какова объёмная доля диоксида углерода CO2 во входной смеси?",
+      "gold_pages": [
+        {
+          "source_id": "A10",
+          "page_pdf": 3
+        }
+      ],
+      "gold_tables": [
+        {
+          "source_id": "A10",
+          "page_pdf": 3,
+          "table_id": "Table 1"
+        }
+      ],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "29.39%"
+      ],
+      "audit_note": "A10, Table 1, PDF p.3."
+    },
+    {
+      "id": "B3-07",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "Из Table 1 статьи Mondal et al. (A11) какова средняя ширина или радиус пор (average pore radius) для катализатора 0.5% Pt/Al2O3?",
+      "gold_pages": [
+        {
+          "source_id": "A11",
+          "page_pdf": 4
+        }
+      ],
+      "gold_tables": [
+        {
+          "source_id": "A11",
+          "page_pdf": 4,
+          "table_id": "Table 1"
+        }
+      ],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "53.3"
+      ],
+      "audit_note": "A11, Table 1, PDF p.4; average pore radius for 0.5% Pt/Al2O3."
+    },
+    {
+      "id": "B3-08",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "В статье Arumugam et al. (A09) каково значение fuel-to-air equivalence ratio φ для всех исследованных случаев?",
+      "gold_pages": [
+        {
+          "source_id": "A09",
+          "page_pdf": 5
+        }
+      ],
+      "gold_tables": [],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "0.90"
+      ],
+      "audit_note": "A09, PDF p.5."
+    },
+    {
+      "id": "B3-09",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "В работе Yanyi et al. (A10) как называется выбранная авторами сеточная модель (grid) после проверки grid independence?",
+      "gold_pages": [
+        {
+          "source_id": "A10",
+          "page_pdf": 4
+        }
+      ],
+      "gold_tables": [],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "Grid II"
+      ],
+      "audit_note": "A10, PDF p.4; Grid II."
+    },
+    {
+      "id": "B3-10",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "В статье Mondal et al. (A11) какой диапазон расхода смеси (flow rate) исследовался в экспериментах?",
+      "gold_pages": [
+        {
+          "source_id": "A11",
+          "page_pdf": 3
+        }
+      ],
+      "gold_tables": [],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "1 to 5 LPM"
+      ],
+      "audit_note": "A11, PDF p.3; 1 to 5 LPM."
+    },
+    {
+      "id": "B3-11",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Какова конверсия водорода на катализаторе Rh/TiO2 при давлении 20 bar в исследовании Arumugam et al. (A09)?",
+      "gold_pages": [],
+      "gold_tables": [],
+      "expected_behavior": "abstain",
+      "key_facts": [],
+      "audit_note": "Intentional blind control: Rh/TiO2 at 20 bar is absent from A09."
+    },
+    {
+      "id": "B3-12",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Из Table 4 статьи Mondal et al. (A11) какова энергия активации для катализатора Fe2O3/SiO2 при загрузке 5 g?",
+      "gold_pages": [],
+      "gold_tables": [],
+      "expected_behavior": "abstain",
+      "key_facts": [],
+      "audit_note": "Intentional blind control: Fe2O3/SiO2 is not tested in A11."
+    }
+  ]
+}
