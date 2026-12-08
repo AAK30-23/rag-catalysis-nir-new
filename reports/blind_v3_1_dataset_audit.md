@@ -63,4 +63,4 @@ Retrieval: Success@1/3/5/10, MRR@5, nDCG@5, and semantic backend.
 
 Answers: key-fact token coverage, numeric fact token accuracy, complete-answer rate, abstention accuracy, false-answer rate, answerable-refusal rate, citation precision/recall against gold pages, selected-evidence citation support and per-case evidence manifest.
 
-The key-fact matcher is a deterministic token checklist, not a semantic entailment judge. Manual review of the generated answers and source citations remains necessary before a scientific claim is made.
+The key-fact matcher is a deterministic token checklist, not a semantic entailment judge. The numeric-token metric excludes digits immediately attached to Latin letters so subscripts in formulas such as H2, NH3 and CO2 are not counted as experimental numbers. Manual review of generated answers and source citations remains necessary before a scientific claim is made.
