@@ -268,6 +268,40 @@ export function auditBlindDatasetIsolation(
   };
 }
 
+export interface CitationCaseMetrics {
+  citation_count: number;
+  gold_citation_matches: number;
+  gold_page_count: number;
+  unique_cited_page_count: number;
+  unique_gold_page_matches: number;
+}
+
+export interface AggregatedCitationMetrics {
+  citation_precision: number | null;
+  citation_page_precision: number | null;
+  citation_recall: number | null;
+}
+
+export function aggregateCitationMetrics(cases: CitationCaseMetrics[]): AggregatedCitationMetrics {
+  const citationCount = cases.reduce((total, item) => total + item.citation_count, 0);
+  const goldCitationOccurrences = cases.reduce((total, item) => total + item.gold_citation_matches, 0);
+  const goldPageCount = cases.reduce((total, item) => total + item.gold_page_count, 0);
+  const uniqueCitedPageCount = cases.reduce((total, item) => total + item.unique_cited_page_count, 0);
+  const uniqueGoldPageMatches = cases.reduce((total, item) => total + item.unique_gold_page_matches, 0);
+
+  return {
+    citation_precision: citationCount
+      ? Number((goldCitationOccurrences / citationCount).toFixed(4))
+      : null,
+    citation_page_precision: uniqueCitedPageCount
+      ? Number((uniqueGoldPageMatches / uniqueCitedPageCount).toFixed(4))
+      : null,
+    citation_recall: goldPageCount
+      ? Number((uniqueGoldPageMatches / goldPageCount).toFixed(4))
+      : null,
+  };
+}
+
 export async function runLiveRetrievalBenchmark(
   _store: EvidenceStore,
   retriever: HybridRetriever,
