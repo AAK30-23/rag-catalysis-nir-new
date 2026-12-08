@@ -4,6 +4,7 @@ import { EvidenceStore } from "../server/evidenceStore";
 import { isGeminiConfigured } from "../server/geminiClient";
 import { RagPipeline } from "../server/ragPipeline";
 import { HybridRetriever } from "../server/retrieval";
+import { auditBlindDatasetIsolation } from "../server/evaluator";
 
 function normalize(value: string): string {
   return value
@@ -50,10 +51,24 @@ async function main() {
   process.env.RAG_DISABLE_MULTIMODAL_INGESTION = "1";
   const datasetFile = "evaluation_dataset_blind_v3.json";
   const dataset = JSON.parse(fs.readFileSync(datasetFile, "utf8"));
-  if (dataset.dataset_version !== "blind-v3.0" || !Array.isArray(dataset.cases)) {
-    throw new Error("Blind v3 answer benchmark must load evaluation_dataset_blind_v3.json.");
+  if (dataset.dataset_version !== "blind-v3.1" || !Array.isArray(dataset.cases)) {
+    throw new Error("Blind v3.1 answer benchmark must load evaluation_dataset_blind_v3.json.");
   }
   const cases = dataset.cases;
+  const answerCount = cases.filter((item: { expected_behavior: string }) => item.expected_behavior === "answer").length;
+  const abstainCount = cases.filter((item: { expected_behavior: string }) => item.expected_behavior === "abstain").length;
+  if (cases.length !== 12 || answerCount !== 10 || abstainCount !== 2 || cases.some((item: { split: string }) => item.split !== "blind_test")) {
+    throw new Error(`Unexpected Blind Test v3.1 composition: cases=${cases.length}, answer=${answerCount}, abstain=${abstainCount}.`);
+  }
+  const auditedV2 = JSON.parse(fs.readFileSync("evaluation_dataset_v2.json", "utf8"));
+  const devV3 = JSON.parse(fs.readFileSync("evaluation_dataset_v3.json", "utf8"));
+  const isolation = auditBlindDatasetIsolation(cases, [
+    { name: "Audited v2", cases: auditedV2.cases },
+    { name: "Dev v3", cases: devV3.cases },
+  ]);
+  if (!isolation.passed) {
+    throw new Error(`Blind Test v3.1 isolation check failed: ${JSON.stringify(isolation)}`);
+  }
   const cloudConfigured = isGeminiConfigured();
   if (cloudConfigured && process.env.RUN_CLOUD_ANSWER_BENCHMARK !== "1") {
     throw new Error("GEMINI_API_KEY is configured. Set RUN_CLOUD_ANSWER_BENCHMARK=1 to explicitly allow cloud generation for Blind Test v3.");
@@ -74,6 +89,10 @@ async function main() {
   let citationsSupported = 0;
   let casesWithCitations = 0;
   let elapsedTotal = 0;
+  let falseAnswers = 0;
+  let answerableRefusals = 0;
+  let numericTokensTotal = 0;
+  let numericTokensMatched = 0;
 
   for (const item of cases) {
     const result = await pipeline.answerQuestion(item.question, {
@@ -86,6 +105,10 @@ async function main() {
     const normalizedAnswer = normalize(answer);
     const facts = (item.key_facts ?? []) as string[];
     const matched = facts.filter((fact) => matchesFact(fact, normalizedAnswer));
+    const numericTokens = Array.from(new Set(facts.flatMap((fact) => fact.match(/\\d+(?:\\.\\d+)?/g) ?? [])));
+    const matchedNumericTokens = numericTokens.filter((token) => normalizedAnswer.includes(normalize(token)));
+    numericTokensTotal += numericTokens.length;
+    numericTokensMatched += matchedNumericTokens.length;
     const citation = citationAudit(answer, result.manifest.selected_blocks);
     const isExpectedAbstain = item.expected_behavior === "abstain";
     const isActualAbstain =
@@ -99,6 +122,9 @@ async function main() {
     if (isExpectedAbstain) {
       expectedAbstentions += 1;
       if (isActualAbstain) successfulAbstentions += 1;
+      else falseAnswers += 1;
+    } else if (isActualAbstain) {
+      answerableRefusals += 1;
     }
     if (citation.citation_count > 0) casesWithCitations += 1;
     if (citation.citations_supported_by_selected_evidence) citationsSupported += 1;
@@ -113,6 +139,8 @@ async function main() {
       elapsed_seconds: result.elapsed_seconds,
       key_facts: facts,
       matched_key_facts: matched,
+      numeric_tokens: numericTokens,
+      matched_numeric_tokens: matchedNumericTokens,
       abstained: isActualAbstain,
       citations: citation,
       answer,
@@ -130,12 +158,17 @@ async function main() {
     abstention_cases: expectedAbstentions,
     generation_backend: cloudConfigured ? "Gemini cloud" : "local extractive fallback",
     embedding_status: embeddingStatus,
+    isolation_audit: isolation,
     metrics: {
       key_fact_token_coverage: totalFacts ? Number((matchedFacts / totalFacts).toFixed(4)) : null,
       complete_answer_cases: completeAnswerCases,
       complete_answer_rate: answerable.length ? Number((completeAnswerCases / answerable.length).toFixed(4)) : null,
       abstention_successes: successfulAbstentions,
       abstention_accuracy: expectedAbstentions ? Number((successfulAbstentions / expectedAbstentions).toFixed(4)) : null,
+      false_answer_rate: expectedAbstentions ? Number((falseAnswers / expectedAbstentions).toFixed(4)) : null,
+      answerable_refusal_rate: answerable.length ? Number((answerableRefusals / answerable.length).toFixed(4)) : null,
+      numeric_fact_token_accuracy: numericTokensTotal ? Number((numericTokensMatched / numericTokensTotal).toFixed(4)) : null,
+      citation_supported_cases_rate: cases.length ? Number((citationsSupported / cases.length).toFixed(4)) : null,
       cases_with_citations_rate: cases.length ? Number((casesWithCitations / cases.length).toFixed(4)) : null,
       average_elapsed_seconds: cases.length ? Number((elapsedTotal / cases.length).toFixed(3)) : null,
     },
