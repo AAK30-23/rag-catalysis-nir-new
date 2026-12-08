@@ -36,7 +36,7 @@
 ## Оставшиеся этапы
 
 1. Провести ручную финальную ревизию всех 12 Blind v3.1 per-case ответов и доказательств. Строгие показатели и известная поправка citation recall уже внесены в `reports/blind_v3_1_results_audit.md`; датасет не перезапускать.
-2. Исправить citation-recall aggregation для будущих benchmark-версий до создания нового blind набора. Blind v3.1 использовал сохранённый raw artifact; официально сообщать corrected strict recall 30%, а не исходное ошибочное 2.3.
+2. Citation-recall aggregation исправлен для будущих benchmark-версий: recall считается по уникальным gold pages, а повторные ссылки не увеличивают его. Unit test на дублирующиеся ссылки прошёл в CI #471. Для Blind v3.1 сохраняется post-hoc corrected strict recall 30%; исходный artifact остаётся неизменённым для трассируемости.
 3. С отдельного разрешения владельца API выполнить workflow `Gemini Dev v3 Experiments` с `GEMINI_API_KEY`: построение 768-мерного индекса 946/946, сравнение BM25/Dense/Hybrid, облачный answer benchmark и LLM-as-a-judge. Этот workflow расходует API credits, поэтому не запускается без соответствующего разрешения.
 4. Выполнить Gemini chart audit после улучшения/подтверждения extraction quality. Текущие графические значения остаются provisional.
 5. Для исследования переносимости на новые публикации создать отдельный document-level hold-out из статей, которых нет в A01–A11.
