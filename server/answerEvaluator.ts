@@ -305,7 +305,7 @@ export async function runAnswerBenchmark(
   pipeline: RagPipeline,
   splitFilter: "all" | "dev" | "blind_test" | "diagnostic_controls" = "dev",
   options: {
-    datasetFile?: "evaluation_dataset_v2.json" | "evaluation_dataset_v3.json" | "evaluation_dataset_blind_v3.json";
+    datasetFile?: "evaluation_dataset_v2.json" | "evaluation_dataset_v3.json" | "evaluation_dataset_blind_v3.json" | "evaluation_dataset_blind_v3_2.json";
     mode?: import("./ragPipeline").PipelineMode;
     topBlocks?: number;
     topTables?: number;
@@ -313,7 +313,7 @@ export async function runAnswerBenchmark(
   } = {}
 ): Promise<AnswerBenchmarkReport> {
   const datasetFile = options.datasetFile ?? "evaluation_dataset_v2.json";
-  if (!["evaluation_dataset_v2.json", "evaluation_dataset_v3.json", "evaluation_dataset_blind_v3.json"].includes(datasetFile)) {
+  if (!["evaluation_dataset_v2.json", "evaluation_dataset_v3.json", "evaluation_dataset_blind_v3.json", "evaluation_dataset_blind_v3_2.json"].includes(datasetFile)) {
     throw new Error("Unsupported datasetFile for answer benchmark.");
   }
   const datasetPath = path.join(process.cwd(), datasetFile);
@@ -323,8 +323,8 @@ export async function runAnswerBenchmark(
   };
   const cases = dataset.cases.filter((item) => splitFilter === "all" || item.split === splitFilter);
   const perCase: AnswerCaseResult[] = [];
-  const defaultTopBlocks = datasetFile === "evaluation_dataset_v3.json" ? 12 : 8;
-  const defaultTopTables = datasetFile === "evaluation_dataset_v3.json" ? 4 : 1;
+  const defaultTopBlocks = datasetFile === "evaluation_dataset_v3.json" || datasetFile === "evaluation_dataset_blind_v3_2.json" ? 12 : 8;
+  const defaultTopTables = datasetFile === "evaluation_dataset_v3.json" || datasetFile === "evaluation_dataset_blind_v3_2.json" ? 4 : 1;
 
   // Sequential execution limits API bursts and makes latency accounting clearer.
   for (const testCase of cases) {
