@@ -59,8 +59,11 @@ fs.writeFileSync(
   path.join(root, "reports/gold_table_validation_coverage.json"),
   JSON.stringify(coverage, null, 2) + "\n",
 );
-if (coverage.visually_validated_tables < 9) {
-  throw new Error(`Expected at least 9 visually verified gold tables, found ${coverage.visually_validated_tables}.`);
+if (coverage.pending_visual_validation_tables !== 0 ||
+    coverage.visually_validated_tables !== coverage.unique_gold_tables) {
+  throw new Error(
+    `All evaluation gold tables must be visually verified: ${coverage.visually_validated_tables}/${coverage.unique_gold_tables} passed; ${coverage.pending_visual_validation_tables} pending.`
+  );
 }
 
 const md = [
