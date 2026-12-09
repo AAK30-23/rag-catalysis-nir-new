@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { createHash } from "node:crypto";
 import { EvidenceStore } from "../server/evidenceStore";
 import { runLiveRetrievalBenchmark } from "../server/evaluator";
 import { HybridRetriever } from "../server/retrieval";
@@ -8,7 +9,13 @@ import { isGeminiConfigured } from "../server/geminiClient";
 async function main() {
   process.env.RAG_DISABLE_MULTIMODAL_INGESTION = "1";
   const datasetFile = "evaluation_dataset_blind_v3_2.json";
-  const dataset = JSON.parse(fs.readFileSync(datasetFile, "utf8"));
+  const datasetBytes = fs.readFileSync(datasetFile);
+  const actualDatasetSha256 = createHash("sha256").update(datasetBytes).digest("hex");
+  const expectedDatasetSha256 = "c9c19b6d0b83b6f7d35590a864bcc2d1226eb1ecc672005e32ded44a83aa262d";
+  if (actualDatasetSha256 !== expectedDatasetSha256) {
+    throw new Error(`Frozen Blind v3.2 dataset SHA-256 mismatch: expected ${expectedDatasetSha256}, got ${actualDatasetSha256}.`);
+  }
+  const dataset = JSON.parse(datasetBytes.toString("utf8"));
   if (dataset.dataset_version !== "blind-v3.2" || !Array.isArray(dataset.cases)) {
     throw new Error("Blind v3.2 retrieval benchmark must load evaluation_dataset_blind_v3_2.json (blind-v3.2).");
   }
