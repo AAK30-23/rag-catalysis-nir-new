@@ -1,3 +1,4 @@
 One-time Blind v3.2 benchmark trigger.
 Dataset SHA-256: c44ceab077e84161caaea783ec3fdf91a87bcf1f1df51b50f40c9c960c7a704f
+Retry authorized only because the previous run failed before any benchmark cases were queried or generated, and the dense-embedding preflight fix passed CI.
 This file exists only to create the explicitly gated GitHub Actions run. Do not rerun against this frozen dataset after a completed benchmark.
