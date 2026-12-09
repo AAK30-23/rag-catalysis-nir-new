@@ -24,6 +24,7 @@ export interface EvalCaseV2 {
   expected_behavior: "answer" | "abstain";
   key_facts: string[];
   audit_note?: string;
+  application_stratum?: string;
 }
 
 export interface DatasetV2File {
