@@ -26,15 +26,18 @@ Branch: main
 
 The CI workflow can render the 19 annotated source pages at 150 DPI and upload them as the private, temporary artifact `blind-v3.2-gold-page-images` when the commit message contains `[export-blind-v3.2-pages]`. The artifact is intended only for manual visual verification; it is not benchmark output.
 
-## Required before freeze
+## Freeze checklist
 
-1. A separate reviewer must inspect the rendered original PDF pages for every numeric value, unit, table header, row association and evidence span. The current annotations are first-pass, not independently verified gold.
-2. Confirm the local page indices and the three table assertions against rendered pages.
-3. Review the automated isolation report against Dev v2, Dev v3 and historical Blind v3.1; resolve every exact/near-duplicate question and evidence overlap.
-4. Confirm development-history isolation of A12–A16 and retain separate topic strata in reporting.
-5. Freeze the final dataset as evaluation_dataset_blind_v3_2.json with version blind-v3.2; record dataset SHA-256, source checksums, application commit, model/backend configuration and metric definitions.
-6. Execute retrieval and end-to-end answer benchmarks once, after freeze. Do not tune against blind outcomes.
-
+- [x] 30 answerable cases and 10 abstention controls are present.
+- [x] Every answerable case has a PDF page locator and supporting evidence span.
+- [x] All cited gold pages were visually checked in the AI-assisted second pass.
+- [x] All three table assertions were checked against rendered original pages.
+- [x] Ten abstention controls were reviewed and split into in-corpus unsupported conditions and out-of-corpus source controls.
+- [x] B32-24 page locator corrected to A15 PDF p.13.
+- [x] Structural/text isolation audit found no overlaps or validation errors.
+- [x] Frozen dataset SHA-256 and execution configuration recorded.
+- [ ] Independent human/supervisor sign-off of the gold annotations.
+- [ ] One-time retrieval and end-to-end benchmark execution.
 ## Important limitations
 
 This is a prospective draft, not a measured benchmark. The five unsupported-condition controls test fine-grained abstention within known papers; the five out-of-corpus controls test source-level abstention. These are different tasks and must be reported separately. The A12–A13 direct SOFC stratum must be distinguished from A14–A15 catalytic H₂ combustion/PAR and A16 PEFC off-gas. No v3.2 benchmark has been executed.
