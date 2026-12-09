@@ -17,6 +17,7 @@ if (answerable.length !== 30) errors.push(`Expected 30 answerable cases, found $
 if (controls.length !== 10) errors.push(`Expected 10 abstention controls, found ${controls.length}`);
 const allowedSources = new Set(["A12", "A13", "A14", "A15", "A16"]);
 const pageCounts: Record<string, number> = { A12: 13, A13: 8, A14: 18, A15: 15, A16: 4 };
+for (const c of cases) if (!(c as any).application_stratum) errors.push(`${c.id}: missing application_stratum`);
 for (const c of answerable) {
   if (!c.gold_pages?.length) errors.push(`${c.id}: answerable case has no gold page`);
   if (!Array.isArray((c as any).gold_evidence) || !(c as any).gold_evidence.length) errors.push(`${c.id}: missing gold_evidence span`);
@@ -65,6 +66,7 @@ const report = {
   status: "DRAFT — audit is preliminary until visual second-pass annotation and freeze",
   prior_files: priorFiles,
   counts: { total: cases.length, answerable: answerable.length, abstention_controls: controls.length },
+  stratum_counts: Object.fromEntries([...new Set(cases.map((c: any) => c.application_stratum ?? "unassigned"))].map((stratum) => [stratum, cases.filter((c: any) => c.application_stratum === stratum).length])),
   candidate_sources: [...candidateSources].sort(),
   prior_source_overlap: sourceOverlaps,
   near_duplicate_questions_threshold: 0.78,
