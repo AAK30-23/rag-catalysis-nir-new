@@ -6,9 +6,12 @@ Branch: main
 ## Current state
 
 - 30 first-pass answerable candidate cases: B32-01–B32-30.
-- 10 unsupported-source abstention controls: B32-31–B32-40.
-- Every answerable case has a PDF page locator and an evidence span; table cases additionally have table, row, column and value assertions.
-- Source PDF SHA-256 values were calculated from the exact PDF bytes stored in the repository. Page counts and text-extraction status come from CI run #509.
+- 10 abstention controls: B32-31–B32-40.
+- B32-31–B32-35 are unsupported operating conditions/numeric requests within known source documents A12–A16.
+- B32-36–B32-40 refer to source IDs A22–A26 that are absent from the A01–A16 corpus.
+- Every answerable case has a local PDF page locator and an evidence span. Three table-focused cases include table, row, column and value assertions.
+- PDF page locators were reconciled with printed page transitions in the source text: A14 start-up characteristics use PDF p.7; A15 CFD mesh parameters p.3, Table 3 p.5 and Pt particle-size comparison p.4; A16 pulse timing p.1 and humid-feed values p.2.
+- SHA-256 values were calculated from the exact PDF bytes in the repository. Page counts and text-extraction status are from CI corpus audit #509.
 
 ## Source strata
 
@@ -18,12 +21,13 @@ Branch: main
 
 ## Required before freeze
 
-1. A second reviewer must inspect the rendered original PDF pages for every numeric value, unit, table header, row association and figure-derived value. These are first-pass annotations, not independently verified gold.
-2. Confirm all local PDF page indices and table locators against rendered pages.
-3. Run exact, near-duplicate, key-fact, page, table, row and cell overlap checks against evaluation_dataset_v2.json, evaluation_dataset_v3.json and historical evaluation_dataset_blind_v3.json.
-4. Freeze the final dataset as blind-v3.2, record its SHA-256, source checksums, app commit, model/backend settings and metric definitions.
-5. Only after freeze, execute retrieval and end-to-end answer benchmarks once. Do not tune on blind outcomes.
+1. A separate reviewer must inspect the rendered original PDF pages for every numeric value, unit, table header, row association and evidence span. The current annotations are first-pass, not independently verified gold.
+2. Confirm the local page indices and the three table assertions against rendered pages.
+3. Review the automated isolation report against Dev v2, Dev v3 and historical Blind v3.1; resolve every exact/near-duplicate question and evidence overlap.
+4. Confirm development-history isolation of A12–A16 and retain separate topic strata in reporting.
+5. Freeze the final dataset as evaluation_dataset_blind_v3_2.json with version blind-v3.2; record dataset SHA-256, source checksums, application commit, model/backend configuration and metric definitions.
+6. Execute retrieval and end-to-end answer benchmarks once, after freeze. Do not tune against blind outcomes.
 
 ## Important limitations
 
-The set is a prospective draft, not a measured benchmark. The ten controls use out-of-corpus source IDs A17–A26; they test source-level abstention, not fine-grained uncertainty for a missing numeric field inside an otherwise indexed paper. Report the direct SOFC stratum separately from adjacent hydrogen-combustion and PEFC strata.
+This is a prospective draft, not a measured benchmark. The five unsupported-condition controls test fine-grained abstention within known papers; the five out-of-corpus controls test source-level abstention. These are different tasks and must be reported separately. The A12–A13 direct SOFC stratum must be distinguished from A14–A15 catalytic H₂ combustion/PAR and A16 PEFC off-gas. No v3.2 benchmark has been executed.
