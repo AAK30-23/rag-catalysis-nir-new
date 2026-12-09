@@ -231,6 +231,9 @@ jobs:
 
       - name: Run frozen Blind v3.2 retrieval benchmark once
         if: contains(github.event.head_commit.message, '[run-blind-v3.2]')
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          REQUIRE_GEMINI_EMBEDDINGS: ${{ secrets.GEMINI_API_KEY != '' && '1' || '0' }}
         run: npm run benchmark:retrieval:blind:v3_2
 
       - name: Upload frozen Blind v3.2 retrieval report
@@ -243,6 +246,9 @@ jobs:
 
       - name: Run frozen Blind v3.2 answer benchmark once
         if: contains(github.event.head_commit.message, '[run-blind-v3.2]')
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          RUN_CLOUD_ANSWER_BENCHMARK: "1"
         run: npm run benchmark:answers:blind:v3_2
 
       - name: Upload frozen Blind v3.2 answer report
