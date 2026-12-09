@@ -448,7 +448,7 @@
       "gold_pages": [
         {
           "source_id": "A14",
-          "page_pdf": 8
+          "page_pdf": 7
         }
       ],
       "gold_tables": [],
@@ -460,7 +460,7 @@
       "gold_evidence": [
         {
           "source_id": "A14",
-          "page_pdf": 8,
+          "page_pdf": 7,
           "evidence_span": "the CHC reaction initiated spontaneously during the first 35–40 s ... The initiation temperature ... 23–25 °C."
         }
       ]
@@ -619,7 +619,7 @@
       "gold_pages": [
         {
           "source_id": "A15",
-          "page_pdf": 4
+          "page_pdf": 3
         }
       ],
       "gold_tables": [],
@@ -632,7 +632,7 @@
       "gold_evidence": [
         {
           "source_id": "A15",
-          "page_pdf": 4,
+          "page_pdf": 3,
           "evidence_span": "The 3D steady-state CFD simulations ... were performed using STAR-CCM+ ... Mesh independence was reached at a base size of 4 mm ... roughly 2 860 000 cells"
         }
       ]
@@ -646,13 +646,13 @@
       "gold_pages": [
         {
           "source_id": "A15",
-          "page_pdf": 6
+          "page_pdf": 5
         }
       ],
       "gold_tables": [
         {
           "source_id": "A15",
-          "page_pdf": 6,
+          "page_pdf": 5,
           "table_id": "Table 3"
         }
       ],
@@ -666,7 +666,7 @@
       "gold_evidence": [
         {
           "source_id": "A15",
-          "page_pdf": 6,
+          "page_pdf": 5,
           "evidence_span": "Average strut diameter (mm) | 0.31 | 0.46; Average pore diameter (mm) | 4.19 | 3.37",
           "table_id": "Table 3"
         }
@@ -674,7 +674,7 @@
       "table_assertions": [
         {
           "source_id": "A15",
-          "page_pdf": 6,
+          "page_pdf": 5,
           "table_id": "Table 3",
           "row_label": "Average strut diameter (mm)",
           "expected_cells": [
@@ -690,7 +690,7 @@
         },
         {
           "source_id": "A15",
-          "page_pdf": 6,
+          "page_pdf": 5,
           "table_id": "Table 3",
           "row_label": "Average pore diameter (mm)",
           "expected_cells": [
@@ -715,7 +715,7 @@
       "gold_pages": [
         {
           "source_id": "A15",
-          "page_pdf": 5
+          "page_pdf": 4
         }
       ],
       "gold_tables": [],
@@ -728,7 +728,7 @@
       "gold_evidence": [
         {
           "source_id": "A15",
-          "page_pdf": 5,
+          "page_pdf": 4,
           "evidence_span": "The average size of Pt NPs increased from 3.8 nm to 6.2 nm."
         }
       ]
@@ -795,7 +795,7 @@
       "gold_pages": [
         {
           "source_id": "A16",
-          "page_pdf": 2
+          "page_pdf": 1
         }
       ],
       "gold_tables": [],
@@ -807,7 +807,7 @@
       "gold_evidence": [
         {
           "source_id": "A16",
-          "page_pdf": 2,
+          "page_pdf": 1,
           "evidence_span": "hydrogen discharges from the anode in pulse (discharge of 1s every 60 s for a 5 kW PEFCs)"
         }
       ]
@@ -880,7 +880,7 @@
       "gold_pages": [
         {
           "source_id": "A16",
-          "page_pdf": 3
+          "page_pdf": 2
         }
       ],
       "gold_tables": [],
@@ -894,7 +894,7 @@
       "gold_evidence": [
         {
           "source_id": "A16",
-          "page_pdf": 3,
+          "page_pdf": 2,
           "evidence_span": "H₂ concentration for hydrophilic Pt–Al₂O₃ ... 0.457% at 15 min to ... 1.59% at 113 min ... hydrophobic ... 0.173% at 13 min ... stabilized at ca. 120 min to 0.23%."
         }
       ]
