@@ -765,7 +765,7 @@
       "gold_pages": [
         {
           "source_id": "A15",
-          "page_pdf": 12
+          "page_pdf": 13
         }
       ],
       "gold_tables": [],
@@ -778,11 +778,12 @@
       "gold_evidence": [
         {
           "source_id": "A15",
-          "page_pdf": 12,
-          "evidence_span": "H₂ conversions of 57–89%, 50–87% and 37–78% were obtained on the foam-, plate-supported and pellet catalysts respectively."
+          "page_pdf": 13,
+          "evidence_span": "At the operating conditions investigated in this study, H₂ conversions of 57–89%, 50–87% and 37–78% were obtained on the foam-, plate-supported and pellet catalysts respectively."
         }
       ],
-      "application_stratum": "PAR_H2_recombination"
+      "application_stratum": "PAR_H2_recombination",
+      "audit_note": "Corrected after source-page reconciliation: the comparison of foam-, plate-supported and pellet catalyst conversion ranges is stated in the Conclusions on local PDF page 13 (printed journal page 1386), not local PDF page 12 (printed page 1385). The original p.12 locator showed CFD temperature profiles and did not support these conversion ranges."
     },
     {
       "id": "B32-25",
