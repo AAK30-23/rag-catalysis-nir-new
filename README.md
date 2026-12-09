@@ -32,7 +32,7 @@ npm run dev            # запуск сервера разработки на �
 
 ## Корпус и тестовые наборы
 
-- **Корпус (`A01–A11`, 11 PDF, 165 страниц):** `A01, A04, A11` (H₂/воздух), `A02, A03, A09, A10` (SOFC off-gas), `A05–A08` (совместное сжигание ЛОС). `9` структурированных таблиц (`301` ячейка) прошли визуальную сверку (`reports/table_validation_log.md`).
+- **Корпус (`A01–A11`, 11 PDF, 165 страниц):** `A01, A04, A11` (H₂/воздух), `A02, A03, A09, A10` (SOFC off-gas), `A05–A08` (совместное сжигание ЛОС). `13` эталонных таблиц (`409` ячеек) прошли визуальную сверку (`reports/table_validation_log.md`).
 - **`evaluation_dataset_v2.json` (18 кейсов, заморожен):** `8 dev`, `7 blind_test` (исторический прогон: `17.86%` key facts), `3 diagnostic_controls`.
 - **`evaluation_dataset_v3.json` (`dev-v3.0-draft`, 28 кейсов):** `24 dev` (`A09–A11`) + `4 diagnostic_controls` (`D3-25..D3-28`), `0 blind_test`.
 - **`evaluation_dataset_blind_v3.json` (`blind-v3.1`, 12 кейсов, заморожен):** `10` ответных кейсов по `A01, A02, A03, A07, A09, A10, A11` (`6` с проверкой `Row × Column`) + `2` отказа (`B3-11, B3-12`). Ретроспективный аудит выявил повторное использование gold pages в 8/10 ответных кейсов и gold tables в 6/10; v3.1 — исторический regression-набор, а не независимый holdout (`reports/evaluation_isolation_audit.md`).

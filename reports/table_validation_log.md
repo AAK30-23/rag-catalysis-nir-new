@@ -1,11 +1,15 @@
 # Independent structured-table validation log
 
-All nine structured tables below were visually compared with the rendered original PDF page. Values, row order, column order, units, and missing-value markers were checked.
+**Validation scope:** all 13 unique gold tables referenced by the current Audited v2, Dev v3 and historical Blind v3.1 evaluation datasets have now been visually compared with rendered original PDF pages. **Total: 409 data cells across 13 tables.**
 
-| Source | PDF page | Table | Cells checked | Result |
+| Source | PDF page | Table | Data cells checked | Result |
 |---|---:|---|---:|---|
-| A02 | 9 | Table 3 | 40 | Pass (visual rendered-page review) |
-| A03 | 3 | Table 1 | 24 | Pass (visual rendered-page review) |
+| A01 | 9 | Table 3 | 62 | Pass |
+| A01 | 11 | Table 4 | 20 | Pass |
+| A02 | 3 | Table 1 | 16 | Pass |
+| A02 | 4 | Table 2 | 10 | Pass |
+| A02 | 9 | Table 3 | 40 | Pass |
+| A03 | 3 | Table 1 | 24 | Pass |
 | A09 | 4 | Table 1 | 54 | Pass |
 | A10 | 3 | Table 1 | 27 | Pass |
 | A10 | 5 | Table 2 | 20 | Pass |
@@ -14,21 +18,23 @@ All nine structured tables below were visually compared with the rendered origin
 | A11 | 11 | Table 3 | 60 | Pass |
 | A11 | 11 | Table 4 | 16 | Pass |
 
-**Total: 301 data cells checked across 9 tables.**
+## Additional original-page audit evidence
 
-A09 Table 1 required a correction: the original transcription had the numeric values assigned to the wrong column keys after Tin. The Uin, H2, CO, H2O and CO2 fields have been remapped to the original PDF column order and rechecked against all six group rows.
+The four previously outstanding Audited v2 gold tables were rendered from the repository PDFs in GitHub Actions run [#489](https://github.com/AAK30-23/rag-catalysis-nir-new/actions/runs/48365337965), artifact `pending-legacy-table-source-pages`, and manually checked against the original page images.
 
-A02 Table 3 and A03 Table 1 were additionally checked against the committed rendered-page images: all displayed data rows, column associations, values, units and threshold markers were visually reviewed. This validation applies only to these nine tables. It does not certify OCR, all other tables in A01-A11, or graph digitization.
+| Rendered page image | SHA-256 | Visual check |
+|---|---|---|
+| A01_p09.png | `dd2931345ccfc78b5dfa9161120a5aa562c457c0501260da6b1089d467550ec7` | Table 3: 7 cycle-1/2 sample rows × 8 measured conditions plus 6 stored-sample values in cycles 3–5. |
+| A01_p11.png | `d67e3a5031beb149451aebe046a8f3f53b878cf03bc03aa9367b87e58c320571` | Table 4: 4 catalyst/sample rows × 5 measured columns; dash retained for missing crystallite-size value. |
+| A02_p03.png | `532e7a087a43a4f023fdb3c3164bc535a20b00a18d44f1fccb5ee37cc9fd45a3` | Table 1: 8 catalyst rows × XRF metal loading and TEM particle size; inequality and not-measured markers retained. |
+| A02_p04.png | `41e763325280ba8dfbbed98e55414bcc0fd537cbeb3e38d12c886407e5c0aa1f` | Table 2: 5 gas components × SOFC off-gas surrogate and reactor-feed columns; dash retained as a missing/absent marker. |
 
-## Gold tables still requiring visual source-page verification
+## Correction history
 
-The historical Audited v2 evaluation set also contains gold-table references that are not yet included in this visual validation log:
+A09 Table 1 required correction: an earlier transcription assigned numeric values to the wrong column keys after Tin. The Uin, H2, CO, H2O and CO2 fields were remapped to the source PDF column order and checked against all six group rows.
 
-| Source | PDF page | Table | Historical cases using the table | Status |
-|---|---:|---|---|---|
-| A01 | 9 | Table 3 | T02, T03, T15 | Not yet visually verified |
-| A01 | 11 | Table 4 | T04, T05 | Not yet visually verified |
-| A02 | 3 | Table 1 | T08 | Not yet visually verified |
-| A02 | 4 | Table 2 | T07, T15 | Not yet visually verified |
+A02 Table 3 and A03 Table 1 were checked from rendered original pages; column associations, displayed values, units and threshold markers were reviewed. A01 Table 3/Table 4 and A02 Table 1/Table 2 were subsequently rendered and checked from the source PDFs as documented above.
 
-These tables are not counted among the 9 visually audited tables / 301 checked data cells. Any scores from historical v2 cases that depend on these table labels must be treated with this annotation limitation.
+## Scope limitations
+
+This is a table-specific validation of the 13 gold tables used by the current evaluation datasets. It does not certify every non-gold table in A01–A11, OCR robustness on arbitrary degraded scans, or the accuracy of all digitized graph points. Graph and OCR validation scopes remain separately documented.
