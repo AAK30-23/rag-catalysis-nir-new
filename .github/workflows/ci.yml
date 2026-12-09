@@ -54,6 +54,18 @@ jobs:
             reports/gold_table_validation_coverage.md
           if-no-files-found: error
 
+      - name: Analyze Dev v3 bootstrap uncertainty
+        run: npm run audit:bootstrap:dev:v3
+
+      - name: Upload Dev v3 uncertainty analysis
+        uses: actions/upload-artifact@v4
+        with:
+          name: dev-v3-bootstrap-uncertainty
+          path: |
+            reports/dev_v3_bootstrap_uncertainty.json
+            reports/dev_v3_bootstrap_uncertainty.md
+          if-no-files-found: error
+
       - name: Build frontend
         run: npm run build
 

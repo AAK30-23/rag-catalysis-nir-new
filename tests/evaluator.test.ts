@@ -608,3 +608,22 @@ test("historical Blind Test v3.1 audit detects reused pages, tables and cells", 
     (item) => item.candidate_case_id === "B3-09" && item.prior_case_id === "D3-24"
   ));
 });
+
+test("bootstrap intervals are deterministic and paired differences preserve case pairing", async () => {
+  const { bootstrapMean, bootstrapPairedDifference, bootstrapPooledRate } =
+    await import("../server/statisticalAudit");
+  const meanA = bootstrapMean([1, 0, 1, 0], { replicates: 2000, seed: 7 });
+  const meanB = bootstrapMean([1, 0, 1, 0], { replicates: 2000, seed: 7 });
+  assert.deepEqual(meanA, meanB);
+  assert.equal(meanA.estimate, 0.5);
+  assert.equal(meanA.n, 4);
+  const paired = bootstrapPairedDifference([1, 1, 0, 0], [0, 1, 0, 0], { replicates: 2000, seed: 7 });
+  assert.equal(paired.estimate, 0.25);
+  assert.equal(paired.n, 4);
+  const pooled = bootstrapPooledRate([{ matched: 2, total: 2 }, { matched: 0, total: 2 }], {
+    replicates: 2000,
+    seed: 7,
+  });
+  assert.equal(pooled.estimate, 0.5);
+  assert.equal(pooled.n, 2);
+});
