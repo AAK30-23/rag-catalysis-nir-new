@@ -17,6 +17,7 @@ Last reviewed: 2026-12-09
 | Dev v3 bootstrap uncertainty | PASS (descriptive only) | Case-cluster percentile bootstrap, 10,000 resamples, 95% CIs, and paired retrieval differences are recorded in `reports/dev_v3_bootstrap_uncertainty.md`. The hybrid-vs-BM25 MRR difference is +0.0764 with CI [−0.0417; +0.1944], which includes zero; no formal superiority claim is made. |
 | End-to-end answers & Judge (Dev v3) | PASS with completeness limitation | Offline `Clean Hybrid v2 (full)` (`reports/experiments_dev_v3.json`): `73.5%` key facts, `84.2%` numeric tokens, `90.0%` `Row × Column`, `100%` abstention (`4/4`). Cloud LLM + Judge (`reports/live_answer_benchmark_dev_v3_cloud.json`): **`89.5%` (`85/95`) numeric tokens, `95.8%` (`23/24`) judge faithfulness, `100%` (`4/4`) abstention**; however, only **`11/24` (`45.8%`) cloud answers were complete**. Faithfulness is not completeness. |
 | Blind v3.1 independence | FAIL / reclassified | Retrospective audit: 8/10 answerable cases reuse a gold page, 6/10 reuse a gold table, 2 cases reuse a table-row target and B3-09 repeats 3 exact cells from D3-24. v3.1 is a regression/diagnostic set, not independent-generalization evidence. |
+| Blind v3.2 prospective holdout | DRAFT / NOT FROZEN | First-pass 30 answerable + 10 abstention controls across A12–A16; source SHA-256 manifest and page/evidence spans committed. Automated exact/near-duplicate and structural isolation audit is wired into CI; separate visual second-pass review and one-time retrieval/answer benchmark are still pending. No v3.2 metrics or independent-generalization claim yet. |
 
 ## Academic document status
 
@@ -27,8 +28,8 @@ Last reviewed: 2026-12-09
 
 ## Outstanding research-readiness blockers
 
-- Curate and freeze a genuinely independent holdout, preferably from new peer-reviewed source documents not used in v2/v3.
-- Run final retrieval and answer evaluation on that holdout without tuning against its questions or results.
+- Complete the visual second-pass review of all 30 Blind v3.2 answerable cases, including the table cells, and resolve the automated isolation audit before freezing.
+- Freeze Blind v3.2 with its dataset hash, source checksums, application commit and model/backend settings; then run retrieval and answer evaluation once without tuning against holdout questions or results.
 - Expand graph gold-point verification and OCR robustness checks; current evidence covers five graph points and one controlled raster scan.
 - Academic NIR draft now exists at `docs/ACADEMIC_NIR_DRAFT.md` and the literature framework is at `docs/LITERATURE_REVIEW_AND_RESEARCH_FRAMEWORK.md`. Submission readiness still requires department formatting, supervisor-approved novelty/conclusions, a more comprehensive domain-specific bibliography and insertion of results from the independent A12+ holdout.
 - Verify a clean environment installation and API quota/error fallback scenarios.
@@ -46,6 +47,7 @@ npm run benchmark:retrieval:dev:v3
 npm run benchmark:answers:dev:v3
 npm run experiments:dev:v3
 npm run audit:evaluation:isolation
+npm run audit:isolation:blind:v3_2
 npm run audit:gold-table-coverage
 npm run audit:bootstrap:dev:v3
 npm run benchmark:retrieval:dev
