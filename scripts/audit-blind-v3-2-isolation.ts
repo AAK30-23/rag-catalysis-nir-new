@@ -7,7 +7,7 @@ const root = process.cwd();
 const read = (file: string): Dataset => JSON.parse(fs.readFileSync(path.join(root, file), "utf8")) as Dataset;
 const priorFiles = ["evaluation_dataset_v2.json", "evaluation_dataset_v3.json", "evaluation_dataset_blind_v3.json"];
 const prior = priorFiles.map(read);
-const candidate = read("evaluation_dataset_blind_v3_2_draft.json");
+const candidate = read("evaluation_dataset_blind_v3_2.json");
 const errors: string[] = [];
 const cases = candidate.cases ?? [];
 const answerable = cases.filter((c) => c.expected_behavior === "answer");
@@ -61,9 +61,9 @@ for (const c of answerable) for (const p of c.gold_pages ?? []) candidateSources
 const sourceOverlaps = [...candidateSources].filter((s) => priorSources.has(s)).sort();
 const report = {
   created_at: new Date().toISOString(),
-  candidate_file: "evaluation_dataset_blind_v3_2_draft.json",
+  candidate_file: "evaluation_dataset_blind_v3_2.json",
   candidate_version: candidate.dataset_version,
-  status: "DRAFT — audit is preliminary until visual second-pass annotation and freeze",
+  status: "FROZEN DATASET — structural/text isolation audit; visual review evidence is recorded separately",
   prior_files: priorFiles,
   counts: { total: cases.length, answerable: answerable.length, abstention_controls: controls.length },
   stratum_counts: Object.fromEntries([...new Set(cases.map((c: any) => c.application_stratum ?? "unassigned"))].map((stratum) => [stratum, cases.filter((c: any) => c.application_stratum === stratum).length])),
@@ -84,7 +84,7 @@ const report = {
 fs.mkdirSync(path.join(root, "reports"), { recursive: true });
 fs.writeFileSync(path.join(root, "reports/blind_v3_2_isolation_audit.json"), JSON.stringify(report, null, 2) + "\n");
 const md = [
-  "# Blind v3.2 prospective isolation audit — draft", "",
+  "# Blind v3.2 prospective isolation audit — frozen candidate", "",
   `- Cases: ${cases.length} (${answerable.length} answerable; ${controls.length} abstention controls).`,
   `- Candidate source IDs: ${[...candidateSources].sort().join(", ")}.`,
   `- Prior source-ID overlaps: ${sourceOverlaps.length}.`,
@@ -95,7 +95,7 @@ const md = [
   `- Gold-page overlaps: ${base.page_overlaps.length}; gold-table overlaps: ${base.table_overlaps.length}; exact cell overlaps: ${base.exact_cell_assertion_overlaps.length}.`,
   `- Structural page-overlap cases: ${base.summary.cases_with_page_overlap}; table-overlap cases: ${base.summary.cases_with_table_overlap}.`,
   "", "## Status", "",
-  "This is a preliminary structural/text audit. It does not replace a human visual second pass against the original PDF pages, and the draft is not frozen or benchmark-ready.", "",
+  "This structural/text audit is run against the frozen dataset. It does not independently prove absence of all semantic overlap; the AI-assisted visual second pass and its human-review limitation are recorded in the annotation log.", "",
   "## Validation errors", "", ...(errors.length ? errors.map((e) => `- ${e}`) : ["- None."]),
   "", "## Near-duplicate questions", "",
   ...(nearDuplicates.length ? nearDuplicates.map((x) => `- ${x.candidate_case_id} ↔ ${x.prior_case_id}: Jaccard ${x.jaccard}`) : ["- None at the 0.78 threshold."]),
@@ -105,4 +105,4 @@ const md = [
 ].join("\n");
 fs.writeFileSync(path.join(root, "reports/blind_v3_2_isolation_audit.md"), md);
 console.log(JSON.stringify({ counts: report.counts, sourceOverlaps, nearDuplicates, pageOverlaps: base.page_overlaps.length, tableOverlaps: base.table_overlaps.length, errors }, null, 2));
-if (errors.length || sourceOverlaps.length || nearDuplicates.length || intraDuplicates.length || base.exact_question_overlaps.length || base.page_overlaps.length || base.table_overlaps.length || base.exact_cell_assertion_overlaps.length) process.exitCode = 1;
+if (errors.length || sourceOverlaps.length || nearDuplicates.length || intraDuplicates.length || base.exact_question_overlaps.length || base.exact_key_fact_overlaps.length || base.page_overlaps.length || base.table_overlaps.length || base.row_assertion_overlaps.length || base.exact_cell_assertion_overlaps.length) process.exitCode = 1;
