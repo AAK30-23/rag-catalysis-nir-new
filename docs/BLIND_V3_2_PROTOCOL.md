@@ -54,14 +54,14 @@ Report Success@k, MRR, nDCG, answer completeness/key-fact coverage, numeric and 
 
 ## Current status
 
-**Status as of 2026-12-09: first-pass annotation draft created; not frozen and not benchmarked.**
+**Status as of 2026-12-09: frozen prospective holdout; benchmark execution pending.**
 
 - The repository contains the five prospective source PDFs A12–A16: 58 pages in total. The CI corpus audit #509 confirmed all 16 PDFs / 223 pages in A01–A16, with no missing files or PDF.js text-extraction errors.
-- First-pass draft dataset: `evaluation_dataset_blind_v3_2_draft.json`, containing 30 answerable cases (B32-01–B32-30) and 10 abstention controls (B32-31–B32-40).
+- Frozen dataset: `evaluation_dataset_blind_v3_2.json`, containing 30 answerable cases (B32-01–B32-30) and 10 abstention controls (B32-31–B32-40).
 - Each answerable case has a PDF page locator and a supporting evidence span. Three table-focused cases include row/column/value assertions.
 - SHA-256 and Git blob fingerprints for A12–A16 are recorded in `reports/blind_v3_2_source_manifest.csv`.
 - The five abstention controls B32-31–B32-35 test unsupported conditions inside known papers; B32-36–B32-40 test source IDs absent from the corpus.
-- The prospective isolation audit passed in GitHub Actions run #531: 0 prior source-ID overlaps, 0 exact/near-duplicate questions, 0 exact key-fact overlaps, 0 gold-page/table/cell overlaps and 0 schema/page-range validation errors. The audit compared against Dev v2, Dev v3 and historical Blind v3.1.
+- The prospective isolation audit passed in GitHub Actions after the B32-24 page correction: 0 prior source-ID overlaps, 0 exact/near-duplicate questions, 0 exact key-fact overlaps, 0 gold-page/table/cell overlaps and 0 schema/page-range validation errors. The audit compared against Dev v2, Dev v3 and historical Blind v3.1.
 - The benchmark runners and a one-time GitHub Actions gate are prepared, but the gate is deliberately not triggered while the dataset is still a draft.
 
-**Still blocking freeze:** a separate visual second pass against rendered original PDF pages; confirmation of every page/table/cell and numeric/unit association; review of any near-duplicate or evidence overlaps from the audit; final dataset SHA-256; and a frozen application/model/backend configuration. No retrieval or end-to-end v3.2 benchmark result exists yet. Independent generalization is therefore **not measured**.
+**Freeze completed with a disclosed limitation:** an AI-assisted visual second pass checked all cited gold pages, including the three table assertions; B32-24 was corrected from A15 PDF p.12 to p.13. The ten abstention controls were reviewed against their stated unsupported conditions/source coverage. Dataset SHA-256 and frozen configuration are recorded in `docs/BLIND_V3_2_CONFIG.md`. The audit found no exact/near-duplicate questions, key-fact overlaps or page/table/row/cell overlaps. This is not an independent human annotator sign-off; supervisor review remains advisable. No retrieval or end-to-end v3.2 benchmark result exists yet. Independent generalization is therefore **not measured**.
