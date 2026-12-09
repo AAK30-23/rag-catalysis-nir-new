@@ -42,6 +42,18 @@ jobs:
             reports/evaluation_isolation_audit.md
           if-no-files-found: error
 
+      - name: Audit prospective Blind v3.2 isolation draft
+        run: npm run audit:isolation:blind:v3_2
+
+      - name: Upload Blind v3.2 isolation audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: blind-v3.2-isolation-audit
+          path: |
+            reports/blind_v3_2_isolation_audit.json
+            reports/blind_v3_2_isolation_audit.md
+          if-no-files-found: error
+
       - name: Audit gold-table visual validation coverage
         run: npm run audit:gold-table-coverage
 
@@ -203,6 +215,30 @@ jobs:
         with:
           name: answer-benchmark-blind
           path: reports/live_answer_benchmark_blind_test.json
+          if-no-files-found: error
+
+      - name: Run frozen Blind v3.2 retrieval benchmark once
+        if: contains(github.event.head_commit.message, '[run-blind-v3.2]')
+        run: npm run benchmark:retrieval:blind:v3_2
+
+      - name: Upload frozen Blind v3.2 retrieval report
+        if: contains(github.event.head_commit.message, '[run-blind-v3.2]')
+        uses: actions/upload-artifact@v4
+        with:
+          name: retrieval-benchmark-blind-v3.2
+          path: reports/live_retrieval_benchmark_blind_v3_2.json
+          if-no-files-found: error
+
+      - name: Run frozen Blind v3.2 answer benchmark once
+        if: contains(github.event.head_commit.message, '[run-blind-v3.2]')
+        run: npm run benchmark:answers:blind:v3_2
+
+      - name: Upload frozen Blind v3.2 answer report
+        if: contains(github.event.head_commit.message, '[run-blind-v3.2]')
+        uses: actions/upload-artifact@v4
+        with:
+          name: answer-benchmark-blind-v3.2
+          path: reports/live_answer_benchmark_blind_v3_2.json
           if-no-files-found: error
 
       # Historical Blind v3.1 has known overlap with Dev evidence.
