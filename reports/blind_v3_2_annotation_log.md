@@ -21,7 +21,7 @@ Branch: main
 
 ## Visual review artifact
 
-The CI workflow can render the 17 annotated source pages at 150 DPI and upload them as the private, temporary artifact `blind-v3.2-gold-page-images` when the commit message contains `[export-blind-v3.2-pages]`. The artifact is intended only for manual visual verification; it is not benchmark output.
+The CI workflow can render the 18 annotated source pages at 150 DPI and upload them as the private, temporary artifact `blind-v3.2-gold-page-images` when the commit message contains `[export-blind-v3.2-pages]`. The artifact is intended only for manual visual verification; it is not benchmark output.
 
 ## Required before freeze
 
