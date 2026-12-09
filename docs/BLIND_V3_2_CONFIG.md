@@ -53,7 +53,8 @@ End-to-end answers: key-fact coverage, strict key-fact completeness, numeric fac
 - Frozen dataset SHA-256 (verified by Node.js crypto on GitHub Actions): `c44ceab077e84161caaea783ec3fdf91a87bcf1f1df51b50f40c9c960c7a704f`.
 - Source PDF SHA-256 manifest: `reports/blind_v3_2_source_manifest.csv`.
 - Application code commit SHA (before metadata-only freeze docs): `666d7867910017794a9afed8d569c2603b7b2c31`.
-- GitHub Actions run ID: pending.
+- Preflight attempt: GitHub Actions run `48395795569` failed before retrieval because the runner detected the checksum mismatch and the `GEMINI_API_KEY` secret was absent. No Blind v3.2 question was retrieved or answered.
+- Successful one-time benchmark run ID: pending; dispatch again only after the repository secret is configured.
 - Gemini embedding coverage: pending.
 - Actual generation model used (including any provider fallback): pending.
 - Runtime/backend and dependency lock state: GitHub Actions Ubuntu runner; Node.js version and npm lockfile are captured by the workflow; verify actual runner/model values in the resulting benchmark report.
