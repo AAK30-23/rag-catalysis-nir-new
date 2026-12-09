@@ -502,7 +502,7 @@ test("Dev v3 source routing, exact table selection, graph extraction and abstent
     assert.ok(a11p10.toLowerCase().includes("diffusion") && a11p10.toLowerCase().includes("kinetics"));
 
     const arumugam = await pipeline.buildFocusedContext(
-      "Из Table 1 статьи Arumugam et al. извлеки четыре значения давления.",
+      "Из Table 1 статьи Arumugam et al. 2025 Catalytic and gas-phase combustion извлеки четыре значения давления.",
       { topBlocks: 5, topTables: 2 },
     );
     assert.ok(arumugam.selectedBlocks.some((block) => block.source_id === "A09" && block.table_id === "Table 1"));
