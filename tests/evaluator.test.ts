@@ -4,6 +4,7 @@ import path from "node:path";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { evaluateAnswerCase, parseMarkdownTables } from "../server/answerEvaluator";
+import { auditEvaluationIsolation } from "../server/evaluationIsolation";
 import { EvidenceStore, extractFigureCaptionsFromPage, getOcrPageStatus, writeJsonAtomically } from "../server/evidenceStore";
 import { HybridRetriever } from "../server/retrieval";
 import { RagPipeline } from "../server/ragPipeline";
@@ -586,53 +587,24 @@ test("repeated citations of the same page or table never inflate citation_recall
   assert.equal(result.citation_precision, 1);
 });
 
-test("Blind Test v3.1 has 12 cases and zero overlap with Dev v2 or Dev v3", () => {
-  const v2 = JSON.parse(fs.readFileSync(path.join(process.cwd(), "evaluation_dataset_v2.json"), "utf8")) as {
-    cases: Array<{ question: string; key_facts: string[] }>;
-  };
-  const v3 = JSON.parse(fs.readFileSync(path.join(process.cwd(), "evaluation_dataset_v3.json"), "utf8")) as {
-    cases: Array<{ question: string; key_facts: string[] }>;
-  };
-  const blind = JSON.parse(fs.readFileSync(path.join(process.cwd(), "evaluation_dataset_blind_v3.json"), "utf8")) as {
-    dataset_version: string;
-    cases: Array<{
-      id: string;
-      split: string;
-      question: string;
-      expected_behavior: string;
-      key_facts: string[];
-      gold_tables: Array<{ source_id: string; page_pdf: number; table_id: string }>;
-      table_assertions?: Array<{ source_id: string; page_pdf: number; table_id: string; row_label?: string }>;
-    }>;
-  };
-
+test("historical Blind Test v3.1 audit detects reused pages, tables and cells", () => {
+  const v2 = JSON.parse(fs.readFileSync(path.join(process.cwd(), "evaluation_dataset_v2.json"), "utf8"));
+  const v3 = JSON.parse(fs.readFileSync(path.join(process.cwd(), "evaluation_dataset_v3.json"), "utf8"));
+  const blind = JSON.parse(fs.readFileSync(path.join(process.cwd(), "evaluation_dataset_blind_v3.json"), "utf8"));
   assert.equal(blind.dataset_version, "blind-v3.1");
   assert.equal(blind.cases.length, 12);
-  assert.equal(blind.cases.filter((c) => c.split === "blind_test").length, 12);
-  assert.equal(blind.cases.filter((c) => c.expected_behavior === "answer").length, 10);
-  assert.equal(blind.cases.filter((c) => c.expected_behavior === "abstain").length, 2);
-
-  const priorQuestions = new Set([...v2.cases, ...v3.cases].map((c) => c.question.trim().toLowerCase()));
-  const priorFacts = new Set(
-    [...v2.cases, ...v3.cases].flatMap((c) => c.key_facts.map((f) => f.trim().toLowerCase()))
-  );
-
-  for (const item of blind.cases) {
-    assert.ok(!priorQuestions.has(item.question.trim().toLowerCase()), `Overlapping question in ${item.id}`);
-    for (const fact of item.key_facts) {
-      assert.ok(!priorFacts.has(fact.trim().toLowerCase()), `Overlapping key_fact "${fact}" in ${item.id}`);
-    }
-    for (const assertion of item.table_assertions ?? []) {
-      assert.ok(assertion.row_label);
-      assert.ok(
-        item.gold_tables.some(
-          (g) =>
-            g.source_id === assertion.source_id &&
-            g.page_pdf === assertion.page_pdf &&
-            g.table_id === assertion.table_id
-        ),
-        `Table assertion in ${item.id} must match gold_tables`
-      );
-    }
-  }
+  assert.equal(blind.cases.filter((item: { split: string }) => item.split === "blind_test").length, 12);
+  assert.equal(blind.cases.filter((item: { expected_behavior: string }) => item.expected_behavior === "answer").length, 10);
+  assert.equal(blind.cases.filter((item: { expected_behavior: string }) => item.expected_behavior === "abstain").length, 2);
+  const audit = auditEvaluationIsolation([v2, v3], blind);
+  assert.equal(audit.exact_question_overlaps.length, 0);
+  assert.equal(audit.exact_key_fact_overlaps.length, 0);
+  assert.equal(audit.summary.cases_with_page_overlap, 8);
+  assert.equal(audit.summary.cases_with_table_overlap, 6);
+  assert.equal(audit.summary.cases_with_row_assertion_overlap, 2);
+  assert.equal(audit.summary.cases_with_exact_cell_overlap, 1);
+  assert.equal(audit.exact_cell_assertion_overlaps.length, 3);
+  assert.ok(audit.exact_cell_assertion_overlaps.every(
+    (item) => item.candidate_case_id === "B3-09" && item.prior_case_id === "D3-24"
+  ));
 });

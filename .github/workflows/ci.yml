@@ -30,6 +30,18 @@ jobs:
       - name: Run unit tests
         run: npm test
 
+      - name: Audit evaluation dataset isolation
+        run: npm run audit:evaluation:isolation
+
+      - name: Upload evaluation isolation audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: evaluation-isolation-audit
+          path: |
+            reports/evaluation_isolation_audit.json
+            reports/evaluation_isolation_audit.md
+          if-no-files-found: error
+
       - name: Build frontend
         run: npm run build
 
@@ -158,22 +170,5 @@ jobs:
           path: reports/live_answer_benchmark_blind_test.json
           if-no-files-found: error
 
-      - name: Run frozen Blind Test v3 retrieval benchmark (local baseline)
-        run: npm run benchmark:retrieval:blind:v3
-
-      - name: Upload Blind Test v3 retrieval report
-        uses: actions/upload-artifact@v4
-        with:
-          name: blind-v3-retrieval-baseline
-          path: reports/live_retrieval_benchmark_blind_v3.json
-          if-no-files-found: error
-
-      - name: Run frozen Blind Test v3 answer benchmark (local baseline)
-        run: npm run benchmark:answers:blind:v3
-
-      - name: Upload Blind Test v3 answer report
-        uses: actions/upload-artifact@v4
-        with:
-          name: blind-v3-answer-baseline
-          path: reports/live_answer_benchmark_blind_v3.json
-          if-no-files-found: error
+      # Historical Blind v3.1 has known overlap with Dev evidence.
+      # It is excluded from routine CI and retained only for regression analysis.
