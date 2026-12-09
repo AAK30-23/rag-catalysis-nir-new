@@ -1,4 +1,4 @@
-# Independent structured-table validation log
+# Visual structured-table validation log
 
 **Validation scope:** all 13 unique gold tables referenced by the current Audited v2, Dev v3 and historical Blind v3.1 evaluation datasets have now been visually compared with rendered original PDF pages. **Total: 409 data cells across 13 tables.**
 
