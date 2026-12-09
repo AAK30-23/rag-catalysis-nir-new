@@ -54,4 +54,4 @@ Report Success@k, MRR, nDCG, answer completeness/key-fact coverage, numeric and 
 
 ## Current status
 
-**Not yet executed.** All current sources A01–A11 have already participated in previous development/evaluation work. New source PDFs and independent gold annotations are required before v3.2 can be prepared and frozen.
+**Status as of 2026-12-09: source PDFs available; independent benchmark not yet executed.** The repository now contains A12–A16 PDFs. GitHub Actions run #509 (`5c8b911`) completed successfully; its corpus audit used PDF.js text-layer extraction across the expanded corpus, and the corpus check reported 16 PDFs / 223 pages with no missing files or parse errors. This confirms file presence and text extraction only; it does not validate every table/figure visually or provide gold annotations. No frozen `blind-v3.2` dataset, source-page evidence annotations, second-pass annotation log, or v3.2 benchmark report exists yet. Blind v3.1 remains a regression set and must not be substituted. Therefore independent generalization is still **not measured**.
