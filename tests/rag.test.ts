@@ -23,14 +23,14 @@ test("Text normalization & scientific bilingual bridge", () => {
   assert.ok(bridged.bridgedTerms.some((t) => ["surrogate", "catalyst", "temperature"].includes(t)));
 });
 
-test("Corpus integrity: all 11 sources A01-A11 and physical PDFs exist", async () => {
+test("Corpus integrity: every registered source and physical PDF exists", async () => {
   const prev = process.env.RAG_DISABLE_MULTIMODAL_INGESTION;
   process.env.RAG_DISABLE_MULTIMODAL_INGESTION = "1";
   try {
     const store = new EvidenceStore();
     await store.ingestBaseCorpusPdfs();
-    assert.equal(store.sources.length, 11);
-    assert.equal(store.pages.size, 165);
+    assert.ok(store.sources.length >= 16, "Expected the expanded A01-A16 source manifest");
+    assert.ok(store.pages.size >= 165, "Expanded corpus must retain at least the original 165 pages");
     assert.ok(store.blocks.length >= 450);
 
     const pdfDir = path.join(process.cwd(), "corpus", "data", "pdf");
