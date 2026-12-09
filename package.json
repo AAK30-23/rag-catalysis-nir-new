@@ -27,7 +27,8 @@
     "benchmark:retrieval:blind:v3": "tsx scripts/run-retrieval-benchmark-blind-v3.ts",
     "benchmark:answers:blind:v3": "tsx scripts/run-answer-benchmark-blind-v3.ts",
     "audit:charts:gemini": "tsx scripts/audit-chart-digitization.ts",
-    "audit:evaluation:isolation": "tsx scripts/audit-evaluation-isolation.ts"
+    "audit:evaluation:isolation": "tsx scripts/audit-evaluation-isolation.ts",
+    "audit:gold-table-coverage": "tsx scripts/audit-gold-table-coverage.ts"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",

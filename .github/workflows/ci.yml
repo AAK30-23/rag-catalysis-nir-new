@@ -42,6 +42,18 @@ jobs:
             reports/evaluation_isolation_audit.md
           if-no-files-found: error
 
+      - name: Audit gold-table visual validation coverage
+        run: npm run audit:gold-table-coverage
+
+      - name: Upload gold-table validation coverage audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: gold-table-validation-coverage
+          path: |
+            reports/gold_table_validation_coverage.json
+            reports/gold_table_validation_coverage.md
+          if-no-files-found: error
+
       - name: Build frontend
         run: npm run build
 
