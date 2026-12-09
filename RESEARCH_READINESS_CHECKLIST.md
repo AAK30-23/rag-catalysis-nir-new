@@ -8,7 +8,7 @@ Last reviewed: 2026-12-09
 | Direction | Status | Measured evidence / remaining check |
 |---|---|---|
 | CI and code quality | PASS | `npm run lint` (`tsc --noEmit`), `npm test` (**30/30 tests** across `tests/evaluator.test.ts` and `tests/rag.test.ts`), `npm run build` (`vite build`), `npm run corpus:check`, `npm run smoke:test` all pass cleanly. `.github/workflows/ci.yml` installs `poppler-utils` and `python3-pil`, runs `Dev v3` baselines and the page/table/row/cell isolation audit; historical Blind v3.1 answer/retrieval runs are excluded from routine CI. |
-| Corpus completeness (A01–A11) | PASS | All 11 manifest PDFs (`A01–A11`, 165 pages, 43k–155k chars/PDF) present in `corpus/data/pdf/` and verified by PDF.js (`reports/corpus_ingestion_audit.json`, `corpus_check_report.json`); 0 missing, 0 parse errors. |
+| Corpus completeness (A01–A16) | PASS for PDF presence/text extraction | All 16 manifest PDFs (`A01–A16`, 223 pages) are present and passed the PDF.js corpus check on 2026-12-09; 0 missing files and 0 parse errors. The detailed multimodal ingestion/embedding audit and historical Dev v3 metrics still describe the original A01–A11 subset. A12–A16 have not yet received independent gold annotations or a frozen benchmark. |
 | PDF upload & lifecycle hardening | PASS | Tested in `tests/rag.test.ts` & `scripts/smoke-test.ts`: valid upload (`U01`), SHA-256 duplicate rejection (`409 PDF_DUPLICATE`), corrupt `%PDF-` (`422 PDF_CORRUPT`), encrypted stub (`422`), missing signature (`400 PDF_INVALID`), >25 MB (`413 PDF_TOO_LARGE`), atomic manifest persistence across server restart, and clean `DELETE`. |
 | Tables & ingestion validation | PASS (all evaluation gold tables) | 13 unique gold tables across `A01–A03`, `A09–A11` (**409 data cells**) with 0 pending tables passed visual cell-by-cell check (`reports/table_validation_log.md`), plus `validateTableAgainstPageText` runtime check and verifier `Row × Column` swap detection. |
 | Figures & plot digitization | PASS (within documented ±2 p.p. tolerance) | Gemini Visual Chart Digitizer (`160 DPI PNG` + multi-panel splitting) extracted **15 charts in `A11`** and **8 charts in `A10`** (`reports/chart_digitization_audit.json`). Visual gold-point verification (`A11 Fig. 11(b) & 12(b)`): **5/5 (100%) within ±2 p.p., MAE = 0.8 p.p.** |
@@ -22,7 +22,7 @@ Last reviewed: 2026-12-09
 
 | Artifact | Status | Remaining work |
 |---|---|---|
-| `docs/ACADEMIC_NIR_DRAFT.md` | Draft prepared | Confirm approved title/format with supervisor; add independently evaluated A12+ results; complete subject-specific literature review and final references. |
+| `docs/ACADEMIC_NIR_DRAFT.md` | Expanded working draft | A12–A16 bibliography and corpus-scope caveat added. Still requires independently annotated/frozen evaluation, final results, supervisor-approved title/novelty and department formatting. |
 | `docs/LITERATURE_REVIEW_AND_RESEARCH_FRAMEWORK.md` | Working literature review | Expand database search and screening protocol; verify final bibliography metadata and align with departmental requirements. |
 
 ## Outstanding research-readiness blockers
