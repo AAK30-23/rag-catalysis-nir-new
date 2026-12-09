@@ -1,4 +1,6 @@
-# Blind Test v3.1 Results Audit
+# Historical Blind Test v3.1 Results Audit
+
+> **Interpretation warning:** v3.1 is not an independent holdout. A retrospective audit found reused gold pages in 8/10 answerable cases, reused gold tables in 6/10, two cases with repeated row targets, and three exact repeated cells in B3-09 vs D3-24. Metrics below are historical regression/diagnostic measurements only; they must not be cited as independent-generalization results. See reports/blind_v3_1_dataset_audit.md and reports/evaluation_isolation_audit.md.
 
 - **Dataset:** `evaluation_dataset_blind_v3.json` (`blind-v3.1`, 12 cases: 10 answerable across `A01, A02, A03, A07, A09, A10, A11` + 2 abstention controls `B3-11, B3-12`)
 - **Execution protocol:** Evaluated **once** after freezing all retrieval, reranking, prompt, verifier, and dataset code (`server/retrieval.ts`, `server/ragPipeline.ts`, `server/verifier.ts`, `server/answerEvaluator.ts`, `server/evidenceStore.ts`). Zero tuning performed after running `Blind Test v3.1`.
@@ -50,8 +52,8 @@
 | `B3-11` | `A09` | abstain | `0/0` | `0/0` | — | `0 / 0` | `—` | Correct `abstention_unsupported_entity` (`Rh/TiO2`, `20 bar`). |
 | `B3-12` | `A11` | abstain | `0/0` | `0/0` | — | `0 / 0` | `—` | Correct `abstention_unsupported_entity` (`Fe2O3/SiO2`). |
 
-## Key Scientific Conclusions from Blind Test v3.1
+## Diagnostic conclusions from the historical regression set
 
-1. **Generalization Confirmed:** Compared with the historical overfitted `Blind Test v2` collapse (`17.86%` key facts), the frozen Clean Hybrid v2 architecture generalizes cleanly to 12 zero-overlap cases across 7 articles (`75.76%` Cloud key-fact tokens, `80.0%` complete answers, `83.33%` strict `Row × Column` table accuracy, `100.0%` abstention, `100.0%` Semantic Judge faithfulness).
+1. **No independent-generalization claim:** These measurements show system behavior on a historical mixed-overlap regression set. They do not establish generalization to independent evidence because source pages and table assertions overlap with earlier evaluation sets.
 2. **Value of Cloud LLM over Extractive Synthesis:** Cloud LLM raised complete-answer rate from `70%` (`7/10`) to `80%` (`8/10`) by accurately extracting methodology prose (`B3-02`), while maintaining `0` unsupported claims (`10/10` faithful).
 3. **Remaining Bottlenecks Identified Honestly:** (a) Lexical-only retrieval without query-time dense embeddings (`PerDay` limit) missed fine-grained instrumentation paragraphs (`B3-04` `FLIR A320` / `QMS400`), where calibrated abstention prevented hallucination; (b) LLM occasionally transposes 1-row tables (`B3-09`), whereas deterministic structured tables keep strict column alignment.

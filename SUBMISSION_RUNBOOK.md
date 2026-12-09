@@ -1,6 +1,6 @@
 # Runbook: установка, проверка и демонстрация
 
-Инструкция относится к актуальной TypeScript / React 19 / Express версии `Catalysis RAG Workbench` (корпус `A01–A11`, наборы `Audited v2`, `Dev v3` и замороженный `Blind Test v3.1`).
+Инструкция относится к актуальной TypeScript / React 19 / Express версии `Catalysis RAG Workbench` (корпус `A01–A11`, наборы `Audited v2`, `Dev v3` и исторический regression-набор `Blind Test v3.1`).
 
 ## 1. Установка и окружение
 
@@ -25,8 +25,7 @@ npm run audit:corpus                 # постраничный аудит те�
 npm run benchmark:retrieval:dev:v3   # Dev v3 retrieval ablation -> reports/live_retrieval_benchmark_dev_v3_dev.json
 npm run benchmark:answers:dev:v3     # Dev v3 answer benchmark -> reports/live_answer_benchmark_dev_v3.json
 npm run experiments:dev:v3           # Simple RAG vs Legacy vs Hybrid + RRF/Top-K -> reports/experiments_dev_v3.json
-npm run benchmark:retrieval:blind:v3 # Frozen Blind Test v3.1 retrieval -> reports/live_retrieval_benchmark_blind_v3.json
-npm run benchmark:answers:blind:v3   # Frozen Blind Test v3.1 answers -> reports/live_answer_benchmark_blind_v3.json
+npm run audit:evaluation:isolation   # audit page/table/row/cell overlaps in historical v3.1
 npm run benchmark:retrieval:dev      # Audited v2 Dev retrieval (8 кейсов)
 npm run benchmark:answers:dev        # Audited v2 Dev answers (8 кейсов)
 npm run benchmark:answers:controls   # Audited v2 diagnostic_controls (3 кейса)
@@ -39,9 +38,8 @@ npm run benchmark:answers:controls   # Audited v2 diagnostic_controls (3 кей�
 npm run embeddings:gemini:build
 REQUIRE_GEMINI_EMBEDDINGS=1 npm run benchmark:retrieval:dev:v3
 
-# 2. Облачный answer benchmark + LLM-as-a-judge (Dev v3 и однократно Blind v3.1)
+# 2. Облачный answer benchmark + LLM-as-a-judge (Dev v3)
 RUN_CLOUD_ANSWER_BENCHMARK=1 RUN_SEMANTIC_JUDGE=1 npm run benchmark:answers:dev:v3
-RUN_CLOUD_ANSWER_BENCHMARK=1 RUN_SEMANTIC_JUDGE=1 npm run benchmark:answers:blind:v3
 
 # 3. Тест OCR на растровом скане A10_p03_scan_fixture.pdf (требуются poppler-utils и python3-pil)
 bash scripts/render-dev-v3-audit-pages.sh
@@ -73,6 +71,8 @@ npm start
 - `POST /api/ingest/pdf` — загрузка нового PDF (проверки `%PDF-`, 25 МБ, SHA-256 дубликат `409`, corrupt/encrypted `422`);
 - `POST /api/corpus/document/:sourceId/extract-charts` — оцифровка графиков через Gemini (`160 DPI PNG`);
 - `GET /api/benchmark`, `POST /api/benchmark/run`, `POST /api/benchmark/answers` — прогоны `Audited v2` и `Dev v3`.
+
+> **Важно о Blind v3.1:** этот исторический набор имеет подтверждённые пересечения с Dev v2/v3. Его результаты предназначены только для регрессионной диагностики и не являются независимой оценкой обобщающей способности. Не запускайте его как финальный blind benchmark.
 
 ## 5. Сценарии ручной проверки интерфейса перед сдачей
 
