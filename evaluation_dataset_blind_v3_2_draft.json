@@ -928,66 +928,66 @@
       "id": "B32-31",
       "split": "blind_test",
       "difficulty": 4,
-      "question": "В статье A17 какая конверсия H₂ получена на Ru/CeO₂ при 650 °C и давлении 20 bar?",
+      "question": "В статье A12 какая конверсия H₂ на выходе реактора получена при давлении 10 bar?",
       "expected_behavior": "abstain",
       "gold_pages": [],
       "gold_tables": [],
       "key_facts": [],
       "gold_answer": null,
       "gold_evidence": [],
-      "control_reason": "The referenced source ID A17–A26 is not present in the A01–A16 corpus; the requested exact result is intentionally unsupported."
+      "control_reason": "A12 reports simulations at 1, 3, 5 and 8 bar; 10 bar is outside the studied pressure set."
     },
     {
       "id": "B32-32",
       "split": "blind_test",
       "difficulty": 4,
-      "question": "В статье A18 какие значения энергии активации для Pd–Ir/SiC приведены при загрузках катализатора 1, 3 и 5 g?",
+      "question": "В A13 какая точная конверсия CH₄ получена для 400-CPSI монолита при GHSV 7500 h⁻¹?",
       "expected_behavior": "abstain",
       "gold_pages": [],
       "gold_tables": [],
       "key_facts": [],
       "gold_answer": null,
       "gold_evidence": [],
-      "control_reason": "The referenced source ID A17–A26 is not present in the A01–A16 corpus; the requested exact result is intentionally unsupported."
+      "control_reason": "The stated laboratory GHSV values are 5000, 10000 and 20000 h⁻¹; 7500 h⁻¹ is not a reported test condition."
     },
     {
       "id": "B32-33",
       "split": "blind_test",
       "difficulty": 4,
-      "question": "В статье A19 какова селективность образования NH₃ на Pt–Ni/Al₂O₃ при 550 °C и GHSV 120000 h⁻¹?",
+      "question": "В A14 какая конверсия H₂ измерена на Pt–Co/Al₂O₃ при скорости газа 15 m/s?",
       "expected_behavior": "abstain",
       "gold_pages": [],
       "gold_tables": [],
       "key_facts": [],
       "gold_answer": null,
       "gold_evidence": [],
-      "control_reason": "The referenced source ID A17–A26 is not present in the A01–A16 corpus; the requested exact result is intentionally unsupported."
+      "control_reason": "The reported Pt–Co/Al₂O₃ gas velocities are 4, 6, 8, 10 and 12 m/s; 15 m/s is not reported."
     },
     {
       "id": "B32-34",
       "split": "blind_test",
       "difficulty": 4,
-      "question": "В статье A20 какая температура light-off T90 для Co₃O₄/FeCrAl при 2 vol% H₂ и 15 vol% O₂?",
+      "question": "В A15 какая конверсия H₂ измерена на foam-supported Pt/Al₂O₃ при скорости подачи 15 m/s?",
       "expected_behavior": "abstain",
       "gold_pages": [],
       "gold_tables": [],
       "key_facts": [],
       "gold_answer": null,
       "gold_evidence": [],
-      "control_reason": "The referenced source ID A17–A26 is not present in the A01–A16 corpus; the requested exact result is intentionally unsupported."
+      "control_reason": "A15 reports test velocities of 2.0, 5.0, 7.5 and 10 m/s; 15 m/s is not a measured condition."
     },
     {
       "id": "B32-35",
       "split": "blind_test",
       "difficulty": 4,
-      "question": "В статье A21 какая конверсия CH₄ на Rh/SiC при 1.5 bar и 275 °C указана в Table 4?",
+      "question": "В A16 какая остаточная концентрация H₂ получена во влажном тесте при входной концентрации H₂ 1 vol%?",
       "expected_behavior": "abstain",
       "gold_pages": [],
       "gold_tables": [],
       "key_facts": [],
       "gold_answer": null,
       "gold_evidence": [],
-      "control_reason": "The referenced source ID A17–A26 is not present in the A01–A16 corpus; the requested exact result is intentionally unsupported."
+      "control_reason": "The A16 catalytic activity tests described use a 4 vol% H₂ feed; no 1 vol% result is reported."
     },
     {
       "id": "B32-36",
