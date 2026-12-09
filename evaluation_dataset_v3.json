@@ -990,12 +990,12 @@
       "id": "D3-28",
       "split": "diagnostic_controls",
       "difficulty": 3,
-      "question": "Из Table 1 статьи Arumugam et al. какое содержание CH4 в объёмных процентах использовалось в Case A1?",
+      "question": "Какова конверсия толуола на катализаторе Ru/CeO2 при 450 °C?",
       "gold_pages": [],
       "gold_tables": [],
       "expected_behavior": "abstain",
       "key_facts": [],
-      "audit_note": "Intentional out-of-corpus control: Case A1 inlet composition in Table 1 does not include CH4."
+      "audit_note": "Intentional out-of-corpus control: Ru/CeO2 toluene oxidation at 450 °C is not reported in the registered source documents A01-A16; this control must remain unanswered."
     }
   ]
 }
