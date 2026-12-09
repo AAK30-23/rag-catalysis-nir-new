@@ -608,7 +608,7 @@
       "gold_pages": [
         {
           "source_id": "A15",
-          "page_pdf": 3
+          "page_pdf": 4
         }
       ],
       "gold_tables": [],
@@ -624,7 +624,7 @@
       "gold_evidence": [
         {
           "source_id": "A15",
-          "page_pdf": 3,
+          "page_pdf": 4,
           "evidence_span": "a 10 PPI foam disk (diameter 20 mm, height 10 mm) coated with 0.2 g Pt/Al₂O₃ was placed 3 mm above the inlet nozzle ... 138 NmL/min"
         }
       ],
@@ -639,7 +639,7 @@
       "gold_pages": [
         {
           "source_id": "A15",
-          "page_pdf": 3
+          "page_pdf": 4
         }
       ],
       "gold_tables": [],
@@ -652,7 +652,7 @@
       "gold_evidence": [
         {
           "source_id": "A15",
-          "page_pdf": 3,
+          "page_pdf": 4,
           "evidence_span": "The 3D steady-state CFD simulations ... were performed using STAR-CCM+ ... Mesh independence was reached at a base size of 4 mm ... roughly 2 860 000 cells"
         }
       ],
@@ -765,7 +765,7 @@
       "gold_pages": [
         {
           "source_id": "A15",
-          "page_pdf": 1
+          "page_pdf": 12
         }
       ],
       "gold_tables": [],
@@ -778,7 +778,7 @@
       "gold_evidence": [
         {
           "source_id": "A15",
-          "page_pdf": 1,
+          "page_pdf": 12,
           "evidence_span": "H₂ conversions of 57–89%, 50–87% and 37–78% were obtained on the foam-, plate-supported and pellet catalysts respectively."
         }
       ],
@@ -793,7 +793,7 @@
       "gold_pages": [
         {
           "source_id": "A15",
-          "page_pdf": 3
+          "page_pdf": 4
         }
       ],
       "gold_tables": [],
@@ -805,7 +805,7 @@
       "gold_evidence": [
         {
           "source_id": "A15",
-          "page_pdf": 3,
+          "page_pdf": 4,
           "evidence_span": "Selected experiments were conducted in triplicate ... The average deviation in H₂ conversions was ~5%."
         }
       ],
