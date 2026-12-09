@@ -24,6 +24,7 @@ interface AnswerCase {
   expected_behavior: string;
   key_facts?: string[];
   matched_key_facts?: string[];
+  key_fact_token_coverage?: number;
   numeric_tokens?: string[];
   matched_numeric_tokens?: string[];
   verification?: { semantic_audit?: { is_faithful?: boolean | null } };
@@ -117,7 +118,8 @@ async function main() {
   const answerSummary = (items: AnswerCase[]) => ({
     cases: items.length,
     complete_answer_rate: formatCi(bootstrapMean(items.map((item) => complete(item) ? 1 : 0))),
-    key_fact_token_coverage: formatCi(bootstrapPooledRate(items.map(factCounts))),
+    case_macro_key_fact_token_coverage: formatCi(bootstrapMean(items.map((item) => item.key_fact_token_coverage ?? null))),
+    key_fact_item_coverage: formatCi(bootstrapPooledRate(items.map(factCounts))),
     numeric_token_coverage: formatCi(bootstrapPooledRate(items.map(numericCounts))),
   });
   const cloudById = new Map(answerCloud.map((item) => [item.id, item]));
