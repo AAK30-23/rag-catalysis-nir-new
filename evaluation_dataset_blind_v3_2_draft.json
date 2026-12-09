@@ -873,13 +873,9 @@
       "id": "B32-28",
       "split": "blind_test",
       "difficulty": 3,
-      "question": "При каких условиях проводили сухой тест активности в A16: температура, расход, состав подачи и GHSV?",
+      "question": "Согласно подписи к Fig. 1(a) в A16, при каких сухих условиях проводили тест активности: температура, состав подачи и GHSV?",
       "expected_behavior": "answer",
       "gold_pages": [
-        {
-          "source_id": "A16",
-          "page_pdf": 2
-        },
         {
           "source_id": "A16",
           "page_pdf": 3
@@ -888,18 +884,12 @@
       "gold_tables": [],
       "key_facts": [
         "303 K",
-        "25 mL/min",
         "4% H2",
         "96% air",
         "GHSV 60000 mL g-1 h-1"
       ],
-      "gold_answer": "303 K; 25 mL/min; 4 vol% H₂ и 96% воздуха; GHSV 60000 mL g⁻¹ h⁻¹.",
+      "gold_answer": "303 K; 4 vol% H₂ и 96% воздуха; GHSV 60 000 mL g⁻¹ h⁻¹ (по подписи Fig. 1(a)).",
       "gold_evidence": [
-        {
-          "source_id": "A16",
-          "page_pdf": 2,
-          "evidence_span": "The H₂ activity test was conducted at 303 K with a constant flow rate of 25 mL min−1 under dry condition. The prose parenthetical says 94% H₂, which conflicts with Fig. 1(a)."
-        },
         {
           "source_id": "A16",
           "page_pdf": 3,
@@ -907,7 +897,7 @@
         }
       ],
       "application_stratum": "PEFC_offgas_adjacent",
-      "audit_note": "Visual review found a source-internal inconsistency: PDF p.2 says '(94% H₂)' in the prose, whereas Fig. 1(a) caption on PDF p.3 explicitly says 4% H₂ and 96% air. The gold answer follows the figure caption; the case is ambiguous as currently worded and must be excluded or explicitly treated as a discrepancy test unless a reviewer resolves it. Flow rate 25 mL/min is on PDF p.2."
+      "audit_note": "Question narrowed to the explicit Fig. 1(a) caption because PDF p.2 contains a conflicting prose parenthetical '(94% H₂)' and separately states the 25 mL/min flow rate. The ambiguous prose value and flow rate are intentionally excluded from this case; do not combine the two source statements into one gold answer."
     },
     {
       "id": "B32-29",
