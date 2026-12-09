@@ -90,6 +90,18 @@ jobs:
       - name: Install PDF rendering dependencies
         run: sudo apt-get update && sudo apt-get install -y poppler-utils python3-pil
 
+      - name: Render Blind v3.2 annotated source pages
+        if: contains(github.event.head_commit.message, '[export-blind-v3.2-pages]')
+        run: bash scripts/render-blind-v3-2-gold-pages.sh
+
+      - name: Upload Blind v3.2 annotated source pages
+        if: contains(github.event.head_commit.message, '[export-blind-v3.2-pages]')
+        uses: actions/upload-artifact@v4
+        with:
+          name: blind-v3.2-gold-page-images
+          path: reports/visual_audit/blind_v3_2/*.png
+          if-no-files-found: error
+
       - name: Render original PDF audit pages and raster-only scan fixture
         run: bash scripts/render-dev-v3-audit-pages.sh
 
