@@ -308,7 +308,7 @@ export async function runLiveRetrievalBenchmark(
   splitFilter: "all" | "dev" | "blind_test" | "diagnostic_controls" = "all",
   datasetFile = "evaluation_dataset_v2.json"
 ): Promise<LiveBenchmarkReport> {
-  if (!["evaluation_dataset_v2.json", "evaluation_dataset_v3.json", "evaluation_dataset_blind_v3.json"].includes(datasetFile)) {
+  if (!["evaluation_dataset_v2.json", "evaluation_dataset_v3.json", "evaluation_dataset_blind_v3.json", "evaluation_dataset_blind_v3_2.json"].includes(datasetFile)) {
     throw new Error("Unsupported benchmark dataset file.");
   }
   const datasetPath = path.join(process.cwd(), datasetFile);
@@ -358,7 +358,7 @@ export async function runLiveRetrievalBenchmark(
   for (const tc of answerable) {
     // Dev v3 and Blind v3 use the same author/title source-intent resolver as the live answer pipeline.
     // Audited v2 and the historical Blind Test v2 retain their original ranking protocol.
-    const sourceIds = datasetFile === "evaluation_dataset_v3.json" || datasetFile === "evaluation_dataset_blind_v3.json" ? resolveSourceIntent(tc.question, _store.sources) : [];
+    const sourceIds = datasetFile === "evaluation_dataset_v3.json" || datasetFile === "evaluation_dataset_blind_v3.json" || datasetFile === "evaluation_dataset_blind_v3_2.json" ? resolveSourceIntent(tc.question, _store.sources) : [];
     const scopedOptions = sourceIds.length === 1 ? { sourceIds } : {};
     const rawHits = retriever.rankLegacyBm25Raw(tc.question, 15).map((h) => ({
       source_id: h.source_id,
