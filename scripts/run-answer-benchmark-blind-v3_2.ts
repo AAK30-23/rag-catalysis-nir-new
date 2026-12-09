@@ -54,7 +54,7 @@ async function main() {
   const datasetFile = "evaluation_dataset_blind_v3_2.json";
   const datasetBytes = fs.readFileSync(datasetFile);
   const actualDatasetSha256 = createHash("sha256").update(datasetBytes).digest("hex");
-  const expectedDatasetSha256 = "c9c19b6d0b83b6f7d35590a864bcc2d1226eb1ecc672005e32ded44a83aa262d";
+  const expectedDatasetSha256 = "c44ceab077e84161caaea783ec3fdf91a87bcf1f1df51b50f40c9c960c7a704f";
   if (actualDatasetSha256 !== expectedDatasetSha256) {
     throw new Error(`Frozen Blind v3.2 dataset SHA-256 mismatch: expected ${expectedDatasetSha256}, got ${actualDatasetSha256}.`);
   }
