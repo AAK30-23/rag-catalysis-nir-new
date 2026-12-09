@@ -9,11 +9,11 @@ async function main() {
   const datasetFile = "evaluation_dataset_blind_v3_2.json";
   const dataset = JSON.parse(fs.readFileSync(datasetFile, "utf8"));
   if (dataset.dataset_version !== "blind-v3.2" || !Array.isArray(dataset.cases)) {
-    throw new Error("Blind v3 retrieval benchmark must load evaluation_dataset_blind_v3_2.json (blind-v3.2).");
+    throw new Error("Blind v3.2 retrieval benchmark must load evaluation_dataset_blind_v3_2.json (blind-v3.2).");
   }
   const blindCount = dataset.cases.filter((item: { split: string }) => item.split === "blind_test").length;
   if (blindCount !== 40) {
-    throw new Error(`Unexpected Blind Test v3.2.2 case count: expected 40, got ${blindCount}.`);
+    throw new Error(`Unexpected Blind Test v3.2 case count: expected 40, got ${blindCount}.`);
   }
 
   const store = new EvidenceStore();
