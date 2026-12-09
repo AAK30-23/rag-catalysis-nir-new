@@ -26,6 +26,11 @@ render_page() {
   echo "Rendered $source_id PDF p.$page -> $OUT/$name.png"
 }
 
+render_page A01 9 "corpus/data/pdf/A01_Arzac_2016_SiC_monoliths.pdf" "A01_p09"
+render_page A01 11 "corpus/data/pdf/A01_Arzac_2016_SiC_monoliths.pdf" "A01_p11"
+render_page A02 3 "corpus/data/pdf/A02_Weissenberger_2022_active_metal_SOFC_offgas.pdf" "A02_p03"
+render_page A02 4 "corpus/data/pdf/A02_Weissenberger_2022_active_metal_SOFC_offgas.pdf" "A02_p04"
+
 render_page A09 4 "corpus/data/pdf/A09_Arumugam_2025_Catalytic_and_gas_phase_combustion.pdf" "A09_p04"
 render_page A09 5 "corpus/data/pdf/A09_Arumugam_2025_Catalytic_and_gas_phase_combustion.pdf" "A09_p05"
 render_page A09 7 "corpus/data/pdf/A09_Arumugam_2025_Catalytic_and_gas_phase_combustion.pdf" "A09_p07"

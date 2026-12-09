@@ -81,6 +81,17 @@ jobs:
       - name: Render original PDF audit pages and raster-only scan fixture
         run: bash scripts/render-dev-v3-audit-pages.sh
 
+      - name: Upload pending legacy gold-table source pages
+        uses: actions/upload-artifact@v4
+        with:
+          name: pending-legacy-table-source-pages
+          path: |
+            reports/visual_audit/A01_p09.png
+            reports/visual_audit/A01_p11.png
+            reports/visual_audit/A02_p03.png
+            reports/visual_audit/A02_p04.png
+          if-no-files-found: error
+
       - name: Verify raster-only scan detection
         run: npm run audit:scan-fixture
 
