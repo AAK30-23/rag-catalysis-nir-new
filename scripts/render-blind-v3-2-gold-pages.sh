@@ -21,6 +21,7 @@ render_page() {
 render_page A12 "A12_Heterogeneous and Combined HeterogeneousHomogeneous Combustion Modeling of SOFC Off-Gases.pdf" 1
 render_page A13 "A13_Evaluation of monolith catalyst in catalytic combustion.pdf" 1
 render_page A14 "A14_2023Kozhukhovaetal.DevelopmentofPtCo_Al2O3bimetalliccatalystanditsevaluationinCHCreaction.pdf" 3
+render_page A14 "A14_2023Kozhukhovaetal.DevelopmentofPtCo_Al2O3bimetalliccatalystanditsevaluationinCHCreaction.pdf" 4
 render_page A14 "A14_2023Kozhukhovaetal.DevelopmentofPtCo_Al2O3bimetalliccatalystanditsevaluationinCHCreaction.pdf" 6
 render_page A14 "A14_2023Kozhukhovaetal.DevelopmentofPtCo_Al2O3bimetalliccatalystanditsevaluationinCHCreaction.pdf" 7
 render_page A14 "A14_2023Kozhukhovaetal.DevelopmentofPtCo_Al2O3bimetalliccatalystanditsevaluationinCHCreaction.pdf" 8
@@ -37,8 +38,8 @@ render_page A16 "A16_Oxidation of Hydrogen Off-gas from a Fuel Cell Using a .pdf
 render_page A16 "A16_Oxidation of Hydrogen Off-gas from a Fuel Cell Using a .pdf" 3
 
 count=$(find "$OUT" -maxdepth 1 -type f -name '*.png' | wc -l)
-if [[ "$count" -ne 17 ]]; then
-  echo "Expected 17 rendered pages, found $count" >&2
+if [[ "$count" -ne 18 ]]; then
+  echo "Expected 18 rendered pages, found $count" >&2
   exit 1
 fi
 echo "Rendered $count Blind v3.2 source pages."
