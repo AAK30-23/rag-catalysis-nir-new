@@ -627,3 +627,18 @@ test("bootstrap intervals are deterministic and paired differences preserve case
   assert.equal(pooled.estimate, 0.5);
   assert.equal(pooled.n, 2);
 });
+
+test("gold-table coverage parser counts only Pass rows in the primary validation table", async () => {
+  const { parseValidatedGoldTables } = await import("../server/goldTableCoverage");
+  const markdown = [
+    "| Source | PDF page | Table | Cells checked | Result |",
+    "| A02 | 9 | Table 3 | 40 | Pass |",
+    "## Gold tables still requiring visual source-page verification",
+    "| Source | PDF page | Table | Cases | Status |",
+    "| A01 | 9 | Table 3 | T02 | Not yet visually verified |",
+  ].join("\n");
+  const result = parseValidatedGoldTables(markdown);
+  assert.equal(result.size, 1);
+  assert.ok(result.has("A02:p9:Table 3"));
+  assert.ok(!result.has("A01:p9:Table 3"));
+});

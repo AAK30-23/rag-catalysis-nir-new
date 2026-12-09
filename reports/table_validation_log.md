@@ -4,7 +4,9 @@ All nine structured tables below were visually compared with the rendered origin
 
 | Source | PDF page | Table | Cells checked | Result |
 |---|---:|---|---:|---|
-| A02 | 9 | Table 3 | 40 | Pass (visual rendered-page review) |\n| A03 | 3 | Table 1 | 24 | Pass (visual rendered-page review) |\n| A09 | 4 | Table 1 | 54 | Pass |
+| A02 | 9 | Table 3 | 40 | Pass (visual rendered-page review) |
+| A03 | 3 | Table 1 | 24 | Pass (visual rendered-page review) |
+| A09 | 4 | Table 1 | 54 | Pass |
 | A10 | 3 | Table 1 | 27 | Pass |
 | A10 | 5 | Table 2 | 20 | Pass |
 | A11 | 4 | Table 1 | 25 | Pass |

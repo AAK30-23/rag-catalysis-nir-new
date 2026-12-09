@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { goldTableKey, parseValidatedGoldTables } from "../server/goldTableCoverage";
 
 interface GoldTable {
   source_id: string;
@@ -38,10 +39,7 @@ for (const file of datasets) {
 }
 
 const validationLog = fs.readFileSync(path.join(root, "reports/table_validation_log.md"), "utf8");
-const validated = new Set<string>();
-for (const match of validationLog.matchAll(/^\|\s*(A\d+)\s*\|\s*(\d+)\s*\|\s*(Table\s+\d+)\s*\|/gim)) {
-  validated.add(`${match[1].toUpperCase()}:p${Number(match[2])}:${match[3].replace(/\s+/g, " ").trim()}`);
-}
+const validated = parseValidatedGoldTables(validationLog);
 
 const rows = [...uses.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([table, cases]) => ({
   table,
@@ -61,7 +59,7 @@ fs.writeFileSync(
   path.join(root, "reports/gold_table_validation_coverage.json"),
   JSON.stringify(coverage, null, 2) + "\n",
 );
-const md = [
+if (coverage.visually_validated_tables < 9) {\n  throw new Error(`Expected at least 9 visually verified gold tables, found ${coverage.visually_validated_tables}.`);\n}\n\nconst md = [
   "# Gold-table visual validation coverage",
   "",
   `- Evaluation datasets: ${versions.join(", ")}.`,
