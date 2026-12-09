@@ -139,14 +139,16 @@ PubTables-1M показывает значимость корректного р
 
 ### 3.1. Состав корпуса и границы применимости
 
-В текущем репозитории используются 11 научных PDF: A01–A11. Корпус включает 165 уникальных страниц и 968 evidence blocks.
+В реестре корпуса зарегистрированы 16 научных PDF (A01–A16). При этом количественные результаты Dev v3, приведённые далее, получены на исходном экспериментальном подкорпусе A01–A11: 165 страниц и 968 evidence blocks. Новые документы A12–A16 добавлены после формирования этих результатов и рассматриваются как расширение корпуса и кандидаты для перспективной независимой оценки; до подготовки gold-разметки и отдельного запуска на них нельзя включать их в численные результаты или заявлять подтверждённую независимую генерализацию.
 
-Состав источников неоднороден:
+Состав первоначального экспериментального подкорпуса неоднороден:
 - A01, A04 и A11 относятся к каталитическому сжиганию водорода, обзорным исследованиям и близким системам H2/air [12, 15, 22];
 - A02, A03, A09 и A10 связаны с отходящими газами SOFC, но отдельные статьи A02/A03 исследуют NH3-содержащие модельные смеси [13, 14, 20, 21];
 - A05–A08 рассматривают совместное сжигание H2 и VOC или использование водорода для локального подогрева [16–19].
 
 Следовательно, корпус включает прямые и смежные источники. Данные смежных работ должны быть явно помечены и не должны без оговорок переноситься на целевой состав отходящего газа.
+
+В реестр также добавлены пять новых публикаций A12–A16. A12 рассматривает гетерогенное и комбинированное горение SOFC off-gases в моделировании [23]; A13 посвящена каталитическому сжиганию анодного газа SOFC на монолитном катализаторе [24]. A14 исследует Pt–Co/Al2O3 в каталитическом сжигании водорода [25], A15 — пассивную рекомбинацию водорода на Pt/Al2O3-покрытой металлической пене [26], A16 — окисление водородсодержащего отходящего газа топливного элемента в микроструктурированном реакторе [27]. Эти источники различаются по типу топливного элемента, составу смеси и технологическому сценарию; A14–A16 являются смежными, а не полными аналогами целевого SOFC afterburner. Их наличие в реестре само по себе не означает, что они уже вошли в Dev v3 или прошли независимую оценку.
 
 ### 3.2. Представление доказательств
 
@@ -317,7 +319,7 @@ Bootstrap-интервалы отражают выборочную вариат�
 
 ## 7. Ограничения исследования
 
-1. **Размер и состав корпуса.** 11 PDF — ограниченный корпус. Не все статьи одинаково соответствуют целевой смеси отходящего газа. A02/A03 включают NH3, A05–A08 рассматривают VOC co-combustion, A11 изучает H2/air packed bed.
+1. **Размер и состав корпуса.** Экспериментальный подкорпус, на котором рассчитаны приведённые Dev v3 метрики, включает 11 PDF. Реестр позднее расширен до A01–A16, однако A12–A16 пока не имеют отдельного frozen gold-набора и не дают оснований пересчитывать или усиливать прежние результаты. Не все статьи одинаково соответствуют целевой смеси отходящего газа. A02/A03 включают NH3, A05–A08 рассматривают VOC co-combustion, A11 изучает H2/air packed bed, а A14–A16 описывают смежные процессы.
 2. **Размер Dev-выборки.** 24 answerable cases и 4 controls недостаточны для сильных статистических утверждений. Необходимо расширить выборку и рассчитывать интервалы неопределённости.
 3. **Отсутствие независимого holdout.** Blind v3.1 имеет page/table overlap и не может подтверждать независимое обобщение.
 4. **Облачные ограничения.** Gemini-запуски зависят от доступности API и квот. Backend, embedding coverage и режим генерации необходимо фиксировать в каждом отчёте.
@@ -368,3 +370,8 @@ Bootstrap-интервалы отражают выборочную вариат�
 20. Arumugam V. K., Doll U., Mantzaras J. Catalytic and gas-phase combustion of SOFC off-gases over platinum surfaces: an experimental and numerical investigation at pressures up to 8 bar. Combustion and Flame, 2025, vol. 276, 114167. DOI: 10.1016/j.combustflame.2025.114167.
 21. Yanyi Y. et al. Numerical investigation on the exhaust gas combustion of an SOFC in a catalytic multichannel burner. Frontiers in Energy Research, 2024, vol. 12, 1322956. DOI: 10.3389/fenrg.2024.1322956.
 22. Mondal M. N. A., Karimi N., Jackson S. D., Paul M. C. Impact of Catalyst Quantity on Premixed Ultralean Hydrogen/Air Combustion in a Packed Bed Reactor. Energy & Fuels, 2025, 39(19), 9121–9133. DOI: 10.1021/acs.energyfuels.5c00576.
+23. Arumugam V. K., Mantzaras J. Heterogeneous and Combined Heterogeneous/Homogeneous Combustion Modeling of SOFC Off-Gases. The Journal of Physical Chemistry A, 2023, 127(1), 316–328. DOI: 10.1021/acs.jpca.2c07049.
+24. Lee T. H., Kim K. D., Jung U., Im H. B., Koo K. Y. Evaluation of monolith catalyst in catalytic combustion of anode off-gas for solid oxide fuel cell system. Catalysis Today, 2023, 411–412, 114032. DOI: 10.1016/j.cattod.2023.02.009.
+25. Kozhukhova A. E., du Preez S. P., Bessarabov D. G. Development of Pt–Co/Al2O3 bimetallic catalyst and its evaluation in catalytic hydrogen combustion reaction. International Journal of Hydrogen Energy, 2024, 51(B), 1079–1096. DOI: 10.1016/j.ijhydene.2023.09.119.
+26. Musavuli K. C. et al. Passive autocatalytic recombination of hydrogen on a Pt/Al2O3-coated metal foam: Experimental evaluation and CFD modelling. International Journal of Hydrogen Energy, 2024, 94, 1374–1388. DOI: 10.1016/j.ijhydene.2024.11.116.
+27. Yu W., Yu X., Tu S.-T. Oxidation of Hydrogen Off-gas from a Fuel Cell Using a Microstructured Reactor with Hydrophobic Pt-Al2O3 Catalyst Coating. Energy Procedia, 2014, 61, 2854–2857. DOI: 10.1016/j.egypro.2014.12.322.
