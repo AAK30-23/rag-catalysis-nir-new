@@ -31,6 +31,27 @@ async function main() {
   const store = new EvidenceStore();
   await store.ingestBaseCorpusPdfs();
   const retriever = new HybridRetriever(store);
+
+  // The cache is not committed to the repository. Build it in this CI job
+  // before enforcing the frozen benchmark's full-corpus dense-embedding gate.
+  if (process.env.REQUIRE_GEMINI_EMBEDDINGS === "1") {
+    let status = retriever.getEmbeddingStatus();
+    let batches = 0;
+    while (status.coverage_ratio < 1 && batches < 1000) {
+      const before = status.cached_blocks;
+      const progress = await retriever.ensureEmbeddingsForCorpus(120);
+      status = retriever.getEmbeddingStatus();
+      batches++;
+      console.log(`[blind-v3.2] Gemini embeddings: ${status.cached_blocks}/${status.total_blocks} blocks (added ${progress.embedded_now}; batch ${batches}).`);
+      if (status.cached_blocks <= before && status.coverage_ratio < 1) {
+        throw new Error("Gemini Embedding 2 generation made no cache progress; refusing a local fallback.");
+      }
+    }
+    if (status.coverage_ratio !== 1) {
+      throw new Error(`Gemini Embedding 2 coverage incomplete after ${batches} batches: ${status.cached_blocks}/${status.total_blocks}.`);
+    }
+  }
+
   const embStatus = retriever.getEmbeddingStatus();
   if (process.env.REQUIRE_GEMINI_EMBEDDINGS === "1" && embStatus.coverage_ratio !== 1) {
     throw new Error(`Gemini Embedding 2 coverage must be 100%; current coverage is ${embStatus.coverage_ratio}.`);
