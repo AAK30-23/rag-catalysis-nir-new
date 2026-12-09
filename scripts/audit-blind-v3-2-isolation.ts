@@ -31,7 +31,7 @@ for (const c of controls) {
 }
 const base = auditEvaluationIsolation(prior, candidate);
 const normalize = (s: string) => s.normalize("NFKC").toLocaleLowerCase("ru-RU").replace(/[^a-zа-яё0-9]+/gi, " ").trim();
-const tokens = (s: string) => new Set(normalize(s).split(/\\s+/).filter((x) => x.length > 1));
+const tokens = (s: string) => new Set(normalize(s).split(/\s+/).filter((x) => x.length > 1));
 const similarity = (a: string, b: string) => {
   const A = tokens(a), B = tokens(b);
   if (!A.size || !B.size) return 0;
@@ -80,7 +80,7 @@ const report = {
   validation_errors: errors,
 };
 fs.mkdirSync(path.join(root, "reports"), { recursive: true });
-fs.writeFileSync(path.join(root, "reports/blind_v3_2_isolation_audit.json"), JSON.stringify(report, null, 2) + "\\n");
+fs.writeFileSync(path.join(root, "reports/blind_v3_2_isolation_audit.json"), JSON.stringify(report, null, 2) + "\n");
 const md = [
   "# Blind v3.2 prospective isolation audit — draft", "",
   `- Cases: ${cases.length} (${answerable.length} answerable; ${controls.length} abstention controls).`,
@@ -100,7 +100,7 @@ const md = [
   "", "## Source overlap", "",
   ...(sourceOverlaps.length ? sourceOverlaps : ["- None."]),
   ""
-].join("\\n");
+].join("\n");
 fs.writeFileSync(path.join(root, "reports/blind_v3_2_isolation_audit.md"), md);
 console.log(JSON.stringify({ counts: report.counts, sourceOverlaps, nearDuplicates, pageOverlaps: base.page_overlaps.length, tableOverlaps: base.table_overlaps.length, errors }, null, 2));
 if (errors.length || sourceOverlaps.length || nearDuplicates.length || intraDuplicates.length || base.exact_question_overlaps.length || base.page_overlaps.length || base.table_overlaps.length || base.exact_cell_assertion_overlaps.length) process.exitCode = 1;
