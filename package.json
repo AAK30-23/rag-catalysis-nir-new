@@ -29,7 +29,10 @@
     "audit:charts:gemini": "tsx scripts/audit-chart-digitization.ts",
     "audit:evaluation:isolation": "tsx scripts/audit-evaluation-isolation.ts",
     "audit:gold-table-coverage": "tsx scripts/audit-gold-table-coverage.ts",
-    "audit:bootstrap:dev:v3": "tsx scripts/analyze-dev-v3-bootstrap.ts"
+    "audit:bootstrap:dev:v3": "tsx scripts/analyze-dev-v3-bootstrap.ts",
+    "audit:isolation:blind:v3_2": "tsx scripts/audit-blind-v3-2-isolation.ts",
+    "benchmark:retrieval:blind:v3_2": "tsx scripts/run-retrieval-benchmark-blind-v3_2.ts",
+    "benchmark:answers:blind:v3_2": "tsx scripts/run-answer-benchmark-blind-v3_2.ts"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",
