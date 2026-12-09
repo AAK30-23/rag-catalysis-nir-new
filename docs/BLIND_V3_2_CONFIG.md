@@ -1,12 +1,12 @@
 # Blind v3.2 execution configuration — planned freeze
 
-**Status: configuration prepared; not yet frozen or executed.**
+**Status: frozen configuration; one-time execution pending.**
 
 This file defines the configuration that must be recorded at freeze. Any change after the one-time blind run requires a new prospective version rather than retuning against v3.2.
 
 ## Dataset and corpus
 
-- Dataset file: `evaluation_dataset_blind_v3_2.json` (the current `_draft` file is not accepted by the runners).
+- Dataset file: `evaluation_dataset_blind_v3_2.json` (frozen).
 - Dataset version: `blind-v3.2`.
 - Split: `blind_test`, 40 cases: 30 answerable and 10 abstention controls.
 - Corpus: A01–A16; holdout source IDs A12–A16.
@@ -50,10 +50,14 @@ End-to-end answers: key-fact coverage, strict key-fact completeness, numeric fac
 
 ## Values to append at freeze
 
-- Frozen dataset SHA-256: pending.
+- Frozen dataset SHA-256: `c9c19b6d0b83b6f7d35590a864bcc2d1226eb1ecc672005e32ded44a83aa262d`.
 - Source PDF SHA-256 manifest: `reports/blind_v3_2_source_manifest.csv`.
-- Application commit SHA: pending.
+- Application code commit SHA (before metadata-only freeze docs): `ec0bce9583d1e392ab77ec8cbfd721af0337cc28`.
 - GitHub Actions run ID: pending.
 - Gemini embedding coverage: pending.
 - Actual generation model used (including any provider fallback): pending.
-- Runtime/backend and dependency lock state: pending.
+- Runtime/backend and dependency lock state: GitHub Actions Ubuntu runner; Node.js version and npm lockfile are captured by the workflow; verify actual runner/model values in the resulting benchmark report.
+
+## Freeze audit note
+
+The dataset was frozen after an AI-assisted visual second pass of all cited gold pages. The independent human/supervisor sign-off remains pending and must be disclosed. The final structural/text isolation audit is rerun by CI against `evaluation_dataset_blind_v3_2.json` and now fails on row-level overlaps as well as page/table/cell overlaps.
