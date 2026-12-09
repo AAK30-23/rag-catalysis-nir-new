@@ -59,7 +59,11 @@ fs.writeFileSync(
   path.join(root, "reports/gold_table_validation_coverage.json"),
   JSON.stringify(coverage, null, 2) + "\n",
 );
-if (coverage.visually_validated_tables < 9) {\n  throw new Error(`Expected at least 9 visually verified gold tables, found ${coverage.visually_validated_tables}.`);\n}\n\nconst md = [
+if (coverage.visually_validated_tables < 9) {
+  throw new Error(`Expected at least 9 visually verified gold tables, found ${coverage.visually_validated_tables}.`);
+}
+
+const md = [
   "# Gold-table visual validation coverage",
   "",
   `- Evaluation datasets: ${versions.join(", ")}.`,
