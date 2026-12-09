@@ -17,7 +17,7 @@ cp .env.example .env
 
 ```bash
 npm run lint                         # tsc --noEmit (0 ошибок)
-npm test                             # 28/28 тестов (tests/evaluator.test.ts + tests/rag.test.ts)
+npm test                             # 30/30 тестов (tests/evaluator.test.ts + tests/rag.test.ts)
 npm run build                        # production-сборка Vite
 npm run corpus:check                 # аудит 11 PDF A01–A11 (165 стр.) -> corpus_check_report.json
 npm run smoke:test                   # API/upload/restart/delete smoke test
@@ -26,6 +26,8 @@ npm run benchmark:retrieval:dev:v3   # Dev v3 retrieval ablation -> reports/live
 npm run benchmark:answers:dev:v3     # Dev v3 answer benchmark -> reports/live_answer_benchmark_dev_v3.json
 npm run experiments:dev:v3           # Simple RAG vs Legacy vs Hybrid + RRF/Top-K -> reports/experiments_dev_v3.json
 npm run audit:evaluation:isolation   # audit page/table/row/cell overlaps in historical v3.1
+npm run audit:gold-table-coverage    # require every evaluation gold table to have a visual Pass record
+npm run audit:bootstrap:dev:v3       # 95% case-bootstrap uncertainty for Dev v3
 npm run benchmark:retrieval:dev      # Audited v2 Dev retrieval (8 кейсов)
 npm run benchmark:answers:dev        # Audited v2 Dev answers (8 кейсов)
 npm run benchmark:answers:controls   # Audited v2 diagnostic_controls (3 кейса)
