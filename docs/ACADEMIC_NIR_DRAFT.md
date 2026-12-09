@@ -22,6 +22,8 @@
 
 ### 1.1. Актуальность исследования
 
+Каталитическое окисление водорода и обработка отходящих газов топливных элементов рассматриваются в экспериментальных и обзорных публикациях, где исследуются активность и стабильность катализаторов, влияние состава смеси и геометрии реактора, а также условия инициирования реакции [12–15, 20–22]. Отдельные исследования рассматривают H2-assisted VOC co-combustion [16–19]; эти работы важны для анализа смежных процессов, но не эквивалентны прямому исследованию сжигания SOFC off-gas.
+
 Научные публикации по химии, каталитическим процессам и энергетике содержат большой объём разнородной информации. Экспериментальные данные могут быть представлены в текстовом описании, таблицах, графиках, схемах и подписях к рисункам. При ручном поиске исследователь должен не только найти релевантную статью, но и сопоставить фрагменты из разных частей публикации, проверить условия эксперимента и восстановить смысл числовых значений.
 
 Языковые модели позволяют формировать ответы на естественном языке, однако их применение к научной литературе связано с риском неподтверждённых утверждений, потери точных числовых значений и отсутствия надёжной ссылки на первоисточник. RAG-подход снижает зависимость ответа от исключительно параметрических знаний модели путём извлечения внешних документов на этапе формирования ответа [1]. Вместе с тем качество такой системы зависит от точности поиска и корректности представления найденных доказательств.
@@ -127,9 +129,9 @@ PubTables-1M показывает значимость корректного р
 В текущем репозитории используются 11 научных PDF: A01–A11. Корпус включает 165 уникальных страниц и 968 evidence blocks.
 
 Состав источников неоднороден:
-- A01, A04 и A11 относятся к каталитическому сжиганию водорода и близким системам H2/air;
-- A02, A03, A09 и A10 связаны с отходящими газами SOFC, но отдельные статьи A02/A03 исследуют NH3-содержащие модельные смеси;
-- A05–A08 рассматривают совместное сжигание H2 и VOC или использование водорода для локального подогрева.
+- A01, A04 и A11 относятся к каталитическому сжиганию водорода, обзорным исследованиям и близким системам H2/air [12, 15, 22];
+- A02, A03, A09 и A10 связаны с отходящими газами SOFC, но отдельные статьи A02/A03 исследуют NH3-содержащие модельные смеси [13, 14, 20, 21];
+- A05–A08 рассматривают совместное сжигание H2 и VOC или использование водорода для локального подогрева [16–19].
 
 Следовательно, корпус включает прямые и смежные источники. Данные смежных работ должны быть явно помечены и не должны без оговорок переноситься на целевой состав отходящего газа.
 
@@ -329,3 +331,14 @@ Faithfulness от LLM-as-a-judge является отдельной экспе�
 9. Es S., James J., Espinosa Anke L., Schockaert S. RAGAs: Automated Evaluation of Retrieval Augmented Generation. Proceedings of EACL: System Demonstrations, 2024, pp. 150–158. DOI: 10.18653/v1/2024.eacl-demo.16.
 10. Smock B., Pesala R., Abraham R. PubTables-1M: Towards Comprehensive Table Extraction From Unstructured Documents. Proceedings of CVPR, 2022. DOI: 10.1109/CVPR52688.2022.00459.
 11. Auer C. et al. Docling Technical Report. 2024. arXiv:2408.09869.
+12. Arzac G. M. et al. Monolithic supports based on biomorphic SiC for the catalytic combustion of hydrogen. RSC Advances, 2016, vol. 6, pp. 66373–66384. DOI: 10.1039/C6RA09127J.
+13. Weissenberger T., Zapf R., Pennemann H., Kolb G. Effect of the Active Metal on the NOx Formation during Catalytic Combustion of Ammonia SOFC Off-Gas. Catalysts, 2022, 12(10), 1186. DOI: 10.3390/catal12101186.
+14. Weissenberger T., Zapf R., Pennemann H., Kolb G. Effect of the Catalyst Support on the NOx Formation During Combustion of NH3 SOFC Off-Gas. Catalysts, 2025, 15(3), 196. DOI: 10.3390/catal15030196.
+15. Kozhukhova A. E., du Preez S. P., Bessarabov D. G. Catalytic Hydrogen Combustion for Domestic and Safety Applications: A Critical Review of Catalyst Materials and Technologies. Energies, 2021, 14(16), 4897. DOI: 10.3390/en14164897.
+16. Ullah L. et al. Facile Abatement of Oxygenated Volatile Organic Compounds via Hydrogen Co-Combustion over Pd/Al2O3 Catalyst as Onsite Heating Source. Catalysts, 2024, 14(6), 372. DOI: 10.3390/catal14060372.
+17. Ullah L. et al. Hydrogen Co-Combustion of Aromatic Volatile Organic Compounds over Pd/Al2O3 Catalyst. Catalysts, 2024, 14(9), 563. DOI: 10.3390/catal14090563.
+18. Ullah L. et al. Hydrogen-Ignited-Methanol Catalytic Co-Combustion of Aromatic Volatile Organic Compounds over PdPt/Al2O3 Bimetallic Catalyst. Catalysts, 2024, 14(9), 637. DOI: 10.3390/catal14090637.
+19. Munsif S. et al. A Highly Efficient Catalytic Co-Combustion of Aromatic and Oxygenated Volatile Organic Compounds (VOCs) via H2-Driven Onsite Heating. Catalysts, 2024, 14(10), 729. DOI: 10.3390/catal14100729.
+20. Arumugam V. K., Doll U., Mantzaras J. Catalytic and gas-phase combustion of SOFC off-gases over platinum surfaces: an experimental and numerical investigation at pressures up to 8 bar. Combustion and Flame, 2025, vol. 276, 114167. DOI: 10.1016/j.combustflame.2025.114167.
+21. Yanyi Y. et al. Numerical investigation on the exhaust gas combustion of an SOFC in a catalytic multichannel burner. Frontiers in Energy Research, 2024, vol. 12, 1322956. DOI: 10.3389/fenrg.2024.1322956.
+22. Mondal M. N. A., Karimi N., Jackson S. D., Paul M. C. Impact of Catalyst Quantity on Premixed Ultralean Hydrogen/Air Combustion in a Packed Bed Reactor. Energy & Fuels, 2025, 39(19), 9121–9133. DOI: 10.1021/acs.energyfuels.5c00576.
