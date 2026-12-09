@@ -1,11 +1,21 @@
 {
-  "dataset_name": "Scientific RAG Independent Blind Benchmark v3.1 — strictly non-overlapping evaluation set",
+  "dataset_name": "Historical RAG Regression Benchmark v3.1 — known overlap with Dev v2/v3",
   "dataset_version": "blind-v3.1",
-  "status": "Frozen independent test set. 10 answerable cases across A01-A11 and 2 out-of-corpus abstention controls. Zero overlap in questions, facts, or target entities with Dev v2 or Dev v3. Never used for tuning or prompt engineering.",
+  "status": "Historical regression/diagnostic set. Not an independent holdout: 8/10 answerable cases reuse gold pages and 6/10 reuse gold tables from previous evaluation datasets. Do not report its scores as independent generalization.",
   "corpus_sources": [
-    "A01", "A02", "A03", "A04", "A05", "A06", "A07", "A08", "A09", "A10", "A11"
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A10",
+    "A11"
   ],
-  "split_policy": "Strictly frozen test set. Evaluated once after all Dev v3 tuning and code changes are finalized.",
+  "split_policy": "Historical set retained for regression diagnostics. A final independent evaluation must use a prospectively curated and frozen set based on previously unused source evidence.",
   "cases": [
     {
       "id": "B3-01",
@@ -80,8 +90,14 @@
           "table_id": "Table 2",
           "row_label": "CO burnout rate (%)",
           "expected_cells": [
-            { "column_header": "Experiment", "value": "98.07" },
-            { "column_header": "Simulation", "value": "97.72" }
+            {
+              "column_header": "Experiment",
+              "value": "98.07"
+            },
+            {
+              "column_header": "Simulation",
+              "value": "97.72"
+            }
           ]
         }
       ],
@@ -137,7 +153,10 @@
           "table_id": "Table 1",
           "row_label": "A1, A3, A5, A8",
           "expected_cells": [
-            { "column_header": "Tin", "value": "468" }
+            {
+              "column_header": "Tin",
+              "value": "468"
+            }
           ]
         }
       ],
@@ -175,8 +194,14 @@
           "table_id": "Table 1",
           "row_label": "Ir/SiO2",
           "expected_cells": [
-            { "column_header": "BET", "value": "87.0" },
-            { "column_header": "Particle Size", "value": "3.72" }
+            {
+              "column_header": "BET",
+              "value": "87.0"
+            },
+            {
+              "column_header": "Particle Size",
+              "value": "3.72"
+            }
           ]
         },
         {
@@ -185,8 +210,14 @@
           "table_id": "Table 1",
           "row_label": "Ir/TiO2",
           "expected_cells": [
-            { "column_header": "BET", "value": "36.9" },
-            { "column_header": "Particle Size", "value": "1.60" }
+            {
+              "column_header": "BET",
+              "value": "36.9"
+            },
+            {
+              "column_header": "Particle Size",
+              "value": "1.60"
+            }
           ]
         }
       ],
@@ -222,8 +253,14 @@
           "table_id": "Table 1",
           "row_label": "0.5% Pt/Al2O3",
           "expected_cells": [
-            { "column_header": "Average pore radius", "value": "53.3" },
-            { "column_header": "Total pore volume", "value": "0.247" }
+            {
+              "column_header": "Average pore radius",
+              "value": "53.3"
+            },
+            {
+              "column_header": "Total pore volume",
+              "value": "0.247"
+            }
           ]
         }
       ],
@@ -261,8 +298,14 @@
           "table_id": "Table 3",
           "row_label": "Rh/Al2O3",
           "expected_cells": [
-            { "column_header": "H2 Light-Off", "value": "243" },
-            { "column_header": "NH3 Light-Off", "value": "244" }
+            {
+              "column_header": "H2 Light-Off",
+              "value": "243"
+            },
+            {
+              "column_header": "NH3 Light-Off",
+              "value": "244"
+            }
           ]
         },
         {
@@ -271,8 +314,14 @@
           "table_id": "Table 3",
           "row_label": "Ru/Al2O3",
           "expected_cells": [
-            { "column_header": "H2 Light-Off", "value": "303" },
-            { "column_header": "NH3 Light-Off", "value": "266" }
+            {
+              "column_header": "H2 Light-Off",
+              "value": "303"
+            },
+            {
+              "column_header": "NH3 Light-Off",
+              "value": "266"
+            }
           ]
         }
       ],
@@ -309,9 +358,18 @@
           "table_id": "Table 4",
           "row_label": "1% Pt/Al2O3",
           "expected_cells": [
-            { "column_header": "1 g", "value": "56.626" },
-            { "column_header": "2.5 g", "value": "36.673" },
-            { "column_header": "5 g", "value": "33.688" }
+            {
+              "column_header": "1 g",
+              "value": "56.626"
+            },
+            {
+              "column_header": "2.5 g",
+              "value": "36.673"
+            },
+            {
+              "column_header": "5 g",
+              "value": "33.688"
+            }
           ]
         }
       ],

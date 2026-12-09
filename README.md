@@ -2,7 +2,7 @@
 
 Исследовательская RAG-система и интерактивное веб-приложение для поиска и проверяемых ответов по научным публикациям о каталитическом сжигании водорода, отходящих газов ТОТЭ (SOFC off-gas) и ЛОС (VOC). Проект включает веб-интерфейс (React 19 + TypeScript), сервер (Node.js + Express), гибридный retrieval (`BM25 + Gemini Embedding 2 + RRF + Reranking`), многоуровневую верификацию, Gemini OCR / оцифровку графиков и воспроизводимые наборы для оценки (`Audited v2`, `Dev v3`, `Blind Test v3.1`).
 
-> **Статус:** полный локальный и облачный исследовательский цикл завершён. Локальные проверки (`28/28` тестов, `tsc --noEmit`, `vite build`, аудит `11 PDF`, `experiments:dev:v3`, оффлайн-бейзлайны `Dev v3` и `Blind v3.1`) и облачные замеры Gemini (`968/968` векторов `Gemini Embedding 2`, плотный поиск на `Dev v3`, облачные ответы + `LLM-as-a-judge`, Gemini OCR на скане и оцифровка графиков с `MAE = 0.8 п.п.`) полностью выполнены и задокументированы в `reports/`.
+> **Статус:** инженерный прототип и основной набор CI-проверок реализованы; CI проверяет 28/28 unit/integration тестов, type-check, production build, PDF corpus audit, API smoke test и Dev v3 experiments. Облачные замеры Gemini и отдельные OCR/graph trials сохранены в `reports/`. **Полная научная готовность не подтверждена:** Blind v3.1 ретроспективно признан набором с пересечениями по страницам и таблицам (см. `reports/evaluation_isolation_audit.md`), независимый holdout и полноценный академический текст НИР ещё не завершены.
 
 ## Текущий стек и модули
 
@@ -32,10 +32,10 @@ npm run dev            # запуск сервера разработки на �
 
 ## Корпус и тестовые наборы
 
-- **Корпус (`A01–A11`, 11 PDF, 165 страниц):** `A01, A04, A11` (H₂/воздух), `A02, A03, A09, A10` (SOFC off-gas), `A05–A08` (совместное сжигание ЛОС). `7` структурированных таблиц (`237` ячеек) прошли визуальную сверку (`reports/table_validation_log.md`).
+- **Корпус (`A01–A11`, 11 PDF, 165 страниц):** `A01, A04, A11` (H₂/воздух), `A02, A03, A09, A10` (SOFC off-gas), `A05–A08` (совместное сжигание ЛОС). `9` структурированных таблиц (`301` ячейка) прошли визуальную сверку (`reports/table_validation_log.md`).
 - **`evaluation_dataset_v2.json` (18 кейсов, заморожен):** `8 dev`, `7 blind_test` (исторический прогон: `17.86%` key facts), `3 diagnostic_controls`.
 - **`evaluation_dataset_v3.json` (`dev-v3.0-draft`, 28 кейсов):** `24 dev` (`A09–A11`) + `4 diagnostic_controls` (`D3-25..D3-28`), `0 blind_test`.
-- **`evaluation_dataset_blind_v3.json` (`blind-v3.1`, 12 кейсов, заморожен):** `10` ответных кейсов по `A01, A02, A03, A07, A09, A10, A11` (`6` с проверкой `Row × Column`) + `2` отказа (`B3-11, B3-12`). Нулевое пересечение с `v2` и `v3` проверено автотестом (`reports/blind_v3_1_dataset_audit.md`).
+- **`evaluation_dataset_blind_v3.json` (`blind-v3.1`, 12 кейсов, заморожен):** `10` ответных кейсов по `A01, A02, A03, A07, A09, A10, A11` (`6` с проверкой `Row × Column`) + `2` отказа (`B3-11, B3-12`). Ретроспективный аудит выявил повторное использование gold pages в 8/10 ответных кейсов и gold tables в 6/10; v3.1 — исторический regression-набор, а не независимый holdout (`reports/evaluation_isolation_audit.md`).
 
 ## Основные измеренные результаты
 
@@ -49,9 +49,9 @@ npm run dev            # запуск сервера разработки на �
 - **Gemini OCR и оцифровка графиков:**
   - `A10_p03_scan_fixture.pdf` (растровый скан, 0 символов PDF.js): **Gemini OCR прошёл (`1474` знака, токены `548`, `0.25`, `H2` — 3/3)** (`reports/gemini_ocr_scan_audit.json`).
   - Оцифровка графиков (`A11` 15 графиков, `A10` 8 графиков): на 5 золотых точках `Fig. 11(b)` / `12(b)` — **5/5 (100%) в пределах ±2 п.п., MAE = 0.8 п.п.** (`reports/chart_digitization_audit.json`).
-- **Замороженный `Blind Test v3.1` (`reports/blind_v3_1_results_audit.md`, 12 новых кейсов):**
+- **Исторический regression-набор `Blind Test v3.1` (`reports/blind_v3_1_results_audit.md`, 12 кейсов с пересечениями):**
   - **Retrieval:** `Hybrid + Rerank` **S@1=`60.0%`, S@3=`80.0%`, S@5=`90.0%`, MRR@5=`0.7033`, Table Hit@1=`100%`**.
   - **Offline Extractive:** `66.67%` фактов, **`70.0%` (`7/10`)** полных ответов, **`83.33%` (`5/6`)** `Row × Column`, **`100%` (`2/2`)** отказ.
   - **Cloud LLM + Semantic Judge:** **`75.76%`** key-fact токенов, **`80.0%` (`8/10`)** полных ответов, **`83.33%` (`5/6`)** `Row × Column`, **`80.0% / 80.0%`** citation P/R, **`100%` (`2/2`)** отказ, **`100%` (`10/10`) `is_faithful = true` (0 галлюцинаций)**.
 
-Подробности: [FINAL_RESEARCH_REPORT.md](FINAL_RESEARCH_REPORT.md), [RESEARCH_READINESS_CHECKLIST.md](RESEARCH_READINESS_CHECKLIST.md), [SUBMISSION_RUNBOOK.md](SUBMISSION_RUNBOOK.md), [docs/DEV_V3_PROTOCOL.md](docs/DEV_V3_PROTOCOL.md), [reports/blind_v3_1_results_audit.md](reports/blind_v3_1_results_audit.md).
+Подробности: [Аудит пересечений](reports/evaluation_isolation_audit.md), [FINAL_RESEARCH_REPORT.md](FINAL_RESEARCH_REPORT.md), [RESEARCH_READINESS_CHECKLIST.md](RESEARCH_READINESS_CHECKLIST.md), [SUBMISSION_RUNBOOK.md](SUBMISSION_RUNBOOK.md), [docs/DEV_V3_PROTOCOL.md](docs/DEV_V3_PROTOCOL.md), [reports/blind_v3_1_results_audit.md](reports/blind_v3_1_results_audit.md).

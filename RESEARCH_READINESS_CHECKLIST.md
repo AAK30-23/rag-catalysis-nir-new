@@ -15,7 +15,15 @@ Last reviewed: 2026-12-09
 | OCR detection & scan handling | PASS (controlled raster fixture) | PDF.js `needs_ocr` (<120 chars) cleanly tracks `detected / processed / unresolved`; `reports/scan_fixture_detection_audit.json` passed (`0` chars detected); live Gemini OCR on `A10_p03_scan_fixture.pdf` (`reports/gemini_ocr_scan_audit.json`) passed (`used_gemini_multimodal: true`, `1474` chars, tokens `548`, `0.25`, `H2` found `3/3`). Degraded archival scans remain outside tested scope. |
 | Gemini Embedding 2 & Retrieval (Dev v3) | PASS | **968/968 blocks (100%, 768d)** indexed (`reports/gemini_embedding2_corpus_audit.json`, `0.735 ms/query` vector scan). Live `gemini-embedding-2` Dev v3 benchmark (`reports/live_retrieval_benchmark_dev_v3_gemini_dense.json`): `semantic_only` improves from `S@1=37.5%` (TF-IDF) to **`S@1=70.83%`, `MRR@5=0.8021`**; `hybrid_deterministic_rerank` reaches **`S@1=70.83%`, `S@3=95.83%`, `S@10=100.0%`, `MRR@5=0.8333`, `nDCG@5=0.8669`**, `Table Hit@1 = 90.91%`. |
 | End-to-end answers & Judge (Dev v3) | PASS | Offline `Clean Hybrid v2 (full)` (`reports/experiments_dev_v3.json`): `73.5%` facts, `84.2%` numeric tokens, `90.0%` `Row × Column`, `100%` abstention. Cloud LLM + Judge (`reports/live_answer_benchmark_dev_v3_cloud.json`): **`89.5%` (`85/95`) numeric tokens, `95.8%` (`23/24`) `LLM-as-a-judge` faithfulness, `100%` (`4/4`) abstention, `90.9%` gold tables cited**. |
-| Blind Test v3.1 (zero-overlap, frozen) | PASS | `evaluation_dataset_blind_v3.json` (`blind-v3.1`, 12 unseen cases, 0 overlap verified by unit test) evaluated once post-freeze (`reports/blind_v3_1_dataset_audit.md`, `reports/blind_v3_1_results_audit.md`). Retrieval: `Hybrid + Rerank` **S@1=`60.0%`, S@5=`90.0%`, MRR@5=`0.7033`, Table Hit@1=`100%`**. Answers: offline **`70.0%`** complete / **`83.33%`** `Row × Column`; Cloud LLM + Judge: **`80.0%` (`8/10`) complete, `75.76%` key-fact tokens, `83.33%` `Row × Column`, `100%` (`2/2`) abstention, `100%` (`10/10`) faithful**. |
+| Blind v3.1 independence | FAIL / reclassified | Retrospective audit: 8/10 answerable cases reuse a gold page, 6/10 reuse a gold table, 2 cases reuse a table-row target and B3-09 repeats 3 exact cells from D3-24. v3.1 is a regression/diagnostic set, not independent-generalization evidence. |
+
+## Outstanding research-readiness blockers
+
+- Curate and freeze a genuinely independent holdout, preferably from new peer-reviewed source documents not used in v2/v3.
+- Run final retrieval and answer evaluation on that holdout without tuning against its questions or results.
+- Expand graph gold-point verification and OCR robustness checks; current evidence covers five graph points and one controlled raster scan.
+- Replace the compact technical report with the complete academic NIR, including literature review, research hypothesis, detailed methodology, discussion, limitations and DOI bibliography.
+- Verify a clean environment installation and API quota/error fallback scenarios.
 
 ## Reproducible local verification suite
 
@@ -29,8 +37,7 @@ npm run audit:corpus
 npm run benchmark:retrieval:dev:v3
 npm run benchmark:answers:dev:v3
 npm run experiments:dev:v3
-npm run benchmark:retrieval:blind:v3
-npm run benchmark:answers:blind:v3
+npm run audit:evaluation:isolation
 npm run benchmark:retrieval:dev
 npm run benchmark:answers:dev
 npm run benchmark:answers:controls
