@@ -19,6 +19,10 @@ Branch: main
 - A14–A15: catalytic hydrogen combustion and passive autocatalytic recombination.
 - A16: PEFC hydrogen off-gas, an adjacent fuel-cell application.
 
+## Visual review artifact
+
+The CI workflow can render the 14 annotated source pages at 150 DPI and upload them as the private, temporary artifact `blind-v3.2-gold-page-images` when the commit message contains `[export-blind-v3.2-pages]`. The artifact is intended only for manual visual verification; it is not benchmark output.
+
 ## Required before freeze
 
 1. A separate reviewer must inspect the rendered original PDF pages for every numeric value, unit, table header, row association and evidence span. The current annotations are first-pass, not independently verified gold.
