@@ -1,6 +1,6 @@
 # Inputs required to complete the independent Blind v3.2 evaluation
 
-The system code and evaluation protocol are prepared. The remaining external dependency is the original PDF files for new sources A12+, because all A01–A11 sources have already participated in previous development or evaluation and cannot support an independent document-level holdout.
+The system code and evaluation protocol are prepared. The original PDFs for A12–A16 are now present in `corpus/data/pdf/`. GitHub Actions run #509 verified 16 PDFs / 223 pages with no missing files or PDF.js text-extraction errors. The remaining work is source-level verification, independent gold annotation, overlap/isolation audit, dataset freeze, and one-time v3.2 benchmark execution. A12–A16 are candidate holdout sources because A01–A11 were used in earlier work, but each new source still needs a development-history check.
 
 ## Candidate papers to provide
 
@@ -14,19 +14,17 @@ The system code and evaluation protocol are prepared. The remaining external dep
 
 The papers are not identical in scope. A12–A13 directly address SOFC anode/off-gas; A14–A15 address catalytic hydrogen combustion or recombination; A16 concerns PEFC off-gas and is a related fuel-cell application. Their benchmark results must be grouped and interpreted separately by topic.
 
-## What needs to be uploaded
+## Remaining annotation and verification work
 
-Please provide the actual PDF files for these papers. Preferred filenames:
+- Verify each source's bibliographic metadata, DOI, PDF checksum, page count and text extraction report.
+- Review candidate evidence pages visually, especially tables, formulas and figures; PDF.js extraction alone is not a visual accuracy audit.
+- Create 30 answerable questions and 10 unsupported/out-of-corpus controls distributed across A12–A16 and their topic groups.
+- For each answerable case, record exact PDF page, evidence span, table/figure ID, row label, column header, value and unit.
+- Conduct a second verification pass against the rendered original pages and retain an annotation log. Ambiguous cases must be excluded rather than guessed.
+- Run exact and structural overlap checks against v2, v3, v3.1 and development artifacts.
+- Freeze dataset SHA-256, source checksums, application commit, model/backend settings and metrics before running the benchmark once.
 
-- `A12_Arumugam_2023_SOFC_offgas.pdf`
-- `A13_Monolith_2023_SOFC_anode_offgas.pdf`
-- `A14_Kozhukhova_2024_PtCo_H2_combustion.pdf`
-- `A15_Musavuli_2024_PtAl2O3_metal_foam.pdf`
-- `A16_Hydrogen_offgas_microreactor_2014.pdf`
-
-They can be uploaded here or added to the repository under `corpus/data/pdf/`. Do not create placeholder PDFs or change their contents. SHA-256 hashes will be calculated from the actual files, and DOI/title/page count will be verified before registration.
-
-## What happens after the PDFs are available
+## Execution sequence
 
 1. Validate metadata and source checksums; confirm PDF readability.
 2. Index the documents with the frozen ingestion and EvidenceBlocks pipeline.
