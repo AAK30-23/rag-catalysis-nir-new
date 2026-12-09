@@ -878,6 +878,10 @@
       "gold_pages": [
         {
           "source_id": "A16",
+          "page_pdf": 2
+        },
+        {
+          "source_id": "A16",
           "page_pdf": 3
         }
       ],
@@ -893,12 +897,17 @@
       "gold_evidence": [
         {
           "source_id": "A16",
+          "page_pdf": 2,
+          "evidence_span": "The H₂ activity test was conducted at 303 K with a constant flow rate of 25 mL min−1 under dry condition. The prose parenthetical says 94% H₂, which conflicts with Fig. 1(a)."
+        },
+        {
+          "source_id": "A16",
           "page_pdf": 3,
-          "evidence_span": "Fig. 1(a) caption: dry condition at 303 K (4% H₂, 96% Air and GHSV of 60 000 ml g−1 h−1). The dry-test flow rate of 25 ml min−1 is stated in the paragraph on PDF page 2."
+          "evidence_span": "Fig. 1(a) caption: dry condition at 303 K (4% H₂, 96% Air and GHSV of 60 000 ml g−1 h−1)."
         }
       ],
       "application_stratum": "PEFC_offgas_adjacent",
-      "audit_note": "Visual audit correction: PDF page 3, Fig. 1(a) caption is the direct evidence for the dry-test composition (4% H2, 96% air) and GHSV. PDF page 2 contains a conflicting parenthetical '(94% H2)' in the prose; retain the figure-caption value as the gold annotation and flag this source inconsistency for independent review. The 25 mL/min flow rate is stated on PDF page 2."
+      "audit_note": "Visual review found a source-internal inconsistency: PDF p.2 says '(94% H₂)' in the prose, whereas Fig. 1(a) caption on PDF p.3 explicitly says 4% H₂ and 96% air. The gold answer follows the figure caption; the case is ambiguous as currently worded and must be excluded or explicitly treated as a discrepancy test unless a reviewer resolves it. Flow rate 25 mL/min is on PDF p.2."
     },
     {
       "id": "B32-29",
