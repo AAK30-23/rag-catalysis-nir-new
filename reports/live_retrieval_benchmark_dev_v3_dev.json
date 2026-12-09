@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-12-08T10:48:09.810Z",
+  "run_at": "2026-12-09T15:39:59.756Z",
   "split_filter": "dev",
   "semantic_backend": "disabled",
   "semantic_only_backend": "local_subword_tfidf",
@@ -158,11 +158,11 @@
         },
         {
           "source_id": "A09",
-          "page_pdf": 9
+          "page_pdf": 5
         },
         {
           "source_id": "A09",
-          "page_pdf": 5
+          "page_pdf": 9
         }
       ],
       "gold_table_rank": 1
@@ -506,11 +506,11 @@
         },
         {
           "source_id": "A10",
-          "page_pdf": 2
+          "page_pdf": 9
         },
         {
           "source_id": "A10",
-          "page_pdf": 9
+          "page_pdf": 2
         },
         {
           "source_id": "A10",
@@ -906,15 +906,15 @@
         },
         {
           "source_id": "A11",
+          "page_pdf": 9
+        },
+        {
+          "source_id": "A11",
           "page_pdf": 4
         },
         {
           "source_id": "A11",
           "page_pdf": 1
-        },
-        {
-          "source_id": "A11",
-          "page_pdf": 9
         }
       ],
       "gold_table_rank": null
@@ -950,11 +950,11 @@
         },
         {
           "source_id": "A11",
-          "page_pdf": 1
+          "page_pdf": 10
         },
         {
           "source_id": "A11",
-          "page_pdf": 10
+          "page_pdf": 1
         },
         {
           "source_id": "A11",
@@ -994,15 +994,15 @@
         },
         {
           "source_id": "A11",
+          "page_pdf": 9
+        },
+        {
+          "source_id": "A11",
           "page_pdf": 4
         },
         {
           "source_id": "A11",
           "page_pdf": 1
-        },
-        {
-          "source_id": "A11",
-          "page_pdf": 9
         }
       ],
       "gold_table_rank": 4

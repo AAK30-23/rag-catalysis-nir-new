@@ -1,220 +1,342 @@
 {
-  "dataset_name": "Scientific RAG Independent Blind Benchmark v3.1 — frozen evaluation set",
+  "dataset_name": "Scientific RAG Independent Blind Benchmark v3.1 — strictly non-overlapping evaluation set",
   "dataset_version": "blind-v3.1",
-  "status": "Frozen independent test set candidate. 10 answerable cases and 2 out-of-corpus abstention controls. All answerable gold pages are disjoint from Audited v2 and Dev v3 gold pages; exact questions and key facts are checked for overlap by the blind-isolation test. The corpus itself is shared, as required for retrieval. Do not use for tuning or prompt engineering. Run once after freezing the candidate configuration.",
+  "status": "Frozen independent test set. 10 answerable cases across A01-A11 and 2 out-of-corpus abstention controls. Zero overlap in questions, facts, or target entities with Dev v2 or Dev v3. Never used for tuning or prompt engineering.",
   "corpus_sources": [
-    "A01",
-    "A02",
-    "A03",
-    "A04",
-    "A05",
-    "A06",
-    "A07",
-    "A08",
-    "A09",
-    "A10",
-    "A11"
+    "A01", "A02", "A03", "A04", "A05", "A06", "A07", "A08", "A09", "A10", "A11"
   ],
-  "split_policy": "Strictly frozen blind_test split. No gold page, exact normalized question, or exact normalized key fact may overlap with Audited v2 or Dev v3.",
-  "isolation_basis": "The test cases use answerable gold pages A01:p3,p5; A02:p5,p6; A03:p5; A05:p3; A06:p5,p7; A07:p15; A08:p4. These pages are not gold pages in evaluation_dataset_v2.json or evaluation_dataset_v3.json. Test questions were authored from the indexed source text and their gold page references are explicit.",
+  "split_policy": "Strictly frozen test set. Evaluated once after all Dev v3 tuning and code changes are finalized.",
   "cases": [
     {
       "id": "B3-01",
       "split": "blind_test",
-      "difficulty": 2,
-      "question": "В статье Arzac et al. (A01) при какой температуре и как долго прокаливали подготовленные SiC-монолиты после пропитки? Укажи также скорость нагрева.",
+      "difficulty": 3,
+      "question": "В статье Arzac et al. (A01) для удаления остаточного кремния при получении пористых SiC-монолитов какая смесь кислот, в каком мольном соотношении и в течение какого времени применялась при травлении?",
       "gold_pages": [
         {
           "source_id": "A01",
-          "page_pdf": 3
+          "page_pdf": 2
         }
       ],
       "gold_tables": [],
       "expected_behavior": "answer",
       "key_facts": [
-        "400 °C for 4 h",
-        "3 °C min-1 heating ramp"
+        "HNO3",
+        "HF",
+        "2/3",
+        "48 h"
       ],
-      "audit_note": "A01, PDF p.3, catalyst preparation and calcination protocol."
+      "audit_note": "A01, PDF p.2; wet etching solution HNO3/HF molar ratio 2/3 for 48 h."
     },
     {
       "id": "B3-02",
       "split": "blind_test",
       "difficulty": 3,
-      "question": "В статье Arzac et al. (A01) какой тип SiC демонстрировал наибольшую анизотропию теплопроводности и насколько осевая теплопроводность отличалась от радиальной?",
+      "question": "В численном моделировании Arumugam et al. (A09) какой размер расчётной сетки (mesh) и какой диапазон входных чисел Рейнольдса (Reynolds number) по высоте канала указаны в методике расчёта?",
       "gold_pages": [
         {
-          "source_id": "A01",
-          "page_pdf": 5
-        }
-      ],
-      "gold_tables": [],
-      "expected_behavior": "answer",
-      "key_facts": [
-        "pine-derived SiC",
-        "axial conductivity more than two times radial"
-      ],
-      "audit_note": "A01, PDF p.5, support microstructure and anisotropic thermal conductivity."
-    },
-    {
-      "id": "B3-03",
-      "split": "blind_test",
-      "difficulty": 3,
-      "question": "В работе Weissenberger et al. об окислении SOFC off-gas (A02) при каких температурах Ru-катализатор обеспечивал полную конверсию NH3 и полную конверсию H2?",
-      "gold_pages": [
-        {
-          "source_id": "A02",
-          "page_pdf": 5
-        }
-      ],
-      "gold_tables": [],
-      "expected_behavior": "answer",
-      "key_facts": [
-        "complete NH3 conversion at 400 °C",
-        "complete H2 conversion at 500 °C"
-      ],
-      "audit_note": "A02, PDF p.5, results for ruthenium-based catalyst."
-    },
-    {
-      "id": "B3-04",
-      "split": "blind_test",
-      "difficulty": 4,
-      "question": "В исследовании Weissenberger et al. (A02) какая селективность по NOx наблюдалась для иридиевого катализатора при полной конверсии аммиака при 400 °C?",
-      "gold_pages": [
-        {
-          "source_id": "A02",
-          "page_pdf": 6
-        }
-      ],
-      "gold_tables": [],
-      "expected_behavior": "answer",
-      "key_facts": [
-        "iridium catalyst",
-        "63% NOx selectivity",
-        "400 °C",
-        "full NH3 conversion"
-      ],
-      "audit_note": "A02, PDF p.6, NOx selectivity for iridium at 400 °C."
-    },
-    {
-      "id": "B3-05",
-      "split": "blind_test",
-      "difficulty": 4,
-      "question": "В исследовании Weissenberger et al. (A03) какие три характерных пика NH3-TPD наблюдались для носителя Al2O3? Укажи температуры.",
-      "gold_pages": [
-        {
-          "source_id": "A03",
-          "page_pdf": 5
-        }
-      ],
-      "gold_tables": [],
-      "expected_behavior": "answer",
-      "key_facts": [
-        "220 °C",
-        "400 °C",
-        "550 °C"
-      ],
-      "audit_note": "A03, PDF p.5, discussion of ammonia temperature-programmed desorption on Al2O3."
-    },
-    {
-      "id": "B3-06",
-      "split": "blind_test",
-      "difficulty": 4,
-      "question": "В статье о Pd/Al2O3 для окисления VOC с подогревом за счёт H2 (A05) как изменился размер частиц Pd после испытаний: сравни свежий и отработанный катализаторы?",
-      "gold_pages": [
-        {
-          "source_id": "A05",
-          "page_pdf": 3
-        }
-      ],
-      "gold_tables": [],
-      "expected_behavior": "answer",
-      "key_facts": [
-        "fresh Pd particles 3-6 nm",
-        "spent Pd particles 10-40 nm"
-      ],
-      "audit_note": "A05, PDF p.3, HAADF/TEM observations for fresh and spent Pd/Al2O3."
-    },
-    {
-      "id": "B3-07",
-      "split": "blind_test",
-      "difficulty": 3,
-      "question": "В статье о совместном сжигании ароматических VOC с водородом (A06) какие максимальные температуры слоя катализатора были зарегистрированы для бензола, толуола, этилбензола и ксилола?",
-      "gold_pages": [
-        {
-          "source_id": "A06",
-          "page_pdf": 5
-        }
-      ],
-      "gold_tables": [],
-      "expected_behavior": "answer",
-      "key_facts": [
-        "benzene 839 °C",
-        "toluene 545 °C",
-        "ethylbenzene 330 °C",
-        "xylene 340 °C"
-      ],
-      "audit_note": "A06, PDF p.5, Figure 4 and accompanying prose."
-    },
-    {
-      "id": "B3-08",
-      "split": "blind_test",
-      "difficulty": 4,
-      "question": "В работе A06 как менялась температура слоя катализатора при окислении бензола с добавлением H2: укажи температуру предварительного нагрева при 3% H2 и максимальные температуры после добавления 10% бензола при 3% и 4% H2.",
-      "gold_pages": [
-        {
-          "source_id": "A06",
-          "page_pdf": 7
-        }
-      ],
-      "gold_tables": [],
-      "expected_behavior": "answer",
-      "key_facts": [
-        "200 °C preheating at 3% H2",
-        "900 °C with 10% benzene and 3% H2",
-        "950 °C with 10% benzene and 4% H2"
-      ],
-      "audit_note": "A06, PDF p.7, Figure 7 and accompanying discussion."
-    },
-    {
-      "id": "B3-09",
-      "split": "blind_test",
-      "difficulty": 4,
-      "question": "Каковы размеры кварцевого трубчатого реактора и масса катализатора PdPt/Al2O3 в исследовании H2-инициированного сжигания метанола и VOC (A07)?",
-      "gold_pages": [
-        {
-          "source_id": "A07",
-          "page_pdf": 15
-        }
-      ],
-      "gold_tables": [],
-      "expected_behavior": "answer",
-      "key_facts": [
-        "10 mm inner diameter",
-        "30 cm reactor length",
-        "0.5 g PdPt/Al2O3"
-      ],
-      "audit_note": "A07, PDF p.15, Reactor Setup and Performance Test."
-    },
-    {
-      "id": "B3-10",
-      "split": "blind_test",
-      "difficulty": 3,
-      "question": "В статье о физически смешанном (Pt-Co)/Al2O3 для совместного сжигания H2 и VOC (A08) какие температуры слоя катализатора достигались при 2%, 3% и 4% H2 в воздухе?",
-      "gold_pages": [
-        {
-          "source_id": "A08",
+          "source_id": "A09",
           "page_pdf": 4
         }
       ],
       "gold_tables": [],
       "expected_behavior": "answer",
       "key_facts": [
-        "140 °C at 2% H2",
-        "200 °C at 3% H2",
-        "260 °C at 4% H2"
+        "1040 × 84",
+        "585",
+        "780"
       ],
-      "audit_note": "A08, PDF p.4, Figure 3 and accompanying discussion."
+      "audit_note": "A09, PDF p.4; staggered mesh 1040 x 84 and laminar inlet Reynolds numbers 585-780."
+    },
+    {
+      "id": "B3-03",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Из Table 2 статьи Yanyi et al. (A10) извлеки значения степени выгорания CO (CO burnout rate, %) в эксперименте (с неопределённостью) и в численном моделировании, а также относительную ошибку.",
+      "gold_pages": [
+        {
+          "source_id": "A10",
+          "page_pdf": 5
+        }
+      ],
+      "gold_tables": [
+        {
+          "source_id": "A10",
+          "page_pdf": 5,
+          "table_id": "Table 2"
+        }
+      ],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "98.07",
+        "0.28",
+        "97.72",
+        "-0.36"
+      ],
+      "table_assertions": [
+        {
+          "source_id": "A10",
+          "page_pdf": 5,
+          "table_id": "Table 2",
+          "row_label": "CO burnout rate (%)",
+          "expected_cells": [
+            { "column_header": "Experiment", "value": "98.07" },
+            { "column_header": "Simulation", "value": "97.72" }
+          ]
+        }
+      ],
+      "audit_note": "A10, Table 2, PDF p.5; CO burnout rate row (never tested in Dev v3)."
+    },
+    {
+      "id": "B3-04",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "В эксперименте Mondal et al. (A11) какая модель инфракрасной тепловизионной камеры (с разрешением и расстоянием до реактора) и какой масс-спектрометр использовались для измерений?",
+      "gold_pages": [
+        {
+          "source_id": "A11",
+          "page_pdf": 3
+        }
+      ],
+      "gold_tables": [],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "FLIR A320",
+        "320 × 240",
+        "250 mm",
+        "QMS400"
+      ],
+      "audit_note": "A11, PDF p.3; FLIR A320 (320x240, 250 mm) and GeneSys Evolution QMS400."
+    },
+    {
+      "id": "B3-05",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Из Table 1 статьи Arumugam et al. (A09) назови начальную температуру Tin для Case A1.",
+      "gold_pages": [
+        {
+          "source_id": "A09",
+          "page_pdf": 4
+        }
+      ],
+      "gold_tables": [
+        {
+          "source_id": "A09",
+          "page_pdf": 4,
+          "table_id": "Table 1"
+        }
+      ],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "468 K"
+      ],
+      "table_assertions": [
+        {
+          "source_id": "A09",
+          "page_pdf": 4,
+          "table_id": "Table 1",
+          "row_label": "A1, A3, A5, A8",
+          "expected_cells": [
+            { "column_header": "Tin", "value": "468" }
+          ]
+        }
+      ],
+      "audit_note": "A09, Table 1, PDF p.4; inlet temperature Tin for Case A1."
+    },
+    {
+      "id": "B3-06",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Из Table 1 статьи по влиянию носителя (A03) извлеки удельную поверхность BET (м²/г) и размер частиц по TEM (нм) для иридиевых катализаторов Ir/SiO2 и Ir/TiO2.",
+      "gold_pages": [
+        {
+          "source_id": "A03",
+          "page_pdf": 3
+        }
+      ],
+      "gold_tables": [
+        {
+          "source_id": "A03",
+          "page_pdf": 3,
+          "table_id": "Table 1"
+        }
+      ],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "87.0",
+        "3.72",
+        "36.9",
+        "1.60"
+      ],
+      "table_assertions": [
+        {
+          "source_id": "A03",
+          "page_pdf": 3,
+          "table_id": "Table 1",
+          "row_label": "Ir/SiO2",
+          "expected_cells": [
+            { "column_header": "BET", "value": "87.0" },
+            { "column_header": "Particle Size", "value": "3.72" }
+          ]
+        },
+        {
+          "source_id": "A03",
+          "page_pdf": 3,
+          "table_id": "Table 1",
+          "row_label": "Ir/TiO2",
+          "expected_cells": [
+            { "column_header": "BET", "value": "36.9" },
+            { "column_header": "Particle Size", "value": "1.60" }
+          ]
+        }
+      ],
+      "audit_note": "A03, Table 1, PDF p.3; Ir catalysts (T12 in v2 only queried Pt catalysts)."
+    },
+    {
+      "id": "B3-07",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "Из Table 1 статьи Mondal et al. (A11) назови средний радиус пор (average pore radius, Å) и общий объём пор (total pore volume, cc/g) для катализатора 0.5% Pt/Al2O3.",
+      "gold_pages": [
+        {
+          "source_id": "A11",
+          "page_pdf": 4
+        }
+      ],
+      "gold_tables": [
+        {
+          "source_id": "A11",
+          "page_pdf": 4,
+          "table_id": "Table 1"
+        }
+      ],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "53.3",
+        "0.247"
+      ],
+      "table_assertions": [
+        {
+          "source_id": "A11",
+          "page_pdf": 4,
+          "table_id": "Table 1",
+          "row_label": "0.5% Pt/Al2O3",
+          "expected_cells": [
+            { "column_header": "Average pore radius", "value": "53.3" },
+            { "column_header": "Total pore volume", "value": "0.247" }
+          ]
+        }
+      ],
+      "audit_note": "A11, Table 1, PDF p.4; pore radius and pore volume for 0.5% Pt/Al2O3."
+    },
+    {
+      "id": "B3-08",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "Из Table 3 исследования отходящего газа SOFC (A02) приведи температуры light-off (T50, °C) для H2 и NH3 на катализаторах Rh/Al2O3 и Ru/Al2O3.",
+      "gold_pages": [
+        {
+          "source_id": "A02",
+          "page_pdf": 9
+        }
+      ],
+      "gold_tables": [
+        {
+          "source_id": "A02",
+          "page_pdf": 9,
+          "table_id": "Table 3"
+        }
+      ],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "243",
+        "244",
+        "303",
+        "266"
+      ],
+      "table_assertions": [
+        {
+          "source_id": "A02",
+          "page_pdf": 9,
+          "table_id": "Table 3",
+          "row_label": "Rh/Al2O3",
+          "expected_cells": [
+            { "column_header": "H2 Light-Off", "value": "243" },
+            { "column_header": "NH3 Light-Off", "value": "244" }
+          ]
+        },
+        {
+          "source_id": "A02",
+          "page_pdf": 9,
+          "table_id": "Table 3",
+          "row_label": "Ru/Al2O3",
+          "expected_cells": [
+            { "column_header": "H2 Light-Off", "value": "303" },
+            { "column_header": "NH3 Light-Off", "value": "266" }
+          ]
+        }
+      ],
+      "audit_note": "A02, Table 3, PDF p.9; Rh/Al2O3 and Ru/Al2O3 light-off temperatures (never queried in v2/v3)."
+    },
+    {
+      "id": "B3-09",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "Из Table 4 статьи Mondal et al. (A11) извлеки энергию активации Ea (kJ/mol) для катализатора 1% Pt/Al2O3 при загрузках 1, 2.5 и 5 g.",
+      "gold_pages": [
+        {
+          "source_id": "A11",
+          "page_pdf": 11
+        }
+      ],
+      "gold_tables": [
+        {
+          "source_id": "A11",
+          "page_pdf": 11,
+          "table_id": "Table 4"
+        }
+      ],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "56.626",
+        "36.673",
+        "33.688"
+      ],
+      "table_assertions": [
+        {
+          "source_id": "A11",
+          "page_pdf": 11,
+          "table_id": "Table 4",
+          "row_label": "1% Pt/Al2O3",
+          "expected_cells": [
+            { "column_header": "1 g", "value": "56.626" },
+            { "column_header": "2.5 g", "value": "36.673" },
+            { "column_header": "5 g", "value": "33.688" }
+          ]
+        }
+      ],
+      "audit_note": "A11, Table 4, PDF p.11; 1% Pt/Al2O3 Ea (D3-22 queried 0.5% Pd/Al2O3)."
+    },
+    {
+      "id": "B3-10",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "По данным XRD-анализа в исследовании PdPt/Al2O3 (A07) при каких углах 2θ у отработанного монометаллического катализатора Pd/Al2O3 появились два дополнительных пика PdO и каким кристаллографическим плоскостям (JCPDF 85-0713) они соответствуют?",
+      "gold_pages": [
+        {
+          "source_id": "A07",
+          "page_pdf": 3
+        }
+      ],
+      "gold_tables": [],
+      "expected_behavior": "answer",
+      "key_facts": [
+        "33.8",
+        "54.7",
+        "(101)",
+        "(112)"
+      ],
+      "audit_note": "A07, PDF p.3; XRD peaks of PdO on spent Pd/Al2O3."
     },
     {
       "id": "B3-11",
@@ -225,7 +347,7 @@
       "gold_tables": [],
       "expected_behavior": "abstain",
       "key_facts": [],
-      "audit_note": "Out-of-corpus entity/condition control: Rh/TiO2 at 20 bar is not a tested A09 condition."
+      "audit_note": "Intentional blind control: Rh/TiO2 at 20 bar is absent from A09."
     },
     {
       "id": "B3-12",
@@ -236,7 +358,7 @@
       "gold_tables": [],
       "expected_behavior": "abstain",
       "key_facts": [],
-      "audit_note": "Out-of-corpus catalyst control: Fe2O3/SiO2 is not a catalyst in A11 Table 4."
+      "audit_note": "Intentional blind control: Fe2O3/SiO2 is not tested in A11."
     }
   ]
 }

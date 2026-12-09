@@ -1,0 +1,1278 @@
+{
+  "created_at": "2026-12-09T15:35:50.485Z",
+  "method": "Live Gemini Multimodal Visual Chart Digitizer (provisional) on original PDFs A11 and A10",
+  "tolerance_policy": "±2.0 percentage points against visually audited ground truth on A11 Fig. 11(b) & Fig. 12(b)",
+  "sources": [
+    {
+      "source_id": "A11",
+      "charts_extracted": 15,
+      "figures": [
+        {
+          "figure_id": "Fig. 7(a)",
+          "page_pdf": 9,
+          "x_label": "LPM",
+          "y_label": "T (°C)",
+          "series_count": 3
+        },
+        {
+          "figure_id": "Fig. 7(b)",
+          "page_pdf": 9,
+          "x_label": "LPM",
+          "y_label": "T (°C)",
+          "series_count": 3
+        },
+        {
+          "figure_id": "Fig. 7(c)",
+          "page_pdf": 9,
+          "x_label": "LPM",
+          "y_label": "T (°C)",
+          "series_count": 3
+        },
+        {
+          "figure_id": "Fig. 8(a)",
+          "page_pdf": 9,
+          "x_label": "LPM",
+          "y_label": "T (°C)",
+          "series_count": 3
+        },
+        {
+          "figure_id": "Fig. 8(b)",
+          "page_pdf": 9,
+          "x_label": "LPM",
+          "y_label": "T (°C)",
+          "series_count": 3
+        },
+        {
+          "figure_id": "Fig. 8(c)",
+          "page_pdf": 9,
+          "x_label": "LPM",
+          "y_label": "T (°C)",
+          "series_count": 3
+        },
+        {
+          "figure_id": "Fig. 9(a)",
+          "page_pdf": 10,
+          "x_label": "LPM",
+          "y_label": "T (°C)",
+          "series_count": 3
+        },
+        {
+          "figure_id": "Fig. 9(b)",
+          "page_pdf": 10,
+          "x_label": "LPM",
+          "y_label": "T (°C)",
+          "series_count": 3
+        },
+        {
+          "figure_id": "Fig. 9(c)",
+          "page_pdf": 10,
+          "x_label": "LPM",
+          "y_label": "T (°C)",
+          "series_count": 3
+        },
+        {
+          "figure_id": "Fig. 10(a)",
+          "page_pdf": 10,
+          "x_label": "LPM",
+          "y_label": "T (°C)",
+          "series_count": 3
+        },
+        {
+          "figure_id": "Fig. 10(b)",
+          "page_pdf": 10,
+          "x_label": "LPM",
+          "y_label": "T (°C)",
+          "series_count": 3
+        },
+        {
+          "figure_id": "Fig. 11(a)",
+          "page_pdf": 11,
+          "x_label": "LPM",
+          "y_label": "H2 Conversion (%)",
+          "series_count": 3
+        },
+        {
+          "figure_id": "Fig. 11(b)",
+          "page_pdf": 11,
+          "x_label": "LPM",
+          "y_label": "H2 Conversion (%)",
+          "series_count": 3
+        },
+        {
+          "figure_id": "Fig. 12(a)",
+          "page_pdf": 11,
+          "x_label": "LPM",
+          "y_label": "H2 Conversion (%)",
+          "series_count": 3
+        },
+        {
+          "figure_id": "Fig. 12(b)",
+          "page_pdf": 11,
+          "x_label": "LPM",
+          "y_label": "H2 Conversion (%)",
+          "series_count": 2
+        }
+      ]
+    },
+    {
+      "source_id": "A10",
+      "charts_extracted": 8,
+      "figures": [
+        {
+          "figure_id": "Fig. 3(A)",
+          "page_pdf": 5,
+          "x_label": "x / mm",
+          "y_label": "Mole fraction of O2 at axis",
+          "series_count": 1
+        },
+        {
+          "figure_id": "Fig. 3(B)",
+          "page_pdf": 5,
+          "x_label": "x / mm",
+          "y_label": "Temperature at axis / K",
+          "series_count": 1
+        },
+        {
+          "figure_id": "Fig. 4",
+          "page_pdf": 5,
+          "x_label": "x / mm",
+          "y_label": "Wall temperature / K",
+          "series_count": 2
+        },
+        {
+          "figure_id": "Fig. 8(A)",
+          "page_pdf": 7,
+          "x_label": "x / mm",
+          "y_label": "Tc / K",
+          "series_count": 1
+        },
+        {
+          "figure_id": "Fig. 8(B)",
+          "page_pdf": 7,
+          "x_label": "x / mm",
+          "y_label": "Twu / K",
+          "series_count": 1
+        },
+        {
+          "figure_id": "Fig. 8(C)",
+          "page_pdf": 7,
+          "x_label": "x / mm",
+          "y_label": "Twl / K",
+          "series_count": 1
+        },
+        {
+          "figure_id": "Fig. 13A",
+          "page_pdf": 8,
+          "x_label": "y / mm",
+          "y_label": "Residual rate (%)",
+          "series_count": 1
+        },
+        {
+          "figure_id": "Fig. 13B",
+          "page_pdf": 8,
+          "x_label": "channel number",
+          "y_label": "Burn-out rate (%)",
+          "series_count": 1
+        }
+      ]
+    }
+  ],
+  "gold_point_checks": [
+    {
+      "id": "A11_F11b_1g",
+      "source_id": "A11",
+      "page_pdf": 11,
+      "figure_id": "11",
+      "subpanel_letter": "b",
+      "series_hint": "1 g",
+      "x_match": "5",
+      "expected_y": 76,
+      "tolerance_pp": 2,
+      "matched_figure_id": "Fig. 11(b)",
+      "matched_series": "1g",
+      "extracted_x": "5",
+      "extracted_y": 75,
+      "abs_error_pp": 1,
+      "within_tolerance": true
+    },
+    {
+      "id": "A11_F11b_2.5g",
+      "source_id": "A11",
+      "page_pdf": 11,
+      "figure_id": "11",
+      "subpanel_letter": "b",
+      "series_hint": "2.5",
+      "x_match": "5",
+      "expected_y": 93,
+      "tolerance_pp": 2,
+      "matched_figure_id": "Fig. 11(b)",
+      "matched_series": "2.5g",
+      "extracted_x": "5",
+      "extracted_y": 94,
+      "abs_error_pp": 1,
+      "within_tolerance": true
+    },
+    {
+      "id": "A11_F11b_5g",
+      "source_id": "A11",
+      "page_pdf": 11,
+      "figure_id": "11",
+      "subpanel_letter": "b",
+      "series_hint": "5 g",
+      "x_match": "5",
+      "expected_y": 99,
+      "tolerance_pp": 2,
+      "matched_figure_id": "Fig. 11(b)",
+      "matched_series": "5g",
+      "extracted_x": "5",
+      "extracted_y": 99,
+      "abs_error_pp": 0,
+      "within_tolerance": true
+    },
+    {
+      "id": "A11_F12b_1g",
+      "source_id": "A11",
+      "page_pdf": 11,
+      "figure_id": "12",
+      "subpanel_letter": "b",
+      "series_hint": "1 g",
+      "x_match": "5",
+      "expected_y": 82,
+      "tolerance_pp": 2,
+      "matched_figure_id": "Fig. 12(b)",
+      "matched_series": "1g",
+      "extracted_x": "5",
+      "extracted_y": 80,
+      "abs_error_pp": 2,
+      "within_tolerance": true
+    },
+    {
+      "id": "A11_F12b_2.5g",
+      "source_id": "A11",
+      "page_pdf": 11,
+      "figure_id": "12",
+      "subpanel_letter": "b",
+      "series_hint": "2.5",
+      "x_match": "5",
+      "expected_y": 99,
+      "tolerance_pp": 2,
+      "matched_figure_id": "Fig. 12(b)",
+      "matched_series": "2.5g",
+      "extracted_x": "5",
+      "extracted_y": 99,
+      "abs_error_pp": 0,
+      "within_tolerance": true
+    }
+  ],
+  "summary": {
+    "total_gold_points": 5,
+    "points_recovered": 5,
+    "points_within_2pp": 5,
+    "recovery_rate": 1,
+    "accuracy_within_2pp": 1,
+    "mean_abs_error_pp": 0.8
+  },
+  "charts_sample": {
+    "A11": [
+      {
+        "source_id": "A11",
+        "page_pdf": 9,
+        "figure_id": "Fig. 7(a)",
+        "title": "Catalyst (0.5% Pt/Al2O3) bed temperatures at different locations for loading: (a) 1 g",
+        "x_label": "LPM",
+        "x_unit": "LPM",
+        "y_label": "T (°C)",
+        "y_unit": "°C",
+        "series": [
+          {
+            "name": "front",
+            "points": [
+              {
+                "x": "1",
+                "y": "122"
+              },
+              {
+                "x": "2",
+                "y": "115"
+              },
+              {
+                "x": "3",
+                "y": "108"
+              },
+              {
+                "x": "4",
+                "y": "102"
+              },
+              {
+                "x": "5",
+                "y": "96"
+              }
+            ]
+          },
+          {
+            "name": "mid",
+            "points": [
+              {
+                "x": "1",
+                "y": "138"
+              },
+              {
+                "x": "2",
+                "y": "143"
+              },
+              {
+                "x": "3",
+                "y": "144"
+              },
+              {
+                "x": "4",
+                "y": "141"
+              },
+              {
+                "x": "5",
+                "y": "140"
+              }
+            ]
+          },
+          {
+            "name": "back",
+            "points": [
+              {
+                "x": "1",
+                "y": "118"
+              },
+              {
+                "x": "2",
+                "y": "122"
+              },
+              {
+                "x": "3",
+                "y": "124"
+              },
+              {
+                "x": "4",
+                "y": "127"
+              },
+              {
+                "x": "5",
+                "y": "132"
+              }
+            ]
+          }
+        ],
+        "summary_text": "Bed temperatures for 1 g of 0.5% Pt/Al2O3 across 1 to 5 LPM.",
+        "extraction_method": "Gemini Multimodal Visual Chart Digitizer (page-PNG 160dpi)",
+        "extracted_at": "2026-12-09T15:35:38.960Z"
+      },
+      {
+        "source_id": "A11",
+        "page_pdf": 9,
+        "figure_id": "Fig. 7(b)",
+        "title": "Catalyst (0.5% Pt/Al2O3) bed temperatures at different locations for loading: (b) 2.5 g",
+        "x_label": "LPM",
+        "x_unit": "LPM",
+        "y_label": "T (°C)",
+        "y_unit": "°C",
+        "series": [
+          {
+            "name": "front",
+            "points": [
+              {
+                "x": "1",
+                "y": "126"
+              },
+              {
+                "x": "2",
+                "y": "146"
+              },
+              {
+                "x": "3",
+                "y": "142"
+              },
+              {
+                "x": "4",
+                "y": "134"
+              },
+              {
+                "x": "5",
+                "y": "121"
+              }
+            ]
+          },
+          {
+            "name": "mid",
+            "points": [
+              {
+                "x": "1",
+                "y": "112"
+              },
+              {
+                "x": "2",
+                "y": "142"
+              },
+              {
+                "x": "3",
+                "y": "158"
+              },
+              {
+                "x": "4",
+                "y": "161"
+              },
+              {
+                "x": "5",
+                "y": "162"
+              }
+            ]
+          },
+          {
+            "name": "back",
+            "points": [
+              {
+                "x": "1",
+                "y": "92"
+              },
+              {
+                "x": "2",
+                "y": "115"
+              },
+              {
+                "x": "3",
+                "y": "138"
+              },
+              {
+                "x": "4",
+                "y": "144"
+              },
+              {
+                "x": "5",
+                "y": "145"
+              }
+            ]
+          }
+        ],
+        "summary_text": "Bed temperatures for 2.5 g of 0.5% Pt/Al2O3 across 1 to 5 LPM.",
+        "extraction_method": "Gemini Multimodal Visual Chart Digitizer (page-PNG 160dpi)",
+        "extracted_at": "2026-12-09T15:35:38.960Z"
+      },
+      {
+        "source_id": "A11",
+        "page_pdf": 9,
+        "figure_id": "Fig. 7(c)",
+        "title": "Catalyst (0.5% Pt/Al2O3) bed temperatures at different locations for loading: (c) 5 g",
+        "x_label": "LPM",
+        "x_unit": "LPM",
+        "y_label": "T (°C)",
+        "y_unit": "°C",
+        "series": [
+          {
+            "name": "front",
+            "points": [
+              {
+                "x": "1",
+                "y": "132"
+              },
+              {
+                "x": "2",
+                "y": "150"
+              },
+              {
+                "x": "3",
+                "y": "153"
+              },
+              {
+                "x": "4",
+                "y": "151"
+              },
+              {
+                "x": "5",
+                "y": "148"
+              }
+            ]
+          },
+          {
+            "name": "mid",
+            "points": [
+              {
+                "x": "1",
+                "y": "103"
+              },
+              {
+                "x": "2",
+                "y": "136"
+              },
+              {
+                "x": "3",
+                "y": "150"
+              },
+              {
+                "x": "4",
+                "y": "156"
+              },
+              {
+                "x": "5",
+                "y": "158"
+              }
+            ]
+          },
+          {
+            "name": "back",
+            "points": [
+              {
+                "x": "1",
+                "y": "56"
+              },
+              {
+                "x": "2",
+                "y": "78"
+              },
+              {
+                "x": "3",
+                "y": "103"
+              },
+              {
+                "x": "4",
+                "y": "116"
+              },
+              {
+                "x": "5",
+                "y": "129"
+              }
+            ]
+          }
+        ],
+        "summary_text": "Bed temperatures for 5 g of 0.5% Pt/Al2O3 across 1 to 5 LPM.",
+        "extraction_method": "Gemini Multimodal Visual Chart Digitizer (page-PNG 160dpi)",
+        "extracted_at": "2026-12-09T15:35:38.960Z"
+      },
+      {
+        "source_id": "A11",
+        "page_pdf": 9,
+        "figure_id": "Fig. 8(a)",
+        "title": "Catalyst (1% Pt/Al2O3) bed temperatures at different locations for loading: (a) 1 g",
+        "x_label": "LPM",
+        "x_unit": "LPM",
+        "y_label": "T (°C)",
+        "y_unit": "°C",
+        "series": [
+          {
+            "name": "front",
+            "points": [
+              {
+                "x": "1",
+                "y": "142"
+              },
+              {
+                "x": "2",
+                "y": "151"
+              },
+              {
+                "x": "3",
+                "y": "149"
+              },
+              {
+                "x": "4",
+                "y": "147"
+              },
+              {
+                "x": "5",
+                "y": "138"
+              }
+            ]
+          },
+          {
+            "name": "mid",
+            "points": [
+              {
+                "x": "1",
+                "y": "140"
+              },
+              {
+                "x": "2",
+                "y": "165"
+              },
+              {
+                "x": "3",
+                "y": "173"
+              },
+              {
+                "x": "4",
+                "y": "177"
+              },
+              {
+                "x": "5",
+                "y": "176"
+              }
+            ]
+          },
+          {
+            "name": "back",
+            "points": [
+              {
+                "x": "1",
+                "y": "116"
+              },
+              {
+                "x": "2",
+                "y": "145"
+              },
+              {
+                "x": "3",
+                "y": "151"
+              },
+              {
+                "x": "4",
+                "y": "153"
+              },
+              {
+                "x": "5",
+                "y": "159"
+              }
+            ]
+          }
+        ],
+        "summary_text": "Bed temperatures for 1 g of 1% Pt/Al2O3 across 1 to 5 LPM.",
+        "extraction_method": "Gemini Multimodal Visual Chart Digitizer (page-PNG 160dpi)",
+        "extracted_at": "2026-12-09T15:35:38.960Z"
+      },
+      {
+        "source_id": "A11",
+        "page_pdf": 9,
+        "figure_id": "Fig. 8(b)",
+        "title": "Catalyst (1% Pt/Al2O3) bed temperatures at different locations for loading: (b) 2.5 g",
+        "x_label": "LPM",
+        "x_unit": "LPM",
+        "y_label": "T (°C)",
+        "y_unit": "°C",
+        "series": [
+          {
+            "name": "front",
+            "points": [
+              {
+                "x": "1",
+                "y": "156"
+              },
+              {
+                "x": "2",
+                "y": "183"
+              },
+              {
+                "x": "3",
+                "y": "195"
+              },
+              {
+                "x": "4",
+                "y": "201"
+              },
+              {
+                "x": "5",
+                "y": "203"
+              }
+            ]
+          },
+          {
+            "name": "mid",
+            "points": [
+              {
+                "x": "1",
+                "y": "108"
+              },
+              {
+                "x": "2",
+                "y": "143"
+              },
+              {
+                "x": "3",
+                "y": "163"
+              },
+              {
+                "x": "4",
+                "y": "167"
+              },
+              {
+                "x": "5",
+                "y": "167"
+              }
+            ]
+          },
+          {
+            "name": "back",
+            "points": [
+              {
+                "x": "1",
+                "y": "84"
+              },
+              {
+                "x": "2",
+                "y": "120"
+              },
+              {
+                "x": "3",
+                "y": "136"
+              },
+              {
+                "x": "4",
+                "y": "146"
+              },
+              {
+                "x": "5",
+                "y": "154"
+              }
+            ]
+          }
+        ],
+        "summary_text": "Bed temperatures for 2.5 g of 1% Pt/Al2O3 across 1 to 5 LPM.",
+        "extraction_method": "Gemini Multimodal Visual Chart Digitizer (page-PNG 160dpi)",
+        "extracted_at": "2026-12-09T15:35:38.960Z"
+      },
+      {
+        "source_id": "A11",
+        "page_pdf": 9,
+        "figure_id": "Fig. 8(c)",
+        "title": "Catalyst (1% Pt/Al2O3) bed temperatures at different locations for loading: (c) 5 g",
+        "x_label": "LPM",
+        "x_unit": "LPM",
+        "y_label": "T (°C)",
+        "y_unit": "°C",
+        "series": [
+          {
+            "name": "front",
+            "points": [
+              {
+                "x": "1",
+                "y": "170"
+              },
+              {
+                "x": "2",
+                "y": "199"
+              },
+              {
+                "x": "3",
+                "y": "208"
+              },
+              {
+                "x": "4",
+                "y": "212"
+              },
+              {
+                "x": "5",
+                "y": "213"
+              }
+            ]
+          },
+          {
+            "name": "mid",
+            "points": [
+              {
+                "x": "1",
+                "y": "105"
+              },
+              {
+                "x": "2",
+                "y": "147"
+              },
+              {
+                "x": "3",
+                "y": "168"
+              },
+              {
+                "x": "4",
+                "y": "176"
+              },
+              {
+                "x": "5",
+                "y": "176"
+              }
+            ]
+          },
+          {
+            "name": "back",
+            "points": [
+              {
+                "x": "1",
+                "y": "53"
+              },
+              {
+                "x": "2",
+                "y": "78"
+              },
+              {
+                "x": "3",
+                "y": "103"
+              },
+              {
+                "x": "4",
+                "y": "121"
+              },
+              {
+                "x": "5",
+                "y": "129"
+              }
+            ]
+          }
+        ],
+        "summary_text": "Bed temperatures for 5 g of 1% Pt/Al2O3 across 1 to 5 LPM.",
+        "extraction_method": "Gemini Multimodal Visual Chart Digitizer (page-PNG 160dpi)",
+        "extracted_at": "2026-12-09T15:35:38.960Z"
+      },
+      {
+        "source_id": "A11",
+        "page_pdf": 10,
+        "figure_id": "Fig. 9(a)",
+        "title": "Catalyst (0.5% Pd/Al2O3) bed temperatures at different locations for loading: (a) 1 g",
+        "x_label": "LPM",
+        "x_unit": "LPM",
+        "y_label": "T (°C)",
+        "y_unit": "°C",
+        "series": [
+          {
+            "name": "front",
+            "points": [
+              {
+                "x": "1",
+                "y": "119"
+              },
+              {
+                "x": "2",
+                "y": "142"
+              },
+              {
+                "x": "3",
+                "y": "148"
+              },
+              {
+                "x": "4",
+                "y": "148"
+              },
+              {
+                "x": "5",
+                "y": "153"
+              }
+            ]
+          },
+          {
+            "name": "mid",
+            "points": [
+              {
+                "x": "1",
+                "y": "139"
+              },
+              {
+                "x": "2",
+                "y": "151"
+              },
+              {
+                "x": "3",
+                "y": "152"
+              },
+              {
+                "x": "4",
+                "y": "152"
+              },
+              {
+                "x": "5",
+                "y": "144"
+              }
+            ]
+          },
+          {
+            "name": "back",
+            "points": [
+              {
+                "x": "1",
+                "y": "117"
+              },
+              {
+                "x": "2",
+                "y": "140"
+              },
+              {
+                "x": "3",
+                "y": "146"
+              },
+              {
+                "x": "4",
+                "y": "147"
+              },
+              {
+                "x": "5",
+                "y": "147"
+              }
+            ]
+          }
+        ],
+        "summary_text": "Bed temperatures for 1 g of 0.5% Pd/Al2O3 across 1 to 5 LPM.",
+        "extraction_method": "Gemini Multimodal Visual Chart Digitizer (page-PNG 160dpi)",
+        "extracted_at": "2026-12-09T15:35:38.960Z"
+      },
+      {
+        "source_id": "A11",
+        "page_pdf": 10,
+        "figure_id": "Fig. 9(b)",
+        "title": "Catalyst (0.5% Pd/Al2O3) bed temperatures at different locations for loading: (b) 2.5 g",
+        "x_label": "LPM",
+        "x_unit": "LPM",
+        "y_label": "T (°C)",
+        "y_unit": "°C",
+        "series": [
+          {
+            "name": "front",
+            "points": [
+              {
+                "x": "1",
+                "y": "112"
+              },
+              {
+                "x": "2",
+                "y": "126"
+              },
+              {
+                "x": "3",
+                "y": "135"
+              },
+              {
+                "x": "4",
+                "y": "118"
+              },
+              {
+                "x": "5",
+                "y": "104"
+              }
+            ]
+          },
+          {
+            "name": "mid",
+            "points": [
+              {
+                "x": "1",
+                "y": "109"
+              },
+              {
+                "x": "2",
+                "y": "154"
+              },
+              {
+                "x": "3",
+                "y": "166"
+              },
+              {
+                "x": "4",
+                "y": "164"
+              },
+              {
+                "x": "5",
+                "y": "163"
+              }
+            ]
+          },
+          {
+            "name": "back",
+            "points": [
+              {
+                "x": "1",
+                "y": "92"
+              },
+              {
+                "x": "2",
+                "y": "119"
+              },
+              {
+                "x": "3",
+                "y": "135"
+              },
+              {
+                "x": "4",
+                "y": "141"
+              },
+              {
+                "x": "5",
+                "y": "140"
+              }
+            ]
+          }
+        ],
+        "summary_text": "Bed temperatures for 2.5 g of 0.5% Pd/Al2O3 across 1 to 5 LPM.",
+        "extraction_method": "Gemini Multimodal Visual Chart Digitizer (page-PNG 160dpi)",
+        "extracted_at": "2026-12-09T15:35:38.960Z"
+      }
+    ],
+    "A10": [
+      {
+        "source_id": "A10",
+        "page_pdf": 5,
+        "figure_id": "Fig. 3(A)",
+        "title": "CO mole fraction along the centerline",
+        "x_label": "x / mm",
+        "x_unit": "mm",
+        "y_label": "Mole fraction of O2 at axis",
+        "y_unit": "-",
+        "series": [
+          {
+            "name": "158924",
+            "points": [
+              {
+                "x": "0",
+                "y": "0.070"
+              },
+              {
+                "x": "2",
+                "y": "0.066"
+              },
+              {
+                "x": "4",
+                "y": "0.065"
+              },
+              {
+                "x": "6",
+                "y": "0.0645"
+              }
+            ]
+          }
+        ],
+        "summary_text": "Comparison of CO mole fraction along the centerline for different mesh densities.",
+        "extraction_method": "Gemini Multimodal Visual Chart Digitizer (page-PNG 160dpi)",
+        "extracted_at": "2026-12-09T15:35:50.368Z"
+      },
+      {
+        "source_id": "A10",
+        "page_pdf": 5,
+        "figure_id": "Fig. 3(B)",
+        "title": "Temperature along the centerline with different mesh densities",
+        "x_label": "x / mm",
+        "x_unit": "mm",
+        "y_label": "Temperature at axis / K",
+        "y_unit": "K",
+        "series": [
+          {
+            "name": "158924",
+            "points": [
+              {
+                "x": "0",
+                "y": "500"
+              },
+              {
+                "x": "2",
+                "y": "920"
+              },
+              {
+                "x": "4",
+                "y": "930"
+              },
+              {
+                "x": "6",
+                "y": "940"
+              }
+            ]
+          }
+        ],
+        "summary_text": "Comparison of temperature along the centerline for different mesh densities.",
+        "extraction_method": "Gemini Multimodal Visual Chart Digitizer (page-PNG 160dpi)",
+        "extracted_at": "2026-12-09T15:35:50.368Z"
+      },
+      {
+        "source_id": "A10",
+        "page_pdf": 5,
+        "figure_id": "Fig. 4",
+        "title": "Comparison of the wall temperature between the experiment and simulation results",
+        "x_label": "x / mm",
+        "x_unit": "mm",
+        "y_label": "Wall temperature / K",
+        "y_unit": "K",
+        "series": [
+          {
+            "name": "numerical simulation",
+            "points": [
+              {
+                "x": "0",
+                "y": "500"
+              },
+              {
+                "x": "2",
+                "y": "620"
+              },
+              {
+                "x": "4",
+                "y": "660"
+              },
+              {
+                "x": "6",
+                "y": "680"
+              },
+              {
+                "x": "8",
+                "y": "685"
+              },
+              {
+                "x": "10",
+                "y": "680"
+              }
+            ]
+          },
+          {
+            "name": "experiment",
+            "points": [
+              {
+                "x": "0",
+                "y": "500"
+              },
+              {
+                "x": "2",
+                "y": "600"
+              },
+              {
+                "x": "4",
+                "y": "630"
+              },
+              {
+                "x": "6",
+                "y": "650"
+              },
+              {
+                "x": "8",
+                "y": "660"
+              },
+              {
+                "x": "10",
+                "y": "660"
+              }
+            ]
+          }
+        ],
+        "summary_text": "Comparison of wall temperature between experiment and simulation.",
+        "extraction_method": "Gemini Multimodal Visual Chart Digitizer (page-PNG 160dpi)",
+        "extracted_at": "2026-12-09T15:35:50.368Z"
+      },
+      {
+        "source_id": "A10",
+        "page_pdf": 7,
+        "figure_id": "Fig. 8(A)",
+        "title": "Temperature distribution along the centerline",
+        "x_label": "x / mm",
+        "x_unit": "mm",
+        "y_label": "Tc / K",
+        "y_unit": "K",
+        "series": [
+          {
+            "name": "17th CL",
+            "points": [
+              {
+                "x": "0",
+                "y": "500"
+              },
+              {
+                "x": "2",
+                "y": "850"
+              },
+              {
+                "x": "4",
+                "y": "950"
+              },
+              {
+                "x": "6",
+                "y": "900"
+              },
+              {
+                "x": "8",
+                "y": "850"
+              },
+              {
+                "x": "10",
+                "y": "800"
+              }
+            ]
+          }
+        ],
+        "summary_text": "Temperature distribution along the centerline for different channels.",
+        "extraction_method": "Gemini Multimodal Visual Chart Digitizer (page-PNG 160dpi)",
+        "extracted_at": "2026-12-09T15:35:50.368Z"
+      },
+      {
+        "source_id": "A10",
+        "page_pdf": 7,
+        "figure_id": "Fig. 8(B)",
+        "title": "Temperature distribution along the upper wall",
+        "x_label": "x / mm",
+        "x_unit": "mm",
+        "y_label": "Twu / K",
+        "y_unit": "K",
+        "series": [
+          {
+            "name": "14th CL",
+            "points": [
+              {
+                "x": "0",
+                "y": "500"
+              },
+              {
+                "x": "2",
+                "y": "900"
+              },
+              {
+                "x": "4",
+                "y": "970"
+              },
+              {
+                "x": "6",
+                "y": "920"
+              },
+              {
+                "x": "8",
+                "y": "880"
+              },
+              {
+                "x": "10",
+                "y": "840"
+              }
+            ]
+          }
+        ],
+        "summary_text": "Temperature distribution along the upper wall for different channels.",
+        "extraction_method": "Gemini Multimodal Visual Chart Digitizer (page-PNG 160dpi)",
+        "extracted_at": "2026-12-09T15:35:50.368Z"
+      },
+      {
+        "source_id": "A10",
+        "page_pdf": 7,
+        "figure_id": "Fig. 8(C)",
+        "title": "Temperature distribution along the lower wall",
+        "x_label": "x / mm",
+        "x_unit": "mm",
+        "y_label": "Twl / K",
+        "y_unit": "K",
+        "series": [
+          {
+            "name": "11th CL",
+            "points": [
+              {
+                "x": "0",
+                "y": "500"
+              },
+              {
+                "x": "2",
+                "y": "900"
+              },
+              {
+                "x": "4",
+                "y": "960"
+              },
+              {
+                "x": "6",
+                "y": "910"
+              },
+              {
+                "x": "8",
+                "y": "870"
+              },
+              {
+                "x": "10",
+                "y": "830"
+              }
+            ]
+          }
+        ],
+        "summary_text": "Temperature distribution along the lower wall for different channels.",
+        "extraction_method": "Gemini Multimodal Visual Chart Digitizer (page-PNG 160dpi)",
+        "extracted_at": "2026-12-09T15:35:50.368Z"
+      }
+    ]
+  }
+}

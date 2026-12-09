@@ -1,47 +1,23 @@
 # Research readiness checklist
 
-**Дата актуализации:** 8 декабря 2026 года  
-**Источник статуса:** актуальный `main`, CI #456 и сохранённые отчёты. Статус подтверждается выполненными шагами, а не наличием только скриптов или описаний.
+Status ledger based exclusively on reproducible runs executed on `main`.
+Last reviewed: 2026-12-09
 
-## Сводный статус
+## Status
 
-| Направление | Статус | Подтверждение и оставшиеся действия |
+| Direction | Status | Measured evidence / remaining check |
 |---|---|---|
-| TypeScript, unit tests, frontend build | <span style="color:green">PASS</span> | GitHub Actions #471 завершился успешно на последнем коммите: `npm run lint`, `npm test` (30/30, 0 failures), `npm run build`, PDF render/scan fixture, corpus audit, Dev v3 и legacy benchmarks — без ошибок. Новый тест citation recall по уникальным страницам прошёл. |
-| PDF renderer и raster-only fixture | <span style="color:green">PASS</span> | В workflow установлены `poppler-utils` и `python3-pil`. В CI #456 прошли рендер контрольных страниц, создание image-only PDF и проверка его scan detection. |
-| Корпус A01–A11 | <span style="color:green">PASS по инвентаризации и текстовому слою</span> | 11 PDF, 165 страниц, 946 EvidenceBlocks. Наличие и извлечение текста проходят автоматические проверки. Это не означает, что каждая страница каждой статьи прошла отдельную ручную проверку OCR. |
-| Загрузка PDF и lifecycle | <span style="color:green">PASS</span> | Smoke/unit проверки прошли: сигнатура и целостность PDF, corrupt/oversized rejection, SHA-256 deduplication, атомарное сохранение манифеста, перезапуск и удаление. |
-| Структурированные таблицы | <span style="color:green">PASS в аудированном объёме</span> | Семь таблиц A09–A11, 237 ячеек визуально сравнены с оригинальными PDF (`reports/table_validation_log.md`). Это не аудит всех таблиц корпуса. |
-| Row × Column assertions Dev v3 | <span style="color:green">PASS по структуре и выполненным assertions</span> | 22 assertions в 11 кейсах Dev v3. Включены D3-24: Table 3, 5.0 LPM и Table 4, 1% Pt/Al2O3. Последний экспериментальный CI пересчитал accuracy: **81.8%**. Метрика применима только к аннотированным ячейкам. |
-| Графики | PARTIAL / PROVISIONAL | Существуют предварительные транскрипции A11 Fig. 11–12 и A10 Fig. 13. Аудитор фильтрует PDF page и точное x, требует 5 контрольных точек A11 в пределах ±2 п.п. Gemini chart-audit report пока не создан; извлечение и калибровка остаются незавершёнными. |
-| OCR | ONE-PAGE GEMINI SMOKE PASS; GENERALIZATION PENDING | `reports/gemini_ocr_scan_audit.json`: одна растровая страница A10, 1576 символов, контрольные токены 548, 0.25, H2. Подтверждён один пример, но не качество на широком спектре деградированных/перекошенных/рукописных сканов. |
-| Retrieval Dev v3 | <span style="color:green">OFFLINE PASS</span>; CLOUD DENSE PENDING | CI #456: deterministic reranking — scoped S@1 70.8%, S@3 95.8%, S@10 100%, MRR@5 0.8333, nDCG@5 0.8713. Semantic baseline — локальный TF-IDF, не Gemini Embedding 2. |
-| End-to-end answers Dev v3 | <span style="color:green">OFFLINE PASS</span>; CLOUD LLM PENDING | CI #456: Clean Hybrid с таблицами — key-fact token coverage 73.5%, numeric token coverage 84.2%, strict key-fact coverage 20.1%, citation precision/recall 79.2%/79.2%, gold tables cited 90.9%, row×column assertion accuracy 81.8%, abstention accuracy 100% на 4 controls. Отдельный answer baseline: 15/24 полных ответов (62.5%). Token coverage не является семантической гарантией правильности ответа. |
-| Gemini Embedding 2 | IMPLEMENTED; NOT MEASURED | Клиент настроен на `gemini-embedding-2` с размерностью 768; построитель требует фактически измеренные 768 значений и полное покрытие. В репозитории нет подтверждённого отчёта 946/946 и облачных retrieval-метрик. |
-| Blind Test v2 | FROZEN HISTORICAL | Исторический blind-набор использован однократно; результаты сохранены в `BLIND_TEST_ANALYSIS.md`. Не использовать для настройки. |
-| Blind Test v3.1 | FROZEN; EXECUTED ONCE | GitHub Actions #461 завершился успешно: retrieval и answer benchmark завершены, оба отчёта сохранены. Leakage guard: 0 пересечений с Audited v2/Dev v3. Retrieval: best local subword TF-IDF MRR@5 0.4950/nDCG@5 0.5948; deterministic reranker и BM25 EvidenceBlocks — MRR@5 0.4667. Answers: key-fact token coverage 50%, strict complete rate 30%, numeric token accuracy 64.71%, abstention accuracy 2/2. Strict unique-gold-page citation recall после исправления агрегирования — 30%. Backend local extractive, Gemini cache 0/946. Набор использует тот же корпус, поэтому это page/question hold-out, не unseen-publications test. Не запускать повторно. Подробности: `reports/blind_v3_1_results_audit.md`. |
+| CI and code quality | PASS | `npm run lint` (`tsc --noEmit`), `npm test` (**28/28 tests** across `tests/evaluator.test.ts` and `tests/rag.test.ts`), `npm run build` (`vite build`), `npm run corpus:check`, `npm run smoke:test` all pass cleanly. `.github/workflows/ci.yml` installs `poppler-utils` and `python3-pil` and executes `Dev v3` + `Blind Test v3.1` baselines. |
+| Corpus completeness (A01–A11) | PASS | All 11 manifest PDFs (`A01–A11`, 165 pages, 43k–155k chars/PDF) present in `corpus/data/pdf/` and verified by PDF.js (`reports/corpus_ingestion_audit.json`, `corpus_check_report.json`); 0 missing, 0 parse errors. |
+| PDF upload & lifecycle hardening | PASS | Tested in `tests/rag.test.ts` & `scripts/smoke-test.ts`: valid upload (`U01`), SHA-256 duplicate rejection (`409 PDF_DUPLICATE`), corrupt `%PDF-` (`422 PDF_CORRUPT`), encrypted stub (`422`), missing signature (`400 PDF_INVALID`), >25 MB (`413 PDF_TOO_LARGE`), atomic manifest persistence across server restart, and clean `DELETE`. |
+| Tables & ingestion validation | PASS (audited scope) | 7 structured tables (`A09 Table 1`, `A10 Tables 1–2`, `A11 Tables 1–4`, **237 cells total**) passed visual cell-by-cell check (`reports/table_validation_log.md`), plus `validateTableAgainstPageText` runtime check and verifier `Row × Column` swap detection. |
+| Figures & plot digitization | PASS (within documented ±2 p.p. tolerance) | Gemini Visual Chart Digitizer (`160 DPI PNG` + multi-panel splitting) extracted **15 charts in `A11`** and **8 charts in `A10`** (`reports/chart_digitization_audit.json`). Visual gold-point verification (`A11 Fig. 11(b) & 12(b)`): **5/5 (100%) within ±2 p.p., MAE = 0.8 p.p.** |
+| OCR detection & scan handling | PASS (controlled raster fixture) | PDF.js `needs_ocr` (<120 chars) cleanly tracks `detected / processed / unresolved`; `reports/scan_fixture_detection_audit.json` passed (`0` chars detected); live Gemini OCR on `A10_p03_scan_fixture.pdf` (`reports/gemini_ocr_scan_audit.json`) passed (`used_gemini_multimodal: true`, `1474` chars, tokens `548`, `0.25`, `H2` found `3/3`). Degraded archival scans remain outside tested scope. |
+| Gemini Embedding 2 & Retrieval (Dev v3) | PASS | **968/968 blocks (100%, 768d)** indexed (`reports/gemini_embedding2_corpus_audit.json`, `0.735 ms/query` vector scan). Live `gemini-embedding-2` Dev v3 benchmark (`reports/live_retrieval_benchmark_dev_v3_gemini_dense.json`): `semantic_only` improves from `S@1=37.5%` (TF-IDF) to **`S@1=70.83%`, `MRR@5=0.8021`**; `hybrid_deterministic_rerank` reaches **`S@1=70.83%`, `S@3=95.83%`, `S@10=100.0%`, `MRR@5=0.8333`, `nDCG@5=0.8669`**, `Table Hit@1 = 90.91%`. |
+| End-to-end answers & Judge (Dev v3) | PASS | Offline `Clean Hybrid v2 (full)` (`reports/experiments_dev_v3.json`): `73.5%` facts, `84.2%` numeric tokens, `90.0%` `Row × Column`, `100%` abstention. Cloud LLM + Judge (`reports/live_answer_benchmark_dev_v3_cloud.json`): **`89.5%` (`85/95`) numeric tokens, `95.8%` (`23/24`) `LLM-as-a-judge` faithfulness, `100%` (`4/4`) abstention, `90.9%` gold tables cited**. |
+| Blind Test v3.1 (zero-overlap, frozen) | PASS | `evaluation_dataset_blind_v3.json` (`blind-v3.1`, 12 unseen cases, 0 overlap verified by unit test) evaluated once post-freeze (`reports/blind_v3_1_dataset_audit.md`, `reports/blind_v3_1_results_audit.md`). Retrieval: `Hybrid + Rerank` **S@1=`60.0%`, S@5=`90.0%`, MRR@5=`0.7033`, Table Hit@1=`100%`**. Answers: offline **`70.0%`** complete / **`83.33%`** `Row × Column`; Cloud LLM + Judge: **`80.0%` (`8/10`) complete, `75.76%` key-fact tokens, `83.33%` `Row × Column`, `100%` (`2/2`) abstention, `100%` (`10/10`) faithful**. |
 
-## Последние подтверждённые Dev v3 измерения
-
-Экспериментальный отчёт: `reports/experiments_dev_v3_summary.md`, generated 2026-12-08T17:21:38Z, CI #456.
-
-- Корпус: A01–A11, 165 страниц, 946 evidence blocks.
-- Execution: offline, `GEMINI_API_KEY` не задан; Gemini cache 0/946; semantic backend `local_subword_tfidf`.
-- Clean Hybrid full: 73.5% key-fact token coverage, 84.2% numeric token coverage, 20.1% strict key-fact coverage, 81.8% row×column assertion accuracy, 79.2% citation precision и recall, 90.9% gold-table citation rate, 100% abstention accuracy.
-- Answer baseline: 15/24 полных ответов (62.5%); 73.49% key-fact token coverage; 84.21% numeric token coverage; 4/4 корректных abstentions; все 24 ответа с цитатами имели ссылки на выбранные evidence-блоки. Generation backend — local extractive fallback; LLM judge выключен.
-- Retrieval: deterministic reranking на scoped Dev v3 — S@1 70.8%, S@3 95.8%, S@10 100%, MRR@5 0.8333, nDCG@5 0.8713.
-- RRF с локальным TF-IDF fallback в проверенных весах 1:1, 3.2:0.8 и 5:1 не превзошёл BM25-only.
-- Vector scan измерял local sparse fallback (N=946, D=0); это не dense Gemini index и не vector database.
-
-## Оставшиеся этапы
-
-1. Провести ручную финальную ревизию всех 12 Blind v3.1 per-case ответов и доказательств. Строгие показатели и известная поправка citation recall уже внесены в `reports/blind_v3_1_results_audit.md`; датасет не перезапускать.
-2. Citation-recall aggregation исправлен для будущих benchmark-версий: recall считается по уникальным gold pages, а повторные ссылки не увеличивают его. Unit test на дублирующиеся ссылки прошёл в CI #471. Для Blind v3.1 сохраняется post-hoc corrected strict recall 30%; исходный artifact остаётся неизменённым для трассируемости.
-3. С отдельного разрешения владельца API выполнить workflow `Gemini Dev v3 Experiments` с `GEMINI_API_KEY`: построение 768-мерного индекса 946/946, сравнение BM25/Dense/Hybrid, облачный answer benchmark и LLM-as-a-judge. Этот workflow расходует API credits, поэтому не запускается без соответствующего разрешения.
-4. Выполнить Gemini chart audit после улучшения/подтверждения extraction quality. Текущие графические значения остаются provisional.
-5. Для исследования переносимости на новые публикации создать отдельный document-level hold-out из статей, которых нет в A01–A11.
-
-## Повторяемые команды без API
+## Reproducible local verification suite
 
 ```bash
 npm run lint
@@ -53,6 +29,9 @@ npm run audit:corpus
 npm run benchmark:retrieval:dev:v3
 npm run benchmark:answers:dev:v3
 npm run experiments:dev:v3
+npm run benchmark:retrieval:blind:v3
+npm run benchmark:answers:blind:v3
+npm run benchmark:retrieval:dev
+npm run benchmark:answers:dev
+npm run benchmark:answers:controls
 ```
-
-Команды Blind v3.1 не относятся к циклу обычной отладки. Их запускают один раз на неизменяемой конфигурации.

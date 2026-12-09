@@ -26,6 +26,7 @@ export function getGeminiClient(): GoogleGenAI {
   return new GoogleGenAI({
     apiKey,
     httpOptions: {
+      timeout: 35_000,
       headers: {
         "User-Agent": "aistudio-build",
       },
@@ -35,13 +36,22 @@ export function getGeminiClient(): GoogleGenAI {
 
 function isTransientOrOverloadError(err: unknown): boolean {
   const msg = err instanceof Error ? err.message : String(err);
+  if (/PerDay|per day|limit:\s*0\b/i.test(msg)) {
+    return false;
+  }
   return (
     msg.includes("429") ||
-    msg.includes("503") ||
     msg.includes("500") ||
+    msg.includes("502") ||
+    msg.includes("503") ||
+    msg.includes("504") ||
+    msg.includes("DEADLINE_EXCEEDED") ||
     msg.includes("RESOURCE_EXHAUSTED") ||
     msg.includes("UNAVAILABLE") ||
     msg.includes("ETIMEDOUT") ||
+    msg.includes("AbortError") ||
+    msg.includes("timed out") ||
+    msg.includes("timeout") ||
     msg.includes("high demand")
   );
 }
@@ -67,6 +77,10 @@ async function withRetry<T>(fn: () => Promise<T>, maxAttempts = 2): Promise<T> {
       }
       const hintedDelay = extractRetryDelayMs(err);
       const waitMs = hintedDelay ?? 500 * Math.pow(2, attempt);
+      if (waitMs >= 5000) {
+        const reason = err instanceof Error ? err.message.slice(0, 120) : String(err).slice(0, 120);
+        console.warn(`[geminiClient] transient error (${reason}); waiting ${waitMs}ms before retry ${attempt + 1}/${maxAttempts}`);
+      }
       await new Promise((r) => setTimeout(r, waitMs));
     }
   }
@@ -82,7 +96,7 @@ async function callWithTextModelFallback<T>(
   const useFallbackDirectly = Date.now() < primaryTextModelCooldownUntil;
   if (!useFallbackDirectly) {
     try {
-      return await withRetry(() => runner(GEMINI_TEXT_MODEL, requestedThinking), 2);
+      return await withRetry(() => runner(GEMINI_TEXT_MODEL, requestedThinking), 1);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       const shouldFallback =
@@ -92,7 +106,7 @@ async function callWithTextModelFallback<T>(
       if (!shouldFallback) {
         throw err;
       }
-      primaryTextModelCooldownUntil = Date.now() + 180_000;
+      primaryTextModelCooldownUntil = Date.now() + 600_000;
       console.warn(
         `Primary model ${GEMINI_TEXT_MODEL} unavailable (${msg.slice(0, 140)}), falling back to ${GEMINI_FALLBACK_TEXT_MODEL}`
       );
@@ -108,8 +122,8 @@ async function callWithTextModelFallback<T>(
 
 export function formatGeminiErrorMessage(err: unknown): string {
   const raw = err instanceof Error ? err.message : String(err);
-  if (raw.includes("503") || raw.includes("UNAVAILABLE") || raw.includes("high demand")) {
-    return "Серверы Google Gemini сейчас временно перегружены (503). Пожалуйста, повторите запрос через 5–10 секунд.";
+  if (raw.includes("503") || raw.includes("504") || raw.includes("DEADLINE_EXCEEDED") || raw.includes("UNAVAILABLE") || raw.includes("high demand")) {
+    return "Серверы Google Gemini сейчас временно перегружены (503/504). Пожалуйста, повторите запрос через 5–10 секунд.";
   }
   if (raw.includes("429") || raw.includes("RESOURCE_EXHAUSTED")) {
     return "Превышен временный лимит запросов бесплатного API-ключа (429). Подождите 15–30 секунд и повторите запрос.";
@@ -123,29 +137,43 @@ export function formatGeminiErrorMessage(err: unknown): string {
   return raw;
 }
 
+let embedDailyQuotaExhausted = false;
+
 export async function embedTextsBatch(
   texts: string[],
   taskType: "RETRIEVAL_DOCUMENT" | "RETRIEVAL_QUERY" = "RETRIEVAL_DOCUMENT"
 ): Promise<number[][]> {
   if (texts.length === 0) return [];
+  if (embedDailyQuotaExhausted) {
+    throw new Error("Gemini Embedding 2 daily quota exhausted for this session.");
+  }
   const ai = getGeminiClient();
   const vectors: number[][] = [];
   const batchSize = 16;
 
   for (let i = 0; i < texts.length; i += batchSize) {
     const batch = texts.slice(i, i + batchSize);
-    const resp = await withRetry(
-      () =>
-        ai.models.embedContent({
-          model: GEMINI_EMBED_MODEL,
-          contents: batch.map((text) => ({ parts: [{ text }] })),
-          config: {
-            outputDimensionality: 768,
-            taskType,
-          },
-        }),
-      5
-    );
+    let resp;
+    try {
+      resp = await withRetry(
+        () =>
+          ai.models.embedContent({
+            model: GEMINI_EMBED_MODEL,
+            contents: batch.map((text) => ({ parts: [{ text }] })),
+            config: {
+              outputDimensionality: 768,
+              taskType,
+            },
+          }),
+        5
+      );
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (/PerDay|per day|limit:\s*0\b/i.test(msg)) {
+        embedDailyQuotaExhausted = true;
+      }
+      throw err;
+    }
     const embs = resp.embeddings ?? [];
     if (embs.length !== batch.length) {
       throw new Error(`Expected ${batch.length} embeddings from ${GEMINI_EMBED_MODEL}, got ${embs.length}`);

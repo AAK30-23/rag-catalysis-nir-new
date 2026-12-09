@@ -193,8 +193,14 @@ export function evaluateAnswerCase(
   const answerFacts = factChecks.filter((item) => item.numeric);
   const numericWithUnits = answerFacts.filter((item) => item.unit);
   const citationMatches = Array.from(answer.matchAll(CITATION_RE));
-  const allowedPageKeys = new Set(testCase.gold_pages.map((p) => citationKey(p.source_id, p.page_pdf)));
-  const allowedTableKeys = new Set(testCase.gold_tables.map((t) => citationKey(t.source_id, t.page_pdf, t.table_id)));
+  const uniqueGoldPages = Array.from(
+    new Map(testCase.gold_pages.map((p) => [citationKey(p.source_id, p.page_pdf), p])).values()
+  );
+  const uniqueGoldTables = Array.from(
+    new Map(testCase.gold_tables.map((t) => [citationKey(t.source_id, t.page_pdf, t.table_id), t])).values()
+  );
+  const allowedPageKeys = new Set(uniqueGoldPages.map((p) => citationKey(p.source_id, p.page_pdf)));
+  const allowedTableKeys = new Set(uniqueGoldTables.map((t) => citationKey(t.source_id, t.page_pdf, t.table_id)));
   const validCitations = citationMatches.filter((m) => {
     const source = m[1];
     const page = Number(m[2]);
@@ -203,25 +209,27 @@ export function evaluateAnswerCase(
       ? allowedTableKeys.has(citationKey(source, page, table))
       : allowedPageKeys.has(citationKey(source, page));
   });
-  const tableCitationKeys = citationMatches
-    .filter((m) => m[3] && /^table/i.test(m[3]))
-    .map((m) => citationKey(m[1], Number(m[2]), m[3]));
-  const expectedPageCount = testCase.gold_pages.length;
-  const expectedTableCount = testCase.gold_tables.length;
-  const matchedGoldPages = testCase.gold_pages.filter((gold) =>
+  const tableCitationKeys = new Set(
+    citationMatches
+      .filter((m) => m[3] && /^table/i.test(m[3]))
+      .map((m) => citationKey(m[1], Number(m[2]), m[3]))
+  );
+  const expectedPageCount = uniqueGoldPages.length;
+  const expectedTableCount = uniqueGoldTables.length;
+  const matchedGoldPages = uniqueGoldPages.filter((gold) =>
     citationMatches.some((m) =>
       m[1].toUpperCase() === gold.source_id.toUpperCase() && Number(m[2]) === gold.page_pdf
     )
   ).length;
-  const matchedGoldTables = testCase.gold_tables.filter((gold) =>
-    tableCitationKeys.includes(citationKey(gold.source_id, gold.page_pdf, gold.table_id))
+  const matchedGoldTables = uniqueGoldTables.filter((gold) =>
+    tableCitationKeys.has(citationKey(gold.source_id, gold.page_pdf, gold.table_id))
   ).length;
   const expectedCitationCount = expectedPageCount + expectedTableCount;
   const citationRecall = expectedCitationCount
-    ? round((matchedGoldPages + matchedGoldTables) / expectedCitationCount)
+    ? Math.min(1, round((matchedGoldPages + matchedGoldTables) / expectedCitationCount))
     : 0;
-  const goldTableCited = testCase.gold_tables.length
-    ? testCase.gold_tables.every((t) => tableCitationKeys.includes(citationKey(t.source_id, t.page_pdf, t.table_id)))
+  const goldTableCited = uniqueGoldTables.length
+    ? uniqueGoldTables.every((t) => tableCitationKeys.has(citationKey(t.source_id, t.page_pdf, t.table_id)))
     : null;
   const tableResponsePresent = testCase.gold_tables.length
     ? /^\s*\|?[^|\n]+(?:\|[^|\n]+)+\|?\s*\r?\n\s*\|?\s*:?-{3,}(?:\s*\|?\s*:?-{3,})+\|?\s*$/m.test(answer)
@@ -297,7 +305,7 @@ export async function runAnswerBenchmark(
   pipeline: RagPipeline,
   splitFilter: "all" | "dev" | "blind_test" | "diagnostic_controls" = "dev",
   options: {
-    datasetFile?: "evaluation_dataset_v2.json" | "evaluation_dataset_v3.json";
+    datasetFile?: "evaluation_dataset_v2.json" | "evaluation_dataset_v3.json" | "evaluation_dataset_blind_v3.json";
     mode?: import("./ragPipeline").PipelineMode;
     topBlocks?: number;
     topTables?: number;
@@ -305,7 +313,7 @@ export async function runAnswerBenchmark(
   } = {}
 ): Promise<AnswerBenchmarkReport> {
   const datasetFile = options.datasetFile ?? "evaluation_dataset_v2.json";
-  if (!["evaluation_dataset_v2.json", "evaluation_dataset_v3.json"].includes(datasetFile)) {
+  if (!["evaluation_dataset_v2.json", "evaluation_dataset_v3.json", "evaluation_dataset_blind_v3.json"].includes(datasetFile)) {
     throw new Error("Unsupported datasetFile for answer benchmark.");
   }
   const datasetPath = path.join(process.cwd(), datasetFile);

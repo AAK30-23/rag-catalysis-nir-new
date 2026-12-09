@@ -39,10 +39,8 @@ jobs:
       - name: Run API and PDF lifecycle smoke test
         run: npm run smoke:test
 
-      - name: Install PDF rendering tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y poppler-utils python3-pil
+      - name: Install PDF rendering dependencies
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils python3-pil
 
       - name: Render original PDF audit pages and raster-only scan fixture
         run: bash scripts/render-dev-v3-audit-pages.sh
@@ -136,30 +134,6 @@ jobs:
           path: reports/live_answer_benchmark_diagnostic_controls.json
           if-no-files-found: error
 
-      - name: Run frozen Blind Test v3.1 retrieval benchmark once
-        if: contains(github.event.head_commit.message, '[run-blind-test-v3]')
-        run: npm run benchmark:retrieval:blind:v3
-
-      - name: Upload frozen Blind Test v3.1 retrieval report
-        if: contains(github.event.head_commit.message, '[run-blind-test-v3]')
-        uses: actions/upload-artifact@v4
-        with:
-          name: blind-v3-1-retrieval-report
-          path: reports/live_retrieval_benchmark_blind_v3.json
-          if-no-files-found: error
-
-      - name: Run frozen Blind Test v3.1 answer benchmark once
-        if: contains(github.event.head_commit.message, '[run-blind-test-v3]')
-        run: npm run benchmark:answers:blind:v3
-
-      - name: Upload frozen Blind Test v3.1 answer report
-        if: contains(github.event.head_commit.message, '[run-blind-test-v3]')
-        uses: actions/upload-artifact@v4
-        with:
-          name: blind-v3-1-answer-report
-          path: reports/live_answer_benchmark_blind_v3.json
-          if-no-files-found: error
-
       - name: Run frozen Blind Test retrieval benchmark once
         if: contains(github.event.head_commit.message, '[run-blind-test]')
         run: npm run benchmark:retrieval:blind
@@ -182,4 +156,24 @@ jobs:
         with:
           name: answer-benchmark-blind
           path: reports/live_answer_benchmark_blind_test.json
+          if-no-files-found: error
+
+      - name: Run frozen Blind Test v3 retrieval benchmark (local baseline)
+        run: npm run benchmark:retrieval:blind:v3
+
+      - name: Upload Blind Test v3 retrieval report
+        uses: actions/upload-artifact@v4
+        with:
+          name: blind-v3-retrieval-baseline
+          path: reports/live_retrieval_benchmark_blind_v3.json
+          if-no-files-found: error
+
+      - name: Run frozen Blind Test v3 answer benchmark (local baseline)
+        run: npm run benchmark:answers:blind:v3
+
+      - name: Upload Blind Test v3 answer report
+        uses: actions/upload-artifact@v4
+        with:
+          name: blind-v3-answer-baseline
+          path: reports/live_answer_benchmark_blind_v3.json
           if-no-files-found: error

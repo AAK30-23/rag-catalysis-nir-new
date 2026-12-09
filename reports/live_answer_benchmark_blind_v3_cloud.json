@@ -1,0 +1,1494 @@
+{
+  "created_at": "2026-12-09T16:18:23.524Z",
+  "dataset_file": "evaluation_dataset_blind_v3.json",
+  "dataset_version": "blind-v3.1",
+  "cases_total": 12,
+  "answerable_cases": 10,
+  "abstention_cases": 2,
+  "generation_backend": "Gemini cloud",
+  "embedding_status": {
+    "gemini_configured": true,
+    "cached_blocks": 968,
+    "total_blocks": 968,
+    "coverage_ratio": 1,
+    "per_source": [
+      {
+        "source_id": "A01",
+        "cached": 80,
+        "total": 80,
+        "ratio": 1
+      },
+      {
+        "source_id": "A02",
+        "cached": 79,
+        "total": 79,
+        "ratio": 1
+      },
+      {
+        "source_id": "A03",
+        "cached": 83,
+        "total": 83,
+        "ratio": 1
+      },
+      {
+        "source_id": "A04",
+        "cached": 174,
+        "total": 174,
+        "ratio": 1
+      },
+      {
+        "source_id": "A05",
+        "cached": 66,
+        "total": 66,
+        "ratio": 1
+      },
+      {
+        "source_id": "A06",
+        "cached": 66,
+        "total": 66,
+        "ratio": 1
+      },
+      {
+        "source_id": "A07",
+        "cached": 86,
+        "total": 86,
+        "ratio": 1
+      },
+      {
+        "source_id": "A08",
+        "cached": 65,
+        "total": 65,
+        "ratio": 1
+      },
+      {
+        "source_id": "A09",
+        "cached": 90,
+        "total": 90,
+        "ratio": 1
+      },
+      {
+        "source_id": "A10",
+        "cached": 83,
+        "total": 83,
+        "ratio": 1
+      },
+      {
+        "source_id": "A11",
+        "cached": 96,
+        "total": 96,
+        "ratio": 1
+      }
+    ]
+  },
+  "semantic_judge_enabled": true,
+  "metrics": {
+    "key_fact_token_coverage": 0.7576,
+    "strict_key_fact_coverage": 0.7667,
+    "table_assertion_accuracy": 0.8333,
+    "mean_citation_precision": 0.8,
+    "mean_citation_recall": 0.8,
+    "complete_answer_cases": 8,
+    "complete_answer_rate": 0.8,
+    "abstention_successes": 2,
+    "abstention_accuracy": 1,
+    "cases_with_citations_rate": 0.6667,
+    "citations_supported_rate": 0.6667,
+    "average_elapsed_seconds": 18.15
+  },
+  "per_case": [
+    {
+      "id": "B3-01",
+      "split": "blind_test",
+      "expected_behavior": "answer",
+      "generation_method": "cloud_llm",
+      "model": "LLM API (нейросетевой синтез)",
+      "elapsed_seconds": 36.137,
+      "key_facts": [
+        "HNO3",
+        "HF",
+        "2/3",
+        "48 h"
+      ],
+      "matched_key_facts": [],
+      "abstained": false,
+      "citation_precision": 0,
+      "citation_recall": 0,
+      "table_assertion_accuracy": null,
+      "citations": {
+        "citation_count": 0,
+        "citations_supported_by_selected_evidence": false,
+        "unsupported_citations": []
+      },
+      "verification": {
+        "citation_count": 0,
+        "unique_citations": [],
+        "unsupported_citations": [],
+        "lines_without_citations": [],
+        "all_citations_in_retrieved_evidence": false,
+        "numeric_checks": [
+          {
+            "token": "01",
+            "line": 1,
+            "cited_sources": [],
+            "status": "verified_exact"
+          },
+          {
+            "token": "01",
+            "line": 1,
+            "cited_sources": [],
+            "status": "verified_exact"
+          },
+          {
+            "token": "1",
+            "line": 1,
+            "cited_sources": [],
+            "status": "verified_exact"
+          },
+          {
+            "token": "11",
+            "line": 1,
+            "cited_sources": [],
+            "status": "unverified",
+            "note": "Число не найдено дословно в цитируемом блоке"
+          }
+        ],
+        "numeric_issues_count": 1,
+        "inequality_warnings": [],
+        "table_alignment_issues": [],
+        "unit_issues": [],
+        "semantic_audit": {
+          "status": "llm_verified",
+          "is_faithful": true,
+          "abstained": false,
+          "issues": [
+            "None"
+          ]
+        },
+        "overall_status": "fail"
+      },
+      "answer": "В предоставленных фрагментах корпуса недостаточно данных для ответа на этот вопрос. В статье Arzac et al. (A01) обсуждается использование биоморфного карбида кремния (bio-SiC) в качестве носителя катализатора, однако информация о конкретной смеси кислот, их мольном соотношении и времени травления, применяемых для удаления остаточного кремния, в тексте отсутствует [A01, PDF p. 1–11]."
+    },
+    {
+      "id": "B3-02",
+      "split": "blind_test",
+      "expected_behavior": "answer",
+      "generation_method": "cloud_llm",
+      "model": "LLM API (нейросетевой синтез)",
+      "elapsed_seconds": 80.508,
+      "key_facts": [
+        "1040 × 84",
+        "585",
+        "780"
+      ],
+      "matched_key_facts": [
+        "1040 × 84",
+        "585",
+        "780"
+      ],
+      "abstained": false,
+      "citation_precision": 1,
+      "citation_recall": 1,
+      "table_assertion_accuracy": null,
+      "citations": {
+        "citation_count": 2,
+        "citations_supported_by_selected_evidence": true,
+        "unsupported_citations": []
+      },
+      "verification": {
+        "citation_count": 2,
+        "unique_citations": [
+          [
+            "A09",
+            4,
+            null
+          ]
+        ],
+        "unsupported_citations": [],
+        "lines_without_citations": [
+          {
+            "line": 1,
+            "text": "В численном моделировании Arumugam et al. (A09) указаны следующие параметры методики расчёта:"
+          }
+        ],
+        "all_citations_in_retrieved_evidence": true,
+        "numeric_checks": [
+          {
+            "token": "09",
+            "line": 1,
+            "cited_sources": [],
+            "status": "unverified",
+            "note": "Число не найдено дословно в цитируемом блоке"
+          },
+          {
+            "token": "1040",
+            "line": 3,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "84",
+            "line": 3,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "585",
+            "line": 4,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "780",
+            "line": 4,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          }
+        ],
+        "numeric_issues_count": 1,
+        "inequality_warnings": [],
+        "table_alignment_issues": [],
+        "unit_issues": [],
+        "semantic_audit": {
+          "status": "llm_verified",
+          "is_faithful": true,
+          "abstained": false,
+          "issues": [
+            "none"
+          ]
+        },
+        "overall_status": "warning"
+      },
+      "answer": "В численном моделировании Arumugam et al. (A09) указаны следующие параметры методики расчёта:\n\n* **Размер расчётной сетки:** Использовалась шахматная сетка (staggered mesh) с 1040 × 84 узлами (по осям x и y соответственно), с уплотнением сетки в направлении двух стенок и входа [A09, PDF p. 4].\n* **Диапазон чисел Рейнольдса:** Для всех исследованных случаев потоки были ламинарными, с входными числами Рейнольдса (рассчитанными на основе высоты канала) в диапазоне 585–780 [A09, PDF p. 4]."
+    },
+    {
+      "id": "B3-03",
+      "split": "blind_test",
+      "expected_behavior": "answer",
+      "generation_method": "cloud_llm",
+      "model": "LLM API (нейросетевой синтез)",
+      "elapsed_seconds": 11.478,
+      "key_facts": [
+        "98.07",
+        "0.28",
+        "97.72",
+        "-0.36"
+      ],
+      "matched_key_facts": [
+        "98.07",
+        "0.28",
+        "97.72",
+        "-0.36"
+      ],
+      "abstained": false,
+      "citation_precision": 1,
+      "citation_recall": 1,
+      "table_assertion_accuracy": 1,
+      "citations": {
+        "citation_count": 8,
+        "citations_supported_by_selected_evidence": true,
+        "unsupported_citations": []
+      },
+      "verification": {
+        "citation_count": 8,
+        "unique_citations": [
+          [
+            "A10",
+            5,
+            null
+          ],
+          [
+            "A10",
+            5,
+            "Table 2"
+          ]
+        ],
+        "unsupported_citations": [],
+        "lines_without_citations": [
+          {
+            "line": 7,
+            "text": "Ключевые показатели для степени выгорания CO:"
+          }
+        ],
+        "all_citations_in_retrieved_evidence": true,
+        "numeric_checks": [
+          {
+            "token": "98.07",
+            "line": 5,
+            "cited_sources": [
+              "A10:5",
+              "A10:5",
+              "A10:5",
+              "A10:5"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "0.28",
+            "line": 5,
+            "cited_sources": [
+              "A10:5",
+              "A10:5",
+              "A10:5",
+              "A10:5"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "97.72",
+            "line": 5,
+            "cited_sources": [
+              "A10:5",
+              "A10:5",
+              "A10:5",
+              "A10:5"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "-0.36",
+            "line": 5,
+            "cited_sources": [
+              "A10:5",
+              "A10:5",
+              "A10:5",
+              "A10:5"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "98.07",
+            "line": 8,
+            "cited_sources": [
+              "A10:5"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "0.28",
+            "line": 8,
+            "cited_sources": [
+              "A10:5"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "97.72",
+            "line": 9,
+            "cited_sources": [
+              "A10:5"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "-0.36",
+            "line": 10,
+            "cited_sources": [
+              "A10:5"
+            ],
+            "status": "verified_exact"
+          }
+        ],
+        "numeric_issues_count": 0,
+        "inequality_warnings": [],
+        "table_alignment_issues": [],
+        "unit_issues": [],
+        "semantic_audit": {
+          "status": "llm_verified",
+          "is_faithful": true,
+          "abstained": false,
+          "issues": [
+            "none"
+          ]
+        },
+        "overall_status": "warning"
+      },
+      "answer": "Согласно данным статьи Yanyi et al. [A10, PDF p. 5], значения степени выгорания CO (CO burnout rate) в эксперименте и при численном моделировании, а также относительная ошибка представлены в таблице ниже:\n\n| Metric | Experiment | Uncertainty | Simulation | Relative error |\n| :--- | :--- | :--- | :--- | :--- |\n| CO burnout rate (%) | 98.07 [A10, PDF p. 5, Table 2] | 0.28 [A10, PDF p. 5, Table 2] | 97.72 [A10, PDF p. 5, Table 2] | -0.36 [A10, PDF p. 5, Table 2] |\n\nКлючевые показатели для степени выгорания CO:\n*   В эксперименте: 98.07% при погрешности 0.28% [A10, PDF p. 5, Table 2].\n*   В численном моделировании: 97.72% [A10, PDF p. 5, Table 2].\n*   Относительная ошибка: -0.36 [A10, PDF p. 5, Table 2]."
+    },
+    {
+      "id": "B3-04",
+      "split": "blind_test",
+      "expected_behavior": "answer",
+      "generation_method": "cloud_llm",
+      "model": "LLM API (нейросетевой синтез)",
+      "elapsed_seconds": 10.076,
+      "key_facts": [
+        "FLIR A320",
+        "320 × 240",
+        "250 mm",
+        "QMS400"
+      ],
+      "matched_key_facts": [],
+      "abstained": false,
+      "citation_precision": 0,
+      "citation_recall": 0,
+      "table_assertion_accuracy": null,
+      "citations": {
+        "citation_count": 0,
+        "citations_supported_by_selected_evidence": false,
+        "unsupported_citations": []
+      },
+      "verification": {
+        "citation_count": 1,
+        "unique_citations": [
+          [
+            "A11",
+            7,
+            "Fig. 5"
+          ]
+        ],
+        "unsupported_citations": [],
+        "lines_without_citations": [],
+        "all_citations_in_retrieved_evidence": true,
+        "numeric_checks": [
+          {
+            "token": "11",
+            "line": 1,
+            "cited_sources": [
+              "A11:7"
+            ],
+            "status": "unverified",
+            "note": "Число не найдено дословно в цитируемом блоке"
+          }
+        ],
+        "numeric_issues_count": 1,
+        "inequality_warnings": [],
+        "table_alignment_issues": [],
+        "unit_issues": [],
+        "semantic_audit": {
+          "status": "llm_verified",
+          "is_faithful": true,
+          "abstained": false,
+          "issues": [
+            "The provided snippets contain references to the use of an infrared (IR) camera in Figure 5, but do not specify the model, resolution, or distance to the reactor, nor do they mention the type of mass spectrometer used in the Mondal et al. study (A11). The system correctly identified this limitation and abstained from providing non-existent information.",
+            "cross_source_mixing: false",
+            "abstained: true"
+          ]
+        },
+        "overall_status": "warning"
+      },
+      "answer": "В предоставленных фрагментах корпуса недостаточно данных для ответа на этот вопрос. Документ [A11] упоминает об использовании инфракрасной тепловизионной камеры для получения данных о температуре стенок реактора [A11, PDF p. 7, Fig. 5], однако в предоставленном тексте отсутствуют сведения о конкретной модели этой камеры, её разрешении, расстоянии до реактора, а также о типе используемого масс-спектрометра."
+    },
+    {
+      "id": "B3-05",
+      "split": "blind_test",
+      "expected_behavior": "answer",
+      "generation_method": "cloud_llm",
+      "model": "LLM API (нейросетевой синтез)",
+      "elapsed_seconds": 4.986,
+      "key_facts": [
+        "468 K"
+      ],
+      "matched_key_facts": [
+        "468 K"
+      ],
+      "abstained": false,
+      "citation_precision": 1,
+      "citation_recall": 1,
+      "table_assertion_accuracy": 1,
+      "citations": {
+        "citation_count": 2,
+        "citations_supported_by_selected_evidence": true,
+        "unsupported_citations": []
+      },
+      "verification": {
+        "citation_count": 2,
+        "unique_citations": [
+          [
+            "A09",
+            4,
+            "Table 1"
+          ]
+        ],
+        "unsupported_citations": [],
+        "lines_without_citations": [
+          {
+            "line": 3,
+            "text": "Ниже представлена релевантная строка из таблицы:"
+          },
+          {
+            "line": 7,
+            "text": "| A | A1, A3, A5, A8 | 1, 3, 5, 8 | 468, 443, 429, 420 | 2.52 | 0.63 | 4.75 | 36.43 | 43.95 |"
+          }
+        ],
+        "all_citations_in_retrieved_evidence": true,
+        "numeric_checks": [
+          {
+            "token": "09",
+            "line": 1,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "unverified",
+            "note": "Число не найдено дословно в цитируемом блоке"
+          },
+          {
+            "token": "1",
+            "line": 1,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "468",
+            "line": 1,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "1",
+            "line": 5,
+            "cited_sources": [],
+            "status": "verified_exact"
+          },
+          {
+            "token": "1",
+            "line": 7,
+            "cited_sources": [],
+            "status": "verified_exact"
+          },
+          {
+            "token": "3",
+            "line": 7,
+            "cited_sources": [],
+            "status": "verified_exact"
+          },
+          {
+            "token": "5",
+            "line": 7,
+            "cited_sources": [],
+            "status": "verified_exact"
+          },
+          {
+            "token": "8",
+            "line": 7,
+            "cited_sources": [],
+            "status": "verified_exact"
+          },
+          {
+            "token": "1",
+            "line": 7,
+            "cited_sources": [],
+            "status": "verified_exact"
+          },
+          {
+            "token": "3",
+            "line": 7,
+            "cited_sources": [],
+            "status": "verified_exact"
+          },
+          {
+            "token": "5",
+            "line": 7,
+            "cited_sources": [],
+            "status": "verified_exact"
+          },
+          {
+            "token": "8",
+            "line": 7,
+            "cited_sources": [],
+            "status": "verified_exact"
+          },
+          {
+            "token": "468",
+            "line": 7,
+            "cited_sources": [],
+            "status": "verified_exact"
+          },
+          {
+            "token": "443",
+            "line": 7,
+            "cited_sources": [],
+            "status": "verified_exact"
+          },
+          {
+            "token": "429",
+            "line": 7,
+            "cited_sources": [],
+            "status": "verified_exact"
+          },
+          {
+            "token": "420",
+            "line": 7,
+            "cited_sources": [],
+            "status": "verified_exact"
+          },
+          {
+            "token": "2.52",
+            "line": 7,
+            "cited_sources": [],
+            "status": "verified_exact"
+          },
+          {
+            "token": "0.63",
+            "line": 7,
+            "cited_sources": [],
+            "status": "verified_exact"
+          },
+          {
+            "token": "4.75",
+            "line": 7,
+            "cited_sources": [],
+            "status": "verified_exact"
+          },
+          {
+            "token": "36.43",
+            "line": 7,
+            "cited_sources": [],
+            "status": "verified_exact"
+          },
+          {
+            "token": "43.95",
+            "line": 7,
+            "cited_sources": [],
+            "status": "verified_exact"
+          }
+        ],
+        "numeric_issues_count": 1,
+        "inequality_warnings": [],
+        "table_alignment_issues": [],
+        "unit_issues": [],
+        "semantic_audit": {
+          "status": "llm_verified",
+          "is_faithful": true,
+          "abstained": false,
+          "issues": [
+            "none"
+          ]
+        },
+        "overall_status": "warning"
+      },
+      "answer": "Согласно данным Table 1 статьи Arumugam et al. (A09), начальная температура ($T_{in}$) для Case A1 составляет 468 K [A09, PDF p. 4, Table 1].\n\nНиже представлена релевантная строка из таблицы:\n\n| Group | Cases | Pressure (bar) | Tin (K) | Uin at 1 bar (m/s) | H2 (vol.%) | CO (vol.%) | H2O (vol.%) | CO2 (vol.%) |\n| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n| A | A1, A3, A5, A8 | 1, 3, 5, 8 | 468, 443, 429, 420 | 2.52 | 0.63 | 4.75 | 36.43 | 43.95 |\n[A09, PDF p. 4, Table 1]"
+    },
+    {
+      "id": "B3-06",
+      "split": "blind_test",
+      "expected_behavior": "answer",
+      "generation_method": "cloud_llm",
+      "model": "LLM API (нейросетевой синтез)",
+      "elapsed_seconds": 9.031,
+      "key_facts": [
+        "87.0",
+        "3.72",
+        "36.9",
+        "1.60"
+      ],
+      "matched_key_facts": [
+        "87.0",
+        "3.72",
+        "36.9",
+        "1.60"
+      ],
+      "abstained": false,
+      "citation_precision": 1,
+      "citation_recall": 1,
+      "table_assertion_accuracy": 1,
+      "citations": {
+        "citation_count": 9,
+        "citations_supported_by_selected_evidence": true,
+        "unsupported_citations": []
+      },
+      "verification": {
+        "citation_count": 9,
+        "unique_citations": [
+          [
+            "A03",
+            3,
+            "Table 1"
+          ]
+        ],
+        "unsupported_citations": [],
+        "lines_without_citations": [
+          {
+            "line": 8,
+            "text": "Ключевые показатели:"
+          }
+        ],
+        "all_citations_in_retrieved_evidence": true,
+        "numeric_checks": [
+          {
+            "token": "2",
+            "line": 3,
+            "cited_sources": [],
+            "status": "verified_exact"
+          },
+          {
+            "token": "-1",
+            "line": 3,
+            "cited_sources": [],
+            "status": "verified_exact"
+          },
+          {
+            "token": "87.0",
+            "line": 5,
+            "cited_sources": [
+              "A03:3",
+              "A03:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "3.72",
+            "line": 5,
+            "cited_sources": [
+              "A03:3",
+              "A03:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "36.9",
+            "line": 6,
+            "cited_sources": [
+              "A03:3",
+              "A03:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "1.60",
+            "line": 6,
+            "cited_sources": [
+              "A03:3",
+              "A03:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "87.0",
+            "line": 9,
+            "cited_sources": [
+              "A03:3",
+              "A03:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "3.72",
+            "line": 9,
+            "cited_sources": [
+              "A03:3",
+              "A03:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "36.9",
+            "line": 10,
+            "cited_sources": [
+              "A03:3",
+              "A03:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "1.60",
+            "line": 10,
+            "cited_sources": [
+              "A03:3",
+              "A03:3"
+            ],
+            "status": "verified_exact"
+          }
+        ],
+        "numeric_issues_count": 0,
+        "inequality_warnings": [],
+        "table_alignment_issues": [],
+        "unit_issues": [],
+        "semantic_audit": {
+          "status": "llm_verified",
+          "is_faithful": true,
+          "abstained": false,
+          "issues": []
+        },
+        "overall_status": "warning"
+      },
+      "answer": "Согласно данным статьи [A03, PDF p. 3, Table 1], характеристики иридиевых катализаторов Ir/SiO2 и Ir/TiO2 представлены в следующей таблице:\n\n| Catalyst | BET Surface Area/m 2 g-1 | Particle Size (TEM)/nm |\n| :--- | :--- | :--- |\n| Ir/SiO2 | 87.0 [A03, PDF p. 3, Table 1] | 3.72 [A03, PDF p. 3, Table 1] |\n| Ir/TiO2 | 36.9 [A03, PDF p. 3, Table 1] | 1.60 [A03, PDF p. 3, Table 1] |\n\nКлючевые показатели:\n*   Для катализатора **Ir/SiO2** удельная поверхность BET составляет 87.0 м²/г [A03, PDF p. 3, Table 1], размер частиц по TEM — 3.72 нм [A03, PDF p. 3, Table 1].\n*   Для катализатора **Ir/TiO2** удельная поверхность BET составляет 36.9 м²/г [A03, PDF p. 3, Table 1], размер частиц по TEM — 1.60 нм [A03, PDF p. 3, Table 1]."
+    },
+    {
+      "id": "B3-07",
+      "split": "blind_test",
+      "expected_behavior": "answer",
+      "generation_method": "cloud_llm",
+      "model": "LLM API (нейросетевой синтез)",
+      "elapsed_seconds": 19.554,
+      "key_facts": [
+        "53.3",
+        "0.247"
+      ],
+      "matched_key_facts": [
+        "53.3",
+        "0.247"
+      ],
+      "abstained": false,
+      "citation_precision": 1,
+      "citation_recall": 1,
+      "table_assertion_accuracy": 1,
+      "citations": {
+        "citation_count": 3,
+        "citations_supported_by_selected_evidence": true,
+        "unsupported_citations": []
+      },
+      "verification": {
+        "citation_count": 3,
+        "unique_citations": [
+          [
+            "A11",
+            4,
+            "Table 1"
+          ]
+        ],
+        "unsupported_citations": [],
+        "lines_without_citations": [
+          {
+            "line": 1,
+            "text": "Согласно Table 1 статьи Mondal et al. (A11), характеристики для катализатора 0.5% Pt/Al2O3 представлены в таблице ниже:"
+          },
+          {
+            "line": 5,
+            "text": "| 0.5% Pt/Al2O3 | 53.3 | 0.247 |"
+          }
+        ],
+        "all_citations_in_retrieved_evidence": true,
+        "numeric_checks": [
+          {
+            "token": "11",
+            "line": 1,
+            "cited_sources": [],
+            "status": "verified_exact"
+          },
+          {
+            "token": "0.5",
+            "line": 1,
+            "cited_sources": [],
+            "status": "verified_exact"
+          },
+          {
+            "token": "0.5",
+            "line": 5,
+            "cited_sources": [],
+            "status": "verified_exact"
+          },
+          {
+            "token": "53.3",
+            "line": 5,
+            "cited_sources": [],
+            "status": "verified_exact"
+          },
+          {
+            "token": "0.247",
+            "line": 5,
+            "cited_sources": [],
+            "status": "verified_exact"
+          },
+          {
+            "token": "0.5",
+            "line": 9,
+            "cited_sources": [
+              "A11:4",
+              "A11:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "53.3",
+            "line": 9,
+            "cited_sources": [
+              "A11:4",
+              "A11:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "0.247",
+            "line": 9,
+            "cited_sources": [
+              "A11:4",
+              "A11:4"
+            ],
+            "status": "verified_exact"
+          }
+        ],
+        "numeric_issues_count": 0,
+        "inequality_warnings": [],
+        "table_alignment_issues": [],
+        "unit_issues": [],
+        "semantic_audit": {
+          "status": "llm_verified",
+          "is_faithful": true,
+          "cross_source_mixing": false,
+          "abstained": false,
+          "issues": []
+        },
+        "overall_status": "warning"
+      },
+      "answer": "Согласно Table 1 статьи Mondal et al. (A11), характеристики для катализатора 0.5% Pt/Al2O3 представлены в таблице ниже:\n\n| Catalyst type | Average pore radius (Å) | Total pore volume (cc/g) |\n| :--- | :--- | :--- |\n| 0.5% Pt/Al2O3 | 53.3 | 0.247 |\n\n[A11, PDF p. 4, Table 1]\n\nСредний радиус пор (average pore radius) для катализатора 0.5% Pt/Al2O3 составляет 53.3 Å [A11, PDF p. 4, Table 1]. Общий объём пор (total pore volume) для данного катализатора составляет 0.247 cc/g [A11, PDF p. 4, Table 1]."
+    },
+    {
+      "id": "B3-08",
+      "split": "blind_test",
+      "expected_behavior": "answer",
+      "generation_method": "cloud_llm",
+      "model": "LLM API (нейросетевой синтез)",
+      "elapsed_seconds": 3.967,
+      "key_facts": [
+        "243",
+        "244",
+        "303",
+        "266"
+      ],
+      "matched_key_facts": [
+        "243",
+        "244",
+        "303",
+        "266"
+      ],
+      "abstained": false,
+      "citation_precision": 1,
+      "citation_recall": 1,
+      "table_assertion_accuracy": 1,
+      "citations": {
+        "citation_count": 3,
+        "citations_supported_by_selected_evidence": true,
+        "unsupported_citations": []
+      },
+      "verification": {
+        "citation_count": 3,
+        "unique_citations": [
+          [
+            "A02",
+            9,
+            "Table 3"
+          ]
+        ],
+        "unsupported_citations": [],
+        "lines_without_citations": [
+          {
+            "line": 5,
+            "text": "| Rh/Al2O3 | 243 | 244 |"
+          },
+          {
+            "line": 6,
+            "text": "| Ru/Al2O3 | 303 | 266 |"
+          },
+          {
+            "line": 8,
+            "text": "Ключевые показатели:"
+          }
+        ],
+        "all_citations_in_retrieved_evidence": true,
+        "numeric_checks": [
+          {
+            "token": "50",
+            "line": 1,
+            "cited_sources": [
+              "A02:9"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "3",
+            "line": 1,
+            "cited_sources": [
+              "A02:9"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "02",
+            "line": 1,
+            "cited_sources": [
+              "A02:9"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "50",
+            "line": 3,
+            "cited_sources": [],
+            "status": "verified_exact"
+          },
+          {
+            "token": "50",
+            "line": 3,
+            "cited_sources": [],
+            "status": "verified_exact"
+          },
+          {
+            "token": "243",
+            "line": 5,
+            "cited_sources": [],
+            "status": "verified_exact"
+          },
+          {
+            "token": "244",
+            "line": 5,
+            "cited_sources": [],
+            "status": "verified_exact"
+          },
+          {
+            "token": "303",
+            "line": 6,
+            "cited_sources": [],
+            "status": "verified_exact"
+          },
+          {
+            "token": "266",
+            "line": 6,
+            "cited_sources": [],
+            "status": "verified_exact"
+          },
+          {
+            "token": "243",
+            "line": 9,
+            "cited_sources": [
+              "A02:9"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "244",
+            "line": 9,
+            "cited_sources": [
+              "A02:9"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "303",
+            "line": 10,
+            "cited_sources": [
+              "A02:9"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "266",
+            "line": 10,
+            "cited_sources": [
+              "A02:9"
+            ],
+            "status": "verified_exact"
+          }
+        ],
+        "numeric_issues_count": 0,
+        "inequality_warnings": [],
+        "table_alignment_issues": [],
+        "unit_issues": [],
+        "semantic_audit": {
+          "status": "llm_verified",
+          "is_faithful": true,
+          "abstained": false,
+          "issues": [
+            "none"
+          ]
+        },
+        "overall_status": "warning"
+      },
+      "answer": "Для катализаторов Rh/Al2O3 и Ru/Al2O3 значения температуры light-off (T50, °C) согласно таблице 3 исследования A02 представлены ниже [A02, PDF p. 9, Table 3]:\n\n| Catalyst | H2 Light-Off (T50, °C) | NH3 Light-Off (T50, °C) |\n| :--- | :--- | :--- |\n| Rh/Al2O3 | 243 | 244 |\n| Ru/Al2O3 | 303 | 266 |\n\nКлючевые показатели:\n*   Для катализатора **Rh/Al2O3**: температура light-off составляет 243 °C для H2 и 244 °C для NH3 [A02, PDF p. 9, Table 3].\n*   Для катализатора **Ru/Al2O3**: температура light-off составляет 303 °C для H2 и 266 °C для NH3 [A02, PDF p. 9, Table 3]."
+    },
+    {
+      "id": "B3-09",
+      "split": "blind_test",
+      "expected_behavior": "answer",
+      "generation_method": "cloud_llm",
+      "model": "LLM API (нейросетевой синтез)",
+      "elapsed_seconds": 37.269,
+      "key_facts": [
+        "56.626",
+        "36.673",
+        "33.688"
+      ],
+      "matched_key_facts": [
+        "56.626",
+        "36.673",
+        "33.688"
+      ],
+      "abstained": false,
+      "citation_precision": 1,
+      "citation_recall": 1,
+      "table_assertion_accuracy": 0,
+      "citations": {
+        "citation_count": 5,
+        "citations_supported_by_selected_evidence": true,
+        "unsupported_citations": []
+      },
+      "verification": {
+        "citation_count": 5,
+        "unique_citations": [
+          [
+            "A11",
+            11,
+            null
+          ],
+          [
+            "A11",
+            11,
+            "Table 4"
+          ]
+        ],
+        "unsupported_citations": [],
+        "lines_without_citations": [],
+        "all_citations_in_retrieved_evidence": true,
+        "numeric_checks": [
+          {
+            "token": "1",
+            "line": 1,
+            "cited_sources": [
+              "A11:11"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "1",
+            "line": 3,
+            "cited_sources": [],
+            "status": "verified_exact"
+          },
+          {
+            "token": "1",
+            "line": 5,
+            "cited_sources": [
+              "A11:11"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "56.626",
+            "line": 5,
+            "cited_sources": [
+              "A11:11"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "2.5",
+            "line": 6,
+            "cited_sources": [
+              "A11:11"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "36.673",
+            "line": 6,
+            "cited_sources": [
+              "A11:11"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "5",
+            "line": 7,
+            "cited_sources": [
+              "A11:11"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "33.688",
+            "line": 7,
+            "cited_sources": [
+              "A11:11"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "1",
+            "line": 9,
+            "cited_sources": [
+              "A11:11"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "56.626",
+            "line": 9,
+            "cited_sources": [
+              "A11:11"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "1",
+            "line": 9,
+            "cited_sources": [
+              "A11:11"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "36.673",
+            "line": 9,
+            "cited_sources": [
+              "A11:11"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "2.5",
+            "line": 9,
+            "cited_sources": [
+              "A11:11"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "33.688",
+            "line": 9,
+            "cited_sources": [
+              "A11:11"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "5",
+            "line": 9,
+            "cited_sources": [
+              "A11:11"
+            ],
+            "status": "verified_exact"
+          }
+        ],
+        "numeric_issues_count": 0,
+        "inequality_warnings": [],
+        "table_alignment_issues": [],
+        "unit_issues": [],
+        "semantic_audit": {
+          "status": "llm_verified",
+          "is_faithful": true,
+          "abstained": false,
+          "issues": [
+            "none"
+          ]
+        },
+        "overall_status": "pass"
+      },
+      "answer": "Согласно Table 4 из статьи Mondal et al. [A11, PDF p. 11], энергия активации $E_a$ для катализатора 1% Pt/Al2O3 при различных загрузках составляет:\n\n| Catalyst loading | 1% Pt/Al2O3 |\n| :--- | :--- |\n| 1 g | 56.626 kJ/mol [A11, PDF p. 11, Table 4] |\n| 2.5 g | 36.673 kJ/mol [A11, PDF p. 11, Table 4] |\n| 5 g | 33.688 kJ/mol [A11, PDF p. 11, Table 4] |\n\nТаким образом, значения энергии активации для 1% Pt/Al2O3 равны 56.626 kJ/mol (при 1 g), 36.673 kJ/mol (при 2.5 g) и 33.688 kJ/mol (при 5 g) [A11, PDF p. 11, Table 4]."
+    },
+    {
+      "id": "B3-10",
+      "split": "blind_test",
+      "expected_behavior": "answer",
+      "generation_method": "cloud_llm",
+      "model": "LLM API (нейросетевой синтез)",
+      "elapsed_seconds": 4.765,
+      "key_facts": [
+        "33.8",
+        "54.7",
+        "(101)",
+        "(112)"
+      ],
+      "matched_key_facts": [
+        "33.8",
+        "54.7",
+        "(101)",
+        "(112)"
+      ],
+      "abstained": false,
+      "citation_precision": 1,
+      "citation_recall": 1,
+      "table_assertion_accuracy": null,
+      "citations": {
+        "citation_count": 3,
+        "citations_supported_by_selected_evidence": true,
+        "unsupported_citations": []
+      },
+      "verification": {
+        "citation_count": 3,
+        "unique_citations": [
+          [
+            "A07",
+            3,
+            null
+          ]
+        ],
+        "unsupported_citations": [],
+        "lines_without_citations": [],
+        "all_citations_in_retrieved_evidence": true,
+        "numeric_checks": [
+          {
+            "token": "2",
+            "line": 3,
+            "cited_sources": [
+              "A07:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "33.8",
+            "line": 3,
+            "cited_sources": [
+              "A07:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "54.7",
+            "line": 3,
+            "cited_sources": [
+              "A07:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "85",
+            "line": 4,
+            "cited_sources": [
+              "A07:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "-0713",
+            "line": 4,
+            "cited_sources": [
+              "A07:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "101",
+            "line": 4,
+            "cited_sources": [
+              "A07:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "112",
+            "line": 4,
+            "cited_sources": [
+              "A07:3"
+            ],
+            "status": "verified_exact"
+          }
+        ],
+        "numeric_issues_count": 0,
+        "inequality_warnings": [],
+        "table_alignment_issues": [],
+        "unit_issues": [],
+        "semantic_audit": {
+          "status": "llm_verified",
+          "is_faithful": true,
+          "abstained": false,
+          "issues": [
+            "none"
+          ]
+        },
+        "overall_status": "pass"
+      },
+      "answer": "Согласно результатам XRD-анализа для отработанного монометаллического катализатора Pd/Al2O3 в исследовании [A07, PDF p. 3], были зафиксированы два дополнительных пика PdO, которые соответствуют следующим параметрам:\n\n*   **Углы 2θ:** 33.8° и 54.7° [A07, PDF p. 3].\n*   **Кристаллографические плоскости (JCPDF 85-0713):** (101) и (112) соответственно [A07, PDF p. 3]."
+    },
+    {
+      "id": "B3-11",
+      "split": "blind_test",
+      "expected_behavior": "abstain",
+      "generation_method": "abstention_unsupported_entity",
+      "model": "entity-and-condition-grounding-gate",
+      "elapsed_seconds": 0.02,
+      "key_facts": [],
+      "matched_key_facts": [],
+      "abstained": true,
+      "citation_precision": 0,
+      "citation_recall": 0,
+      "table_assertion_accuracy": null,
+      "citations": {
+        "citation_count": 0,
+        "citations_supported_by_selected_evidence": false,
+        "unsupported_citations": []
+      },
+      "verification": {
+        "citation_count": 0,
+        "unique_citations": [],
+        "unsupported_citations": [],
+        "lines_without_citations": [],
+        "all_citations_in_retrieved_evidence": false,
+        "numeric_checks": [
+          {
+            "token": "20",
+            "line": 1,
+            "cited_sources": [],
+            "status": "verified_exact"
+          }
+        ],
+        "numeric_issues_count": 0,
+        "inequality_warnings": [],
+        "table_alignment_issues": [],
+        "unit_issues": [],
+        "semantic_audit": {
+          "status": "deterministic_only",
+          "is_faithful": null,
+          "cross_source_mixing": null,
+          "abstained": false,
+          "issues": []
+        },
+        "overall_status": "fail"
+      },
+      "answer": "В выбранных фрагментах не найдено подтверждение для Rh/TiO2, 20 bar. Недостаточно данных для достоверного ответа; значения других веществ, катализаторов или условий нельзя переносить на этот случай."
+    },
+    {
+      "id": "B3-12",
+      "split": "blind_test",
+      "expected_behavior": "abstain",
+      "generation_method": "abstention_unsupported_entity",
+      "model": "entity-and-condition-grounding-gate",
+      "elapsed_seconds": 0.014,
+      "key_facts": [],
+      "matched_key_facts": [],
+      "abstained": true,
+      "citation_precision": 0,
+      "citation_recall": 0,
+      "table_assertion_accuracy": null,
+      "citations": {
+        "citation_count": 0,
+        "citations_supported_by_selected_evidence": false,
+        "unsupported_citations": []
+      },
+      "verification": {
+        "citation_count": 0,
+        "unique_citations": [],
+        "unsupported_citations": [],
+        "lines_without_citations": [],
+        "all_citations_in_retrieved_evidence": false,
+        "numeric_checks": [
+          {
+            "token": "2",
+            "line": 1,
+            "cited_sources": [],
+            "status": "verified_exact"
+          },
+          {
+            "token": "3",
+            "line": 1,
+            "cited_sources": [],
+            "status": "verified_exact"
+          }
+        ],
+        "numeric_issues_count": 0,
+        "inequality_warnings": [],
+        "table_alignment_issues": [],
+        "unit_issues": [],
+        "semantic_audit": {
+          "status": "deterministic_only",
+          "is_faithful": null,
+          "cross_source_mixing": null,
+          "abstained": false,
+          "issues": []
+        },
+        "overall_status": "fail"
+      },
+      "answer": "В выбранных фрагментах не найдено подтверждение для Fe2O3/SiO2. Недостаточно данных для достоверного ответа; значения других веществ, катализаторов или условий нельзя переносить на этот случай."
+    }
+  ]
+}

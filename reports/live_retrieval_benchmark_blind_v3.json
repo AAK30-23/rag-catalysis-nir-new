@@ -1,0 +1,526 @@
+{
+  "run_at": "2026-12-09T16:14:31.482Z",
+  "split_filter": "blind_test",
+  "semantic_backend": "disabled",
+  "semantic_only_backend": "local_subword_tfidf",
+  "cases_total": 12,
+  "answerable_cases": 10,
+  "summary_by_method": [
+    {
+      "method": "bm25_raw (legacy)",
+      "cases_evaluated": 10,
+      "success_at_1": 0.3,
+      "success_at_3": 0.3,
+      "success_at_5": 0.3,
+      "success_at_10": 0.3,
+      "mrr_at_5": 0.3,
+      "ndcg_at_5": 0.3
+    },
+    {
+      "method": "bm25_overfitted_39rules (legacy)",
+      "cases_evaluated": 10,
+      "success_at_1": 0.2,
+      "success_at_3": 0.3,
+      "success_at_5": 0.3,
+      "success_at_10": 0.3,
+      "mrr_at_5": 0.25,
+      "ndcg_at_5": 0.2631
+    },
+    {
+      "method": "bm25_only (clean evidence blocks)",
+      "cases_evaluated": 10,
+      "success_at_1": 0.5,
+      "success_at_3": 0.7,
+      "success_at_5": 0.8,
+      "success_at_10": 0.9,
+      "mrr_at_5": 0.625,
+      "ndcg_at_5": 0.6693
+    },
+    {
+      "method": "semantic_only (clean evidence blocks)",
+      "cases_evaluated": 10,
+      "success_at_1": 0.3,
+      "success_at_3": 0.7,
+      "success_at_5": 0.7,
+      "success_at_10": 0.8,
+      "mrr_at_5": 0.45,
+      "ndcg_at_5": 0.5131
+    },
+    {
+      "method": "hybrid_rrf (without reranking)",
+      "cases_evaluated": 10,
+      "success_at_1": 0.5,
+      "success_at_3": 0.7,
+      "success_at_5": 0.8,
+      "success_at_10": 0.9,
+      "mrr_at_5": 0.625,
+      "ndcg_at_5": 0.6693
+    },
+    {
+      "method": "hybrid_deterministic_rerank",
+      "cases_evaluated": 10,
+      "success_at_1": 0.6,
+      "success_at_3": 0.8,
+      "success_at_5": 0.9,
+      "success_at_10": 0.9,
+      "mrr_at_5": 0.7033,
+      "ndcg_at_5": 0.7518
+    }
+  ],
+  "table_retrieval_summary": {
+    "cases_with_gold_tables": 6,
+    "hit_at_1": 1,
+    "hit_at_3": 1,
+    "mrr": 1
+  },
+  "abstention_controls": {
+    "cases_total": 2,
+    "case_ids": [
+      "B3-11",
+      "B3-12"
+    ],
+    "note": "Контрольные кейсы перечислены, но retrieval benchmark не оценивает корректность отказа. Для этого нужен отдельный answer/abstention benchmark."
+  },
+  "per_case": [
+    {
+      "id": "B3-01",
+      "split": "blind_test",
+      "question": "В статье Arzac et al. (A01) для удаления остаточного кремния при получении пористых SiC-монолитов какая смесь кислот, в каком мольном соотношении и в течение какого времени применялась при травлении?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A01",
+          "page_pdf": 2
+        }
+      ],
+      "ranks": {
+        "bm25_raw": null,
+        "legacy_overfitted_bm25": null,
+        "bm25_only": 4,
+        "semantic_only": 2,
+        "hybrid_rrf": 4,
+        "hybrid_reranked": 2,
+        "clean_hybrid_v2": 2
+      },
+      "top_clean_pages": [
+        {
+          "source_id": "A01",
+          "page_pdf": 1
+        },
+        {
+          "source_id": "A01",
+          "page_pdf": 2
+        },
+        {
+          "source_id": "A01",
+          "page_pdf": 11
+        },
+        {
+          "source_id": "A04",
+          "page_pdf": 13
+        },
+        {
+          "source_id": "A01",
+          "page_pdf": 10
+        }
+      ],
+      "gold_table_rank": null
+    },
+    {
+      "id": "B3-02",
+      "split": "blind_test",
+      "question": "В численном моделировании Arumugam et al. (A09) какой размер расчётной сетки (mesh) и какой диапазон входных чисел Рейнольдса (Reynolds number) по высоте канала указаны в методике расчёта?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A09",
+          "page_pdf": 4
+        }
+      ],
+      "ranks": {
+        "bm25_raw": null,
+        "legacy_overfitted_bm25": null,
+        "bm25_only": 2,
+        "semantic_only": 6,
+        "hybrid_rrf": 2,
+        "hybrid_reranked": 5,
+        "clean_hybrid_v2": 5
+      },
+      "top_clean_pages": [
+        {
+          "source_id": "A10",
+          "page_pdf": 4
+        },
+        {
+          "source_id": "A09",
+          "page_pdf": 5
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 1
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 11
+        },
+        {
+          "source_id": "A09",
+          "page_pdf": 4
+        }
+      ],
+      "gold_table_rank": null
+    },
+    {
+      "id": "B3-03",
+      "split": "blind_test",
+      "question": "Из Table 2 статьи Yanyi et al. (A10) извлеки значения степени выгорания CO (CO burnout rate, %) в эксперименте (с неопределённостью) и в численном моделировании, а также относительную ошибку.",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A10",
+          "page_pdf": 5
+        }
+      ],
+      "ranks": {
+        "bm25_raw": null,
+        "legacy_overfitted_bm25": null,
+        "bm25_only": 2,
+        "semantic_only": 3,
+        "hybrid_rrf": 2,
+        "hybrid_reranked": 1,
+        "clean_hybrid_v2": 1
+      },
+      "top_clean_pages": [
+        {
+          "source_id": "A10",
+          "page_pdf": 5
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 4
+        },
+        {
+          "source_id": "A04",
+          "page_pdf": 17
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 4
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 8
+        }
+      ],
+      "gold_table_rank": 1
+    },
+    {
+      "id": "B3-04",
+      "split": "blind_test",
+      "question": "В эксперименте Mondal et al. (A11) какая модель инфракрасной тепловизионной камеры (с разрешением и расстоянием до реактора) и какой масс-спектрометр использовались для измерений?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A11",
+          "page_pdf": 3
+        }
+      ],
+      "ranks": {
+        "bm25_raw": null,
+        "legacy_overfitted_bm25": null,
+        "bm25_only": null,
+        "semantic_only": null,
+        "hybrid_rrf": null,
+        "hybrid_reranked": null,
+        "clean_hybrid_v2": null
+      },
+      "top_clean_pages": [
+        {
+          "source_id": "A11",
+          "page_pdf": 2
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 2
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 1
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 13
+        },
+        {
+          "source_id": "A04",
+          "page_pdf": 8
+        }
+      ],
+      "gold_table_rank": null
+    },
+    {
+      "id": "B3-05",
+      "split": "blind_test",
+      "question": "Из Table 1 статьи Arumugam et al. (A09) назови начальную температуру Tin для Case A1.",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A09",
+          "page_pdf": 4
+        }
+      ],
+      "ranks": {
+        "bm25_raw": null,
+        "legacy_overfitted_bm25": null,
+        "bm25_only": 9,
+        "semantic_only": null,
+        "hybrid_rrf": 9,
+        "hybrid_reranked": 3,
+        "clean_hybrid_v2": 3
+      },
+      "top_clean_pages": [
+        {
+          "source_id": "A09",
+          "page_pdf": 5
+        },
+        {
+          "source_id": "A10",
+          "page_pdf": 3
+        },
+        {
+          "source_id": "A09",
+          "page_pdf": 4
+        },
+        {
+          "source_id": "A09",
+          "page_pdf": 8
+        },
+        {
+          "source_id": "A09",
+          "page_pdf": 7
+        }
+      ],
+      "gold_table_rank": 1
+    },
+    {
+      "id": "B3-06",
+      "split": "blind_test",
+      "question": "Из Table 1 статьи по влиянию носителя (A03) извлеки удельную поверхность BET (м²/г) и размер частиц по TEM (нм) для иридиевых катализаторов Ir/SiO2 и Ir/TiO2.",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A03",
+          "page_pdf": 3
+        }
+      ],
+      "ranks": {
+        "bm25_raw": 1,
+        "legacy_overfitted_bm25": 1,
+        "bm25_only": 1,
+        "semantic_only": 3,
+        "hybrid_rrf": 1,
+        "hybrid_reranked": 1,
+        "clean_hybrid_v2": 1
+      },
+      "top_clean_pages": [
+        {
+          "source_id": "A03",
+          "page_pdf": 3
+        },
+        {
+          "source_id": "A03",
+          "page_pdf": 14
+        },
+        {
+          "source_id": "A03",
+          "page_pdf": 5
+        },
+        {
+          "source_id": "A03",
+          "page_pdf": 13
+        },
+        {
+          "source_id": "A03",
+          "page_pdf": 4
+        }
+      ],
+      "gold_table_rank": 1
+    },
+    {
+      "id": "B3-07",
+      "split": "blind_test",
+      "question": "Из Table 1 статьи Mondal et al. (A11) назови средний радиус пор (average pore radius, Å) и общий объём пор (total pore volume, cc/g) для катализатора 0.5% Pt/Al2O3.",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A11",
+          "page_pdf": 4
+        }
+      ],
+      "ranks": {
+        "bm25_raw": null,
+        "legacy_overfitted_bm25": null,
+        "bm25_only": 1,
+        "semantic_only": 1,
+        "hybrid_rrf": 1,
+        "hybrid_reranked": 1,
+        "clean_hybrid_v2": 1
+      },
+      "top_clean_pages": [
+        {
+          "source_id": "A11",
+          "page_pdf": 4
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 8
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 11
+        },
+        {
+          "source_id": "A07",
+          "page_pdf": 4
+        },
+        {
+          "source_id": "A03",
+          "page_pdf": 3
+        }
+      ],
+      "gold_table_rank": 1
+    },
+    {
+      "id": "B3-08",
+      "split": "blind_test",
+      "question": "Из Table 3 исследования отходящего газа SOFC (A02) приведи температуры light-off (T50, °C) для H2 и NH3 на катализаторах Rh/Al2O3 и Ru/Al2O3.",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A02",
+          "page_pdf": 9
+        }
+      ],
+      "ranks": {
+        "bm25_raw": 1,
+        "legacy_overfitted_bm25": 2,
+        "bm25_only": 1,
+        "semantic_only": 1,
+        "hybrid_rrf": 1,
+        "hybrid_reranked": 1,
+        "clean_hybrid_v2": 1
+      },
+      "top_clean_pages": [
+        {
+          "source_id": "A02",
+          "page_pdf": 9
+        },
+        {
+          "source_id": "A02",
+          "page_pdf": 3
+        },
+        {
+          "source_id": "A02",
+          "page_pdf": 4
+        },
+        {
+          "source_id": "A02",
+          "page_pdf": 1
+        },
+        {
+          "source_id": "A02",
+          "page_pdf": 5
+        }
+      ],
+      "gold_table_rank": 1
+    },
+    {
+      "id": "B3-09",
+      "split": "blind_test",
+      "question": "Из Table 4 статьи Mondal et al. (A11) извлеки энергию активации Ea (kJ/mol) для катализатора 1% Pt/Al2O3 при загрузках 1, 2.5 и 5 g.",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A11",
+          "page_pdf": 11
+        }
+      ],
+      "ranks": {
+        "bm25_raw": null,
+        "legacy_overfitted_bm25": null,
+        "bm25_only": 1,
+        "semantic_only": 3,
+        "hybrid_rrf": 1,
+        "hybrid_reranked": 1,
+        "clean_hybrid_v2": 1
+      },
+      "top_clean_pages": [
+        {
+          "source_id": "A11",
+          "page_pdf": 11
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 8
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 4
+        },
+        {
+          "source_id": "A11",
+          "page_pdf": 9
+        },
+        {
+          "source_id": "A02",
+          "page_pdf": 3
+        }
+      ],
+      "gold_table_rank": 1
+    },
+    {
+      "id": "B3-10",
+      "split": "blind_test",
+      "question": "По данным XRD-анализа в исследовании PdPt/Al2O3 (A07) при каких углах 2θ у отработанного монометаллического катализатора Pd/Al2O3 появились два дополнительных пика PdO и каким кристаллографическим плоскостям (JCPDF 85-0713) они соответствуют?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A07",
+          "page_pdf": 3
+        }
+      ],
+      "ranks": {
+        "bm25_raw": 1,
+        "legacy_overfitted_bm25": 1,
+        "bm25_only": 1,
+        "semantic_only": 1,
+        "hybrid_rrf": 1,
+        "hybrid_reranked": 1,
+        "clean_hybrid_v2": 1
+      },
+      "top_clean_pages": [
+        {
+          "source_id": "A07",
+          "page_pdf": 3
+        },
+        {
+          "source_id": "A05",
+          "page_pdf": 3
+        },
+        {
+          "source_id": "A06",
+          "page_pdf": 2
+        },
+        {
+          "source_id": "A07",
+          "page_pdf": 5
+        },
+        {
+          "source_id": "A07",
+          "page_pdf": 15
+        }
+      ],
+      "gold_table_rank": null
+    }
+  ]
+}

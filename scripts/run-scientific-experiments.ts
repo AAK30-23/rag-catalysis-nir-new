@@ -3,7 +3,7 @@ import path from "node:path";
 import { EvidenceStore } from "../server/evidenceStore";
 import { HybridRetriever } from "../server/retrieval";
 import { RagPipeline } from "../server/ragPipeline";
-import { runAnswerBenchmark } from "../server/answerEvaluator";
+import { evaluateAnswerCase, type AnswerCaseResult, type AnswerEvalCase } from "../server/answerEvaluator";
 import { computePageMetrics, type EvalCaseV2, type GoldPageRef } from "../server/evaluator";
 
 function resolveSourceIntentIds(query: string, sources: EvidenceStore["sources"]): string[] {
@@ -70,6 +70,11 @@ function matchesFactTokens(fact: string, normalizedAnswer: string): boolean {
   return tokens.length > 0 && tokens.every((token) => normalizedAnswer.includes(token));
 }
 
+function meanNullable(values: Array<number | null>): number | null {
+  const valid = values.filter((v): v is number => v !== null && Number.isFinite(v));
+  return valid.length ? Number((valid.reduce((s, v) => s + v, 0) / valid.length).toFixed(4)) : null;
+}
+
 async function evaluateAnswerSuite(
   pipeline: RagPipeline,
   cases: EvalCaseV2[],
@@ -80,23 +85,14 @@ async function evaluateAnswerSuite(
     topTables: number;
   }
 ) {
-  const benchmark = await runAnswerBenchmark(pipeline, "all", {
-    datasetFile: "evaluation_dataset_v3.json",
-    mode: opts.mode,
-    topBlocks: opts.topBlocks,
-    topTables: opts.topTables,
-    runSemanticJudge: false,
-  });
-
-  // Also compute token-level key-fact and numeric coverage matching scripts/run-answer-benchmark-v3.ts
   let matchedFacts = 0;
   let totalFacts = 0;
   let numericTokensMatched = 0;
   let numericTokensTotal = 0;
   let completeCases = 0;
+  const perCase: AnswerCaseResult[] = [];
 
   for (const tc of cases) {
-    if (tc.expected_behavior !== "answer") continue;
     const ansRes = await pipeline.answerQuestion(tc.question, {
       mode: opts.mode,
       topBlocks: opts.topBlocks,
@@ -104,17 +100,35 @@ async function evaluateAnswerSuite(
       minRelevanceScore: 0.22,
       runSemanticJudge: false,
     });
-    const normalizedAns = normalizeTokenText(ansRes.answer ?? "");
-    const facts = tc.key_facts ?? [];
-    const matched = facts.filter((f) => matchesFactTokens(f, normalizedAns));
-    totalFacts += facts.length;
-    matchedFacts += matched.length;
-    if (facts.length > 0 && matched.length === facts.length) completeCases++;
+    const answerText = ansRes.answer ?? "";
+    perCase.push(
+      evaluateAnswerCase(tc as AnswerEvalCase, answerText, {
+        elapsed_seconds: ansRes.elapsed_seconds,
+        generation_method: ansRes.generation_method,
+        verification_status: ansRes.verification?.overall_status ?? null,
+      })
+    );
 
-    const numToks = Array.from(new Set(facts.flatMap((f) => f.match(/\d+(?:\.\d+)?/g) ?? [])));
-    numericTokensTotal += numToks.length;
-    numericTokensMatched += numToks.filter((t) => normalizedAns.includes(normalizeTokenText(t))).length;
+    if (tc.expected_behavior === "answer") {
+      const normalizedAns = normalizeTokenText(answerText);
+      const facts = tc.key_facts ?? [];
+      const matched = facts.filter((f) => matchesFactTokens(f, normalizedAns));
+      totalFacts += facts.length;
+      matchedFacts += matched.length;
+      if (facts.length > 0 && matched.length === facts.length) completeCases++;
+
+      const numToks = Array.from(new Set(facts.flatMap((f) => f.match(/\d+(?:\.\d+)?/g) ?? [])));
+      numericTokensTotal += numToks.length;
+      numericTokensMatched += numToks.filter((t) => normalizedAns.includes(normalizeTokenText(t))).length;
+    }
   }
+
+  const answerCases = perCase.filter((item) => item.expected_behavior === "answer");
+  const abstainCases = perCase.filter((item) => item.expected_behavior === "abstain");
+  const withGoldTables = answerCases.filter((item) => item.gold_table_cited !== null);
+  const correctlyAbstained = abstainCases.filter((item) => item.correct_abstention === true).length;
+  const falselyAnswered = abstainCases.filter((item) => item.actual_behavior === "answer").length;
+  const answerableRefusals = answerCases.filter((item) => item.actual_behavior === "abstain").length;
 
   return {
     configuration: opts.name,
@@ -122,10 +136,33 @@ async function evaluateAnswerSuite(
     top_blocks: opts.topBlocks,
     top_tables: opts.topTables,
     summary: {
-      ...benchmark.summary,
+      answer_case_count: answerCases.length,
+      mean_key_fact_coverage: meanNullable(answerCases.map((item) => item.key_fact_coverage)),
+      mean_numeric_fact_accuracy: meanNullable(answerCases.map((item) => item.numeric_fact_accuracy)),
+      mean_unit_preservation: meanNullable(answerCases.map((item) => item.unit_preservation)),
+      mean_citation_precision: meanNullable(answerCases.map((item) => item.citation_precision)),
+      mean_citation_recall: meanNullable(answerCases.map((item) => item.citation_recall)),
+      gold_table_citation_rate: withGoldTables.length
+        ? meanNullable(withGoldTables.map((item) => (item.gold_table_cited ? 1 : 0)))
+        : null,
+      table_response_rate: withGoldTables.length
+        ? meanNullable(withGoldTables.map((item) => (item.table_response_present ? 1 : 0)))
+        : null,
+      table_assertion_accuracy: meanNullable(answerCases.map((item) => item.table_assertion_accuracy)),
+      abstention_case_count: abstainCases.length,
+      correct_abstention_rate: abstainCases.length
+        ? Number((correctlyAbstained / abstainCases.length).toFixed(4))
+        : null,
+      false_answer_rate: abstainCases.length
+        ? Number((falselyAnswered / abstainCases.length).toFixed(4))
+        : null,
+      answerable_refusal_rate: answerCases.length
+        ? Number((answerableRefusals / answerCases.length).toFixed(4))
+        : null,
+      mean_elapsed_seconds: meanNullable(perCase.map((item) => item.elapsed_seconds)) ?? 0,
       key_fact_token_coverage: totalFacts > 0 ? Number((matchedFacts / totalFacts).toFixed(4)) : 0,
       numeric_token_coverage: numericTokensTotal > 0 ? Number((numericTokensMatched / numericTokensTotal).toFixed(4)) : 0,
-      complete_answer_rate: Number((completeCases / Math.max(1, cases.filter((c) => c.expected_behavior === "answer").length)).toFixed(4)),
+      complete_answer_rate: Number((completeCases / Math.max(1, answerCases.length)).toFixed(4)),
     },
   };
 }

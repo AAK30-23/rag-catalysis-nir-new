@@ -1,97 +1,97 @@
 {
-  "generated_at": "2026-12-08T12:30:39.830Z",
+  "generated_at": "2026-12-09T16:14:23.306Z",
   "dataset": "evaluation_dataset_v3.json",
   "dataset_version": "dev-v3.0-draft",
   "corpus_sources": 11,
   "corpus_pages": 165,
-  "corpus_blocks": 946,
+  "corpus_blocks": 968,
   "embedding_status": {
     "gemini_configured": false,
-    "cached_blocks": 0,
-    "total_blocks": 946,
-    "coverage_ratio": 0,
+    "cached_blocks": 968,
+    "total_blocks": 968,
+    "coverage_ratio": 1,
     "per_source": [
       {
         "source_id": "A01",
-        "cached": 0,
+        "cached": 80,
         "total": 80,
-        "ratio": 0
+        "ratio": 1
       },
       {
         "source_id": "A02",
-        "cached": 0,
+        "cached": 79,
         "total": 79,
-        "ratio": 0
+        "ratio": 1
       },
       {
         "source_id": "A03",
-        "cached": 0,
+        "cached": 83,
         "total": 83,
-        "ratio": 0
+        "ratio": 1
       },
       {
         "source_id": "A04",
-        "cached": 0,
+        "cached": 174,
         "total": 174,
-        "ratio": 0
+        "ratio": 1
       },
       {
         "source_id": "A05",
-        "cached": 0,
+        "cached": 66,
         "total": 66,
-        "ratio": 0
+        "ratio": 1
       },
       {
         "source_id": "A06",
-        "cached": 0,
+        "cached": 66,
         "total": 66,
-        "ratio": 0
+        "ratio": 1
       },
       {
         "source_id": "A07",
-        "cached": 0,
+        "cached": 86,
         "total": 86,
-        "ratio": 0
+        "ratio": 1
       },
       {
         "source_id": "A08",
-        "cached": 0,
+        "cached": 65,
         "total": 65,
-        "ratio": 0
+        "ratio": 1
       },
       {
         "source_id": "A09",
-        "cached": 0,
+        "cached": 90,
         "total": 90,
-        "ratio": 0
+        "ratio": 1
       },
       {
         "source_id": "A10",
-        "cached": 0,
-        "total": 76,
-        "ratio": 0
+        "cached": 83,
+        "total": 83,
+        "ratio": 1
       },
       {
         "source_id": "A11",
-        "cached": 0,
-        "total": 81,
-        "ratio": 0
+        "cached": 96,
+        "total": 96,
+        "ratio": 1
       }
     ]
   },
   "active_semantic_label": "local_subword_tfidf (offline; gemini_configured=false)",
   "execution_mode": "offline_extractive_and_local_hybrid (GEMINI_API_KEY not configured in local CI environment)",
   "vector_scan_benchmark": {
-    "total_blocks": 946,
-    "dense_cached_blocks": 0,
-    "dimensions": 0,
-    "cache_file_bytes": 0,
-    "estimated_dense_ram_mb": 0,
-    "scan_backend": "local_sparse_tfidf",
+    "total_blocks": 968,
+    "dense_cached_blocks": 968,
+    "dimensions": 768,
+    "cache_file_bytes": 9324009,
+    "estimated_dense_ram_mb": 5.672,
+    "scan_backend": "dense_float_cosine",
     "iterations": 200,
-    "mean_scan_ms": 31.6699,
-    "p95_scan_ms": 34.1035,
-    "throughput_qps": 32
+    "mean_scan_ms": 0.7354,
+    "p95_scan_ms": 0.8736,
+    "throughput_qps": 1360
   },
   "baseline_comparison": [
     {
@@ -113,7 +113,7 @@
         "correct_abstention_rate": 1,
         "false_answer_rate": 0,
         "answerable_refusal_rate": 0.0417,
-        "mean_elapsed_seconds": 0.0322,
+        "mean_elapsed_seconds": 0.025,
         "key_fact_token_coverage": 0.2048,
         "numeric_token_coverage": 0.4737,
         "complete_answer_rate": 0.125
@@ -138,7 +138,7 @@
         "correct_abstention_rate": 1,
         "false_answer_rate": 0,
         "answerable_refusal_rate": 0,
-        "mean_elapsed_seconds": 0.006,
+        "mean_elapsed_seconds": 0.0059,
         "key_fact_token_coverage": 0.494,
         "numeric_token_coverage": 0.6947,
         "complete_answer_rate": 0.375
@@ -188,7 +188,7 @@
         "correct_abstention_rate": 1,
         "false_answer_rate": 0,
         "answerable_refusal_rate": 0,
-        "mean_elapsed_seconds": 0.0114,
+        "mean_elapsed_seconds": 0.0119,
         "key_fact_token_coverage": 0.6867,
         "numeric_token_coverage": 0.8,
         "complete_answer_rate": 0.5833
@@ -213,7 +213,7 @@
         "correct_abstention_rate": 1,
         "false_answer_rate": 0,
         "answerable_refusal_rate": 0,
-        "mean_elapsed_seconds": 0.0118,
+        "mean_elapsed_seconds": 0.0117,
         "key_fact_token_coverage": 0.6867,
         "numeric_token_coverage": 0.8,
         "complete_answer_rate": 0.5833
@@ -325,8 +325,8 @@
         "success_at_3": 0.75,
         "success_at_5": 0.8333,
         "success_at_10": 0.9167,
-        "mrr_at_5": 0.5625,
-        "ndcg_at_5": 0.626
+        "mrr_at_5": 0.5556,
+        "ndcg_at_5": 0.6205
       },
       {
         "method": "hybrid_deterministic_rerank",
@@ -345,8 +345,8 @@
         "success_at_3": 0.9167,
         "success_at_5": 0.9583,
         "success_at_10": 0.9583,
-        "mrr_at_5": 0.809,
-        "ndcg_at_5": 0.8502
+        "mrr_at_5": 0.8069,
+        "ndcg_at_5": 0.8484
       }
     ],
     "table_metrics": [
@@ -450,11 +450,11 @@
         "method": "hybrid_rrf_1_1 (no rerank)",
         "cases_evaluated": 24,
         "success_at_1": 0.5,
-        "success_at_3": 0.9167,
+        "success_at_3": 0.875,
         "success_at_5": 0.9583,
         "success_at_10": 0.9583,
-        "mrr_at_5": 0.6819,
-        "ndcg_at_5": 0.7565
+        "mrr_at_5": 0.6785,
+        "ndcg_at_5": 0.7536
       },
       {
         "method": "hybrid_deterministic_rerank",
@@ -521,7 +521,7 @@
         "correct_abstention_rate": 1,
         "false_answer_rate": 0,
         "answerable_refusal_rate": 0,
-        "mean_elapsed_seconds": 0.0104,
+        "mean_elapsed_seconds": 0.0143,
         "key_fact_token_coverage": 0.6024,
         "numeric_token_coverage": 0.7789,
         "complete_answer_rate": 0.4583
@@ -546,7 +546,7 @@
         "correct_abstention_rate": 1,
         "false_answer_rate": 0,
         "answerable_refusal_rate": 0,
-        "mean_elapsed_seconds": 0.0104,
+        "mean_elapsed_seconds": 0.0124,
         "key_fact_token_coverage": 0.7108,
         "numeric_token_coverage": 0.8316,
         "complete_answer_rate": 0.5833
@@ -571,7 +571,7 @@
         "correct_abstention_rate": 1,
         "false_answer_rate": 0,
         "answerable_refusal_rate": 0,
-        "mean_elapsed_seconds": 0.0116,
+        "mean_elapsed_seconds": 0.0123,
         "key_fact_token_coverage": 0.7349,
         "numeric_token_coverage": 0.8421,
         "complete_answer_rate": 0.625

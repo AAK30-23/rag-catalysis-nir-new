@@ -1,5 +1,7 @@
+import { execFileSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";
 import {
@@ -1507,105 +1509,214 @@ export class EvidenceStore {
       throw new Error(`PDF ${normalizedId} превышает 20 МБ для прямой мультимодальной передачи.`);
     }
 
-    const extracted = await generateStructuredObject<{
-      charts: Array<{
-        page_pdf: number;
-        figure_id: string;
-        title: string;
-        x_label: string;
-        x_unit: string;
-        y_label: string;
-        y_unit: string;
-        series: Array<{ name: string; points: Array<{ x: string; y: string; note?: string }> }>;
-        summary_text: string;
-      }>;
-    }>({
-      systemInstruction:
-        "Ты — научный экстрактор графиков из PDF. Извлеки числовые точки с ключевых графиков конверсии, T50, селективности или кинетических кривых, честно указывая единицы и оси. Не выдумывай точки, которых нет на осях.",
-      contents: {
-        parts: [
-          {
-            inlineData: {
-              mimeType: "application/pdf",
-              data: buffer.toString("base64"),
-            },
+    const sourceFigs = this.figureBlocks.filter(
+      (f) => f.source_id.toUpperCase() === normalizedId
+    );
+    const pageScores = new Map<number, { score: number; captions: string[] }>();
+    for (const fig of sourceFigs) {
+      const entry = pageScores.get(fig.page_pdf) ?? { score: 0, captions: [] };
+      const textLower = `${fig.figure_id ?? ""} ${fig.title} ${fig.text}`.toLowerCase();
+      let s = 1;
+      if (/(conversion|burnout|residual|mole fraction|kinetics|rate|temperature|grid independence|effect of)/i.test(textLower)) {
+        s += 5;
+      }
+      if (/(schematic|photograph|experimental setup|physical model|ir thermal camera|contours)/i.test(textLower)) {
+        s -= 2;
+      }
+      entry.score += s + fig.page_pdf * 0.05;
+      entry.captions.push(`${fig.figure_id ?? "Fig."}: ${fig.text.slice(0, 260)}`);
+      pageScores.set(fig.page_pdf, entry);
+    }
+
+    const targetPages = Array.from(pageScores.entries())
+      .sort((a, b) => b[1].score - a[1].score || b[0] - a[0])
+      .slice(0, 4)
+      .map(([p]) => p)
+      .sort((a, b) => a - b);
+
+    const hasCommand = (cmd: string): boolean => {
+      try {
+        execFileSync("which", [cmd], { stdio: "ignore" });
+        return true;
+      } catch {
+        return false;
+      }
+    };
+
+    const parts: Array<{ text: string } | { inlineData: { mimeType: string; data: string } }> = [];
+    let tmpDir: string | null = null;
+    try {
+      const usePdftoppm = hasCommand("pdftoppm");
+      const useGs = !usePdftoppm && hasCommand("gs");
+      if ((usePdftoppm || useGs) && targetPages.length > 0) {
+        tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), `chart-ocr-${normalizedId}-`));
+        for (const pageNo of targetPages) {
+          const outPng = path.join(tmpDir, `page_${pageNo}.png`);
+          try {
+            if (usePdftoppm) {
+              const prefix = path.join(tmpDir, `page_${pageNo}`);
+              execFileSync(
+                "pdftoppm",
+                ["-f", String(pageNo), "-l", String(pageNo), "-png", "-r", "160", "-singlefile", pdfPath, prefix],
+                { stdio: "ignore" }
+              );
+            } else {
+              execFileSync(
+                "gs",
+                [
+                  "-dNOPAUSE",
+                  "-dBATCH",
+                  "-sDEVICE=png16m",
+                  "-r160",
+                  `-dFirstPage=${pageNo}`,
+                  `-dLastPage=${pageNo}`,
+                  `-sOutputFile=${outPng}`,
+                  pdfPath,
+                ],
+                { stdio: "ignore" }
+              );
+            }
+            if (fs.existsSync(outPng)) {
+              const capHints = (pageScores.get(pageNo)?.captions ?? []).join(" | ");
+              parts.push({
+                text: `=== Источник ${normalizedId}, PDF page ${pageNo} ===\nПодписи на странице: ${capHints}`,
+              });
+              parts.push({
+                inlineData: {
+                  mimeType: "image/png",
+                  data: fs.readFileSync(outPng).toString("base64"),
+                },
+              });
+            }
+          } catch {
+            // Fall back below if single-page rendering fails
+          }
+        }
+      }
+
+      if (parts.length === 0) {
+        parts.push({
+          inlineData: {
+            mimeType: "application/pdf",
+            data: buffer.toString("base64"),
           },
-          {
-            text: `Для источника ${normalizedId} оцифруй основные количественные графики (Fig. N, 1-based page_pdf, оси, серии и читаемые значения точек).`,
-          },
-        ],
-      },
-      responseSchema: {
-        type: Type.OBJECT,
-        properties: {
-          charts: {
-            type: Type.ARRAY,
-            items: {
-              type: Type.OBJECT,
-              properties: {
-                page_pdf: { type: Type.INTEGER },
-                figure_id: { type: Type.STRING },
-                title: { type: Type.STRING },
-                x_label: { type: Type.STRING },
-                x_unit: { type: Type.STRING },
-                y_label: { type: Type.STRING },
-                y_unit: { type: Type.STRING },
-                series: {
-                  type: Type.ARRAY,
-                  items: {
-                    type: Type.OBJECT,
-                    properties: {
-                      name: { type: Type.STRING },
-                      points: {
-                        type: Type.ARRAY,
-                        items: {
-                          type: Type.OBJECT,
-                          properties: {
-                            x: { type: Type.STRING },
-                            y: { type: Type.STRING },
-                            note: { type: Type.STRING },
+        });
+      }
+
+      parts.push({
+        text:
+          `Для источника ${normalizedId} оцифруй ВСЕ количественные X-Y графики и столбчатые/кривые зависимости на переданных страницах (игнорируй схемы установки и фотографии). ` +
+          `Обязательно:\n` +
+          `1) Если рисунок содержит несколько панелей (например, Fig. 11(a) и Fig. 11(b), Fig. 12(a) и Fig. 12(b), Fig. 13A и Fig. 13B), выдай КАЖДУЮ панель как отдельный объект в массиве charts с точным figure_id вида "Fig. 11(b)" и точным page_pdf.\n` +
+          `2) В каждом графике ОБЯЗАТЕЛЬНО заполни массив series непустыми объектами, а внутри каждой серии — массив points с конкретными числовыми координатами {x, y}, считанными по делениям осей X и Y.\n` +
+          `3) Сохраняй точные названия серий из легенды (например, "1 g", "2.5 g", "5 g" или "Experiment", "Simulation") и точные значения в узлах оси X (например, все значения расхода 1, 2, 3, 4, 5). Не оставляй series пустым массивом, если на графике видны кривые или точки.`,
+      });
+
+      const extracted = await generateStructuredObject<{
+        charts: Array<{
+          page_pdf: number;
+          figure_id: string;
+          title: string;
+          x_label: string;
+          x_unit: string;
+          y_label: string;
+          y_unit: string;
+          series: Array<{ name: string; points: Array<{ x: string; y: string; note?: string }> }>;
+          summary_text: string;
+        }>;
+      }>({
+        systemInstruction:
+          "Ты — высокоточный научный дигитайзер графиков. Твоя задача — считывать числовые пары (x, y) с осей и кривых научных графиков в PDF/PNG и возвращать непустые массивы series и points. Никогда не выдумывай несуществующие кривые, но обязательно извлекай видимые значения с точностью до ~1-2% по координатной сетке и делениям осей.",
+        contents: { parts },
+        responseSchema: {
+          type: Type.OBJECT,
+          properties: {
+            charts: {
+              type: Type.ARRAY,
+              items: {
+                type: Type.OBJECT,
+                properties: {
+                  page_pdf: { type: Type.INTEGER },
+                  figure_id: { type: Type.STRING },
+                  title: { type: Type.STRING },
+                  x_label: { type: Type.STRING },
+                  x_unit: { type: Type.STRING },
+                  y_label: { type: Type.STRING },
+                  y_unit: { type: Type.STRING },
+                  series: {
+                    type: Type.ARRAY,
+                    items: {
+                      type: Type.OBJECT,
+                      properties: {
+                        name: { type: Type.STRING },
+                        points: {
+                          type: Type.ARRAY,
+                          items: {
+                            type: Type.OBJECT,
+                            properties: {
+                              x: { type: Type.STRING },
+                              y: { type: Type.STRING },
+                              note: { type: Type.STRING },
+                            },
+                            required: ["x", "y"],
                           },
                         },
                       },
+                      required: ["name", "points"],
                     },
                   },
+                  summary_text: { type: Type.STRING },
                 },
-                summary_text: { type: Type.STRING },
+                required: ["page_pdf", "figure_id", "title", "x_label", "y_label", "series", "summary_text"],
               },
             },
           },
+          required: ["charts"],
         },
-      },
-      thinkingLevel: ThinkingLevel.LOW,
-    });
+        thinkingLevel: ThinkingLevel.MEDIUM,
+      });
 
-    const now = new Date().toISOString();
-    const newCharts: ChartDataSummary[] = (extracted.charts ?? []).map((c, idx) => ({
-      source_id: normalizedId,
-      page_pdf: Math.max(1, Number(c.page_pdf || 1)),
-      figure_id: c.figure_id?.trim() || `Fig. ${idx + 1}`,
-      title: cleanPdfText(c.title || `Fig. ${idx + 1}`),
-      x_label: cleanPdfText(c.x_label || "x"),
-      x_unit: cleanPdfText(c.x_unit || ""),
-      y_label: cleanPdfText(c.y_label || "y"),
-      y_unit: cleanPdfText(c.y_unit || ""),
-      series: Array.isArray(c.series) ? c.series : [],
-      summary_text: cleanPdfText(c.summary_text || ""),
-      extraction_method: "Gemini Multimodal Visual Chart Digitizer (provisional)",
-      extracted_at: now,
-    }));
+      const now = new Date().toISOString();
+      const newCharts: ChartDataSummary[] = (extracted.charts ?? []).map((c, idx) => ({
+        source_id: normalizedId,
+        page_pdf: Math.max(1, Number(c.page_pdf || 1)),
+        figure_id: c.figure_id?.trim() || `Fig. ${idx + 1}`,
+        title: cleanPdfText(c.title || `Fig. ${idx + 1}`),
+        x_label: cleanPdfText(c.x_label || "x"),
+        x_unit: cleanPdfText(c.x_unit || ""),
+        y_label: cleanPdfText(c.y_label || "y"),
+        y_unit: cleanPdfText(c.y_unit || ""),
+        series: Array.isArray(c.series)
+          ? c.series.map((s) => ({
+              name: cleanPdfText(s.name || "series"),
+              points: Array.isArray(s.points) ? s.points : [],
+            }))
+          : [],
+        summary_text: cleanPdfText(c.summary_text || ""),
+        extraction_method: "Gemini Multimodal Visual Chart Digitizer (page-PNG 160dpi)",
+        extracted_at: now,
+      }));
 
-    const existing = this.loadExtractedCharts().filter(
-      (c) => c.source_id.toUpperCase() !== normalizedId
-    );
-    writeJsonAtomically(EXTRACTED_CHARTS_PATH, [...existing, ...newCharts]);
-    this.reload();
+      const existing = this.loadExtractedCharts().filter(
+        (c) => c.source_id.toUpperCase() !== normalizedId
+      );
+      writeJsonAtomically(EXTRACTED_CHARTS_PATH, [...existing, ...newCharts]);
+      this.reload();
 
-    return {
-      source_id: normalizedId,
-      charts_extracted: newCharts.length,
-      charts: newCharts,
-    };
+      return {
+        source_id: normalizedId,
+        charts_extracted: newCharts.length,
+        charts: newCharts,
+      };
+    } finally {
+      if (tmpDir && fs.existsSync(tmpDir)) {
+        try {
+          fs.rmSync(tmpDir, { recursive: true, force: true });
+        } catch {
+          // ignore cleanup failures
+        }
+      }
+    }
   }
 
   public async auditPdfBuffer(buffer: Buffer): Promise<Array<{ page_pdf: number; text_characters: number; needs_ocr: boolean }>> {

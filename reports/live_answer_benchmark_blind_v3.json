@@ -1,0 +1,2613 @@
+{
+  "created_at": "2026-12-09T16:18:31.972Z",
+  "dataset_file": "evaluation_dataset_blind_v3.json",
+  "dataset_version": "blind-v3.1",
+  "cases_total": 12,
+  "answerable_cases": 10,
+  "abstention_cases": 2,
+  "generation_backend": "local extractive fallback",
+  "embedding_status": {
+    "gemini_configured": false,
+    "cached_blocks": 968,
+    "total_blocks": 968,
+    "coverage_ratio": 1,
+    "per_source": [
+      {
+        "source_id": "A01",
+        "cached": 80,
+        "total": 80,
+        "ratio": 1
+      },
+      {
+        "source_id": "A02",
+        "cached": 79,
+        "total": 79,
+        "ratio": 1
+      },
+      {
+        "source_id": "A03",
+        "cached": 83,
+        "total": 83,
+        "ratio": 1
+      },
+      {
+        "source_id": "A04",
+        "cached": 174,
+        "total": 174,
+        "ratio": 1
+      },
+      {
+        "source_id": "A05",
+        "cached": 66,
+        "total": 66,
+        "ratio": 1
+      },
+      {
+        "source_id": "A06",
+        "cached": 66,
+        "total": 66,
+        "ratio": 1
+      },
+      {
+        "source_id": "A07",
+        "cached": 86,
+        "total": 86,
+        "ratio": 1
+      },
+      {
+        "source_id": "A08",
+        "cached": 65,
+        "total": 65,
+        "ratio": 1
+      },
+      {
+        "source_id": "A09",
+        "cached": 90,
+        "total": 90,
+        "ratio": 1
+      },
+      {
+        "source_id": "A10",
+        "cached": 83,
+        "total": 83,
+        "ratio": 1
+      },
+      {
+        "source_id": "A11",
+        "cached": 96,
+        "total": 96,
+        "ratio": 1
+      }
+    ]
+  },
+  "semantic_judge_enabled": false,
+  "metrics": {
+    "key_fact_token_coverage": 0.6667,
+    "strict_key_fact_coverage": 0.6,
+    "table_assertion_accuracy": 0.8333,
+    "mean_citation_precision": 0.7,
+    "mean_citation_recall": 0.7,
+    "complete_answer_cases": 7,
+    "complete_answer_rate": 0.7,
+    "abstention_successes": 2,
+    "abstention_accuracy": 1,
+    "cases_with_citations_rate": 0.8333,
+    "citations_supported_rate": 0.8333,
+    "average_elapsed_seconds": 0.017
+  },
+  "per_case": [
+    {
+      "id": "B3-01",
+      "split": "blind_test",
+      "expected_behavior": "answer",
+      "generation_method": "extractive_evidence_synthesis",
+      "model": "extractive-synthesis",
+      "elapsed_seconds": 0.026,
+      "key_facts": [
+        "HNO3",
+        "HF",
+        "2/3",
+        "48 h"
+      ],
+      "matched_key_facts": [],
+      "abstained": false,
+      "citation_precision": 0,
+      "citation_recall": 0,
+      "table_assertion_accuracy": null,
+      "citations": {
+        "citation_count": 1,
+        "citations_supported_by_selected_evidence": true,
+        "unsupported_citations": []
+      },
+      "verification": {
+        "citation_count": 1,
+        "unique_citations": [
+          [
+            "A01",
+            1,
+            null
+          ]
+        ],
+        "unsupported_citations": [],
+        "lines_without_citations": [],
+        "all_citations_in_retrieved_evidence": true,
+        "numeric_checks": [],
+        "numeric_issues_count": 0,
+        "inequality_warnings": [],
+        "table_alignment_issues": [],
+        "unit_issues": [],
+        "semantic_audit": {
+          "status": "deterministic_only",
+          "is_faithful": null,
+          "cross_source_mixing": null,
+          "abstained": false,
+          "issues": []
+        },
+        "overall_status": "pass"
+      },
+      "answer": "## Извлечённые подтверждённые фрагменты (Extractive Mode)\n\n- Monolithic supports based on biomorphic SiC for the catalytic combustion of hydrogen† G. [A01, PDF p. 1]"
+    },
+    {
+      "id": "B3-02",
+      "split": "blind_test",
+      "expected_behavior": "answer",
+      "generation_method": "extractive_evidence_synthesis",
+      "model": "extractive-synthesis",
+      "elapsed_seconds": 0.021,
+      "key_facts": [
+        "1040 × 84",
+        "585",
+        "780"
+      ],
+      "matched_key_facts": [],
+      "abstained": false,
+      "citation_precision": 0,
+      "citation_recall": 0,
+      "table_assertion_accuracy": null,
+      "citations": {
+        "citation_count": 1,
+        "citations_supported_by_selected_evidence": true,
+        "unsupported_citations": []
+      },
+      "verification": {
+        "citation_count": 1,
+        "unique_citations": [
+          [
+            "A09",
+            5,
+            null
+          ]
+        ],
+        "unsupported_citations": [],
+        "lines_without_citations": [],
+        "all_citations_in_retrieved_evidence": true,
+        "numeric_checks": [
+          {
+            "token": "276",
+            "line": 1,
+            "cited_sources": [
+              "A09:5"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "2025",
+            "line": 1,
+            "cited_sources": [
+              "A09:5"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "114167",
+            "line": 1,
+            "cited_sources": [
+              "A09:5"
+            ],
+            "status": "verified_exact"
+          }
+        ],
+        "numeric_issues_count": 0,
+        "inequality_warnings": [],
+        "table_alignment_issues": [],
+        "unit_issues": [],
+        "semantic_audit": {
+          "status": "deterministic_only",
+          "is_faithful": null,
+          "cross_source_mixing": null,
+          "abstained": false,
+          "issues": []
+        },
+        "overall_status": "pass"
+      },
+      "answer": "Прямых совпадений предложений недостаточно; ближайший фрагмент: V.K. Arumugam et al. Combustion and Flame 276 (2025) 114167 The mass flow rate was maintained constant within each group, by upper and lower wall temperatures for the cases in Fig. 5 are provided in \u0000 ) scaling the inlet velocity according to U IN = ( p ∗ / p ) T IN / T IN ∗ U IN ∗ , where Fig. 6 . Wall temperatures fo [A09, PDF p. 5]."
+    },
+    {
+      "id": "B3-03",
+      "split": "blind_test",
+      "expected_behavior": "answer",
+      "generation_method": "extractive_evidence_synthesis",
+      "model": "extractive-synthesis",
+      "elapsed_seconds": 0.014,
+      "key_facts": [
+        "98.07",
+        "0.28",
+        "97.72",
+        "-0.36"
+      ],
+      "matched_key_facts": [
+        "98.07",
+        "0.28",
+        "97.72",
+        "-0.36"
+      ],
+      "abstained": false,
+      "citation_precision": 1,
+      "citation_recall": 1,
+      "table_assertion_accuracy": 1,
+      "citations": {
+        "citation_count": 5,
+        "citations_supported_by_selected_evidence": true,
+        "unsupported_citations": []
+      },
+      "verification": {
+        "citation_count": 5,
+        "unique_citations": [
+          [
+            "A10",
+            5,
+            "Table 2"
+          ]
+        ],
+        "unsupported_citations": [],
+        "lines_without_citations": [],
+        "all_citations_in_retrieved_evidence": true,
+        "numeric_checks": [
+          {
+            "token": "677",
+            "line": 5,
+            "cited_sources": [
+              "A10:5"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "13",
+            "line": 5,
+            "cited_sources": [
+              "A10:5"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "708",
+            "line": 5,
+            "cited_sources": [
+              "A10:5"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "4.58",
+            "line": 5,
+            "cited_sources": [
+              "A10:5"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "923",
+            "line": 6,
+            "cited_sources": [
+              "A10:5"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "11",
+            "line": 6,
+            "cited_sources": [
+              "A10:5"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "948",
+            "line": 6,
+            "cited_sources": [
+              "A10:5"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "2.64",
+            "line": 6,
+            "cited_sources": [
+              "A10:5"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "98.07",
+            "line": 7,
+            "cited_sources": [
+              "A10:5"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "0.28",
+            "line": 7,
+            "cited_sources": [
+              "A10:5"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "97.72",
+            "line": 7,
+            "cited_sources": [
+              "A10:5"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "-0.36",
+            "line": 7,
+            "cited_sources": [
+              "A10:5"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "99.75",
+            "line": 8,
+            "cited_sources": [
+              "A10:5"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "0.07",
+            "line": 8,
+            "cited_sources": [
+              "A10:5"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "96.30",
+            "line": 8,
+            "cited_sources": [
+              "A10:5"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "-3.58",
+            "line": 8,
+            "cited_sources": [
+              "A10:5"
+            ],
+            "status": "verified_exact"
+          }
+        ],
+        "numeric_issues_count": 0,
+        "inequality_warnings": [],
+        "table_alignment_issues": [],
+        "unit_issues": [],
+        "semantic_audit": {
+          "status": "deterministic_only",
+          "is_faithful": null,
+          "cross_source_mixing": null,
+          "abstained": false,
+          "issues": []
+        },
+        "overall_status": "pass"
+      },
+      "answer": "**Comparison of results between experiment and simulation** [A10, PDF p. 5, Table 2]\n\nMetric | Experiment | Uncertainty | Simulation | Relative error | Источник\n--- | --- | --- | --- | --- | ---\nMaximum wall temperature Twall (K) | 677 | 13 | 708 | 4.58 | [A10, PDF p. 5, Table 2]\nMaximum combustion temperature Tmax (K) | 923 | 11 | 948 | 2.64 | [A10, PDF p. 5, Table 2]\nCO burnout rate (%) | 98.07 | 0.28 | 97.72 | -0.36 | [A10, PDF p. 5, Table 2]\nH2 burnout rate (%) | 99.75 | 0.07 | 96.30 | -3.58 | [A10, PDF p. 5, Table 2]\n"
+    },
+    {
+      "id": "B3-04",
+      "split": "blind_test",
+      "expected_behavior": "answer",
+      "generation_method": "extractive_evidence_synthesis",
+      "model": "extractive-synthesis",
+      "elapsed_seconds": 0.012,
+      "key_facts": [
+        "FLIR A320",
+        "320 × 240",
+        "250 mm",
+        "QMS400"
+      ],
+      "matched_key_facts": [],
+      "abstained": false,
+      "citation_precision": 0,
+      "citation_recall": 0,
+      "table_assertion_accuracy": null,
+      "citations": {
+        "citation_count": 3,
+        "citations_supported_by_selected_evidence": true,
+        "unsupported_citations": []
+      },
+      "verification": {
+        "citation_count": 3,
+        "unique_citations": [
+          [
+            "A11",
+            2,
+            null
+          ]
+        ],
+        "unsupported_citations": [],
+        "lines_without_citations": [],
+        "all_citations_in_retrieved_evidence": true,
+        "numeric_checks": [
+          {
+            "token": "1",
+            "line": 3,
+            "cited_sources": [
+              "A11:2"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "0",
+            "line": 3,
+            "cited_sources": [
+              "A11:2"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "27",
+            "line": 4,
+            "cited_sources": [
+              "A11:2"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "− 29",
+            "line": 4,
+            "cited_sources": [
+              "A11:2"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "28",
+            "line": 4,
+            "cited_sources": [
+              "A11:2"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "8,36",
+            "line": 4,
+            "cited_sources": [
+              "A11:2"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "− 38",
+            "line": 4,
+            "cited_sources": [
+              "A11:2"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "31",
+            "line": 4,
+            "cited_sources": [
+              "A11:2"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "2",
+            "line": 5,
+            "cited_sources": [
+              "A11:2"
+            ],
+            "status": "verified_exact"
+          }
+        ],
+        "numeric_issues_count": 0,
+        "inequality_warnings": [],
+        "table_alignment_issues": [],
+        "unit_issues": [],
+        "semantic_audit": {
+          "status": "deterministic_only",
+          "is_faithful": null,
+          "cross_source_mixing": null,
+          "abstained": false,
+          "issues": []
+        },
+        "overall_status": "pass"
+      },
+      "answer": "## Извлечённые подтверждённые фрагменты (Extractive Mode)\n\n- Similarly, Mondal et al. hydrogen combustion (eq 1) is a total oxidation reaction that performed a numerical investigation of NO x levels in a Pt-coated occurs in the presence of an active catalyst, which controls both planar reactor and estimated NO x emissions to be between 0 and the apparent reaction rate constant and the activation energy. [A11, PDF p. 2]\n- Among the various catalytic reactor 27 − 29 hydrogen and methane in various reactor configurations. designs, monolithic and packed bed reactors are the most 28 For example, Boulahlib et al. conducted experimental work on commonly used in catalytic combustion systems, as reported in 8,36 − 38 31 a multiflame burner designed for domestic boiler applications, the literature. [A11, PDF p. 2]\n- For instance, Yilmaz et al. investigated (a2), which is a purely catalytic process. [A11, PDF p. 2]"
+    },
+    {
+      "id": "B3-05",
+      "split": "blind_test",
+      "expected_behavior": "answer",
+      "generation_method": "extractive_evidence_synthesis",
+      "model": "extractive-synthesis",
+      "elapsed_seconds": 0.021,
+      "key_facts": [
+        "468 K"
+      ],
+      "matched_key_facts": [
+        "468 K"
+      ],
+      "abstained": false,
+      "citation_precision": 1,
+      "citation_recall": 1,
+      "table_assertion_accuracy": 1,
+      "citations": {
+        "citation_count": 7,
+        "citations_supported_by_selected_evidence": true,
+        "unsupported_citations": []
+      },
+      "verification": {
+        "citation_count": 7,
+        "unique_citations": [
+          [
+            "A09",
+            4,
+            "Table 1"
+          ]
+        ],
+        "unsupported_citations": [],
+        "lines_without_citations": [],
+        "all_citations_in_retrieved_evidence": true,
+        "numeric_checks": [
+          {
+            "token": "1",
+            "line": 1,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "1",
+            "line": 3,
+            "cited_sources": [],
+            "status": "verified_exact"
+          },
+          {
+            "token": "1",
+            "line": 5,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "3",
+            "line": 5,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "5",
+            "line": 5,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "8",
+            "line": 5,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "1",
+            "line": 5,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "3",
+            "line": 5,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "5",
+            "line": 5,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "8",
+            "line": 5,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "468",
+            "line": 5,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "443",
+            "line": 5,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "429",
+            "line": 5,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "420",
+            "line": 5,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "2.52",
+            "line": 5,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "0.63",
+            "line": 5,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "4.75",
+            "line": 5,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "36.43",
+            "line": 5,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "43.95",
+            "line": 5,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "1",
+            "line": 6,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "3",
+            "line": 6,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "5",
+            "line": 6,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "8",
+            "line": 6,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "1",
+            "line": 6,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "3",
+            "line": 6,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "5",
+            "line": 6,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "8",
+            "line": 6,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "449",
+            "line": 6,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "431",
+            "line": 6,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "417",
+            "line": 6,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "410",
+            "line": 6,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "2.66",
+            "line": 6,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "1.14",
+            "line": 6,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "7.47",
+            "line": 6,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "30.56",
+            "line": 6,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "38.06",
+            "line": 6,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "1",
+            "line": 7,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "3",
+            "line": 7,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "5",
+            "line": 7,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "8",
+            "line": 7,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "1",
+            "line": 7,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "3",
+            "line": 7,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "5",
+            "line": 7,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "8",
+            "line": 7,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "464",
+            "line": 7,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "446",
+            "line": 7,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "434",
+            "line": 7,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "423",
+            "line": 7,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "2.74",
+            "line": 7,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "1.53",
+            "line": 7,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "10.0",
+            "line": 7,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "25.70",
+            "line": 7,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "32.23",
+            "line": 7,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "1",
+            "line": 8,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "3",
+            "line": 8,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "5",
+            "line": 8,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "8",
+            "line": 8,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "1",
+            "line": 8,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "3",
+            "line": 8,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "5",
+            "line": 8,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "8",
+            "line": 8,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "353",
+            "line": 8,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "381",
+            "line": 8,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "395",
+            "line": 8,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "411",
+            "line": 8,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "2.10",
+            "line": 8,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "11.20",
+            "line": 8,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "3.48",
+            "line": 8,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "37.70",
+            "line": 8,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "8.76",
+            "line": 8,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "1",
+            "line": 9,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "3",
+            "line": 9,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "5",
+            "line": 9,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "8",
+            "line": 9,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "1",
+            "line": 9,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "3",
+            "line": 9,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "5",
+            "line": 9,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "8",
+            "line": 9,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "383",
+            "line": 9,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "380",
+            "line": 9,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "388",
+            "line": 9,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "402",
+            "line": 9,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "2.27",
+            "line": 9,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "11.51",
+            "line": 9,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "5.28",
+            "line": 9,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "25.70",
+            "line": 9,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "13.12",
+            "line": 9,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "1",
+            "line": 10,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "3",
+            "line": 10,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "5",
+            "line": 10,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "8",
+            "line": 10,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "1",
+            "line": 10,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "3",
+            "line": 10,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "5",
+            "line": 10,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "8",
+            "line": 10,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "378",
+            "line": 10,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "372",
+            "line": 10,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "387",
+            "line": 10,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "396",
+            "line": 10,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "2.24",
+            "line": 10,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "12.90",
+            "line": 10,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "5.97",
+            "line": 10,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "20.63",
+            "line": 10,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "10.62",
+            "line": 10,
+            "cited_sources": [
+              "A09:4"
+            ],
+            "status": "verified_exact"
+          }
+        ],
+        "numeric_issues_count": 0,
+        "inequality_warnings": [],
+        "table_alignment_issues": [],
+        "unit_issues": [],
+        "semantic_audit": {
+          "status": "deterministic_only",
+          "is_faithful": null,
+          "cross_source_mixing": null,
+          "abstained": false,
+          "issues": []
+        },
+        "overall_status": "pass"
+      },
+      "answer": "**Experimental conditions: pressure, inlet temperature, inlet velocity at 1 bar, and volumetric inlet composition with balance air** [A09, PDF p. 4, Table 1]\n\nGroup | Cases | Pressure (bar) | Tin (K) | Uin at 1 bar (m/s) | H2 (vol.%) | CO (vol.%) | H2O (vol.%) | CO2 (vol.%) | Источник\n--- | --- | --- | --- | --- | --- | --- | --- | --- | ---\nA | A1, A3, A5, A8 | 1, 3, 5, 8 | 468, 443, 429, 420 | 2.52 | 0.63 | 4.75 | 36.43 | 43.95 | [A09, PDF p. 4, Table 1]\nB | B1, B3, B5, B8 | 1, 3, 5, 8 | 449, 431, 417, 410 | 2.66 | 1.14 | 7.47 | 30.56 | 38.06 | [A09, PDF p. 4, Table 1]\nC | C1, C3, C5, C8 | 1, 3, 5, 8 | 464, 446, 434, 423 | 2.74 | 1.53 | 10.0 | 25.70 | 32.23 | [A09, PDF p. 4, Table 1]\nD | D1, D3, D5, D8 | 1, 3, 5, 8 | 353, 381, 395, 411 | 2.10 | 11.20 | 3.48 | 37.70 | 8.76 | [A09, PDF p. 4, Table 1]\nE | E1, E3, E5, E8 | 1, 3, 5, 8 | 383, 380, 388, 402 | 2.27 | 11.51 | 5.28 | 25.70 | 13.12 | [A09, PDF p. 4, Table 1]\nF | F1, F3, F5, F8 | 1, 3, 5, 8 | 378, 372, 387, 396 | 2.24 | 12.90 | 5.97 | 20.63 | 10.62 | [A09, PDF p. 4, Table 1]\n"
+    },
+    {
+      "id": "B3-06",
+      "split": "blind_test",
+      "expected_behavior": "answer",
+      "generation_method": "extractive_evidence_synthesis",
+      "model": "extractive-synthesis",
+      "elapsed_seconds": 0.016,
+      "key_facts": [
+        "87.0",
+        "3.72",
+        "36.9",
+        "1.60"
+      ],
+      "matched_key_facts": [
+        "87.0",
+        "3.72",
+        "36.9",
+        "1.60"
+      ],
+      "abstained": false,
+      "citation_precision": 1,
+      "citation_recall": 1,
+      "table_assertion_accuracy": 1,
+      "citations": {
+        "citation_count": 7,
+        "citations_supported_by_selected_evidence": true,
+        "unsupported_citations": []
+      },
+      "verification": {
+        "citation_count": 7,
+        "unique_citations": [
+          [
+            "A03",
+            3,
+            "Table 1"
+          ]
+        ],
+        "unsupported_citations": [],
+        "lines_without_citations": [],
+        "all_citations_in_retrieved_evidence": true,
+        "numeric_checks": [
+          {
+            "token": "2",
+            "line": 3,
+            "cited_sources": [],
+            "status": "verified_exact"
+          },
+          {
+            "token": "-1",
+            "line": 3,
+            "cited_sources": [],
+            "status": "verified_exact"
+          },
+          {
+            "token": "4.82",
+            "line": 5,
+            "cited_sources": [
+              "A03:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "± 0.14",
+            "line": 5,
+            "cited_sources": [
+              "A03:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "150.2",
+            "line": 5,
+            "cited_sources": [
+              "A03:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "2.35",
+            "line": 5,
+            "cited_sources": [
+              "A03:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "4.68",
+            "line": 6,
+            "cited_sources": [
+              "A03:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "± 0.14",
+            "line": 6,
+            "cited_sources": [
+              "A03:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "90.4",
+            "line": 6,
+            "cited_sources": [
+              "A03:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "2.37",
+            "line": 6,
+            "cited_sources": [
+              "A03:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "4.81",
+            "line": 7,
+            "cited_sources": [
+              "A03:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "± 0.14",
+            "line": 7,
+            "cited_sources": [
+              "A03:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "36.4",
+            "line": 7,
+            "cited_sources": [
+              "A03:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "1.36",
+            "line": 7,
+            "cited_sources": [
+              "A03:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "4.98",
+            "line": 8,
+            "cited_sources": [
+              "A03:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "± 0.15",
+            "line": 8,
+            "cited_sources": [
+              "A03:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "151.6",
+            "line": 8,
+            "cited_sources": [
+              "A03:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": ">6",
+            "line": 8,
+            "cited_sources": [
+              "A03:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "4.80",
+            "line": 9,
+            "cited_sources": [
+              "A03:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "± 0.14",
+            "line": 9,
+            "cited_sources": [
+              "A03:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "87.0",
+            "line": 9,
+            "cited_sources": [
+              "A03:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "3.72",
+            "line": 9,
+            "cited_sources": [
+              "A03:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "5.37",
+            "line": 10,
+            "cited_sources": [
+              "A03:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "± 0.16",
+            "line": 10,
+            "cited_sources": [
+              "A03:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "36.9",
+            "line": 10,
+            "cited_sources": [
+              "A03:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "1.60",
+            "line": 10,
+            "cited_sources": [
+              "A03:3"
+            ],
+            "status": "verified_exact"
+          }
+        ],
+        "numeric_issues_count": 0,
+        "inequality_warnings": [],
+        "table_alignment_issues": [],
+        "unit_issues": [],
+        "semantic_audit": {
+          "status": "deterministic_only",
+          "is_faithful": null,
+          "cross_source_mixing": null,
+          "abstained": false,
+          "issues": []
+        },
+        "overall_status": "pass"
+      },
+      "answer": "**Table 1. Catalyst characterisation data.** [A03, PDF p. 3, Table 1]\n\nCatalyst | Metal Concentration (XRF)/wt.% | BET Surface Area/m 2 g-1 | Particle Size (TEM)/nm | Источник\n--- | --- | --- | --- | ---\nPt/Al2O3 | 4.82 ± 0.14 | 150.2 | 2.35 | [A03, PDF p. 3, Table 1]\nPt/SiO2 | 4.68 ± 0.14 | 90.4 | 2.37 | [A03, PDF p. 3, Table 1]\nPt/TiO2 | 4.81 ± 0.14 | 36.4 | 1.36 | [A03, PDF p. 3, Table 1]\nIr/Al2O3 | 4.98 ± 0.15 | 151.6 | >6 | [A03, PDF p. 3, Table 1]\nIr/SiO2 | 4.80 ± 0.14 | 87.0 | 3.72 | [A03, PDF p. 3, Table 1]\nIr/TiO2 | 5.37 ± 0.16 | 36.9 | 1.60 | [A03, PDF p. 3, Table 1]\n"
+    },
+    {
+      "id": "B3-07",
+      "split": "blind_test",
+      "expected_behavior": "answer",
+      "generation_method": "extractive_evidence_synthesis",
+      "model": "extractive-synthesis",
+      "elapsed_seconds": 0.026,
+      "key_facts": [
+        "53.3",
+        "0.247"
+      ],
+      "matched_key_facts": [
+        "53.3",
+        "0.247"
+      ],
+      "abstained": false,
+      "citation_precision": 1,
+      "citation_recall": 1,
+      "table_assertion_accuracy": 1,
+      "citations": {
+        "citation_count": 6,
+        "citations_supported_by_selected_evidence": true,
+        "unsupported_citations": []
+      },
+      "verification": {
+        "citation_count": 6,
+        "unique_citations": [
+          [
+            "A11",
+            4,
+            "Table 1"
+          ]
+        ],
+        "unsupported_citations": [],
+        "lines_without_citations": [],
+        "all_citations_in_retrieved_evidence": true,
+        "numeric_checks": [
+          {
+            "token": "0.3",
+            "line": 5,
+            "cited_sources": [
+              "A11:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "47.3",
+            "line": 5,
+            "cited_sources": [
+              "A11:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "118.22",
+            "line": 5,
+            "cited_sources": [
+              "A11:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "0.279",
+            "line": 5,
+            "cited_sources": [
+              "A11:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "0.5",
+            "line": 6,
+            "cited_sources": [
+              "A11:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "53.3",
+            "line": 6,
+            "cited_sources": [
+              "A11:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "92.716",
+            "line": 6,
+            "cited_sources": [
+              "A11:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "0.247",
+            "line": 6,
+            "cited_sources": [
+              "A11:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "1.0",
+            "line": 7,
+            "cited_sources": [
+              "A11:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "52.2",
+            "line": 7,
+            "cited_sources": [
+              "A11:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "96.742",
+            "line": 7,
+            "cited_sources": [
+              "A11:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "0.252",
+            "line": 7,
+            "cited_sources": [
+              "A11:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "0.5",
+            "line": 8,
+            "cited_sources": [
+              "A11:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "46.7",
+            "line": 8,
+            "cited_sources": [
+              "A11:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "112.261",
+            "line": 8,
+            "cited_sources": [
+              "A11:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "0.262",
+            "line": 8,
+            "cited_sources": [
+              "A11:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "5.0",
+            "line": 9,
+            "cited_sources": [
+              "A11:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "50.7",
+            "line": 9,
+            "cited_sources": [
+              "A11:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "224.255",
+            "line": 9,
+            "cited_sources": [
+              "A11:4"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "0.568",
+            "line": 9,
+            "cited_sources": [
+              "A11:4"
+            ],
+            "status": "verified_exact"
+          }
+        ],
+        "numeric_issues_count": 0,
+        "inequality_warnings": [],
+        "table_alignment_issues": [],
+        "unit_issues": [],
+        "semantic_audit": {
+          "status": "deterministic_only",
+          "is_faithful": null,
+          "cross_source_mixing": null,
+          "abstained": false,
+          "issues": []
+        },
+        "overall_status": "pass"
+      },
+      "answer": "**List of catalyst samples** [A11, PDF p. 4, Table 1]\n\nCatalyst type | Supplier | Average pore radius (Å) | BET specific surface area (m²/g) | Total pore volume (cc/g) | Источник\n--- | --- | --- | --- | --- | ---\n0.3% Pt/Al2O3 | Thermo Scientific | 47.3 | 118.22 | 0.279 | [A11, PDF p. 4, Table 1]\n0.5% Pt/Al2O3 | Johnson Matthey | 53.3 | 92.716 | 0.247 | [A11, PDF p. 4, Table 1]\n1.0% Pt/Al2O3 | Thermo Scientific | 52.2 | 96.742 | 0.252 | [A11, PDF p. 4, Table 1]\n0.5% Pd/Al2O3 | Alfa Aesar | 46.7 | 112.261 | 0.262 | [A11, PDF p. 4, Table 1]\n5.0% Pd/Al2O3 | Thermo Scientific | 50.7 | 224.255 | 0.568 | [A11, PDF p. 4, Table 1]\n"
+    },
+    {
+      "id": "B3-08",
+      "split": "blind_test",
+      "expected_behavior": "answer",
+      "generation_method": "extractive_evidence_synthesis",
+      "model": "extractive-synthesis",
+      "elapsed_seconds": 0.015,
+      "key_facts": [
+        "243",
+        "244",
+        "303",
+        "266"
+      ],
+      "matched_key_facts": [
+        "243",
+        "244",
+        "303",
+        "266"
+      ],
+      "abstained": false,
+      "citation_precision": 1,
+      "citation_recall": 1,
+      "table_assertion_accuracy": 1,
+      "citations": {
+        "citation_count": 9,
+        "citations_supported_by_selected_evidence": true,
+        "unsupported_citations": []
+      },
+      "verification": {
+        "citation_count": 9,
+        "unique_citations": [
+          [
+            "A02",
+            9,
+            "Table 3"
+          ]
+        ],
+        "unsupported_citations": [],
+        "lines_without_citations": [],
+        "all_citations_in_retrieved_evidence": true,
+        "numeric_checks": [
+          {
+            "token": "50",
+            "line": 3,
+            "cited_sources": [],
+            "status": "verified_exact"
+          },
+          {
+            "token": "50",
+            "line": 3,
+            "cited_sources": [],
+            "status": "verified_exact"
+          },
+          {
+            "token": "<100",
+            "line": 5,
+            "cited_sources": [
+              "A02:9"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "125",
+            "line": 5,
+            "cited_sources": [
+              "A02:9"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "178",
+            "line": 6,
+            "cited_sources": [
+              "A02:9"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "214",
+            "line": 6,
+            "cited_sources": [
+              "A02:9"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "243",
+            "line": 7,
+            "cited_sources": [
+              "A02:9"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "244",
+            "line": 7,
+            "cited_sources": [
+              "A02:9"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "303",
+            "line": 8,
+            "cited_sources": [
+              "A02:9"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "266",
+            "line": 8,
+            "cited_sources": [
+              "A02:9"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "267",
+            "line": 9,
+            "cited_sources": [
+              "A02:9"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "275",
+            "line": 9,
+            "cited_sources": [
+              "A02:9"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "183",
+            "line": 10,
+            "cited_sources": [
+              "A02:9"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "177",
+            "line": 10,
+            "cited_sources": [
+              "A02:9"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "257",
+            "line": 11,
+            "cited_sources": [
+              "A02:9"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "254",
+            "line": 11,
+            "cited_sources": [
+              "A02:9"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "412",
+            "line": 12,
+            "cited_sources": [
+              "A02:9"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "419",
+            "line": 12,
+            "cited_sources": [
+              "A02:9"
+            ],
+            "status": "verified_exact"
+          }
+        ],
+        "numeric_issues_count": 0,
+        "inequality_warnings": [],
+        "table_alignment_issues": [],
+        "unit_issues": [],
+        "semantic_audit": {
+          "status": "deterministic_only",
+          "is_faithful": null,
+          "cross_source_mixing": null,
+          "abstained": false,
+          "issues": []
+        },
+        "overall_status": "pass"
+      },
+      "answer": "**Comparison of the catalytic performance of different metal-based catalysts tested in this study** [A02, PDF p. 9, Table 3]\n\nCatalyst | H2 Light-Off (T50, °C) | NH3 Light-Off (T50, °C) | Источник\n--- | --- | --- | ---\nPt/Al2O3 | <100 °C | 125 | [A02, PDF p. 9, Table 3]\nPd/Al2O3 | 178 | 214 | [A02, PDF p. 9, Table 3]\nRh/Al2O3 | 243 | 244 | [A02, PDF p. 9, Table 3]\nRu/Al2O3 | 303 | 266 | [A02, PDF p. 9, Table 3]\nIr/Al2O3 | 267 | 275 | [A02, PDF p. 9, Table 3]\nNi/Al2O3 | 183 | 177 | [A02, PDF p. 9, Table 3]\nFe/Al2O3 | 257 | 254 | [A02, PDF p. 9, Table 3]\nCu/Al2O3 | 412 | 419 | [A02, PDF p. 9, Table 3]\n"
+    },
+    {
+      "id": "B3-09",
+      "split": "blind_test",
+      "expected_behavior": "answer",
+      "generation_method": "extractive_evidence_synthesis",
+      "model": "extractive-synthesis",
+      "elapsed_seconds": 0.015,
+      "key_facts": [
+        "56.626",
+        "36.673",
+        "33.688"
+      ],
+      "matched_key_facts": [
+        "56.626",
+        "36.673",
+        "33.688"
+      ],
+      "abstained": false,
+      "citation_precision": 1,
+      "citation_recall": 1,
+      "table_assertion_accuracy": 0,
+      "citations": {
+        "citation_count": 5,
+        "citations_supported_by_selected_evidence": true,
+        "unsupported_citations": []
+      },
+      "verification": {
+        "citation_count": 5,
+        "unique_citations": [
+          [
+            "A11",
+            11,
+            "Table 4"
+          ]
+        ],
+        "unsupported_citations": [],
+        "lines_without_citations": [],
+        "all_citations_in_retrieved_evidence": true,
+        "numeric_checks": [
+          {
+            "token": "1",
+            "line": 3,
+            "cited_sources": [],
+            "status": "verified_exact"
+          },
+          {
+            "token": "2.5",
+            "line": 3,
+            "cited_sources": [],
+            "status": "verified_exact"
+          },
+          {
+            "token": "5",
+            "line": 3,
+            "cited_sources": [],
+            "status": "verified_exact"
+          },
+          {
+            "token": "0.5",
+            "line": 5,
+            "cited_sources": [
+              "A11:11"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "68.803",
+            "line": 5,
+            "cited_sources": [
+              "A11:11"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "47.107",
+            "line": 5,
+            "cited_sources": [
+              "A11:11"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "39.642",
+            "line": 5,
+            "cited_sources": [
+              "A11:11"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "1",
+            "line": 6,
+            "cited_sources": [
+              "A11:11"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "56.626",
+            "line": 6,
+            "cited_sources": [
+              "A11:11"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "36.673",
+            "line": 6,
+            "cited_sources": [
+              "A11:11"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "33.688",
+            "line": 6,
+            "cited_sources": [
+              "A11:11"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "0.5",
+            "line": 7,
+            "cited_sources": [
+              "A11:11"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "72.872",
+            "line": 7,
+            "cited_sources": [
+              "A11:11"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "49.075",
+            "line": 7,
+            "cited_sources": [
+              "A11:11"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "41.215",
+            "line": 7,
+            "cited_sources": [
+              "A11:11"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "5",
+            "line": 8,
+            "cited_sources": [
+              "A11:11"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "53.775",
+            "line": 8,
+            "cited_sources": [
+              "A11:11"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "36.241",
+            "line": 8,
+            "cited_sources": [
+              "A11:11"
+            ],
+            "status": "verified_exact"
+          }
+        ],
+        "numeric_issues_count": 0,
+        "inequality_warnings": [],
+        "table_alignment_issues": [],
+        "unit_issues": [],
+        "semantic_audit": {
+          "status": "deterministic_only",
+          "is_faithful": null,
+          "cross_source_mixing": null,
+          "abstained": false,
+          "issues": []
+        },
+        "overall_status": "pass"
+      },
+      "answer": "**Activation energy Ea (kJ/mol)** [A11, PDF p. 11, Table 4]\n\nCatalyst loading | 1 g | 2.5 g | 5 g | Источник\n--- | --- | --- | --- | ---\n0.5% Pt/Al2O3 | 68.803 | 47.107 | 39.642 | [A11, PDF p. 11, Table 4]\n1% Pt/Al2O3 | 56.626 | 36.673 | 33.688 | [A11, PDF p. 11, Table 4]\n0.5% Pd/Al2O3 | 72.872 | 49.075 | 41.215 | [A11, PDF p. 11, Table 4]\n5% Pd/Al2O3 | 53.775 | 36.241 | — | [A11, PDF p. 11, Table 4]\n"
+    },
+    {
+      "id": "B3-10",
+      "split": "blind_test",
+      "expected_behavior": "answer",
+      "generation_method": "extractive_evidence_synthesis",
+      "model": "extractive-synthesis",
+      "elapsed_seconds": 0.018,
+      "key_facts": [
+        "33.8",
+        "54.7",
+        "(101)",
+        "(112)"
+      ],
+      "matched_key_facts": [
+        "33.8",
+        "54.7",
+        "(101)",
+        "(112)"
+      ],
+      "abstained": false,
+      "citation_precision": 1,
+      "citation_recall": 1,
+      "table_assertion_accuracy": null,
+      "citations": {
+        "citation_count": 10,
+        "citations_supported_by_selected_evidence": true,
+        "unsupported_citations": []
+      },
+      "verification": {
+        "citation_count": 10,
+        "unique_citations": [
+          [
+            "A07",
+            3,
+            null
+          ]
+        ],
+        "unsupported_citations": [],
+        "lines_without_citations": [],
+        "all_citations_in_retrieved_evidence": true,
+        "numeric_checks": [
+          {
+            "token": "2",
+            "line": 3,
+            "cited_sources": [
+              "A07:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "33.8",
+            "line": 3,
+            "cited_sources": [
+              "A07:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "54.7",
+            "line": 3,
+            "cited_sources": [
+              "A07:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "101",
+            "line": 3,
+            "cited_sources": [
+              "A07:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "112",
+            "line": 3,
+            "cited_sources": [
+              "A07:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "85",
+            "line": 3,
+            "cited_sources": [
+              "A07:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "-0713",
+            "line": 3,
+            "cited_sources": [
+              "A07:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "19,25",
+            "line": 3,
+            "cited_sources": [
+              "A07:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "26",
+            "line": 3,
+            "cited_sources": [
+              "A07:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "2",
+            "line": 4,
+            "cited_sources": [
+              "A07:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "60.9",
+            "line": 4,
+            "cited_sources": [
+              "A07:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "200",
+            "line": 4,
+            "cited_sources": [
+              "A07:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "2.1",
+            "line": 9,
+            "cited_sources": [
+              "A07:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "1",
+            "line": 9,
+            "cited_sources": [
+              "A07:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "2",
+            "line": 11,
+            "cited_sources": [
+              "A07:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "39.8",
+            "line": 11,
+            "cited_sources": [
+              "A07:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "46.3",
+            "line": 11,
+            "cited_sources": [
+              "A07:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "67.5",
+            "line": 11,
+            "cited_sources": [
+              "A07:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "81.3",
+            "line": 11,
+            "cited_sources": [
+              "A07:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "85.8",
+            "line": 11,
+            "cited_sources": [
+              "A07:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "- 04",
+            "line": 11,
+            "cited_sources": [
+              "A07:3"
+            ],
+            "status": "verified_exact"
+          },
+          {
+            "token": "-0802",
+            "line": 11,
+            "cited_sources": [
+              "A07:3"
+            ],
+            "status": "verified_exact"
+          }
+        ],
+        "numeric_issues_count": 0,
+        "inequality_warnings": [],
+        "table_alignment_issues": [],
+        "unit_issues": [],
+        "semantic_audit": {
+          "status": "deterministic_only",
+          "is_faithful": null,
+          "cross_source_mixing": null,
+          "abstained": false,
+          "issues": []
+        },
+        "overall_status": "pass"
+      },
+      "answer": "## Извлечённые подтверждённые фрагменты (Extractive Mode)\n\n- However, for the spent monometallic Pd/Al2O3 catalyst at 2θ = 33.8◦and 54.7◦, two additional peaks emerged, corresponding to the (101) and (112) planes of PdO, respectively (JCPDF = 85-0713) [19,25,26]. [A07, PDF p. 3]\n- The bimetallic PdPt/Al2O3-spent catalyst’s XRD patterns exhibited minor diffraction peaks at 2θ values of 60.9◦peak, associated with the PdO (200) planes. [A07, PDF p. 3]\n- X-ray Diffraction The XRD patterns of the alumina and fresh and spent Pd/Al2O3 and PdPt/Al2O3 catalysts are depicted in Figure 1, respectively. [A07, PDF p. 3]\n- XRD patterns for alumina and fresh (F) and spent (S) Pd/Al2O3 and PdPt/Al2O3 catalysts. [A07, PDF p. 3]\n- The XRD analysis of bimetallic PdPt catalyst revealed diffraction peaks corresponding to Pt, Pd, cubic fluorite-type oxide, and Al2O3, indicating the successful formation of the desired catalysts without any crystalline impurities. [A07, PDF p. 3]\n- The PdPt/Al2O3-fresh catalyst did not exhibit the distinctive diffraction peaks of Pd, Pt, or PtOx species, suggesting that these species are either extremely scattered or amorphous in these catalysts. [A07, PDF p. 3]\n- Structure Evolution of PdPt/Al2O3 Catalyst 2.1.1. [A07, PDF p. 3]\n- Initially, only characteristic Al2O3 diffraction peaks were observed in the Pd/Al2O3- fresh obtained sample, with no discernible peaks attributable to Pd, indicating an initially uniform distribution of Pd on the Al2O3 support. [A07, PDF p. 3]\n- Nevertheless, metallic Pt originates from the prominent distinctive diffraction peaks at 2 theta angles of 39.8◦, 46.3◦, 67.5◦, 81.3◦, and 85.8◦(JCPDF- 04-0802). [A07, PDF p. 3]\n- The hydroxyl groups may have adhered to the catalyst’s surface and caused the PdO peaks to appear in the spent catalyst. [A07, PDF p. 3]"
+    },
+    {
+      "id": "B3-11",
+      "split": "blind_test",
+      "expected_behavior": "abstain",
+      "generation_method": "abstention_unsupported_entity",
+      "model": "entity-and-condition-grounding-gate",
+      "elapsed_seconds": 0.012,
+      "key_facts": [],
+      "matched_key_facts": [],
+      "abstained": true,
+      "citation_precision": 0,
+      "citation_recall": 0,
+      "table_assertion_accuracy": null,
+      "citations": {
+        "citation_count": 0,
+        "citations_supported_by_selected_evidence": false,
+        "unsupported_citations": []
+      },
+      "verification": {
+        "citation_count": 0,
+        "unique_citations": [],
+        "unsupported_citations": [],
+        "lines_without_citations": [],
+        "all_citations_in_retrieved_evidence": false,
+        "numeric_checks": [
+          {
+            "token": "20",
+            "line": 1,
+            "cited_sources": [],
+            "status": "verified_exact"
+          }
+        ],
+        "numeric_issues_count": 0,
+        "inequality_warnings": [],
+        "table_alignment_issues": [],
+        "unit_issues": [],
+        "semantic_audit": {
+          "status": "deterministic_only",
+          "is_faithful": null,
+          "cross_source_mixing": null,
+          "abstained": false,
+          "issues": []
+        },
+        "overall_status": "fail"
+      },
+      "answer": "В выбранных фрагментах не найдено подтверждение для Rh/TiO2, 20 bar. Недостаточно данных для достоверного ответа; значения других веществ, катализаторов или условий нельзя переносить на этот случай."
+    },
+    {
+      "id": "B3-12",
+      "split": "blind_test",
+      "expected_behavior": "abstain",
+      "generation_method": "abstention_unsupported_entity",
+      "model": "entity-and-condition-grounding-gate",
+      "elapsed_seconds": 0.011,
+      "key_facts": [],
+      "matched_key_facts": [],
+      "abstained": true,
+      "citation_precision": 0,
+      "citation_recall": 0,
+      "table_assertion_accuracy": null,
+      "citations": {
+        "citation_count": 0,
+        "citations_supported_by_selected_evidence": false,
+        "unsupported_citations": []
+      },
+      "verification": {
+        "citation_count": 0,
+        "unique_citations": [],
+        "unsupported_citations": [],
+        "lines_without_citations": [],
+        "all_citations_in_retrieved_evidence": false,
+        "numeric_checks": [
+          {
+            "token": "2",
+            "line": 1,
+            "cited_sources": [],
+            "status": "verified_exact"
+          },
+          {
+            "token": "3",
+            "line": 1,
+            "cited_sources": [],
+            "status": "verified_exact"
+          }
+        ],
+        "numeric_issues_count": 0,
+        "inequality_warnings": [],
+        "table_alignment_issues": [],
+        "unit_issues": [],
+        "semantic_audit": {
+          "status": "deterministic_only",
+          "is_faithful": null,
+          "cross_source_mixing": null,
+          "abstained": false,
+          "issues": []
+        },
+        "overall_status": "fail"
+      },
+      "answer": "В выбранных фрагментах не найдено подтверждение для Fe2O3/SiO2. Недостаточно данных для достоверного ответа; значения других веществ, катализаторов или условий нельзя переносить на этот случай."
+    }
+  ]
+}
