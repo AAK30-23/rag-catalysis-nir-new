@@ -22,6 +22,7 @@ Last reviewed: 2026-12-09
 - Curate and freeze a genuinely independent holdout, preferably from new peer-reviewed source documents not used in v2/v3.
 - Run final retrieval and answer evaluation on that holdout without tuning against its questions or results.
 - Expand graph gold-point verification and OCR robustness checks; current evidence covers five graph points and one controlled raster scan.
+- Visually verify four additional gold tables used by historical Audited v2 cases (A01 Table 3 p.9, A01 Table 4 p.11, A02 Table 1 p.3, A02 Table 2 p.4); these are explicitly excluded from the current 9-table/301-cell PASS scope.
 - Academic NIR draft now exists at `docs/ACADEMIC_NIR_DRAFT.md` and the literature framework is at `docs/LITERATURE_REVIEW_AND_RESEARCH_FRAMEWORK.md`. Submission readiness still requires department formatting, supervisor-approved novelty/conclusions, a more comprehensive domain-specific bibliography and insertion of results from the independent A12+ holdout.
 - Verify a clean environment installation and API quota/error fallback scenarios.
 

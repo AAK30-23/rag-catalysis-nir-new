@@ -17,3 +17,16 @@ All nine structured tables below were visually compared with the rendered origin
 A09 Table 1 required a correction: the original transcription had the numeric values assigned to the wrong column keys after Tin. The Uin, H2, CO, H2O and CO2 fields have been remapped to the original PDF column order and rechecked against all six group rows.
 
 A02 Table 3 and A03 Table 1 were additionally checked against the committed rendered-page images: all displayed data rows, column associations, values, units and threshold markers were visually reviewed. This validation applies only to these nine tables. It does not certify OCR, all other tables in A01-A11, or graph digitization.
+
+## Gold tables still requiring visual source-page verification
+
+The historical Audited v2 evaluation set also contains gold-table references that are not yet included in this visual validation log:
+
+| Source | PDF page | Table | Historical cases using the table | Status |
+|---|---:|---|---|---|
+| A01 | 9 | Table 3 | T02, T03, T15 | Not yet visually verified |
+| A01 | 11 | Table 4 | T04, T05 | Not yet visually verified |
+| A02 | 3 | Table 1 | T08 | Not yet visually verified |
+| A02 | 4 | Table 2 | T07, T15 | Not yet visually verified |
+
+These tables are not counted among the 9 visually audited tables / 301 checked data cells. Any scores from historical v2 cases that depend on these table labels must be treated with this annotation limitation.
