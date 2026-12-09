@@ -10,7 +10,7 @@ Branch: main
 - B32-31–B32-35 are unsupported operating conditions/numeric requests within known source documents A12–A16.
 - B32-36–B32-40 refer to source IDs A22–A26 that are absent from the A01–A16 corpus.
 - Every answerable case has a local PDF page locator and an evidence span. Three table-focused cases include table, row, column and value assertions.
-- PDF page locators were reconciled with printed page transitions in the source text: A14 start-up characteristics use PDF p.7; A15 CFD mesh parameters p.3, Table 3 p.5 and Pt particle-size comparison p.4; A16 pulse timing p.1 and humid-feed values p.2.
+- PDF page locators were reconciled with printed page transitions in the source text: A14 start-up characteristics use PDF p.7; A15 CFD mesh parameters p.3, Table 3 p.5 and Pt particle-size comparison p.4; A16 pulse timing p.1 and humid-feed values p.2. Additional review pages include A14 p.8/p.14 and A15 p.6 for start-up, conversion and Table 3 evidence.
 - SHA-256 values were calculated from the exact PDF bytes in the repository. Page counts and text-extraction status are from CI corpus audit #509.
 
 ## Source strata
@@ -21,7 +21,7 @@ Branch: main
 
 ## Visual review artifact
 
-The CI workflow can render the 14 annotated source pages at 150 DPI and upload them as the private, temporary artifact `blind-v3.2-gold-page-images` when the commit message contains `[export-blind-v3.2-pages]`. The artifact is intended only for manual visual verification; it is not benchmark output.
+The CI workflow can render the 17 annotated source pages at 150 DPI and upload them as the private, temporary artifact `blind-v3.2-gold-page-images` when the commit message contains `[export-blind-v3.2-pages]`. The artifact is intended only for manual visual verification; it is not benchmark output.
 
 ## Required before freeze
 
