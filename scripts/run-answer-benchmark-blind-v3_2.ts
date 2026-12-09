@@ -53,7 +53,7 @@ async function main() {
   const datasetFile = "evaluation_dataset_blind_v3_2.json";
   const dataset = JSON.parse(fs.readFileSync(datasetFile, "utf8"));
   if (dataset.dataset_version !== "blind-v3.2" || !Array.isArray(dataset.cases)) {
-    throw new Error("Blind v3 answer benchmark must load evaluation_dataset_blind_v3_2.json (blind-v3.2).");
+    throw new Error("Blind v3.2 answer benchmark must load evaluation_dataset_blind_v3_2.json (blind-v3.2).");
   }
   const cases = dataset.cases as AnswerEvalCase[];
   const cloudConfigured = isGeminiConfigured();
@@ -120,6 +120,7 @@ async function main() {
     perCase.push({
       id: item.id,
       split: item.split,
+      application_stratum: item.application_stratum ?? "unassigned",
       expected_behavior: item.expected_behavior,
       generation_method: result.generation_method,
       model: result.model,
@@ -143,6 +144,34 @@ async function main() {
     const valid = vals.filter((v): v is number => v !== null && Number.isFinite(v));
     return valid.length ? Number((valid.reduce((s, v) => s + v, 0) / valid.length).toFixed(4)) : null;
   };
+  const perStratum = Array.from(new Set(cases.map((item) => item.application_stratum ?? "unassigned"))).map((stratum) => {
+    const groupCases = cases.filter((item) => (item.application_stratum ?? "unassigned") === stratum);
+    const groupIds = new Set(groupCases.map((item) => item.id));
+    const groupEval = evalResults.filter((item) => groupIds.has(item.id));
+    const groupAnswers = groupEval.filter((item) => item.expected_behavior === "answer");
+    const groupAbstentions = groupEval.filter((item) => item.expected_behavior === "abstain");
+    const groupPerCase = perCase.filter((item) => groupIds.has(item.id));
+    const groupFacts = groupPerCase.flatMap((item) => item.key_facts);
+    const groupMatchedFacts = groupPerCase.flatMap((item) => item.matched_key_facts);
+    const complete = groupPerCase.filter((item) => item.expected_behavior === "answer" && item.key_facts.length > 0 && item.matched_key_facts.length === item.key_facts.length).length;
+    return {
+      application_stratum: stratum,
+      cases_total: groupCases.length,
+      answerable_cases: groupAnswers.length,
+      abstention_cases: groupAbstentions.length,
+      key_fact_token_coverage: groupFacts.length ? Number((groupMatchedFacts.length / groupFacts.length).toFixed(4)) : null,
+      strict_key_fact_coverage: meanOf(groupAnswers.map((item) => item.key_fact_coverage)),
+      numeric_fact_accuracy: meanOf(groupAnswers.map((item) => item.numeric_fact_accuracy)),
+      unit_preservation: meanOf(groupAnswers.map((item) => item.unit_preservation)),
+      citation_precision: meanOf(groupAnswers.map((item) => item.citation_precision)),
+      citation_recall: meanOf(groupAnswers.map((item) => item.citation_recall)),
+      table_assertion_accuracy: meanOf(groupAnswers.map((item) => item.table_assertion_accuracy)),
+      complete_answer_rate: groupAnswers.length ? Number((complete / groupAnswers.length).toFixed(4)) : null,
+      abstention_accuracy: groupAbstentions.length ? Number((groupAbstentions.filter((item) => item.correct_abstention).length / groupAbstentions.length).toFixed(4)) : null,
+      mean_elapsed_seconds: groupEval.length ? Number((groupEval.reduce((sum, item) => sum + item.elapsed_seconds, 0) / groupEval.length).toFixed(3)) : null,
+    };
+  });
+
   const report = {
     created_at: new Date().toISOString(),
     dataset_file: datasetFile,
@@ -153,6 +182,7 @@ async function main() {
     generation_backend: cloudConfigured ? "Gemini cloud" : "local extractive fallback",
     embedding_status: embeddingStatus,
     semantic_judge_enabled: process.env.RUN_SEMANTIC_JUDGE === "1",
+    per_stratum: perStratum,
     metrics: {
       key_fact_token_coverage: totalFacts ? Number((matchedFacts / totalFacts).toFixed(4)) : null,
       strict_key_fact_coverage: meanOf(answerEval.map((r) => r.key_fact_coverage)),
