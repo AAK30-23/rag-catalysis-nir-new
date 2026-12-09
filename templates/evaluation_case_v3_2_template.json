@@ -1,0 +1,36 @@
+{
+  "dataset_name": "Prospective Independent Evaluation v3.2",
+  "dataset_version": "blind-v3.2-candidate",
+  "status": "DRAFT — do not benchmark before manual gold verification and freeze",
+  "split_policy": "Prospective document-level holdout. Source documents must not have been used for previous Dev/test tuning.",
+  "cases": [
+    {
+      "id": "A12_CASE_001",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Replace with a natural-language question uniquely supported by the source PDF.",
+      "gold_pages": [
+        {
+          "source_id": "A12",
+          "page_pdf": 1,
+          "evidence_span": "Exact quote or table/figure locator from the source."
+        }
+      ],
+      "gold_tables": [],
+      "expected_behavior": "answer",
+      "key_facts": ["Exact expected fact 1", "Exact expected fact 2"],
+      "audit_note": "Record DOI, page, section and why the evidence fully supports the answer."
+    },
+    {
+      "id": "ABSTAIN_001",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Ask about an unsupported condition or entity absent from every included source PDF.",
+      "gold_pages": [],
+      "gold_tables": [],
+      "expected_behavior": "abstain",
+      "key_facts": [],
+      "audit_note": "Record the corpus search proving the requested information is absent."
+    }
+  ]
+}

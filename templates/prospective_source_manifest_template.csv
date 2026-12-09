@@ -1,0 +1,6 @@
+source_id,doi,title,authors,year,journal,publisher_url,pdf_filename,sha256,page_count,topic_group,access_status,review_status,notes
+A12,10.1021/acs.jpca.2c07049,,,,,,,,,direct_sofc_offgas,candidate,not_downloaded,
+A13,10.1016/j.cattod.2023.02.009,,,,,,,,,direct_sofc_offgas,candidate,not_downloaded,
+A14,10.1016/j.ijhydene.2023.09.119,,,,,,,,,hydrogen_combustion,candidate,not_downloaded,
+A15,10.1016/j.ijhydene.2024.11.116,,,,,,,,,hydrogen_recombination,candidate,not_downloaded,
+A16,10.1016/j.egypro.2014.12.322,,,,,,,,,related_fuel_cell_offgas,candidate,not_downloaded,
