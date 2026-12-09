@@ -11,6 +11,7 @@ export interface AnswerEvalCase {
   gold_tables: Array<{ source_id: string; page_pdf: number; table_id: string }>;
   expected_behavior: "answer" | "abstain";
   key_facts: string[];
+  application_stratum?: string;
   // Optional audited row-level assertions. Each assertion must describe cells
   // that belong to the same source table row; do not infer these from key_facts.
   table_assertions?: Array<{
