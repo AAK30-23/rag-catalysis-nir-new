@@ -57,7 +57,10 @@ async function main() {
   }
   const cases = dataset.cases as AnswerEvalCase[];
   const cloudConfigured = isGeminiConfigured();
-  if (cloudConfigured && process.env.RUN_CLOUD_ANSWER_BENCHMARK !== "1") {
+  if (!cloudConfigured) {
+    throw new Error("Frozen Blind v3.2 requires the GEMINI_API_KEY GitHub Actions secret; local extractive fallback is diagnostic only.");
+  }
+  if (process.env.RUN_CLOUD_ANSWER_BENCHMARK !== "1") {
     throw new Error("GEMINI_API_KEY is configured. Set RUN_CLOUD_ANSWER_BENCHMARK=1 to explicitly allow cloud generation for Blind Test v3.2.");
   }
 
