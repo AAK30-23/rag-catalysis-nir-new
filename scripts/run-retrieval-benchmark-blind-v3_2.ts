@@ -12,7 +12,7 @@ async function main() {
     throw new Error("Blind v3 retrieval benchmark must load evaluation_dataset_blind_v3_2.json (blind-v3.2).");
   }
   const blindCount = dataset.cases.filter((item: { split: string }) => item.split === "blind_test").length;
-  if (blindCount !== 12) {
+  if (blindCount !== 40) {
     throw new Error(`Unexpected Blind Test v3.2.2 case count: expected 40, got ${blindCount}.`);
   }
 
