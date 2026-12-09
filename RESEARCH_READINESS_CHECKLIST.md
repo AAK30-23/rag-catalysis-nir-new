@@ -17,12 +17,12 @@ Last reviewed: 2026-12-09
 | End-to-end answers & Judge (Dev v3) | PASS | Offline `Clean Hybrid v2 (full)` (`reports/experiments_dev_v3.json`): `73.5%` facts, `84.2%` numeric tokens, `90.0%` `Row × Column`, `100%` abstention. Cloud LLM + Judge (`reports/live_answer_benchmark_dev_v3_cloud.json`): **`89.5%` (`85/95`) numeric tokens, `95.8%` (`23/24`) `LLM-as-a-judge` faithfulness, `100%` (`4/4`) abstention, `90.9%` gold tables cited**. |
 | Blind v3.1 independence | FAIL / reclassified | Retrospective audit: 8/10 answerable cases reuse a gold page, 6/10 reuse a gold table, 2 cases reuse a table-row target and B3-09 repeats 3 exact cells from D3-24. v3.1 is a regression/diagnostic set, not independent-generalization evidence. |
 
-## Outstanding research-readiness blockers
+## Academic document status\n\n| Artifact | Status | Remaining work |\n|---|---|---|\n| `docs/ACADEMIC_NIR_DRAFT.md` | Draft prepared | Confirm approved title/format with supervisor; add independently evaluated A12+ results; complete subject-specific literature review and final references. |\n| `docs/LITERATURE_REVIEW_AND_RESEARCH_FRAMEWORK.md` | Working literature review | Expand database search and screening protocol; verify final bibliography metadata and align with departmental requirements. |\n\n## Outstanding research-readiness blockers
 
 - Curate and freeze a genuinely independent holdout, preferably from new peer-reviewed source documents not used in v2/v3.
 - Run final retrieval and answer evaluation on that holdout without tuning against its questions or results.
 - Expand graph gold-point verification and OCR robustness checks; current evidence covers five graph points and one controlled raster scan.
-- Replace the compact technical report with the complete academic NIR, including literature review, research hypothesis, detailed methodology, discussion, limitations and DOI bibliography.
+- Academic NIR draft now exists at `docs/ACADEMIC_NIR_DRAFT.md` and the literature framework is at `docs/LITERATURE_REVIEW_AND_RESEARCH_FRAMEWORK.md`. Submission readiness still requires department formatting, supervisor-approved novelty/conclusions, a more comprehensive domain-specific bibliography and insertion of results from the independent A12+ holdout.
 - Verify a clean environment installation and API quota/error fallback scenarios.
 
 ## Reproducible local verification suite
