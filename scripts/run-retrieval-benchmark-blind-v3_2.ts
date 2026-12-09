@@ -3,6 +3,7 @@ import path from "node:path";
 import { EvidenceStore } from "../server/evidenceStore";
 import { runLiveRetrievalBenchmark } from "../server/evaluator";
 import { HybridRetriever } from "../server/retrieval";
+import { isGeminiConfigured } from "../server/geminiClient";
 
 async function main() {
   process.env.RAG_DISABLE_MULTIMODAL_INGESTION = "1";
@@ -14,6 +15,10 @@ async function main() {
   const blindCount = dataset.cases.filter((item: { split: string }) => item.split === "blind_test").length;
   if (blindCount !== 40) {
     throw new Error(`Unexpected Blind Test v3.2 case count: expected 40, got ${blindCount}.`);
+  }
+
+  if (!isGeminiConfigured() || process.env.REQUIRE_GEMINI_EMBEDDINGS !== "1") {
+    throw new Error("Frozen Blind v3.2 requires GEMINI_API_KEY and REQUIRE_GEMINI_EMBEDDINGS=1; do not substitute the local TF-IDF fallback.");
   }
 
   const store = new EvidenceStore();
