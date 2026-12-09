@@ -298,7 +298,7 @@
       "gold_pages": [
         {
           "source_id": "A14",
-          "page_pdf": 3
+          "page_pdf": 4
         }
       ],
       "gold_tables": [],
@@ -309,7 +309,7 @@
       "gold_evidence": [
         {
           "source_id": "A14",
-          "page_pdf": 3,
+          "page_pdf": 4,
           "evidence_span": "The resulting colloidal dispersion contained 600 ppm Pt, as determined by ICP-OES."
         }
       ],
@@ -324,7 +324,7 @@
       "gold_pages": [
         {
           "source_id": "A14",
-          "page_pdf": 3
+          "page_pdf": 4
         }
       ],
       "gold_tables": [],
@@ -336,7 +336,7 @@
       "gold_evidence": [
         {
           "source_id": "A14",
-          "page_pdf": 3,
+          "page_pdf": 4,
           "evidence_span": "The Pt/Al₂O₃ catalyst was then prepared ... to obtain a 0.2 wt% Pt loading ... The prepared Pt–Co bimetallic catalyst had a Pt:Co atomic ratio of 3:1."
         }
       ],
