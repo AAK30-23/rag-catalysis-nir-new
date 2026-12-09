@@ -83,6 +83,7 @@ export class RagPipeline {
       new Set((value.toLowerCase().match(/[a-zа-яё0-9]+/gi) || []).filter((token) => token.length >= 4));
     const queryTokens = tokenize(query);
     const explicitIds = new Set((query.match(/\bA\d{2}\b/gi) || []).map((value) => value.toUpperCase()));
+    const queryYears = (query.match(/\b(?:19|20)\d{2}\b/g) || []).map(Number);
     const stopWords = new Set(["with", "from", "into", "over", "under", "using", "study", "paper", "article", "research", "combustion", "catalytic", "hydrogen", "sofc"]);
     const matched = new Set<string>();
     for (const source of this.store.sources) {
@@ -90,6 +91,7 @@ export class RagPipeline {
         matched.add(source.source_id);
         continue;
       }
+      if (queryYears.length > 0 && !queryYears.includes(Number(source.year))) continue;
       const authorTokens = tokenize(source.authors || "");
       const titleTokens = tokenize(source.title || "");
       const authorMatch = Array.from(authorTokens).some((token) => queryTokens.has(token));
