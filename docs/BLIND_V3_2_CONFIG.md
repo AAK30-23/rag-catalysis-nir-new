@@ -52,11 +52,15 @@ End-to-end answers: key-fact coverage, strict key-fact completeness, numeric fac
 
 - Frozen dataset SHA-256: `c9c19b6d0b83b6f7d35590a864bcc2d1226eb1ecc672005e32ded44a83aa262d`.
 - Source PDF SHA-256 manifest: `reports/blind_v3_2_source_manifest.csv`.
-- Application code commit SHA (before metadata-only freeze docs): `ec0bce9583d1e392ab77ec8cbfd721af0337cc28`.
+- Application code commit SHA (before metadata-only freeze docs): `666d7867910017794a9afed8d569c2603b7b2c31`.
 - GitHub Actions run ID: pending.
 - Gemini embedding coverage: pending.
 - Actual generation model used (including any provider fallback): pending.
 - Runtime/backend and dependency lock state: GitHub Actions Ubuntu runner; Node.js version and npm lockfile are captured by the workflow; verify actual runner/model values in the resulting benchmark report.
+
+## Runtime integrity controls
+
+Both one-time benchmark runners verify the exact frozen dataset SHA-256 before loading cases. The answer evaluator normalizes Unicode dash variants so numeric ranges such as 57–89% are tokenized consistently.
 
 ## Freeze audit note
 
