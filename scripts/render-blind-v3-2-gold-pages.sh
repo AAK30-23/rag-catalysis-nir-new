@@ -33,13 +33,14 @@ render_page A15 "A15_Passive autocatalytic recombination of hydrogen on a Pt.pdf
 render_page A15 "A15_Passive autocatalytic recombination of hydrogen on a Pt.pdf" 4
 render_page A15 "A15_Passive autocatalytic recombination of hydrogen on a Pt.pdf" 5
 render_page A15 "A15_Passive autocatalytic recombination of hydrogen on a Pt.pdf" 6
+render_page A15 "A15_Passive autocatalytic recombination of hydrogen on a Pt.pdf" 12
 render_page A16 "A16_Oxidation of Hydrogen Off-gas from a Fuel Cell Using a .pdf" 1
 render_page A16 "A16_Oxidation of Hydrogen Off-gas from a Fuel Cell Using a .pdf" 2
 render_page A16 "A16_Oxidation of Hydrogen Off-gas from a Fuel Cell Using a .pdf" 3
 
 count=$(find "$OUT" -maxdepth 1 -type f -name '*.png' | wc -l)
-if [[ "$count" -ne 18 ]]; then
-  echo "Expected 18 rendered pages, found $count" >&2
+if [[ "$count" -ne 19 ]]; then
+  echo "Expected 19 rendered pages, found $count" >&2
   exit 1
 fi
 echo "Rendered $count Blind v3.2 source pages."
