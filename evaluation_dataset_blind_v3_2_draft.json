@@ -1,0 +1,1058 @@
+{
+  "dataset_name": "Prospective independent holdout benchmark v3.2 — SOFC off-gas and related catalytic hydrogen oxidation",
+  "dataset_version": "blind-v3.2-draft",
+  "status": "ANNOTATION DRAFT — NOT FROZEN, NOT BENCHMARKED. First-pass candidate annotations prepared from publisher/institutional full text and abstracts. A separate visual second-pass review and overlap/isolation audit are required before freeze.",
+  "corpus_sources": [
+    "A12",
+    "A13",
+    "A14",
+    "A15",
+    "A16"
+  ],
+  "split_policy": "All 30 answerable cases and 10 abstention controls are reserved for prospective evaluation only. Do not use any case for prompt, retrieval, reranker, extraction or answer tuning. A12–A13 are direct SOFC off-gas sources; A14–A15 are catalytic hydrogen combustion/PAR; A16 is PEFC off-gas and must be reported as an adjacent application stratum.",
+  "cases": [
+    {
+      "id": "B32-01",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "В каком диапазоне давлений исследовалось каталитическое и комбинированное сжигание SOFC off-gas в A12?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A12",
+          "page_pdf": 1
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "1–8 bar"
+      ],
+      "gold_answer": "1–8 bar",
+      "gold_evidence": [
+        {
+          "source_id": "A12",
+          "page_pdf": 1,
+          "evidence_span": "The pressures are 1–8 bar."
+        }
+      ]
+    },
+    {
+      "id": "B32-02",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Какие диапазоны объёмных долей H₂ и CO во входной смеси рассмотрены в A12?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A12",
+          "page_pdf": 1
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "H2 0.7–1.5 vol%",
+        "CO 5.3–9.7 vol%"
+      ],
+      "gold_answer": "H₂: 0.7–1.5 vol%; CO: 5.3–9.7 vol%.",
+      "gold_evidence": [
+        {
+          "source_id": "A12",
+          "page_pdf": 1,
+          "evidence_span": "the reactant streams have volumetric H₂ and CO contents 0.7–1.5 and 5.3–9.7%, respectively."
+        }
+      ]
+    },
+    {
+      "id": "B32-03",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Каковы приблизительные объёмные доли разбавителей H₂O и CO₂ в модельном SOFC off-gas в A12?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A12",
+          "page_pdf": 1
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "H2O ~40 vol%",
+        "CO2 ~50 vol%"
+      ],
+      "gold_answer": "H₂O — около 40 vol%, CO₂ — около 50 vol%.",
+      "gold_evidence": [
+        {
+          "source_id": "A12",
+          "page_pdf": 1,
+          "evidence_span": "H₂O and CO₂ dilutions are ∼40 and ∼50%, respectively."
+        }
+      ]
+    },
+    {
+      "id": "B32-04",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Какое глобальное топливно-воздушное отношение эквивалентности φ использовали в расчётах A12?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A12",
+          "page_pdf": 1
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "phi 0.90"
+      ],
+      "gold_answer": "φ = 0.90.",
+      "gold_evidence": [
+        {
+          "source_id": "A12",
+          "page_pdf": 1,
+          "evidence_span": "the global fuel/air equivalence ratio is 0.90."
+        }
+      ]
+    },
+    {
+      "id": "B32-05",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Как вода влияет на каталитическое окисление H₂ и CO на Pt согласно выводам A12?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A12",
+          "page_pdf": 1
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "H2O inhibits H2 catalytic oxidation",
+        "high H(s) surface coverage",
+        "promotes CO oxidation",
+        "high OH(s) coverage"
+      ],
+      "gold_answer": "H₂O ингибирует каталитическое окисление H₂ через высокое покрытие H(s), но способствует окислению CO через высокое покрытие OH(s).",
+      "gold_evidence": [
+        {
+          "source_id": "A12",
+          "page_pdf": 1,
+          "evidence_span": "Water inhibits chemically the catalytic oxidation of H₂ ... H₂O promotes chemically the catalytic oxidation of CO by creating high OH(s) coverage."
+        }
+      ]
+    },
+    {
+      "id": "B32-06",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Какие диапазоны выбросов H₂ и CO на выходе реактора получены в A12?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A12",
+          "page_pdf": 1
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "H2 8–110 ppmv",
+        "CO 0.3–52 ppmv",
+        "corrected CO <15 ppmv"
+      ],
+      "gold_answer": "H₂ — 8–110 ppmv; CO — 0.3–52 ppmv; скорректированные выбросы CO при 15% O₂ — менее 15 ppmv.",
+      "gold_evidence": [
+        {
+          "source_id": "A12",
+          "page_pdf": 1,
+          "evidence_span": "The H₂ emissions ... are in the range 8–110 ppmv, while the CO emissions ... span the range 0.3–52 ppmv ... corrected CO emissions ... less than 15 ppmv."
+        }
+      ]
+    },
+    {
+      "id": "B32-07",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Какой тип монолитного катализатора показал наилучшее сжигание CH₄ при низкой входной температуре в A13?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A13",
+          "page_pdf": 1
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "Pd-rich catalyst",
+        "400 CPSI",
+        "200–300 °C"
+      ],
+      "gold_answer": "Катализатор с высоким содержанием Pd и плотностью 400 CPSI; сжигание CH₄ наблюдалось при 200–300 °C.",
+      "gold_evidence": [
+        {
+          "source_id": "A13",
+          "page_pdf": 1,
+          "evidence_span": "The Pd-rich catalyst with a cell per square inch of 400 exhibited the best CH₄ combustion performance ... at an inlet temperature of 200–300 °C."
+        }
+      ]
+    },
+    {
+      "id": "B32-08",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Какие O₂/2CH₄ ratios, GHSV и температуры на входе исследовались для монолитных катализаторов в A13?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A13",
+          "page_pdf": 1
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "O2/2CH4 15",
+        "O2/2CH4 20",
+        "GHSV 5000 h-1",
+        "GHSV 10000 h-1",
+        "GHSV 20000 h-1",
+        "100–580 °C"
+      ],
+      "gold_answer": "O₂/2CH₄ = 15 и 20; GHSV = 5000, 10000 и 20000 h⁻¹; входная температура 100–580 °C.",
+      "gold_evidence": [
+        {
+          "source_id": "A13",
+          "page_pdf": 1,
+          "evidence_span": "at O₂/2CH₄ ratios of 15 and 20 ... GHSV of 5000, 10,000, and 20,000 h−1, and at inlet temperatures of 100–580 °C."
+        }
+      ]
+    },
+    {
+      "id": "B32-09",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Какие условия использовали при испытании выбранного катализатора в 5-kW каталитическом сжигателе A13?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A13",
+          "page_pdf": 1
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "O2/C 12–15",
+        "GHSV 8400–16800 h-1",
+        "100–580 °C"
+      ],
+      "gold_answer": "O₂/C = 12–15; GHSV = 8400–16800 h⁻¹; входная температура 100–580 °C.",
+      "gold_evidence": [
+        {
+          "source_id": "A13",
+          "page_pdf": 1,
+          "evidence_span": "in a 5-kW scale catalytic combustor ... O₂/C of 12–15, GHSV of 8400–16,800 h−1, and inlet temperatures of 100–580 °C"
+        }
+      ]
+    },
+    {
+      "id": "B32-10",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Какие конверсии CO, H₂ и CH₄ достигнуты выбранным катализатором в 5-kW reactor AOG combustion в A13?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A13",
+          "page_pdf": 1
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "CO >98%",
+        "H2 >98%",
+        "CH4 >75%"
+      ],
+      "gold_answer": "Конверсии CO и H₂ превышали 98%, конверсия CH₄ превышала 75%.",
+      "gold_evidence": [
+        {
+          "source_id": "A13",
+          "page_pdf": 1,
+          "evidence_span": "CO and H₂ conversions exceeding 98 % and a CH₄ conversion exceeding 75 % were obtained."
+        }
+      ]
+    },
+    {
+      "id": "B32-11",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Какую концентрацию Pt содержала коллоидная дисперсия, приготовленная для синтеза Pt–Co/Al₂O₃ в A14?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A14",
+          "page_pdf": 3
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "600 ppm Pt"
+      ],
+      "gold_answer": "600 ppm Pt.",
+      "gold_evidence": [
+        {
+          "source_id": "A14",
+          "page_pdf": 3,
+          "evidence_span": "The resulting colloidal dispersion contained 600 ppm Pt, as determined by ICP-OES."
+        }
+      ]
+    },
+    {
+      "id": "B32-12",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Какие загрузка Pt и атомное отношение Pt:Co заданы при приготовлении Pt–Co/Al₂O₃ в A14?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A14",
+          "page_pdf": 3
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "0.2 wt% Pt",
+        "Pt:Co 3:1"
+      ],
+      "gold_answer": "Загрузка Pt — 0.2 wt%; атомное отношение Pt:Co — 3:1.",
+      "gold_evidence": [
+        {
+          "source_id": "A14",
+          "page_pdf": 3,
+          "evidence_span": "The Pt/Al₂O₃ catalyst was then prepared ... to obtain a 0.2 wt% Pt loading ... The prepared Pt–Co bimetallic catalyst had a Pt:Co atomic ratio of 3:1."
+        }
+      ]
+    },
+    {
+      "id": "B32-13",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "По строке Average в Table 1 A14 укажи среднее содержание Co и Pt и измеренное атомное отношение Pt:Co.",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A14",
+          "page_pdf": 7
+        }
+      ],
+      "gold_tables": [
+        {
+          "source_id": "A14",
+          "page_pdf": 7,
+          "table_id": "Table 1"
+        }
+      ],
+      "key_facts": [
+        "Co 0.12 at%",
+        "Pt 0.34 at%",
+        "Pt:Co 2.83"
+      ],
+      "gold_answer": "Co = 0.12 at%; Pt = 0.34 at%; Pt:Co = 2.83.",
+      "gold_evidence": [
+        {
+          "source_id": "A14",
+          "page_pdf": 7,
+          "evidence_span": "Average 60.12 2.21 20.95 0.86 0.12 0.34 2.83",
+          "table_id": "Table 1"
+        }
+      ],
+      "table_assertions": [
+        {
+          "source_id": "A14",
+          "page_pdf": 7,
+          "table_id": "Table 1",
+          "row_label": "Average",
+          "expected_cells": [
+            {
+              "column_header": "Co",
+              "value": "0.12"
+            },
+            {
+              "column_header": "Pt",
+              "value": "0.34"
+            },
+            {
+              "column_header": "Pt:Co ratio",
+              "value": "2.83"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B32-14",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Каковы средние температуры горения в 500-часовом тесте стабильности для Pt/Al₂O₃ и Pt–Co/Al₂O₃ в A14?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A14",
+          "page_pdf": 6
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "337.4 ±7.0 °C",
+        "272.9 ±6.6 °C",
+        "500 h"
+      ],
+      "gold_answer": "Pt/Al₂O₃: 337.4 ± 7.0 °C; Pt–Co/Al₂O₃: 272.9 ± 6.6 °C.",
+      "gold_evidence": [
+        {
+          "source_id": "A14",
+          "page_pdf": 6,
+          "evidence_span": "The average combustion temperature was determined to be 337.4 ±7.0 °C ... Pt–Co/Al₂O₃ ... 272.9 ±6.6 °C."
+        }
+      ]
+    },
+    {
+      "id": "B32-15",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Какие конверсии водорода измерены для Pt/Al₂O₃ и Pt–Co/Al₂O₃ при сопоставимых условиях CHC в A14?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A14",
+          "page_pdf": 6
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "Pt/Al2O3 99.9%",
+        "Pt-Co/Al2O3 98.5%"
+      ],
+      "gold_answer": "Pt/Al₂O₃ — 99.9%; Pt–Co/Al₂O₃ — 98.5%.",
+      "gold_evidence": [
+        {
+          "source_id": "A14",
+          "page_pdf": 6,
+          "evidence_span": "The hydrogen conversion values during CHC ... were 99.9% and 98.5% for the Pt and Pt–Co catalysts, respectively."
+        }
+      ]
+    },
+    {
+      "id": "B32-16",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Через какое время начиналась CHC на Pt/Al₂O₃ в тесте запуска A14 и в каком диапазоне была температура инициирования?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A14",
+          "page_pdf": 8
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "35–40 s",
+        "23–25 °C"
+      ],
+      "gold_answer": "Инициирование происходило за 35–40 s при 23–25 °C.",
+      "gold_evidence": [
+        {
+          "source_id": "A14",
+          "page_pdf": 8,
+          "evidence_span": "the CHC reaction initiated spontaneously during the first 35–40 s ... The initiation temperature ... 23–25 °C."
+        }
+      ]
+    },
+    {
+      "id": "B32-17",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Какова максимальная конверсия H₂ на Pt–Co/Al₂O₃ при скорости газа 6 m/s и конверсия при 12 m/s в A14?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A14",
+          "page_pdf": 13
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "6 m/s 86%",
+        "12 m/s 74%"
+      ],
+      "gold_answer": "При 6 m/s — 86%; при 12 m/s — 74%.",
+      "gold_evidence": [
+        {
+          "source_id": "A14",
+          "page_pdf": 13,
+          "evidence_span": "The maximum hydrogen conversion degrees were 85, 86, 82, 82 and 74% for the gas flow velocities 4, 6, 8, 10, and 12 m/s, respectively."
+        }
+      ]
+    },
+    {
+      "id": "B32-18",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Какие диапазоны концентрации H₂ и скорости подачи газа заданы в Table 1 для PAR-испытаний A15?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A15",
+          "page_pdf": 2
+        }
+      ],
+      "gold_tables": [
+        {
+          "source_id": "A15",
+          "page_pdf": 2,
+          "table_id": "Table 1"
+        }
+      ],
+      "key_facts": [
+        "2–6 vol% increments 1%",
+        "2.0 m/s",
+        "5.0 m/s",
+        "7.5 m/s",
+        "10 m/s"
+      ],
+      "gold_answer": "H₂ на входе: 2–6 vol% с шагом 1%; скорость газа: 2.0, 5.0, 7.5 и 10 m/s.",
+      "gold_evidence": [
+        {
+          "source_id": "A15",
+          "page_pdf": 2,
+          "evidence_span": "H₂ inlet concentration (vol%) | 2–6 (increments of 1%); Gas injection velocity (m/s) | 2.0, 5.0, 7.5 and 10",
+          "table_id": "Table 1"
+        }
+      ],
+      "table_assertions": [
+        {
+          "source_id": "A15",
+          "page_pdf": 2,
+          "table_id": "Table 1",
+          "row_label": "H₂ inlet concentration (vol%)",
+          "expected_cells": [
+            {
+              "column_header": "Values",
+              "value": "2–6 (increments of 1%)"
+            }
+          ]
+        },
+        {
+          "source_id": "A15",
+          "page_pdf": 2,
+          "table_id": "Table 1",
+          "row_label": "Gas injection velocity (m/s)",
+          "expected_cells": [
+            {
+              "column_header": "Values",
+              "value": "2.0, 5.0, 7.5 and 10"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B32-19",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Каковы габариты прямоугольного recombiner, использованного для PAR-экспериментов в A15?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A15",
+          "page_pdf": 2
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "280 mm",
+        "242 mm",
+        "45.5 mm"
+      ],
+      "gold_answer": "280 × 242 × 45.5 mm.",
+      "gold_evidence": [
+        {
+          "source_id": "A15",
+          "page_pdf": 2,
+          "evidence_span": "PAR experiments were conducted in a rectangular recombiner (280 mm × 242 mm × 45.5 mm)"
+        }
+      ]
+    },
+    {
+      "id": "B32-20",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Опиши параметры foam-диска в долговременном тесте A15: PPI, диаметр, высоту, массу покрытия, расстояние до сопла и расход H₂.",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A15",
+          "page_pdf": 3
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "10 PPI",
+        "20 mm diameter",
+        "10 mm height",
+        "0.2 g Pt/Al2O3",
+        "3 mm above inlet nozzle",
+        "138 NmL/min"
+      ],
+      "gold_answer": "10 PPI; диаметр 20 mm; высота 10 mm; 0.2 g Pt/Al₂O₃; 3 mm над соплом; расход 138 NmL/min.",
+      "gold_evidence": [
+        {
+          "source_id": "A15",
+          "page_pdf": 3,
+          "evidence_span": "a 10 PPI foam disk (diameter 20 mm, height 10 mm) coated with 0.2 g Pt/Al₂O₃ was placed 3 mm above the inlet nozzle ... 138 NmL/min"
+        }
+      ]
+    },
+    {
+      "id": "B32-21",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Какой CFD-пакет использовали в A15, каковы базовый размер сетки и общее число ячеек?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A15",
+          "page_pdf": 4
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "STAR-CCM+",
+        "4 mm base size",
+        "2 860 000 cells"
+      ],
+      "gold_answer": "STAR-CCM+; базовый размер 4 mm; около 2 860 000 ячеек.",
+      "gold_evidence": [
+        {
+          "source_id": "A15",
+          "page_pdf": 4,
+          "evidence_span": "The 3D steady-state CFD simulations ... were performed using STAR-CCM+ ... Mesh independence was reached at a base size of 4 mm ... roughly 2 860 000 cells"
+        }
+      ]
+    },
+    {
+      "id": "B32-22",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Сравни по Table 3 A15 средний диаметр strut и поровый диаметр для необработанной и покрытой 10 PPI Al foam.",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A15",
+          "page_pdf": 6
+        }
+      ],
+      "gold_tables": [
+        {
+          "source_id": "A15",
+          "page_pdf": 6,
+          "table_id": "Table 3"
+        }
+      ],
+      "key_facts": [
+        "uncoated strut 0.31 mm",
+        "coated strut 0.46 mm",
+        "uncoated pore 4.19 mm",
+        "coated pore 3.37 mm"
+      ],
+      "gold_answer": "Strut: 0.31 mm (uncoated) и 0.46 mm (coated); pore: 4.19 mm и 3.37 mm соответственно.",
+      "gold_evidence": [
+        {
+          "source_id": "A15",
+          "page_pdf": 6,
+          "evidence_span": "Average strut diameter (mm) | 0.31 | 0.46; Average pore diameter (mm) | 4.19 | 3.37",
+          "table_id": "Table 3"
+        }
+      ],
+      "table_assertions": [
+        {
+          "source_id": "A15",
+          "page_pdf": 6,
+          "table_id": "Table 3",
+          "row_label": "Average strut diameter (mm)",
+          "expected_cells": [
+            {
+              "column_header": "Uncoated foam",
+              "value": "0.31"
+            },
+            {
+              "column_header": "Coated foam",
+              "value": "0.46"
+            }
+          ]
+        },
+        {
+          "source_id": "A15",
+          "page_pdf": 6,
+          "table_id": "Table 3",
+          "row_label": "Average pore diameter (mm)",
+          "expected_cells": [
+            {
+              "column_header": "Uncoated foam",
+              "value": "4.19"
+            },
+            {
+              "column_header": "Coated foam",
+              "value": "3.37"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B32-23",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Как изменился средний размер частиц Pt после 480 h реакции на Pt/Al₂O₃-coated foam в A15?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A15",
+          "page_pdf": 5
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "3.8 nm",
+        "6.2 nm",
+        "480 h"
+      ],
+      "gold_answer": "Средний размер увеличился с 3.8 до 6.2 nm.",
+      "gold_evidence": [
+        {
+          "source_id": "A15",
+          "page_pdf": 5,
+          "evidence_span": "The average size of Pt NPs increased from 3.8 nm to 6.2 nm."
+        }
+      ]
+    },
+    {
+      "id": "B32-24",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Какие диапазоны конверсии H₂ получены для foam-, plate- и pellet-supported катализаторов в A15?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A15",
+          "page_pdf": 1
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "foam 57–89%",
+        "plates 50–87%",
+        "pellets 37–78%"
+      ],
+      "gold_answer": "Foam: 57–89%; plates: 50–87%; pellets: 37–78%.",
+      "gold_evidence": [
+        {
+          "source_id": "A15",
+          "page_pdf": 1,
+          "evidence_span": "H₂ conversions of 57–89%, 50–87% and 37–78% were obtained on the foam-, plate-supported and pellet catalysts respectively."
+        }
+      ]
+    },
+    {
+      "id": "B32-25",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Какова средняя девиация конверсии H₂ в выбранных повторных экспериментах A15 и сколько повторов выполняли?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A15",
+          "page_pdf": 3
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "triplicate",
+        "average deviation ~5%"
+      ],
+      "gold_answer": "Эксперименты выполняли в трёх повторностях; средняя девиация конверсии составляла около 5%.",
+      "gold_evidence": [
+        {
+          "source_id": "A15",
+          "page_pdf": 3,
+          "evidence_span": "Selected experiments were conducted in triplicate ... The average deviation in H₂ conversions was ~5%."
+        }
+      ]
+    },
+    {
+      "id": "B32-26",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "С какой периодичностью сбрасывался водород из анода PEFC в примере 5-kW системы A16?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A16",
+          "page_pdf": 2
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "1 s every 60 s",
+        "5 kW PEFC"
+      ],
+      "gold_answer": "Импульс длительностью 1 s каждые 60 s.",
+      "gold_evidence": [
+        {
+          "source_id": "A16",
+          "page_pdf": 2,
+          "evidence_span": "hydrogen discharges from the anode in pulse (discharge of 1s every 60 s for a 5 kW PEFCs)"
+        }
+      ]
+    },
+    {
+      "id": "B32-27",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Как проводили гидрофобизацию Pt–Al₂O₃ в A16: концентрация FAS, растворитель, время обработки и режим сушки?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A16",
+          "page_pdf": 2
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "2 wt% FAS",
+        "ethanol",
+        "24 h",
+        "373 K",
+        "6 h",
+        "repeated twice"
+      ],
+      "gold_answer": "2 wt% FAS в этаноле при комнатной температуре 24 h; сушка при 373 K в течение 6 h; процесс повторяли дважды.",
+      "gold_evidence": [
+        {
+          "source_id": "A16",
+          "page_pdf": 2,
+          "evidence_span": "immersed into 2wt% FAS ... in ethanol solution at room temperature ... 24 h ... dried at 373 K for 6 h. The processes above were repeated twice"
+        }
+      ]
+    },
+    {
+      "id": "B32-28",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "При каких условиях проводили сухой тест активности в A16: температура, расход, состав подачи и GHSV?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A16",
+          "page_pdf": 2
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "303 K",
+        "25 mL/min",
+        "4% H2",
+        "96% air",
+        "GHSV 60000 mL g-1 h-1"
+      ],
+      "gold_answer": "303 K; 25 mL/min; 4 vol% H₂ и 96% воздуха; GHSV 60000 mL g⁻¹ h⁻¹.",
+      "gold_evidence": [
+        {
+          "source_id": "A16",
+          "page_pdf": 2,
+          "evidence_span": "dry condition at 303 K (4% H₂, 96% Air and GHSV of 60 000 ml g−1 h−1)"
+        }
+      ]
+    },
+    {
+      "id": "B32-29",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Как изменялась концентрация H₂ на выходе при влажной подаче в A16 для гидрофильного и гидрофобного Pt–Al₂O₃?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A16",
+          "page_pdf": 3
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "hydrophilic 0.457% at 15 min",
+        "hydrophilic 1.59% at 113 min",
+        "hydrophobic 0.173% at 13 min",
+        "hydrophobic ~0.23% at 120 min"
+      ],
+      "gold_answer": "Гидрофильный: 0.457% через 15 min и 1.59% через 113 min; гидрофобный: 0.173% через 13 min и около 0.23% после стабилизации примерно к 120 min.",
+      "gold_evidence": [
+        {
+          "source_id": "A16",
+          "page_pdf": 3,
+          "evidence_span": "H₂ concentration for hydrophilic Pt–Al₂O₃ ... 0.457% at 15 min to ... 1.59% at 113 min ... hydrophobic ... 0.173% at 13 min ... stabilized at ca. 120 min to 0.23%."
+        }
+      ]
+    },
+    {
+      "id": "B32-30",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Какой контактный угол воды измерен для Pt–Al₂O₃ после модификации FAS в A16?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A16",
+          "page_pdf": 3
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "145°"
+      ],
+      "gold_answer": "145°.",
+      "gold_evidence": [
+        {
+          "source_id": "A16",
+          "page_pdf": 3,
+          "evidence_span": "After grafting with FAS, the catalyst achieved a high contact angle of 145°."
+        }
+      ]
+    },
+    {
+      "id": "B32-31",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "В статье A17 какая конверсия H₂ получена на Ru/CeO₂ при 650 °C и давлении 20 bar?",
+      "expected_behavior": "abstain",
+      "gold_pages": [],
+      "gold_tables": [],
+      "key_facts": [],
+      "gold_answer": null,
+      "gold_evidence": [],
+      "control_reason": "The referenced source ID A17–A26 is not present in the A01–A16 corpus; the requested exact result is intentionally unsupported."
+    },
+    {
+      "id": "B32-32",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "В статье A18 какие значения энергии активации для Pd–Ir/SiC приведены при загрузках катализатора 1, 3 и 5 g?",
+      "expected_behavior": "abstain",
+      "gold_pages": [],
+      "gold_tables": [],
+      "key_facts": [],
+      "gold_answer": null,
+      "gold_evidence": [],
+      "control_reason": "The referenced source ID A17–A26 is not present in the A01–A16 corpus; the requested exact result is intentionally unsupported."
+    },
+    {
+      "id": "B32-33",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "В статье A19 какова селективность образования NH₃ на Pt–Ni/Al₂O₃ при 550 °C и GHSV 120000 h⁻¹?",
+      "expected_behavior": "abstain",
+      "gold_pages": [],
+      "gold_tables": [],
+      "key_facts": [],
+      "gold_answer": null,
+      "gold_evidence": [],
+      "control_reason": "The referenced source ID A17–A26 is not present in the A01–A16 corpus; the requested exact result is intentionally unsupported."
+    },
+    {
+      "id": "B32-34",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "В статье A20 какая температура light-off T90 для Co₃O₄/FeCrAl при 2 vol% H₂ и 15 vol% O₂?",
+      "expected_behavior": "abstain",
+      "gold_pages": [],
+      "gold_tables": [],
+      "key_facts": [],
+      "gold_answer": null,
+      "gold_evidence": [],
+      "control_reason": "The referenced source ID A17–A26 is not present in the A01–A16 corpus; the requested exact result is intentionally unsupported."
+    },
+    {
+      "id": "B32-35",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "В статье A21 какая конверсия CH₄ на Rh/SiC при 1.5 bar и 275 °C указана в Table 4?",
+      "expected_behavior": "abstain",
+      "gold_pages": [],
+      "gold_tables": [],
+      "key_facts": [],
+      "gold_answer": null,
+      "gold_evidence": [],
+      "control_reason": "The referenced source ID A17–A26 is not present in the A01–A16 corpus; the requested exact result is intentionally unsupported."
+    },
+    {
+      "id": "B32-36",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "В статье A22 какое значение теплопроводности Sr₂FeMoO₆/FeCrAl mesh измерено при 900 °C?",
+      "expected_behavior": "abstain",
+      "gold_pages": [],
+      "gold_tables": [],
+      "key_facts": [],
+      "gold_answer": null,
+      "gold_evidence": [],
+      "control_reason": "The referenced source ID A17–A26 is not present in the A01–A16 corpus; the requested exact result is intentionally unsupported."
+    },
+    {
+      "id": "B32-37",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "В статье A23 какая конверсия H₂ на Cu–Mn/La₀.₈Sr₀.₂Mn₀.₆₇Cu₀.₃₃O₃ при 700 °C и 10 vol% H₂?",
+      "expected_behavior": "abstain",
+      "gold_pages": [],
+      "gold_tables": [],
+      "key_facts": [],
+      "gold_answer": null,
+      "gold_evidence": [],
+      "control_reason": "The referenced source ID A17–A26 is not present in the A01–A16 corpus; the requested exact result is intentionally unsupported."
+    },
+    {
+      "id": "B32-38",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "В статье A24 какая максимальная температура горячей точки получена для Pd/Al₂O₃-coated SiC foam при 12 m/s?",
+      "expected_behavior": "abstain",
+      "gold_pages": [],
+      "gold_tables": [],
+      "key_facts": [],
+      "gold_answer": null,
+      "gold_evidence": [],
+      "control_reason": "The referenced source ID A17–A26 is not present in the A01–A16 corpus; the requested exact result is intentionally unsupported."
+    },
+    {
+      "id": "B32-39",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "В статье A25 какое значение n(H₂)/n(CO) приведено для Case 4 в Table 2 при 8 bar?",
+      "expected_behavior": "abstain",
+      "gold_pages": [],
+      "gold_tables": [],
+      "key_facts": [],
+      "gold_answer": null,
+      "gold_evidence": [],
+      "control_reason": "The referenced source ID A17–A26 is not present in the A01–A16 corpus; the requested exact result is intentionally unsupported."
+    },
+    {
+      "id": "B32-40",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "В статье A26 какая конверсия H₂ достигнута на Pt–Ru/TiO₂ после 1000 h при 0.5 vol% H₂?",
+      "expected_behavior": "abstain",
+      "gold_pages": [],
+      "gold_tables": [],
+      "key_facts": [],
+      "gold_answer": null,
+      "gold_evidence": [],
+      "control_reason": "The referenced source ID A17–A26 is not present in the A01–A16 corpus; the requested exact result is intentionally unsupported."
+    }
+  ]
+}
