@@ -50,7 +50,7 @@ End-to-end answers: key-fact coverage, strict key-fact completeness, numeric fac
 
 ## Values to append at freeze
 
-- Frozen dataset SHA-256: `c9c19b6d0b83b6f7d35590a864bcc2d1226eb1ecc672005e32ded44a83aa262d`.
+- Frozen dataset SHA-256 (verified by Node.js crypto on GitHub Actions): `c44ceab077e84161caaea783ec3fdf91a87bcf1f1df51b50f40c9c960c7a704f`.
 - Source PDF SHA-256 manifest: `reports/blind_v3_2_source_manifest.csv`.
 - Application code commit SHA (before metadata-only freeze docs): `666d7867910017794a9afed8d569c2603b7b2c31`.
 - GitHub Actions run ID: pending.
