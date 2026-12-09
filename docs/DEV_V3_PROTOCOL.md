@@ -15,7 +15,7 @@ The dataset contains 24 answerable Dev questions and 4 out-of-corpus abstention 
 
 The page references and candidate gold values are a draft requiring independent verification against the original PDFs. PDF.js text extraction is not equivalent to visual verification. No table is treated as fully validated until row, column, unit and cell associations have been independently checked and recorded.
 
-Seven structured tables have now passed independent visual cell-level comparison against their original PDF pages: A09 Table 1 (54 cells), A10 Tables 1-2 (47 cells), and A11 Tables 1-4 (136 cells), 237 cells total. The checks cover row/column associations, units and missing-value markers. See `reports/table_validation_log.md`. Approximate graph-derived values and their limitations are documented in `reports/figure_validation_log.md`. Other tables in A01-A11 remain outside this validation scope.
+Nine structured tables have now passed independent visual cell-level comparison against their original PDF pages: A09 Table 1 (54 cells), A10 Tables 1-2 (47 cells), and A11 Tables 1-4 (136 cells), 301 cells total. The checks cover row/column associations, units and missing-value markers. See `reports/table_validation_log.md`. Approximate graph-derived values and their limitations are documented in `reports/figure_validation_log.md`. Other tables in A01-A11 remain outside this validation scope.
 
 Figure-derived values in D3-19 and D3-20 are approximate visual readings, not exact tabulated measurements. First-pass series transcriptions are stored in `reports/figure11_A11_structured.json` and `reports/figure12_A11_structured.json`, indexed into figure evidence with `quality_status=provisional_digitized`, and must not be presented as exact. Live Gemini chart digitization (`reports/chart_digitization_audit.json`, 15 charts in `A11` + 8 in `A10`) achieved `5/5 (100%)` gold point recovery within the documented `±2` percentage-point tolerance (`MAE = 0.8` p.p.).
 
@@ -56,17 +56,16 @@ npm run benchmark:answers:dev:v3
 
 The embedding build requires a local `.env` or environment variable with `GEMINI_API_KEY`. Never commit the key or the generated embedding cache. The manual GitHub Actions workflow Gemini Dev v3 Experiments runs the real Embedding 2 indexing, strict dense retrieval and cloud answer benchmark. It requires a repository Actions secret named GEMINI_API_KEY. Its optional OCR input is separately enabled because it also consumes API credits. The workflow first creates the PDF.js manifest without a key, then reuses it so multimodal PDF ingestion is not repeated during embedding indexing. The build fails if any evidence block lacks a valid 768-dimensional Gemini Embedding 2 vector. Local character-trigram fallback is not accepted as a dense embedding result.
 
-Dev v3 & Frozen Blind Test v3.1:
+Dev v3 and historical Blind v3.1 regression diagnostics:
 ```bash
 npm run benchmark:retrieval:dev:v3
 npm run benchmark:abstention:dev:v3
 npm run benchmark:answers:dev:v3
-npm run benchmark:retrieval:blind:v3
-npm run benchmark:answers:blind:v3
+npm run audit:evaluation:isolation
 ```
 
-Reports are written under `reports/`. The answer benchmark records deterministic key-fact token coverage, numeric token coverage, citation support against selected evidence, verifier diagnostics and abstention success. Key-fact matching is a diagnostic rather than a semantic proof. If a Gemini key is configured, explicitly set `RUN_CLOUD_ANSWER_BENCHMARK=1` to permit cloud generation; set `RUN_SEMANTIC_JUDGE=1` when a separate LLM verifier call is desired. The retrieval benchmark itself does not evaluate answer factuality, table-cell exactness, citation support or calibrated abstention. After all Dev v3 tuning was frozen, zero-overlap `evaluation_dataset_blind_v3.json` (`blind-v3.1`, 12 cases) was audited and executed once (`reports/blind_v3_1_dataset_audit.md`, `reports/blind_v3_1_results_audit.md`).
+Reports are written under `reports/`. The answer benchmark records deterministic key-fact token coverage, numeric token coverage, citation support against selected evidence, verifier diagnostics and abstention success. Key-fact matching is a diagnostic rather than a semantic proof. If a Gemini key is configured, explicitly set `RUN_CLOUD_ANSWER_BENCHMARK=1` to permit cloud generation; set `RUN_SEMANTIC_JUDGE=1` when a separate LLM verifier call is desired. The retrieval benchmark itself does not evaluate answer factuality, table-cell exactness, citation support or calibrated abstention. Retrospective audit later found page/table overlap in historical `blind-v3.1` (8/10 answerable cases reuse gold pages; 6/10 reuse gold tables). It is now classified as a regression/diagnostic set, not an independent holdout. See `reports/evaluation_isolation_audit.md` and `docs/BLIND_V3_2_PROTOCOL.md`.
 
 ## CI
 
-The standard GitHub Actions workflow checks TypeScript, unit tests (28/28), PDF.js ingestion across A01-A11, installs `poppler-utils` and `python3-pil`, renders original pages, verifies raster-only scan detection, runs local retrieval and answer baselines (`Dev v3` and `Blind Test v3.1`), and builds the frontend. It does not call Gemini or spend API credits. The separate manually dispatched Gemini Dev v3 Experiments workflow uses the repository secret GEMINI_API_KEY for real embeddings and cloud answers; the OCR call is an explicit optional input.
+The standard GitHub Actions workflow checks TypeScript, unit tests (28/28), PDF.js ingestion across A01-A11, installs `poppler-utils` and `python3-pil`, renders original pages, verifies raster-only scan detection, runs local retrieval and answer baselines on `Dev v3`; historical Blind v3.1 is excluded from routine CI due to known evidence overlap, and builds the frontend. It does not call Gemini or spend API credits. The separate manually dispatched Gemini Dev v3 Experiments workflow uses the repository secret GEMINI_API_KEY for real embeddings and cloud answers; the OCR call is an explicit optional input.
