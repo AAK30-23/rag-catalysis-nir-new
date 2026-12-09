@@ -2,7 +2,7 @@
 
 Исследовательская RAG-система и интерактивное веб-приложение для поиска и проверяемых ответов по научным публикациям о каталитическом сжигании водорода, отходящих газов ТОТЭ (SOFC off-gas) и ЛОС (VOC). Проект включает веб-интерфейс (React 19 + TypeScript), сервер (Node.js + Express), гибридный retrieval (`BM25 + Gemini Embedding 2 + RRF + Reranking`), многоуровневую верификацию, Gemini OCR / оцифровку графиков и воспроизводимые наборы для оценки (`Audited v2`, `Dev v3`, `Blind Test v3.1`).
 
-> **Статус:** инженерный прототип и основной набор CI-проверок реализованы; CI проверяет 28/28 unit/integration тестов, type-check, production build, PDF corpus audit, API smoke test и Dev v3 experiments. Облачные замеры Gemini и отдельные OCR/graph trials сохранены в `reports/`. **Полная научная готовность не подтверждена:** Blind v3.1 ретроспективно признан набором с пересечениями по страницам и таблицам (см. `reports/evaluation_isolation_audit.md`), независимый holdout и полноценный академический текст НИР ещё не завершены.
+> **Статус:** инженерный прототип и основной набор CI-проверок реализованы; CI проверяет 30/30 unit/integration тестов, type-check, production build, PDF corpus audit, API smoke test и Dev v3 experiments. Облачные замеры Gemini и отдельные OCR/graph trials сохранены в `reports/`. **Полная научная готовность не подтверждена:** Blind v3.1 ретроспективно признан набором с пересечениями по страницам и таблицам (см. `reports/evaluation_isolation_audit.md`), независимый holdout и полноценный академический текст НИР ещё не завершены.
 
 ## Текущий стек и модули
 
@@ -23,7 +23,7 @@
 npm install
 cp .env.example .env   # добавьте GEMINI_API_KEY при необходимости
 npm run lint           # tsc --noEmit
-npm test               # 28 unit/integration тестов (tests/evaluator.test.ts + tests/rag.test.ts)
+npm test               # 30 unit/integration тестов (tests/evaluator.test.ts + tests/rag.test.ts)
 npm run build          # Vite production build
 npm run corpus:check   # аудит 11 PDF (A01–A11, 165 страниц)
 npm run smoke:test     # end-to-end API & upload/restart/delete smoke test
@@ -54,4 +54,4 @@ npm run dev            # запуск сервера разработки на �
   - **Offline Extractive:** `66.67%` фактов, **`70.0%` (`7/10`)** полных ответов, **`83.33%` (`5/6`)** `Row × Column`, **`100%` (`2/2`)** отказ.
   - **Cloud LLM + Semantic Judge:** **`75.76%`** key-fact токенов, **`80.0%` (`8/10`)** полных ответов, **`83.33%` (`5/6`)** `Row × Column`, **`80.0% / 80.0%`** citation P/R, **`100%` (`2/2`)** отказ, **`100%` (`10/10`) `is_faithful = true` (0 галлюцинаций)**.
 
-Полный академический черновик НИР: [docs/ACADEMIC_NIR_DRAFT.md](docs/ACADEMIC_NIR_DRAFT.md). Научная рамка и предварительный обзор литературы: [docs/LITERATURE_REVIEW_AND_RESEARCH_FRAMEWORK.md](docs/LITERATURE_REVIEW_AND_RESEARCH_FRAMEWORK.md). Кандидаты новых независимых источников A12+: [docs/PROSPECTIVE_SOURCE_CANDIDATES_A12_A16.md](docs/PROSPECTIVE_SOURCE_CANDIDATES_A12_A16.md). Подробности: [Аудит пересечений](reports/evaluation_isolation_audit.md), [FINAL_RESEARCH_REPORT.md](FINAL_RESEARCH_REPORT.md), [RESEARCH_READINESS_CHECKLIST.md](RESEARCH_READINESS_CHECKLIST.md), [SUBMISSION_RUNBOOK.md](SUBMISSION_RUNBOOK.md), [docs/DEV_V3_PROTOCOL.md](docs/DEV_V3_PROTOCOL.md), [reports/blind_v3_1_results_audit.md](reports/blind_v3_1_results_audit.md).
+Полный академический черновик НИР: [docs/ACADEMIC_NIR_DRAFT.md](docs/ACADEMIC_NIR_DRAFT.md). Научная рамка и предварительный обзор литературы: [docs/LITERATURE_REVIEW_AND_RESEARCH_FRAMEWORK.md](docs/LITERATURE_REVIEW_AND_RESEARCH_FRAMEWORK.md). Кандидаты новых независимых источников A12+: [docs/PROSPECTIVE_SOURCE_CANDIDATES_A12_A16.md](docs/PROSPECTIVE_SOURCE_CANDIDATES_A12_A16.md). Статистическая неопределённость Dev v3: [bootstrap report](reports/dev_v3_bootstrap_uncertainty.md). Подробности: [Аудит пересечений](reports/evaluation_isolation_audit.md), [FINAL_RESEARCH_REPORT.md](FINAL_RESEARCH_REPORT.md), [RESEARCH_READINESS_CHECKLIST.md](RESEARCH_READINESS_CHECKLIST.md), [SUBMISSION_RUNBOOK.md](SUBMISSION_RUNBOOK.md), [docs/DEV_V3_PROTOCOL.md](docs/DEV_V3_PROTOCOL.md), [reports/blind_v3_1_results_audit.md](reports/blind_v3_1_results_audit.md).
