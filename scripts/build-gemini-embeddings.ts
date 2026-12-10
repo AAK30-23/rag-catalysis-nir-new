@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import crypto from "node:crypto";
 import { EvidenceStore } from "../server/evidenceStore";
 import { isGeminiConfigured } from "../server/geminiClient";
 import { HybridRetriever } from "../server/retrieval";
@@ -15,6 +16,8 @@ async function main() {
   const retriever = new HybridRetriever(store);
   let previousCached = -1;
   let batches = 0;
+  let quota_limited = false;
+  const allowPartial = process.env.ALLOW_PARTIAL_EMBEDDINGS === "1";
 
   while (true) {
     const before = retriever.getEmbeddingStatus();
@@ -23,8 +26,18 @@ async function main() {
       throw new Error(`Embedding generation made no progress: ${before.cached_blocks}/${before.total_blocks}.`);
     }
     previousCached = before.cached_blocks;
-    await retriever.ensureEmbeddingsForCorpus(40);
-    batches += 1;
+    try {
+      // One call per iteration: a successful batch is persisted before the next API request.
+      await retriever.ensureEmbeddingsForCorpus(16);
+      batches += 1;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      const isDailyQuota = /PerDay|per day|requests per day|daily quota|retry in .*h/i.test(message);
+      if (!allowPartial || !isDailyQuota) throw error;
+      quota_limited = true;
+      console.warn("Daily Gemini embedding quota reached; keeping the successfully cached batches.");
+      break;
+    }
     const after = retriever.getEmbeddingStatus();
     console.log(`Gemini Embedding 2: ${after.cached_blocks}/${after.total_blocks} (${(after.coverage_ratio * 100).toFixed(1)}%)`);
   }
@@ -45,6 +58,9 @@ async function main() {
     throw new Error(`Expected 768-dimensional Gemini Embedding 2 vectors, found ${actualDimensions}.`);
   }
 
+  const cachePath = path.join(process.cwd(), "data_processed", "embeddings_v2.json");
+  const cacheSha256 = crypto.createHash("sha256").update(fs.readFileSync(cachePath)).digest("hex");
+
   const report = {
     model: "gemini-embedding-2",
     dimensions: actualDimensions,
@@ -52,6 +68,8 @@ async function main() {
     corpus_blocks: status.total_blocks,
     embedded_blocks: status.cached_blocks,
     coverage_ratio: status.coverage_ratio,
+    cache_sha256: cacheSha256,
+    quota_limited,
     batches: batches,
     estimated_api_requests: Math.ceil(status.total_blocks / 16),
     corpus_pdf_ingestion: ingestion,
@@ -65,8 +83,11 @@ async function main() {
   fs.writeFileSync(reportPath, JSON.stringify(report, null, 2), "utf8");
   console.log(JSON.stringify({ report_path: path.relative(process.cwd(), reportPath), ...report }, null, 2));
 
-  if (status.coverage_ratio !== 1) {
+  if (status.coverage_ratio !== 1 && !allowPartial) {
     throw new Error("Gemini Embedding 2 corpus coverage is incomplete.");
+  }
+  if (status.coverage_ratio !== 1 && allowPartial) {
+    console.warn(`Partial cache retained: ${status.cached_blocks}/${status.total_blocks}. A later run can resume from this cache.`);
   }
 }
 
