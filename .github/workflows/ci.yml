@@ -235,9 +235,9 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data_processed/embeddings_v2.json
-          key: gemini-embedding2-${{ runner.os }}-${{ hashFiles('data_processed/**/*.pdf', 'data/**/*.pdf') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: gemini-embedding2-${{ runner.os }}-${{ hashFiles('corpus/data/pdf/**/*.pdf') }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
-            gemini-embedding2-${{ runner.os }}-${{ hashFiles('data_processed/**/*.pdf', 'data/**/*.pdf') }}-
+            gemini-embedding2-${{ runner.os }}-${{ hashFiles('corpus/data/pdf/**/*.pdf') }}-
 
       - name: Build or resume Gemini Embedding 2 cache
         if: contains(github.event.head_commit.message, '[run-blind-v3.2]')
@@ -251,7 +251,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data_processed/embeddings_v2.json
-          key: gemini-embedding2-${{ runner.os }}-${{ hashFiles('data_processed/**/*.pdf', 'data/**/*.pdf') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: gemini-embedding2-${{ runner.os }}-${{ hashFiles('corpus/data/pdf/**/*.pdf') }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Require complete Gemini Embedding 2 cache before Blind v3.2
         if: contains(github.event.head_commit.message, '[run-blind-v3.2]')
