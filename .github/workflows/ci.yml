@@ -229,6 +229,45 @@ jobs:
           path: reports/live_answer_benchmark_blind_test.json
           if-no-files-found: error
 
+      - name: Restore Gemini Embedding 2 cache
+        if: contains(github.event.head_commit.message, '[run-blind-v3.2]')
+        id: gemini-embedding-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: data_processed/embeddings_v2.json
+          key: gemini-embedding2-${{ runner.os }}-${{ hashFiles('data_processed/**/*.pdf', 'data/**/*.pdf') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            gemini-embedding2-${{ runner.os }}-${{ hashFiles('data_processed/**/*.pdf', 'data/**/*.pdf') }}-
+
+      - name: Build or resume Gemini Embedding 2 cache
+        if: contains(github.event.head_commit.message, '[run-blind-v3.2]')
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ALLOW_PARTIAL_EMBEDDINGS: "1"
+        run: npm run embeddings:gemini:build
+
+      - name: Save Gemini Embedding 2 cache, including partial progress
+        if: always() && contains(github.event.head_commit.message, '[run-blind-v3.2]')
+        uses: actions/cache/save@v4
+        with:
+          path: data_processed/embeddings_v2.json
+          key: gemini-embedding2-${{ runner.os }}-${{ hashFiles('data_processed/**/*.pdf', 'data/**/*.pdf') }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Require complete Gemini Embedding 2 cache before Blind v3.2
+        if: contains(github.event.head_commit.message, '[run-blind-v3.2]')
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          REQUIRE_GEMINI_EMBEDDINGS: "1"
+        run: |
+          node --input-type=module -e '
+            import fs from "node:fs";
+            const cache = JSON.parse(fs.readFileSync("data_processed/embeddings_v2.json", "utf8"));
+            if (cache.model !== "gemini-embedding-2") throw new Error("Wrong embedding model in cache");
+            const count = Object.keys(cache.vectors ?? {}).length;
+            console.log("Cached vectors:", count);
+            if (count < 1373) throw new Error(`Incomplete embedding cache: ${count}/1373`);
+          '
+
       - name: Run frozen Blind v3.2 retrieval benchmark once
         if: contains(github.event.head_commit.message, '[run-blind-v3.2]')
         env:
