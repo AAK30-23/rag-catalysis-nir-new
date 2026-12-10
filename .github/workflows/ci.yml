@@ -261,11 +261,17 @@ jobs:
         run: |
           node --input-type=module -e '
             import fs from "node:fs";
-            const cache = JSON.parse(fs.readFileSync("data_processed/embeddings_v2.json", "utf8"));
-            if (cache.model !== "gemini-embedding-2") throw new Error("Wrong embedding model in cache");
-            const count = Object.keys(cache.vectors ?? {}).length;
-            console.log("Cached vectors:", count);
-            if (count < 1373) throw new Error(`Incomplete embedding cache: ${count}/1373`);
+            import crypto from "node:crypto";
+            const cachePath = "data_processed/embeddings_v2.json";
+            const reportPath = "reports/gemini_embedding2_corpus_audit.json";
+            if (!fs.existsSync(cachePath) || !fs.existsSync(reportPath)) throw new Error("Embedding cache or audit report is missing");
+            const cache = JSON.parse(fs.readFileSync(cachePath, "utf8"));
+            const report = JSON.parse(fs.readFileSync(reportPath, "utf8"));
+            if (cache.model !== "gemini-embedding-2" || report.model !== "gemini-embedding-2") throw new Error("Wrong embedding model");
+            const actualSha = crypto.createHash("sha256").update(fs.readFileSync(cachePath)).digest("hex");
+            if (actualSha !== report.cache_sha256) throw new Error("Embedding cache SHA-256 does not match the audit report");
+            console.log(`Verified coverage: ${report.embedded_blocks}/${report.corpus_blocks}; SHA-256: ${actualSha}`);
+            if (report.embedded_blocks !== report.corpus_blocks || report.coverage_ratio !== 1) throw new Error(`Incomplete valid cache: ${report.embedded_blocks}/${report.corpus_blocks}`);
           '
 
       - name: Run frozen Blind v3.2 retrieval benchmark once
