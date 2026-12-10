@@ -292,7 +292,7 @@ export class HybridRetriever {
     try {
       const raw = fs.readFileSync(EMBED_CACHE_PATH, "utf-8");
       const parsed = JSON.parse(raw) as EmbeddingCacheFile;
-      if (parsed && parsed.vectors) {
+      if (parsed && parsed.vectors && parsed.model === "gemini-embedding-2") {
         for (const [blockId, entry] of Object.entries(parsed.vectors)) {
           this.denseVectors.set(blockId, entry);
         }
