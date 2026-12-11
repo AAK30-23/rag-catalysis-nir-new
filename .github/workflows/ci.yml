@@ -307,3 +307,5 @@ jobs:
 
       # Historical Blind v3.1 has known overlap with Dev evidence.
       # It is excluded from routine CI and retained only for regression analysis.
+
+# Blind v3.2 cache preparation run is intentionally triggered by commit marker.
