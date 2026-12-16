@@ -6,6 +6,7 @@ import {
 import type { EvidenceBlock, EvidenceStore } from "./evidenceStore";
 import { type BlockSearchHit, HybridRetriever } from "./retrieval";
 import { expandGeneralScientificQuery, tokenizeNormalized } from "./textNormalization";
+import { isTableOrientedQuery, scoreTableEvidence } from "./queryIntent";
 import { type VerificationReport, verifyGroundedAnswer } from "./verifier";
 
 export interface SelectedEvidenceItem {
@@ -224,33 +225,32 @@ export class RagPipeline {
       !isLangChainStyle &&
       !isPapersManualReranked &&
       topTables > 0 &&
-      /таблиц|table|row|column|строк|столбц/i.test(query) &&
+      isTableOrientedQuery(query) &&
       !/рисунк|figure|график|plot|chart/i.test(query);
     let addedTables = 0;
     if (queryRequestsTable) {
       const requestedTableNumber = query.match(/(?:таблиц[а-я]*|table)\s*(\d+)/i)?.[1] ?? null;
-      const requestedSample = query.match(/(0\.\d+\s*pt\s*\/\s*[a-z-]+)/i)?.[1]?.replace(/\s+/g, "").toLowerCase() ?? null;
-      const tableRelevance = (block: EvidenceBlock): number => {
-        const content = `${block.table_id ?? ""} ${block.title} ${block.text} ${block.structured_rows?.headers.join(" ") ?? ""} ${block.structured_rows?.rows.flat().join(" ") ?? ""}`.toLowerCase();
-        let score = 0;
-        if (requestedTableNumber && new RegExp(`(?:table\\s*${requestedTableNumber}|таблиц\\s*${requestedTableNumber})`, "i").test(block.table_id ?? "")) score += 100;
-        if (requestedSample && content.replace(/\s+/g, "").includes(requestedSample)) score += 20;
-        if (/600/.test(query) && /600/.test(content)) score += 30;
-        if (/200/.test(query) && /200/.test(content)) score += 10;
-        return score;
-      };
       const tableHits = [...searchOut.table_hits]
         .filter((hit) => {
           if (requestedTableNumber && !new RegExp(`(?:table\\s*${requestedTableNumber}|таблиц\\s*${requestedTableNumber})`, "i").test(hit.block.table_id ?? "")) return false;
           const content = `${hit.block.text} ${hit.block.structured_rows?.headers.join(" ") ?? ""} ${hit.block.structured_rows?.rows.flat().join(" ") ?? ""}`;
-          // If the question explicitly compares 200 and 600 ml/min, a table
-          // without the 600 condition is not a valid substitute.
+          // Do not substitute a table that lacks an explicitly requested experimental condition.
           if (/200/.test(query) && /600/.test(query) && !/600/.test(content)) return false;
           return true;
         })
-        .sort((a, b) => tableRelevance(b.block) - tableRelevance(a.block));
-      for (const th of tableHits) {
+        .map((hit) => ({
+          hit,
+          intentScore: scoreTableEvidence(query, hit.block),
+        }))
+        .sort((a, b) =>
+          (b.hit.rerank_score * 10 + b.intentScore) -
+          (a.hit.rerank_score * 10 + a.intentScore)
+        );
+      for (const candidate of tableHits) {
         if (addedTables >= topTables) break;
+        const th = candidate.hit;
+        // A table must pass the retriever's relevance gate and have query-specific support.
+        if (candidate.intentScore < 0.5) continue;
         if (!chosenMap.has(th.block.block_id)) {
           chosenMap.set(th.block.block_id, th);
           addedTables++;
