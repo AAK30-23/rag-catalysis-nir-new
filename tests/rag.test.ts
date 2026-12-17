@@ -287,10 +287,8 @@ test("End-to-end RagPipeline, Simple BM25 baseline, and Dev v3 benchmark execute
       { topBlocks: 6, topTables: 2, mode: "clean_hybrid_reranked" }
     );
     assert.ok(authorScoped.answer, "Expected an answer for the author-scoped table query");
-    assert.match(authorScoped.answer, /1\s*bar/i);
-    assert.match(authorScoped.answer, /3\s*bar/i);
-    assert.match(authorScoped.answer, /5\s*bar/i);
-    assert.match(authorScoped.answer, /8\s*bar/i);
+    assert.match(authorScoped.answer, /Pressure \(bar\)/i);
+    assert.match(authorScoped.answer, /1,\s*3,\s*5,\s*8/);
     assert.match(authorScoped.answer, /A09/);
     assert.doesNotMatch(authorScoped.answer, /A10/);
 
