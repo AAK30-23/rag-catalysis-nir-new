@@ -250,7 +250,9 @@ export class RagPipeline {
         if (addedTables >= topTables) break;
         const th = candidate.hit;
         // A table must pass the retriever's relevance gate and have query-specific support.
-        if (candidate.intentScore < 0.5) continue;
+        // An explicit table-number request is authoritative; intent scoring is for
+        // broad natural-language questions where several tables may compete.
+        if (!requestedTableNumber && candidate.intentScore < 0.5) continue;
         if (!chosenMap.has(th.block.block_id)) {
           chosenMap.set(th.block.block_id, th);
           addedTables++;
