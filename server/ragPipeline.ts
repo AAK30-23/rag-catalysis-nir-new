@@ -90,26 +90,25 @@ export class RagPipeline {
     // Tolerate a single adjacent transposition or edit in distinctive surnames.
     const authorTokenMatches = (left: string, right: string): boolean => {
       if (left === right) return true;
-      if (Math.min(left.length, right.length) < 7 || Math.abs(left.length - right.length) > 1) return false;
-      if (left.length === right.length) {
-        const differences: number[] = [];
-        for (let i = 0; i < left.length; i++) if (left[i] !== right[i]) differences.push(i);
-        if (differences.length !== 2) return false;
-        const [a, b] = differences;
-        return b === a + 1 && left[a] === right[b] && left[b] === right[a];
+      if (Math.min(left.length, right.length) < 8 || Math.abs(left.length - right.length) > 2) return false;
+      const previous = Array.from({ length: right.length + 1 }, (_, index) => index);
+      let prior = previous;
+      for (let i = 1; i <= left.length; i++) {
+        const current = [i];
+        let rowMinimum = i;
+        for (let j = 1; j <= right.length; j++) {
+          const cost = left[i - 1] === right[j - 1] ? 0 : 1;
+          current[j] = Math.min(
+            current[j - 1] + 1,
+            prior[j] + 1,
+            prior[j - 1] + cost
+          );
+          rowMinimum = Math.min(rowMinimum, current[j]);
+        }
+        if (rowMinimum > 2) return false;
+        prior = current;
       }
-      const shorter = left.length < right.length ? left : right;
-      const longer = left.length < right.length ? right : left;
-      let i = 0;
-      let j = 0;
-      let skipped = false;
-      while (i < shorter.length && j < longer.length) {
-        if (shorter[i] === longer[j]) { i++; j++; continue; }
-        if (skipped) return false;
-        skipped = true;
-        j++;
-      }
-      return true;
+      return prior[right.length] <= 2;
     };
 
     const matched = new Set<string>();
