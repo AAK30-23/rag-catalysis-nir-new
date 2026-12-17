@@ -8,8 +8,18 @@ import { runLiveRetrievalBenchmark } from "../server/evaluator";
 import { EvidenceStore, validateTableAgainstPageText } from "../server/evidenceStore";
 import { RagPipeline } from "../server/ragPipeline";
 import { HybridRetriever } from "../server/retrieval";
+import { isTableOrientedQuery, scoreTableEvidence } from "../server/queryIntent";
 import { expandGeneralScientificQuery, normalizeForIndexing } from "../server/textNormalization";
 import { verifyGroundedAnswer } from "../server/verifier";
+
+
+test("Table intent routing recognizes scientific numeric questions without the word table", () => {
+  assert.equal(isTableOrientedQuery("Какой состав модельного отходящего газа SOFC?"), true);
+  assert.equal(isTableOrientedQuery("What is the H2 conversion at 800 °C and 1 bar?"), true);
+  assert.equal(isTableOrientedQuery("Compare the catalyst surface areas"), true);
+  assert.equal(isTableOrientedQuery("Покажи график зависимости конверсии от температуры"), false);
+  assert.equal(isTableOrientedQuery("Объясни общий принцип работы SOFC"), false);
+});
 
 test("Text normalization & scientific bilingual bridge", () => {
   const norm = normalizeForIndexing("H₂O, NH₃, NOₓ, Co₃O₄, CO₂, ≤ 100 °C");
