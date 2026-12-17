@@ -111,23 +111,30 @@ export class RagPipeline {
       return prior[right.length] <= 2;
     };
 
-    const matched = new Set<string>();
+    const authorMatched = new Set<string>();
+    const titleMatched = new Set<string>();
     for (const source of this.store.sources) {
       if (explicitIds.has(source.source_id.toUpperCase())) {
-        matched.add(source.source_id);
+        authorMatched.add(source.source_id);
         continue;
       }
       if (queryYears.length > 0 && !queryYears.includes(Number(source.year))) continue;
       const authorTokens = tokenize(source.authors || "");
       const titleTokens = tokenize(source.title || "");
-      const authorMatch = Array.from(authorTokens).some((author) =>
+      const authorMatch = Array.from(authorTokens).some(((author) =>
         Array.from(queryTokens).some((queryToken) => authorTokenMatches(author, queryToken))
-      );
+      ));
+      if (authorMatch) {
+        authorMatched.add(source.source_id);
+        continue;
+      }
       const distinctiveTitleTokens = Array.from(titleTokens).filter((token) => !stopWords.has(token));
       const titleOverlap = distinctiveTitleTokens.filter((token) => queryTokens.has(token)).length;
-      if (authorMatch || titleOverlap >= 3) matched.add(source.source_id);
+      if (titleOverlap >= 3) titleMatched.add(source.source_id);
     }
-    return matched;
+    // A named author is a stronger source signal than generic title vocabulary.
+    // Do not widen an author-scoped query to unrelated papers via title overlap.
+    return authorMatched.size > 0 ? authorMatched : titleMatched;
   }
   public async buildFocusedContext(
     query: string,
