@@ -230,7 +230,7 @@ export class RagPipeline {
     const sourceIntent = isLangChainStyle ? new Set<string>() : this.resolveSourceIntent(query);
     const searchOut = await this.retriever.searchHybridBlocks(query, {
       topK: Math.max(topBlocks + 4, 12),
-      sourceIds: sourceIntent.size === 1 ? Array.from(sourceIntent) : undefined,
+      sourceIds: sourceIntent.size > 0 ? Array.from(sourceIntent) : undefined,
       useBm25Channel: !isLangChainStyle,
       useSemanticChannel: true,
       allowLocalSemanticFallback: isLangChainStyle,
