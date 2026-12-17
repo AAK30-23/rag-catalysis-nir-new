@@ -83,9 +83,35 @@ export class RagPipeline {
     const tokenize = (value: string) =>
       new Set((value.toLowerCase().match(/[a-zа-яё0-9]+/gi) || []).filter((token) => token.length >= 4));
     const queryTokens = tokenize(query);
-    const explicitIds = new Set((query.match(/\bA\d{2}\b/gi) || []).map((value) => value.toUpperCase()));
-    const queryYears = (query.match(/\b(?:19|20)\d{2}\b/g) || []).map(Number);
+    const explicitIds = new Set((query.match(/\\bA\\d{2}\\b/gi) || []).map((value) => value.toUpperCase()));
+    const queryYears = (query.match(/\\b(?:19|20)\\d{2}\\b/g) || []).map(Number);
     const stopWords = new Set(["with", "from", "into", "over", "under", "using", "study", "paper", "article", "research", "combustion", "catalytic", "hydrogen", "sofc"]);
+
+    // Tolerate a single adjacent transposition or edit in distinctive surnames.
+    const authorTokenMatches = (left: string, right: string): boolean => {
+      if (left === right) return true;
+      if (Math.min(left.length, right.length) < 7 || Math.abs(left.length - right.length) > 1) return false;
+      if (left.length === right.length) {
+        const differences: number[] = [];
+        for (let i = 0; i < left.length; i++) if (left[i] !== right[i]) differences.push(i);
+        if (differences.length !== 2) return false;
+        const [a, b] = differences;
+        return b === a + 1 && left[a] === right[b] && left[b] === right[a];
+      }
+      const shorter = left.length < right.length ? left : right;
+      const longer = left.length < right.length ? right : left;
+      let i = 0;
+      let j = 0;
+      let skipped = false;
+      while (i < shorter.length && j < longer.length) {
+        if (shorter[i] === longer[j]) { i++; j++; continue; }
+        if (skipped) return false;
+        skipped = true;
+        j++;
+      }
+      return true;
+    };
+
     const matched = new Set<string>();
     for (const source of this.store.sources) {
       if (explicitIds.has(source.source_id.toUpperCase())) {
@@ -95,14 +121,15 @@ export class RagPipeline {
       if (queryYears.length > 0 && !queryYears.includes(Number(source.year))) continue;
       const authorTokens = tokenize(source.authors || "");
       const titleTokens = tokenize(source.title || "");
-      const authorMatch = Array.from(authorTokens).some((token) => queryTokens.has(token));
+      const authorMatch = Array.from(authorTokens).some((author) =>
+        Array.from(queryTokens).some((queryToken) => authorTokenMatches(author, queryToken))
+      );
       const distinctiveTitleTokens = Array.from(titleTokens).filter((token) => !stopWords.has(token));
       const titleOverlap = distinctiveTitleTokens.filter((token) => queryTokens.has(token)).length;
       if (authorMatch || titleOverlap >= 3) matched.add(source.source_id);
     }
     return matched;
   }
-
   public async buildFocusedContext(
     query: string,
     options: {
