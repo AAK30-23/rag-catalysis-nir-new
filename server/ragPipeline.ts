@@ -259,7 +259,11 @@ export class RagPipeline {
       !isPapersManualReranked &&
       topTables > 0 &&
       isTableOrientedQuery(query) &&
-      !/рисунк|figure|график|plot|chart/i.test(query);
+      !/рисунк|figure|график|plot|chart/i.test(query) &&
+      // Spatial profiles and axial positions are normally answered from prose/figures,
+      // not by injecting unrelated structured tables into a narrative question.
+      !(/\\b(?:x\\s*=\\s*\\d|\\d+\\s*mm\\b|along\\s+the\\s+channel|по\\s+длине)/i.test(query) &&
+        !/(?:таблиц[а-я]*|table)\\s*\\d*/i.test(query));
     let addedTables = 0;
     if (queryRequestsTable) {
       const requestedTableNumber = query.match(/(?:таблиц[а-я]*|table)\s*(\d+)/i)?.[1] ?? null;
