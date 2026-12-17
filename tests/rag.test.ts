@@ -280,6 +280,18 @@ test("End-to-end RagPipeline, Simple BM25 baseline, and Dev v3 benchmark execute
     assert.ok(ans.answer && ans.answer.includes("56.8"));
     assert.ok(ans.verification?.all_citations_in_retrieved_evidence);
 
+    // Regression: a misspelled author surname must not leak the same-numbered
+    // table from an unrelated SOFC paper (A10).
+    const authorScoped = await pipeline.answerQuestion(
+      "Из Table 1 статьи Arumagum et al. извлеки четыре значения давления, при которых исследовалось каталитическое сжигание SOFC off-gas. Укажи единицы.",
+      { topBlocks: 6, topTables: 2, mode: "clean_hybrid_reranked" }
+    );
+    assert.ok(authorScoped.answer, "Expected an answer for the author-scoped table query");
+    assert.match(authorScoped.answer, /Pressure \(bar\)/i);
+    assert.match(authorScoped.answer, /1,\s*3,\s*5,\s*8/);
+    assert.match(authorScoped.answer, /A09/);
+    assert.doesNotMatch(authorScoped.answer, /A10/);
+
     const simple = await pipeline.answerQuestion(
       "SOFC off-gas surrogate composition N2 H2 NH3",
       { topBlocks: 4, topTables: 0, mode: "simple_raw_bm25" }

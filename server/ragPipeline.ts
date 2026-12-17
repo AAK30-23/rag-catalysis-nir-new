@@ -86,23 +86,56 @@ export class RagPipeline {
     const explicitIds = new Set((query.match(/\bA\d{2}\b/gi) || []).map((value) => value.toUpperCase()));
     const queryYears = (query.match(/\b(?:19|20)\d{2}\b/g) || []).map(Number);
     const stopWords = new Set(["with", "from", "into", "over", "under", "using", "study", "paper", "article", "research", "combustion", "catalytic", "hydrogen", "sofc"]);
-    const matched = new Set<string>();
+
+    // Tolerate a single adjacent transposition or edit in distinctive surnames.
+    const authorTokenMatches = (left: string, right: string): boolean => {
+      if (left === right) return true;
+      if (Math.min(left.length, right.length) < 8 || Math.abs(left.length - right.length) > 2) return false;
+      const previous = Array.from({ length: right.length + 1 }, (_, index) => index);
+      let prior = previous;
+      for (let i = 1; i <= left.length; i++) {
+        const current = [i];
+        let rowMinimum = i;
+        for (let j = 1; j <= right.length; j++) {
+          const cost = left[i - 1] === right[j - 1] ? 0 : 1;
+          current[j] = Math.min(
+            current[j - 1] + 1,
+            prior[j] + 1,
+            prior[j - 1] + cost
+          );
+          rowMinimum = Math.min(rowMinimum, current[j]);
+        }
+        if (rowMinimum > 2) return false;
+        prior = current;
+      }
+      return prior[right.length] <= 2;
+    };
+
+    const authorMatched = new Set<string>();
+    const titleMatched = new Set<string>();
     for (const source of this.store.sources) {
       if (explicitIds.has(source.source_id.toUpperCase())) {
-        matched.add(source.source_id);
+        authorMatched.add(source.source_id);
         continue;
       }
       if (queryYears.length > 0 && !queryYears.includes(Number(source.year))) continue;
       const authorTokens = tokenize(source.authors || "");
       const titleTokens = tokenize(source.title || "");
-      const authorMatch = Array.from(authorTokens).some((token) => queryTokens.has(token));
+      const authorMatch = Array.from(authorTokens).some(((author) =>
+        Array.from(queryTokens).some((queryToken) => authorTokenMatches(author, queryToken))
+      ));
+      if (authorMatch) {
+        authorMatched.add(source.source_id);
+        continue;
+      }
       const distinctiveTitleTokens = Array.from(titleTokens).filter((token) => !stopWords.has(token));
       const titleOverlap = distinctiveTitleTokens.filter((token) => queryTokens.has(token)).length;
-      if (authorMatch || titleOverlap >= 3) matched.add(source.source_id);
+      if (titleOverlap >= 3) titleMatched.add(source.source_id);
     }
-    return matched;
+    // A named author is a stronger source signal than generic title vocabulary.
+    // Do not widen an author-scoped query to unrelated papers via title overlap.
+    return authorMatched.size > 0 ? authorMatched : titleMatched;
   }
-
   public async buildFocusedContext(
     query: string,
     options: {
@@ -197,7 +230,7 @@ export class RagPipeline {
     const sourceIntent = isLangChainStyle ? new Set<string>() : this.resolveSourceIntent(query);
     const searchOut = await this.retriever.searchHybridBlocks(query, {
       topK: Math.max(topBlocks + 4, 12),
-      sourceIds: sourceIntent.size === 1 ? Array.from(sourceIntent) : undefined,
+      sourceIds: sourceIntent.size > 0 ? Array.from(sourceIntent) : undefined,
       useBm25Channel: !isLangChainStyle,
       useSemanticChannel: true,
       allowLocalSemanticFallback: isLangChainStyle,
@@ -226,7 +259,11 @@ export class RagPipeline {
       !isPapersManualReranked &&
       topTables > 0 &&
       isTableOrientedQuery(query) &&
-      !/рисунк|figure|график|plot|chart/i.test(query);
+      !/рисунк|figure|график|plot|chart/i.test(query) &&
+      // Spatial profiles and axial positions are normally answered from prose/figures,
+      // not by injecting unrelated structured tables into a narrative question.
+      !(/\\b(?:x\\s*=\\s*\\d|\\d+\\s*mm\\b|along\\s+the\\s+channel|по\\s+длине)/i.test(query) &&
+        !/(?:таблиц[а-я]*|table)\\s*\\d*/i.test(query));
     let addedTables = 0;
     if (queryRequestsTable) {
       const requestedTableNumber = query.match(/(?:таблиц[а-я]*|table)\s*(\d+)/i)?.[1] ?? null;
