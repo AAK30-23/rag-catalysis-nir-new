@@ -83,8 +83,8 @@ export class RagPipeline {
     const tokenize = (value: string) =>
       new Set((value.toLowerCase().match(/[a-zа-яё0-9]+/gi) || []).filter((token) => token.length >= 4));
     const queryTokens = tokenize(query);
-    const explicitIds = new Set((query.match(/\\bA\\d{2}\\b/gi) || []).map((value) => value.toUpperCase()));
-    const queryYears = (query.match(/\\b(?:19|20)\\d{2}\\b/g) || []).map(Number);
+    const explicitIds = new Set((query.match(/\bA\d{2}\b/gi) || []).map((value) => value.toUpperCase()));
+    const queryYears = (query.match(/\b(?:19|20)\d{2}\b/g) || []).map(Number);
     const stopWords = new Set(["with", "from", "into", "over", "under", "using", "study", "paper", "article", "research", "combustion", "catalytic", "hydrogen", "sofc"]);
 
     // Tolerate a single adjacent transposition or edit in distinctive surnames.
