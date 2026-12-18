@@ -351,6 +351,39 @@ test("table assertion header matching prefers exact Coated foam over the Uncoate
   assert.equal(result.table_assertion_accuracy, 1);
 });
 
+test("A14 and A15 curated tables load and source-scoped retrieval selects the exact table", async () => {
+  const previous = process.env.RAG_DISABLE_MULTIMODAL_INGESTION;
+  process.env.RAG_DISABLE_MULTIMODAL_INGESTION = "1";
+  try {
+    const store = new EvidenceStore();
+    const pipeline = new RagPipeline(store, new HybridRetriever(store));
+    const a14 = await pipeline.buildFocusedContext(
+      "Из Table 1 статьи A14 извлеки строку Average: Co, Pt и Pt:Co ratio.",
+      { topBlocks: 5, topTables: 3 },
+    );
+    const a14Table = a14.selectedBlocks.find((block) => block.block_type === "table" && block.source_id === "A14" && block.table_id === "Table 1");
+    assert.ok(a14Table?.structured_rows);
+    assert.deepEqual(a14Table?.structured_rows?.rows[0], ["Average", "60.12", "2.21", "20.95", "0.86", "0.12", "0.34", "2.83"]);
+
+    const a15Table1 = await pipeline.buildFocusedContext(
+      "Из Table 1 статьи A15 извлеки H2 inlet concentration и Gas injection velocity.",
+      { topBlocks: 5, topTables: 3 },
+    );
+    assert.ok(a15Table1.selectedBlocks.some((block) => block.block_type === "table" && block.source_id === "A15" && block.table_id === "Table 1"));
+
+    const a15Table3 = await pipeline.buildFocusedContext(
+      "Из Table 3 статьи A15 сравни Average strut diameter и Average pore diameter для Uncoated foam и Coated foam.",
+      { topBlocks: 5, topTables: 3 },
+    );
+    const selectedTable3 = a15Table3.selectedBlocks.find((block) => block.block_type === "table" && block.source_id === "A15" && block.table_id === "Table 3");
+    assert.ok(selectedTable3?.structured_rows);
+    assert.deepEqual(selectedTable3?.structured_rows?.rows.slice(0, 2), [["Average strut diameter (mm)", "0.31", "0.46"], ["Average pore diameter (mm)", "4.19", "3.37"]]);
+  } finally {
+    if (previous === undefined) delete process.env.RAG_DISABLE_MULTIMODAL_INGESTION;
+    else process.env.RAG_DISABLE_MULTIMODAL_INGESTION = previous;
+  }
+});
+
 test("retrieval ablation can isolate BM25, semantic, RRF and deterministic reranking", async () => {
   const makeBlock = (id: string, page: number, title: string, text: string) => ({
     block_id: id,
