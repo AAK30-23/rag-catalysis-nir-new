@@ -253,9 +253,15 @@ export function evaluateAnswerCase(
             );
           if (!row) return false;
           return assertion.expected_cells!.every((expected) => {
-            const headerIndex = table.headers.findIndex((header) =>
-              normalizeText(header).includes(normalizeText(expected.column_header))
+            const expectedHeader = normalizeText(expected.column_header);
+            const exactHeaderIndex = table.headers.findIndex(
+              (header) => normalizeText(header) === expectedHeader
             );
+            const headerIndex = exactHeaderIndex >= 0
+              ? exactHeaderIndex
+              : table.headers.findIndex((header) =>
+                  normalizeText(header).includes(expectedHeader)
+                );
             return headerIndex >= 0 && containsFact(row[headerIndex] ?? "", expected.value);
           });
         })
