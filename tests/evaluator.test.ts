@@ -323,6 +323,34 @@ test("table assertions validate values against the requested row and column head
 });
 
 
+test("table assertion header matching prefers exact Coated foam over the Uncoated foam prefix", () => {
+  const testCase = {
+    id: "TABLE_PREFIX_HEADER",
+    split: "dev" as const,
+    difficulty: 2,
+    question: "Compare coated and uncoated foam",
+    gold_pages: [{ source_id: "A15", page_pdf: 6 }],
+    gold_tables: [{ source_id: "A15", page_pdf: 6, table_id: "Table 3" }],
+    expected_behavior: "answer" as const,
+    key_facts: [],
+    table_assertions: [{
+      source_id: "A15",
+      page_pdf: 6,
+      table_id: "Table 3",
+      row_label: "Average strut diameter (mm)",
+      expected_cells: [
+        { column_header: "Uncoated foam", value: "0.31" },
+        { column_header: "Coated foam", value: "0.46" },
+      ],
+    }],
+  };
+  const answer = "| Geometric property | Uncoated foam | Coated foam |\\n| :--- | :--- | :--- |\\n| Average strut diameter (mm) | 0.31 [A15, PDF p. 6, Table 3] | 0.46 [A15, PDF p. 6, Table 3] |";
+  const result = evaluateAnswerCase(testCase, answer, {
+    elapsed_seconds: 1, generation_method: "cloud_llm", verification_status: "pass",
+  });
+  assert.equal(result.table_assertion_accuracy, 1);
+});
+
 test("retrieval ablation can isolate BM25, semantic, RRF and deterministic reranking", async () => {
   const makeBlock = (id: string, page: number, title: string, text: string) => ({
     block_id: id,
