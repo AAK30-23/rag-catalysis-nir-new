@@ -344,7 +344,7 @@ test("table assertion header matching prefers exact Coated foam over the Uncoate
       ],
     }],
   };
-  const answer = "| Geometric property | Uncoated foam | Coated foam |\\n| :--- | :--- | :--- |\\n| Average strut diameter (mm) | 0.31 [A15, PDF p. 6, Table 3] | 0.46 [A15, PDF p. 6, Table 3] |";
+  const answer = "| Geometric property | Uncoated foam | Coated foam |\n| :--- | :--- | :--- |\n| Average strut diameter (mm) | 0.31 [A15, PDF p. 6, Table 3] | 0.46 [A15, PDF p. 6, Table 3] |";
   const result = evaluateAnswerCase(testCase, answer, {
     elapsed_seconds: 1, generation_method: "cloud_llm", verification_status: "pass",
   });
