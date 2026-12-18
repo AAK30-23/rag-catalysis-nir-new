@@ -76,7 +76,7 @@ https://github.com/AAK30-23/rag-catalysis-nir-new/actions/runs/50389447738
 
 Ключевые результаты:
 - Retrieval, 30 answerable cases: Gemini semantic-only Success@1/@3/@5 = **60.0% / 96.7% / 100%**; hybrid deterministic rerank = **60.0% / 83.3% / 93.3%**; hybrid RRF = **50.0% / 86.7% / 96.7%**.
-- Dedicated table retrieval: **0/3** gold tables — критическая незакрытая проблема.
+- Dedicated table retrieval in the first run: **0/3** gold tables. After that measurement, three verified curated table blocks were added for A14 Table 1 (Average-row subset), A15 Table 1 and A15 Table 3. CI integration tests now verify that source-scoped retrieval selects these exact tables. The frozen Blind v3.2 score remains the pre-fix baseline; do not rerun it and present the result as an independent test. Validate the fix on Dev/new blind data.
 - Answer benchmark: key-fact token coverage **53.93%**, strict key-fact coverage **7.61%**, complete answer rate **36.67% (11/30)**, mean citation precision **50.51%**, mean citation recall **56.67%**, table assertion accuracy **0%**.
 - Основная модель достигла дневной Free Tier квоты; 35 кейсов выполнены через fallback `gemini-3.5-flash-lite`, один — основной моделью, четыре — детерминированными gates. Это смешанный прогон, а не оценка одной модели.
 - В отчёте есть несогласованность метрики отказов: общий показатель показывает 40%, а per-stratum evaluator — 70%. До исправления классификатора этот показатель нельзя использовать как окончательный.
