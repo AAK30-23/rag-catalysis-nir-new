@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { EvidenceStore } from "../server/evidenceStore";
-import { isGeminiConfigured } from "../server/geminiClient";
+import { isGeminiConfigured, resolveConfiguredTextModel } from "../server/geminiClient";
 import { RagPipeline } from "../server/ragPipeline";
 import { HybridRetriever } from "../server/retrieval";
 
@@ -80,6 +80,13 @@ async function main() {
   }
   const pipeline = new RagPipeline(store, retriever);
 
+  const requestedModel = resolveConfiguredTextModel(process.env.GEMINI_MODEL_OVERRIDE);
+  const allowFallback = process.env.ALLOW_MODEL_FALLBACK === "1";
+  const delayMs = Math.max(0, Number(process.env.BENCHMARK_DELAY_MS ?? 1500));
+  const modelsUsed: Record<string, number> = {};
+  const judgeModelsUsed: Record<string, number> = {};
+  let fallbackCasesCount = 0;
+
   const perCase = [];
   const evalResults = [];
   let matchedFacts = 0;
@@ -91,13 +98,25 @@ async function main() {
   let casesWithCitations = 0;
   let elapsedTotal = 0;
 
-  for (const item of cases) {
+  for (let i = 0; i < cases.length; i++) {
+    const item = cases[i];
+    if (i > 0 && delayMs > 0) {
+      await new Promise((r) => setTimeout(r, delayMs));
+    }
     const result = await pipeline.answerQuestion(item.question, {
       topBlocks: 12,
       topTables: 4,
       minRelevanceScore: 0.22,
       runSemanticJudge: process.env.RUN_SEMANTIC_JUDGE === "1",
+      model: requestedModel,
+      allowFallback,
     });
+    modelsUsed[result.model] = (modelsUsed[result.model] ?? 0) + 1;
+    if (result.judge_model) {
+      judgeModelsUsed[result.judge_model] = (judgeModelsUsed[result.judge_model] ?? 0) + 1;
+    }
+    if (result.fallback_used) fallbackCasesCount += 1;
+
     const answer = result.answer ?? "";
     const evalCase = evaluateAnswerCase(item, answer, {
       elapsed_seconds: result.elapsed_seconds,
@@ -134,6 +153,11 @@ async function main() {
       expected_behavior: item.expected_behavior,
       generation_method: result.generation_method,
       model: result.model,
+      requested_model: result.requested_model ?? requestedModel,
+      fallback_used: Boolean(result.fallback_used),
+      fallback_reason: result.fallback_reason ?? null,
+      retry_count: result.retry_count ?? 0,
+      judge_model: result.judge_model ?? null,
       elapsed_seconds: result.elapsed_seconds,
       key_facts: facts,
       matched_key_facts: matched,
@@ -145,7 +169,7 @@ async function main() {
       verification: result.verification,
       answer,
     });
-    console.log(`[${item.id}] ${result.generation_method}; facts ${matched.length}/${facts.length}; citP=${evalCase.citation_precision}; citR=${evalCase.citation_recall}`);
+    console.log(`[${item.id}] ${result.generation_method} (${result.model}${result.fallback_used ? ", fallback" : ""}); facts ${matched.length}/${facts.length}; citP=${evalCase.citation_precision}; citR=${evalCase.citation_recall}`);
   }
 
   const answerable = cases.filter((item) => item.expected_behavior === "answer");
@@ -190,6 +214,12 @@ async function main() {
     answerable_cases: answerable.length,
     abstention_cases: expectedAbstentions,
     generation_backend: cloudConfigured ? "Gemini cloud" : "local extractive fallback",
+    requested_model: requestedModel,
+    allow_model_fallback: allowFallback,
+    benchmark_delay_ms: delayMs,
+    models_used: modelsUsed,
+    judge_models_used: judgeModelsUsed,
+    fallback_cases_count: fallbackCasesCount,
     embedding_status: embeddingStatus,
     semantic_judge_enabled: process.env.RUN_SEMANTIC_JUDGE === "1",
     per_stratum: perStratum,
@@ -210,10 +240,11 @@ async function main() {
     per_case: perCase,
   };
 
-  const reportPath = path.join(process.cwd(), "reports", "live_answer_benchmark_blind_v3_2.json");
+  const outFile = process.env.REPORT_OUT_NAME?.trim() || "live_answer_benchmark_blind_v3_2.json";
+  const reportPath = path.join(process.cwd(), "reports", path.basename(outFile));
   fs.mkdirSync(path.dirname(reportPath), { recursive: true });
   fs.writeFileSync(reportPath, JSON.stringify(report, null, 2), "utf8");
-  console.log(JSON.stringify({ report_path: path.relative(process.cwd(), reportPath), ...report.metrics }, null, 2));
+  console.log(JSON.stringify({ report_path: path.relative(process.cwd(), reportPath), requested_model: requestedModel, models_used: modelsUsed, fallback_cases_count: fallbackCasesCount, ...report.metrics }, null, 2));
 }
 
 main().catch((error) => {

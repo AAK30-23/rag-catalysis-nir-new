@@ -6,20 +6,11 @@ import test from "node:test";
 import { runAnswerBenchmark } from "../server/answerEvaluator";
 import { runLiveRetrievalBenchmark } from "../server/evaluator";
 import { EvidenceStore, validateTableAgainstPageText } from "../server/evidenceStore";
-import { RagPipeline } from "../server/ragPipeline";
+import { classifyGeminiError, resolveConfiguredTextModel } from "../server/geminiClient";
+import { classifyTableQueryIntent, RagPipeline } from "../server/ragPipeline";
 import { HybridRetriever } from "../server/retrieval";
-import { isTableOrientedQuery, scoreTableEvidence } from "../server/queryIntent";
 import { expandGeneralScientificQuery, normalizeForIndexing } from "../server/textNormalization";
 import { verifyGroundedAnswer } from "../server/verifier";
-
-
-test("Table intent routing recognizes scientific numeric questions without the word table", () => {
-  assert.equal(isTableOrientedQuery("Какой состав модельного отходящего газа SOFC?"), true);
-  assert.equal(isTableOrientedQuery("What is the H2 conversion at 800 °C and 1 bar?"), true);
-  assert.equal(isTableOrientedQuery("Compare the catalyst surface areas"), true);
-  assert.equal(isTableOrientedQuery("Покажи график зависимости конверсии от температуры"), false);
-  assert.equal(isTableOrientedQuery("Объясни общий принцип работы SOFC"), false);
-});
 
 test("Text normalization & scientific bilingual bridge", () => {
   const norm = normalizeForIndexing("H₂O, NH₃, NOₓ, Co₃O₄, CO₂, ≤ 100 °C");
@@ -297,6 +288,67 @@ test("End-to-end RagPipeline, Simple BM25 baseline, and Dev v3 benchmark execute
     assert.equal(abstentionReport.cases_total, 4);
     assert.equal(abstentionReport.abstention_cases, 4);
     assert.equal(abstentionReport.summary.correct_abstention_rate, 1);
+  } finally {
+    if (prev === undefined) delete process.env.RAG_DISABLE_MULTIMODAL_INGESTION;
+    else process.env.RAG_DISABLE_MULTIMODAL_INGESTION = prev;
+  }
+});
+
+test("Gemini error classification distinguishes RPM 429, daily quota, overload, 404 and auth", () => {
+  assert.equal(
+    classifyGeminiError(Object.assign(new Error("RESOURCE_EXHAUSTED: Please retry in 7s"), { status: 429 })),
+    "rate_limit_rpm"
+  );
+  assert.equal(
+    classifyGeminiError(Object.assign(new Error("GenerateRequestsPerDayPerProjectPerModel limit: 0"), { status: 429 })),
+    "daily_quota_exhausted"
+  );
+  assert.equal(
+    classifyGeminiError(Object.assign(new Error("UNAVAILABLE: high demand"), { status: 503 })),
+    "transient_overload"
+  );
+  assert.equal(
+    classifyGeminiError(Object.assign(new Error("NOT_FOUND: model missing"), { status: 404 })),
+    "model_not_found"
+  );
+  assert.equal(
+    classifyGeminiError(Object.assign(new Error("API_KEY_INVALID"), { status: 403 })),
+    "auth_or_permission"
+  );
+  assert.equal(resolveConfiguredTextModel("gemini-3.5-flash-lite"), "gemini-3.5-flash-lite");
+  assert.equal(resolveConfiguredTextModel("invalid-model-name"), "gemini-4-hydrogen");
+});
+
+test("Universal table query routing detects natural quantitative questions without literal 'table'", async () => {
+  const compositionIntent = classifyTableQueryIntent(
+    "Какой состав модельного отходящего газа SOFC и потока на входе в реактор для N2, H2, NH3, H2O и O2?"
+  );
+  assert.equal(compositionIntent.explicitTable, false);
+  assert.equal(compositionIntent.wantsQuantitativeTable, true);
+
+  const figureIntent = classifyTableQueryIntent("По Figure 11(b) оцени конверсию H2 при 5 LPM.");
+  assert.equal(figureIntent.wantsFigureOnly, true);
+  assert.equal(figureIntent.wantsQuantitativeTable, false);
+
+  const explicitIntent = classifyTableQueryIntent("Из Table 2 извлеки значения расхода и температуры.");
+  assert.equal(explicitIntent.explicitTable, true);
+  assert.equal(explicitIntent.explicitTableNumber, "2");
+
+  const prev = process.env.RAG_DISABLE_MULTIMODAL_INGESTION;
+  process.env.RAG_DISABLE_MULTIMODAL_INGESTION = "1";
+  try {
+    const store = new EvidenceStore();
+    await store.ingestBaseCorpusPdfs();
+    const pipeline = new RagPipeline(store, new HybridRetriever(store));
+    const ctx = await pipeline.buildFocusedContext(
+      "Какой состав модельного отходящего газа SOFC и потока на входе в реактор для N2, H2, NH3, H2O и O2?",
+      { topBlocks: 6, topTables: 2, mode: "clean_hybrid_reranked" }
+    );
+    assert.ok(
+      ctx.selectedBlocks.some((b) => b.block_type === "table" && b.source_id === "A02" && b.table_id === "Table 2"),
+      "Expected A02 Table 2 to be retrieved for a natural composition question without the word 'table'"
+    );
+    assert.ok(ctx.contextMarkdown.includes("## Структурированные таблицы"));
   } finally {
     if (prev === undefined) delete process.env.RAG_DISABLE_MULTIMODAL_INGESTION;
     else process.env.RAG_DISABLE_MULTIMODAL_INGESTION = prev;

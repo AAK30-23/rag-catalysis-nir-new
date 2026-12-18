@@ -5,7 +5,12 @@ import { createServer as createViteServer } from "vite";
 import { runLiveRetrievalBenchmark } from "./server/evaluator";
 import { runAnswerBenchmark } from "./server/answerEvaluator";
 import { EvidenceStore } from "./server/evidenceStore";
-import { formatGeminiErrorMessage, isGeminiConfigured } from "./server/geminiClient";
+import {
+  formatGeminiErrorMessage,
+  isGeminiConfigured,
+  resolveConfiguredTextModel,
+  SUPPORTED_TEXT_MODELS,
+} from "./server/geminiClient";
 import { RagPipeline } from "./server/ragPipeline";
 import { HybridRetriever } from "./server/retrieval";
 import { expandLegacyOverfittedQuery } from "./server/textNormalization";
@@ -38,12 +43,13 @@ async function startServer() {
   app.get("/api/health", (_req, res) => {
     const embStatus = retriever.getEmbeddingStatus();
     const llmBackend = isGeminiConfigured()
-      ? { mode: "cloud" as const, model: "LLM API" }
+      ? { mode: "cloud" as const, model: resolveConfiguredTextModel() }
       : { mode: "extractive" as const, model: null };
 
     res.json({
       status: "ok",
       llm_backend: llmBackend,
+      supported_models: SUPPORTED_TEXT_MODELS,
       sources: store.sources.length,
       unique_pages: store.pages.size,
       total_blocks: store.blocks.length,
@@ -57,7 +63,7 @@ async function startServer() {
 
   app.get("/api/corpus", (_req, res) => {
     const llmBackend = isGeminiConfigured()
-      ? { mode: "cloud" as const, model: "LLM API" }
+      ? { mode: "cloud" as const, model: resolveConfiguredTextModel() }
       : { mode: "extractive" as const, model: null };
     const pagesBySource = new Map<string, number[]>();
     const blockCountsBySource = new Map<string, number>();
@@ -405,6 +411,13 @@ async function startServer() {
         ? req.body.mode
         : "clean_hybrid_reranked";
 
+    const requestedModelRaw = typeof req.body?.model === "string" ? req.body.model.trim() : "";
+    const validatedModel = SUPPORTED_TEXT_MODELS.includes(requestedModelRaw as (typeof SUPPORTED_TEXT_MODELS)[number])
+      ? requestedModelRaw
+      : undefined;
+    const allowFallback =
+      typeof req.body?.allowFallback === "boolean" ? req.body.allowFallback : undefined;
+
     try {
       const result = await pipeline.answerQuestion(question, {
         topBlocks: Number(req.body?.topBlocks ?? req.body?.topPages ?? 8),
@@ -412,6 +425,8 @@ async function startServer() {
         contextOnly: Boolean(req.body?.contextOnly ?? false),
         mode,
         minRelevanceScore: Number(req.body?.minRelevanceScore ?? 0.22),
+        model: validatedModel,
+        allowFallback,
       });
       res.json(result);
     } catch (err) {

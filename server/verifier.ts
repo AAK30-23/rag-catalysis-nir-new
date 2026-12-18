@@ -1,5 +1,5 @@
 import {
-  generateStructuredObject,
+  generateStructuredObjectDetailed,
   isGeminiConfigured,
   ThinkingLevel,
   Type,
@@ -40,6 +40,8 @@ export interface VerificationReport {
     cross_source_mixing: boolean | null;
     abstained: boolean;
     issues: string[];
+    judge_model?: string | null;
+    judge_fallback_used?: boolean;
   };
   overall_status: "pass" | "warning" | "fail";
 }
@@ -106,6 +108,8 @@ export async function verifyGroundedAnswer(params: {
   answer: string;
   selectedBlocks: EvidenceBlock[];
   runSemanticJudge?: boolean;
+  model?: string;
+  allowFallback?: boolean;
 }): Promise<VerificationReport> {
   const { question, answer, selectedBlocks } = params;
 
@@ -351,12 +355,23 @@ export async function verifyGroundedAnswer(params: {
           note: "Расчётная разница / производная величина",
         });
       } else {
+        // Check whether this number exists in a DIFFERENT retrieved page instead of the cited one
+        const otherPageMatch =
+          citedPageKeys.length > 0
+            ? Array.from(textBySourceKey.entries()).find(
+                ([pageKey, txt]) =>
+                  !citedPageKeys.includes(pageKey) &&
+                  new RegExp(`(?<![0-9.])${escapedDigits}(?![0-9.])`).test(txt.replace(/,/g, "."))
+              )
+            : undefined;
         numericChecks.push({
           token: rawNum,
           line: idx + 1,
           cited_sources: citedPageKeys,
           status: "unverified",
-          note: "Число не найдено дословно в цитируемом блоке",
+          note: otherPageMatch
+            ? `Число не найдено в цитируемом блоке, но встречается на ${otherPageMatch[0].replace(":", " PDF p. ")} (возможна ошибка ссылки)`
+            : "Число не найдено дословно в цитируемом блоке",
         });
       }
     }
@@ -395,7 +410,7 @@ export async function verifyGroundedAnswer(params: {
     const judgePrompt = `ВОПРОС:\n${question}\n\nОТВЕТ СИСТЕМЫ:\n${answer}\n\nИСХОДНЫЕ ФРАГМЕНТЫ:\n${evidenceText}`;
 
     try {
-      const judge = await generateStructuredObject<{
+      const judgeRes = await generateStructuredObjectDetailed<{
         is_faithful: boolean;
         cross_source_mixing: boolean;
         abstained: boolean;
@@ -413,7 +428,10 @@ export async function verifyGroundedAnswer(params: {
           },
         },
         thinkingLevel: ThinkingLevel.LOW,
+        model: params.model,
+        allowFallback: params.allowFallback,
       });
+      const judge = judgeRes.data;
 
       semanticAudit = {
         status: "llm_verified",
@@ -421,6 +439,8 @@ export async function verifyGroundedAnswer(params: {
         cross_source_mixing: judge.cross_source_mixing,
         abstained: judge.abstained || abstained,
         issues: Array.isArray(judge.issues) ? judge.issues : [],
+        judge_model: judgeRes.model,
+        judge_fallback_used: judgeRes.usedFallback,
       };
     } catch {
       // Keep deterministic audit if judge call fails

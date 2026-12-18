@@ -1,12 +1,12 @@
 import {
-  generateGroundedText,
+  generateGroundedTextDetailed,
   isGeminiConfigured,
+  resolveConfiguredTextModel,
   ThinkingLevel,
 } from "./geminiClient";
 import type { EvidenceBlock, EvidenceStore } from "./evidenceStore";
 import { type BlockSearchHit, HybridRetriever } from "./retrieval";
-import { expandGeneralScientificQuery, tokenizeNormalized } from "./textNormalization";
-import { isTableOrientedQuery, scoreTableEvidence } from "./queryIntent";
+import { expandGeneralScientificQuery, normalizeForIndexing, tokenizeNormalized } from "./textNormalization";
 import { type VerificationReport, verifyGroundedAnswer } from "./verifier";
 
 export interface SelectedEvidenceItem {
@@ -61,6 +61,11 @@ export interface RagAnswerResult {
     | "abstention_low_relevance"
     | "abstention_unsupported_entity";
   model: string;
+  requested_model?: string;
+  fallback_used?: boolean;
+  fallback_reason?: string | null;
+  retry_count?: number;
+  judge_model?: string | null;
   elapsed_seconds: number;
   answer: string | null;
   verification: VerificationReport | null;
@@ -68,6 +73,95 @@ export interface RagAnswerResult {
   manifest: PipelineEvidenceManifest;
   context_markdown: string;
   notices: string[];
+}
+
+export interface TableQueryIntent {
+  explicitTable: boolean;
+  explicitTableNumber: string | null;
+  wantsFigureOnly: boolean;
+  wantsQuantitativeTable: boolean;
+}
+
+/**
+ * Classifies whether a question can benefit from structured table evidence
+ * using general scientific intents (composition, conditions, comparisons, properties)
+ * instead of requiring the literal word "table" / "таблица".
+ */
+export function classifyTableQueryIntent(query: string): TableQueryIntent {
+  const explicitTable = /таблиц|table|\brow\b|\bcolumn\b|строк[а-я]*|столбц[а-я]*/i.test(query);
+  const explicitTableNumber = query.match(/(?:таблиц[а-я]*|table)\s*(\d+)/i)?.[1] ?? null;
+  const mentionsFigure = /рисунк|figure|\bfig\.?\s*\d|график|\bplot\b|\bchart\b/i.test(query);
+  const wantsFigureOnly = mentionsFigure && !explicitTable;
+
+  const wantsQuantitativeTable =
+    !wantsFigureOnly &&
+    /состав|концентрац|composition|concentration|surrogate|модельн.*(?:смес|газ)|feed|inlet|light.?off|t\s*50|t\s*90|t\s*10|bet|xrf|tem|sbet|surface\s*area|удельн.*поверх|размер\s*частиц|particle\s*size|сравни|compare|comparison|разниц|difference|изменен|change|lowest|highest|minimum|maximum|самая\s+(?:низк|высок)|самый\s+(?:низк|высок)|свеж.*отработан|fresh.*spent|констант[а-я]*\s+скорост|rate\s+constant|загрузк|loading|расход|flow\s*rate|давлен|pressure|ppm|wt\.?%|vol\.?%|мас\.%|об\.%|м²\/г|m2\/g|мл\/мин|ml\/min|°c|℃/i.test(
+      query
+    );
+
+  return {
+    explicitTable,
+    explicitTableNumber,
+    wantsFigureOnly,
+    wantsQuantitativeTable,
+  };
+}
+
+function scoreTableCandidate(
+  query: string,
+  queryTokens: string[],
+  hit: BlockSearchHit,
+  intent: TableQueryIntent
+): number {
+  const block = hit.block;
+  const headersText = block.structured_rows?.headers.join(" ") ?? "";
+  const cellsText = block.structured_rows?.rows.flat().join(" ") ?? "";
+  const fullContent = normalizeForIndexing(`${block.table_id ?? ""} ${block.title} ${headersText} ${cellsText} ${block.text}`).toLowerCase();
+  const headerAndTitle = normalizeForIndexing(`${block.title} ${headersText}`).toLowerCase();
+  const tableIdNorm = (block.table_id ?? "").toLowerCase();
+
+  let score = hit.rerank_score * 10;
+
+  if (intent.explicitTableNumber) {
+    const exactMatch = new RegExp(`(?:table\\s*${intent.explicitTableNumber}|таблиц[а-я]*\\s*${intent.explicitTableNumber})\\b`, "i").test(tableIdNorm);
+    if (exactMatch) score += 100;
+  }
+
+  // Generic token overlap with table headers/title and full cell contents
+  const headerTokenSet = new Set(tokenizeNormalized(headerAndTitle));
+  const contentTokenSet = new Set(tokenizeNormalized(fullContent));
+  const uniqueTokens = Array.from(new Set(queryTokens)).filter((t) => t.length >= 2);
+  let headerOverlap = 0;
+  let contentOverlap = 0;
+  for (const tok of uniqueTokens) {
+    if (headerTokenSet.has(tok)) headerOverlap++;
+    if (contentTokenSet.has(tok)) contentOverlap++;
+  }
+  const denominator = Math.max(1, Math.min(uniqueTokens.length, 8));
+  score += (headerOverlap / denominator) * 18;
+  score += (contentOverlap / denominator) * 12;
+
+  // Generic numeric condition match (skip bare table numbers like "Table 1")
+  const strippedQuery = query.replace(/(?:таблиц[а-я]*|table|fig\.?|figure|рисунк[а-я]*)\s*\d+[a-z]?/gi, " ");
+  const queryNumbers = Array.from(new Set(strippedQuery.match(/\b\d+(?:[.,]\d+)?\b/g) ?? []))
+    .map((n) => n.replace(",", "."));
+  let numHits = 0;
+  for (const num of queryNumbers) {
+    const esc = num.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    if (new RegExp(`(?<![0-9.])${esc}(?![0-9.])`).test(fullContent)) {
+      numHits++;
+    }
+  }
+  if (queryNumbers.length > 0) {
+    score += (numHits / queryNumbers.length) * 16;
+  }
+
+  // Require structured row data for implicit table selection to prefer clean tables
+  if (block.structured_rows && block.structured_rows.rows.length > 0) {
+    score += 3;
+  }
+
+  return Number(score.toFixed(4));
 }
 
 export class RagPipeline {
@@ -221,38 +315,68 @@ export class RagPipeline {
       chosenMap.set(h.block.block_id, h);
     }
 
-    const queryRequestsTable =
+    const tableIntent = classifyTableQueryIntent(query);
+    const shouldQueryTables =
       !isLangChainStyle &&
       !isPapersManualReranked &&
       topTables > 0 &&
-      isTableOrientedQuery(query) &&
-      !/рисунк|figure|график|plot|chart/i.test(query);
+      (tableIntent.explicitTable || tableIntent.wantsQuantitativeTable);
     let addedTables = 0;
-    if (queryRequestsTable) {
-      const requestedTableNumber = query.match(/(?:таблиц[а-я]*|table)\s*(\d+)/i)?.[1] ?? null;
-      const tableHits = [...searchOut.table_hits]
+    if (shouldQueryTables) {
+      const { tokens: expandedQueryTokens } = expandGeneralScientificQuery(query);
+      const strippedQueryNums = Array.from(
+        new Set(
+          query
+            .replace(/(?:таблиц[а-я]*|table|fig\.?|figure|рисунк[а-я]*)\s*\d+[a-z]?/gi, " ")
+            .match(/\b\d+(?:[.,]\d+)?\b/g) ?? []
+        )
+      ).map((n) => n.replace(",", "."));
+      const requestedSample =
+        query.match(/(\d+(?:\.\d+)?\s*(?:pt|pd|rh|ru|ni|fe|cu|co)\s*\/\s*[a-z0-9-]+)/i)?.[1]?.replace(/\s+/g, "").toLowerCase() ?? null;
+
+      const rankedTables = [...searchOut.table_hits]
         .filter((hit) => {
-          if (requestedTableNumber && !new RegExp(`(?:table\\s*${requestedTableNumber}|таблиц\\s*${requestedTableNumber})`, "i").test(hit.block.table_id ?? "")) return false;
-          const content = `${hit.block.text} ${hit.block.structured_rows?.headers.join(" ") ?? ""} ${hit.block.structured_rows?.rows.flat().join(" ") ?? ""}`;
-          // Do not substitute a table that lacks an explicitly requested experimental condition.
-          if (/200/.test(query) && /600/.test(query) && !/600/.test(content)) return false;
+          if (tableIntent.explicitTableNumber) {
+            return new RegExp(`(?:table\\s*${tableIntent.explicitTableNumber}|таблиц[а-я]*\\s*${tableIntent.explicitTableNumber})\\b`, "i").test(
+              hit.block.table_id ?? ""
+            );
+          }
+          // When tables are auto-detected (no explicit "table" word), avoid pulling unrelated tables:
+          // require meaningful overlap between query terms/numbers and table headers or structured cells.
+          if (!tableIntent.explicitTable) {
+            const headerAndCells = normalizeForIndexing(
+              `${hit.block.title} ${hit.block.structured_rows?.headers.join(" ") ?? ""} ${hit.block.structured_rows?.rows.flat().join(" ") ?? ""} ${hit.block.text}`
+            ).toLowerCase();
+            const tokenSet = new Set(tokenizeNormalized(headerAndCells));
+            const matchingTokens = expandedQueryTokens.filter((t) => t.length >= 2 && tokenSet.has(t));
+            const matchingNums = strippedQueryNums.filter((n) =>
+              new RegExp(`(?<![0-9.])${n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![0-9.])`).test(headerAndCells)
+            );
+            // If the question specifies an exact numeric coordinate/value set (like "x = 36 mm")
+            // that is completely absent from the table, skip that table for implicit inclusion.
+            if (strippedQueryNums.length > 0 && matchingNums.length === 0) {
+              return false;
+            }
+            if (matchingTokens.length < 2) {
+              return false;
+            }
+            if (requestedSample && !headerAndCells.replace(/\s+/g, "").includes(requestedSample)) {
+              return false;
+            }
+          }
           return true;
         })
-        .map((hit) => ({
-          hit,
-          intentScore: scoreTableEvidence(query, hit.block),
-        }))
-        .sort((a, b) =>
-          (b.hit.rerank_score * 10 + b.intentScore) -
-          (a.hit.rerank_score * 10 + a.intentScore)
-        );
-      for (const candidate of tableHits) {
+        .map((hit) => {
+          let bonus = 0;
+          const contentCompact = `${hit.block.text} ${hit.block.structured_rows?.rows.flat().join(" ") ?? ""}`.toLowerCase().replace(/\s+/g, "");
+          if (requestedSample && contentCompact.includes(requestedSample)) bonus += 12;
+          return { hit, score: scoreTableCandidate(query, expandedQueryTokens, hit, tableIntent) + bonus };
+        })
+        .filter((item) => tableIntent.explicitTable || item.score >= 11)
+        .sort((a, b) => b.score - a.score);
+
+      for (const { hit: th } of rankedTables) {
         if (addedTables >= topTables) break;
-        const th = candidate.hit;
-        // A table must pass the retriever's relevance gate and have query-specific support.
-        // An explicit table-number request is authoritative; intent scoring is for
-        // broad natural-language questions where several tables may compete.
-        if (!requestedTableNumber && candidate.intentScore < 0.5) continue;
         if (!chosenMap.has(th.block.block_id)) {
           chosenMap.set(th.block.block_id, th);
           addedTables++;
@@ -304,19 +428,31 @@ export class RagPipeline {
     if (finalHits.length === 0) {
       lines.push("Релевантных фрагментов, прошедших порог релевантности, не найдено.", "");
     } else {
-      for (const item of finalHits) {
-        const b = item.block;
-        const citeTag = b.table_id
-          ? `[${b.source_id}, PDF p. ${b.page_pdf}, ${b.table_id}]`
-          : `[${b.source_id}, PDF p. ${b.page_pdf}]`;
-        lines.push(
-          `### ${citeTag} (${b.block_type} · роль: ${b.document_role} · rerank: ${item.rerank_score.toFixed(3)})`,
-          `Раздел/Заголовок: ${b.title}`,
-          "",
-          b.text,
-          ""
-        );
-      }
+      const tableItems = finalHits.filter((item) => item.block.block_type === "table");
+      const textItems = finalHits.filter((item) => item.block.block_type === "text_chunk");
+      const figureItems = finalHits.filter((item) => item.block.block_type === "figure_caption");
+
+      const appendSection = (heading: string, items: BlockSearchHit[]) => {
+        if (items.length === 0) return;
+        lines.push(`## ${heading}`, "");
+        for (const item of items) {
+          const b = item.block;
+          const citeTag = b.table_id
+            ? `[${b.source_id}, PDF p. ${b.page_pdf}, ${b.table_id}]`
+            : `[${b.source_id}, PDF p. ${b.page_pdf}]`;
+          lines.push(
+            `### ${citeTag} (${b.block_type} · роль: ${b.document_role} · rerank: ${item.rerank_score.toFixed(3)})`,
+            `Раздел/Заголовок: ${b.title}`,
+            "",
+            b.text,
+            ""
+          );
+        }
+      };
+
+      appendSection("Структурированные таблицы", tableItems);
+      appendSection("Текстовые фрагменты", textItems);
+      appendSection("Подписи и данные графиков", figureItems);
     }
 
     lines.push(
@@ -593,6 +729,8 @@ export class RagPipeline {
       mode?: PipelineMode;
       minRelevanceScore?: number;
       runSemanticJudge?: boolean;
+      model?: string;
+      allowFallback?: boolean;
     } = {}
   ): Promise<RagAnswerResult> {
     const started = performance.now();
@@ -678,6 +816,10 @@ export class RagPipeline {
     let answerText: string;
     let generationMethod: RagAnswerResult["generation_method"];
     let usedModel: string;
+    let requestedModel: string | undefined;
+    let fallbackUsed = false;
+    let fallbackReason: string | null = null;
+    let retryCount = 0;
 
     const systemPrompt =
       "Ты — научный ассистент по гетерогенному катализу и водородным технологиям. Отвечай на русском языке строго на основе предоставленных доказательств. " +
@@ -688,13 +830,26 @@ export class RagPipeline {
     const userPrompt = `ВОПРОС:\n${question}\n\nДОКАЗАТЕЛЬСТВА:\n${contextMarkdown}`;
 
     if (isGeminiConfigured()) {
-      answerText = await generateGroundedText({
+      requestedModel = resolveConfiguredTextModel(options.model);
+      const genResult = await generateGroundedTextDetailed({
         systemInstruction: systemPrompt,
         userPrompt,
         thinkingLevel: ThinkingLevel.LOW,
+        model: options.model,
+        allowFallback: options.allowFallback,
       });
+      answerText = genResult.text;
       generationMethod = "cloud_llm";
-      usedModel = "LLM API (нейросетевой синтез)";
+      usedModel = genResult.model;
+      requestedModel = genResult.requestedModel;
+      fallbackUsed = genResult.usedFallback;
+      fallbackReason = genResult.fallbackReason;
+      retryCount = genResult.retryCount;
+      if (fallbackUsed) {
+        notices.push(
+          `Внимание: основная модель ${requestedModel} вернула ошибку (${fallbackReason ?? "unknown"}); ответ получен через резервную модель ${usedModel}.`
+        );
+      }
     } else {
       answerText = this.buildExtractiveFallback(question, selectedBlocks);
       generationMethod = "extractive_evidence_synthesis";
@@ -709,6 +864,8 @@ export class RagPipeline {
       answer: answerText,
       selectedBlocks,
       runSemanticJudge: options.runSemanticJudge ?? isGeminiConfigured(),
+      model: options.model,
+      allowFallback: options.allowFallback,
     });
 
     let correctionAttempts = 0;
@@ -742,19 +899,29 @@ export class RagPipeline {
         const repairPrompt =
           `ВОПРОС:\n${question}\n\nЧЕРНОВИК ОТВЕТА:\n${answerText}\n\nОШИБКИ ВЕРИФИКАТОРА:\n- ${repairableReasons.join("\n- ")}\n\nДОКАЗАТЕЛЬСТВА:\n${contextMarkdown}\n\n` +
           "ЗАДАЧА: Исправь черновик ответа строго по приведённым доказательствам, устранив все перечисленные ошибки верификатора (сохрани знаки <, >, ±, точные столбцы и строки таблиц, единицы измерения и ссылки вида [Source, PDF p. N] в каждой фактической строке).";
-        const repairedText = await generateGroundedText({
+        const repairedRes = await generateGroundedTextDetailed({
           systemInstruction: systemPrompt,
           userPrompt: repairPrompt,
           thinkingLevel: ThinkingLevel.LOW,
+          model: usedModel,
+          allowFallback: options.allowFallback,
         });
-        if (repairedText.trim().length > 0) {
+        if (repairedRes.text.trim().length > 0) {
           correctionAttempts = 1;
-          answerText = repairedText;
+          answerText = repairedRes.text;
+          retryCount += repairedRes.retryCount;
+          if (repairedRes.usedFallback) {
+            fallbackUsed = true;
+            fallbackReason = repairedRes.fallbackReason ?? fallbackReason;
+            usedModel = repairedRes.model;
+          }
           verification = await verifyGroundedAnswer({
             question,
             answer: answerText,
             selectedBlocks,
             runSemanticJudge: options.runSemanticJudge ?? true,
+            model: options.model,
+            allowFallback: options.allowFallback,
           });
           notices.push("Выполнено автоматическое уточнение ответа по замечаниям верификатора (1 итерация).");
         }
@@ -767,6 +934,11 @@ export class RagPipeline {
       question,
       generation_method: generationMethod,
       model: usedModel,
+      requested_model: requestedModel,
+      fallback_used: fallbackUsed,
+      fallback_reason: fallbackReason,
+      retry_count: retryCount,
+      judge_model: verification?.semantic_audit.judge_model ?? null,
       elapsed_seconds: Number(((performance.now() - started) / 1000).toFixed(3)),
       answer: answerText,
       verification,

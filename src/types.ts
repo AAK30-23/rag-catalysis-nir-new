@@ -115,6 +115,8 @@ export interface VerificationReport {
     cross_source_mixing: boolean | null;
     abstained: boolean;
     issues: string[];
+    judge_model?: string | null;
+    judge_fallback_used?: boolean;
   };
   overall_status: "pass" | "warning" | "fail";
 }
@@ -164,6 +166,11 @@ export interface AnswerResponse {
     | "abstention_low_relevance"
     | "abstention_unsupported_entity";
   model: string;
+  requested_model?: string;
+  fallback_used?: boolean;
+  fallback_reason?: string | null;
+  retry_count?: number;
+  judge_model?: string | null;
   elapsed_seconds: number;
   answer: string | null;
   verification: VerificationReport | null;
