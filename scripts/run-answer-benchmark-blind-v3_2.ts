@@ -136,10 +136,8 @@ async function main() {
     const matched = facts.filter((fact) => matchesFact(fact, normalizedAnswer));
     const citation = citationAudit(answer, result.manifest.selected_blocks);
     const isExpectedAbstain = item.expected_behavior === "abstain";
-    const isActualAbstain =
-      result.generation_method === "abstention_low_relevance" ||
-      result.generation_method === "abstention_unsupported_entity" ||
-      /недостаточно данных для достоверного ответа|cannot be answered from the provided/i.test(answer);
+    // Reuse the shared evaluator classification so headline and per-stratum metrics agree.
+    const isActualAbstain = evalCase.actual_behavior === "abstain";
 
     totalFacts += facts.length;
     matchedFacts += matched.length;
