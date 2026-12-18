@@ -1,0 +1,49 @@
+{
+  "source_id": "A14",
+  "pdf_page": 7,
+  "table_id": "Table 1",
+  "table_title": "Elemental analysis of the Pt–Co/Al2O3 catalyst (EDS results, atomic %); verified Average row",
+  "extraction_method": "Partial curated transcription from the original PDF table; cell-by-cell visual verification of the Average row",
+  "columns": [
+    "Spectrum",
+    "O",
+    "Na",
+    "Al",
+    "S",
+    "Co",
+    "Pt",
+    "Pt:Co ratio"
+  ],
+  "column_keys": [
+    "spectrum",
+    "o_at_percent",
+    "na_at_percent",
+    "al_at_percent",
+    "s_at_percent",
+    "co_at_percent",
+    "pt_at_percent",
+    "pt_co_ratio"
+  ],
+  "rows": [
+    {
+      "spectrum": "Average",
+      "o_at_percent": "60.12",
+      "na_at_percent": "2.21",
+      "al_at_percent": "20.95",
+      "s_at_percent": "0.86",
+      "co_at_percent": "0.12",
+      "pt_at_percent": "0.34",
+      "pt_co_ratio": "2.83"
+    }
+  ],
+  "validation": {
+    "passed": true,
+    "checked_cells": 8,
+    "matched_cells": 8,
+    "errors": [],
+    "visual_review": "All headers and the Average row values were checked against the rendered original A14 PDF page 7."
+  },
+  "limitations": [
+    "This is a verified subset containing only the Average row required by the evaluation case; Sample 1–3, standard deviation, maximum and minimum rows are intentionally not transcribed. It is not a complete copy of Table 1."
+  ]
+}
