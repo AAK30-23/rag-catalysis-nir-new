@@ -295,6 +295,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           RUN_CLOUD_ANSWER_BENCHMARK: "1"
           RUN_SEMANTIC_JUDGE: "0"
+          ALLOW_MODEL_FALLBACK: "1"
         run: npm run benchmark:answers:blind:v3_2
 
       - name: Upload frozen Blind v3.2 answer report
