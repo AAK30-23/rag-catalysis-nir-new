@@ -1,0 +1,49 @@
+{
+  "source_id": "A15",
+  "pdf_page": 6,
+  "table_id": "Table 3",
+  "table_title": "Geometric properties of the 10 PPI Al foam used in this work",
+  "extraction_method": "Curated transcription from the original PDF Table 3; all four data rows and values visually verified",
+  "columns": [
+    "Geometric property",
+    "Uncoated foam",
+    "Coated foam"
+  ],
+  "column_keys": [
+    "geometric_property",
+    "uncoated_foam",
+    "coated_foam"
+  ],
+  "rows": [
+    {
+      "geometric_property": "Average strut diameter (mm)",
+      "uncoated_foam": "0.31",
+      "coated_foam": "0.46"
+    },
+    {
+      "geometric_property": "Average pore diameter (mm)",
+      "uncoated_foam": "4.19",
+      "coated_foam": "3.37"
+    },
+    {
+      "geometric_property": "Average pore volume (mm3)",
+      "uncoated_foam": "49.09",
+      "coated_foam": "34.58"
+    },
+    {
+      "geometric_property": "Volumetric surface area (m2/m3)",
+      "uncoated_foam": "336.02",
+      "coated_foam": "447.93"
+    }
+  ],
+  "validation": {
+    "passed": true,
+    "checked_cells": 12,
+    "matched_cells": 12,
+    "errors": [],
+    "visual_review": "All headers and all four rows were checked against the rendered original A15 PDF page 6."
+  },
+  "limitations": [
+    "Values are transcribed as printed; units are retained in the row labels. Do not infer unreported uncertainty or replicate counts."
+  ]
+}
