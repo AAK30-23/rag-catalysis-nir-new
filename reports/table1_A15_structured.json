@@ -1,0 +1,35 @@
+{
+  "source_id": "A15",
+  "pdf_page": 3,
+  "table_id": "Table 1",
+  "table_title": "Operating parameters used during the catalytic activity test in a PAR set-up",
+  "extraction_method": "Curated transcription from the original PDF Table 1; all table rows and values visually verified",
+  "columns": [
+    "Parameters",
+    "Values"
+  ],
+  "column_keys": [
+    "parameters",
+    "values"
+  ],
+  "rows": [
+    {
+      "parameters": "H2 inlet concentration (vol%)",
+      "values": "2–6 (increments of 1%)"
+    },
+    {
+      "parameters": "Gas injection velocity (m/s)",
+      "values": "2.0, 5.0, 7.5 and 10"
+    }
+  ],
+  "validation": {
+    "passed": true,
+    "checked_cells": 4,
+    "matched_cells": 4,
+    "errors": [],
+    "visual_review": "Both rows and their values were checked against the rendered original A15 PDF page 3."
+  },
+  "limitations": [
+    "Table 1 contains the two transcribed parameter rows; retain source/page citation when using the values."
+  ]
+}
