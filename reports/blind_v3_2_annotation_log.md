@@ -10,10 +10,10 @@ Branch: main
 - B32-31–B32-35 are unsupported operating conditions/numeric requests within known source documents A12–A16.
 - B32-36–B32-40 refer to source IDs A22–A26 that are absent from the A01–A16 corpus.
 - Every answerable case has a local PDF page locator and an evidence span. Three table-focused cases include table, row, column and value assertions.
-- Partial visual second pass completed for A12 p.1, A13 p.1, A14 p.7 (Table 1 / Average row), A15 p.3 (Table 1), A15 p.4 (durability/CFD parameters), A15 p.6 (Table 3), and A16 p.2–3. This is not yet a full second pass of all 19 pages.
+- The AI-assisted visual second pass has been completed for all cited gold pages. The CI artifact also includes five contextual pages, for 20 rendered pages total; the 15 distinct cited gold pages are A12 p.1, A13 p.1, A14 p.4/p.6/p.7/p.8/p.14, A15 p.3/p.4/p.5/p.6/p.13, and A16 p.1/p.2/p.3.
 - B32-28 was narrowed to the explicit Fig. 1(a) caption on A16 PDF p.3. The prose on PDF p.2 conflicts on H₂ concentration; flow rate from p.2 was removed from the gold answer to avoid combining inconsistent statements.
 - B32-24 locator correction: the foam/plate/pellet conversion ranges are stated in the A15 Conclusions on local PDF p.13 (printed journal p.1386), not local PDF p.12. The p.12 image contains CFD temperature profiles and does not support the conversion-range answer. The p.13 image confirms the corrected evidence.
-- PDF page locators are recorded as 1-based local PDF page indices (not printed journal page numbers). Current checked locators include A14 Table 1 on PDF p.7 and start-up characteristics on PDF p.8; A15 Table 1 on PDF p.3, CFD mesh parameters and durability-test setup on PDF p.4, Pt particle-size comparison on PDF p.5, Table 3 on PDF p.6, and conversion ranges on PDF p.12; A16 pulse timing on PDF p.1 and humid-feed values on PDF p.2. These locator notes do not imply that every corresponding answer has completed visual second-pass review.
+- PDF page locators are recorded as 1-based local PDF page indices (not printed journal page numbers). Current checked locators include A14 Table 1 on PDF p.7 and start-up characteristics on PDF p.8; A15 Table 1 on PDF p.3, CFD mesh parameters and durability-test setup on PDF p.4, Pt particle-size comparison on PDF p.5, Table 3 on PDF p.6, and conversion ranges on PDF p.13; A16 pulse timing on PDF p.1 and humid-feed values on PDF p.2. These locator notes do not imply that every corresponding answer has completed visual second-pass review.
 - SHA-256 values were calculated from the exact PDF bytes in the repository. Page counts and text-extraction status are from CI corpus audit #509.
 
 ## Source strata
@@ -24,7 +24,7 @@ Branch: main
 
 ## Visual review artifact
 
-The CI workflow can render the 19 annotated source pages at 150 DPI and upload them as the private, temporary artifact `blind-v3.2-gold-page-images` when the commit message contains `[export-blind-v3.2-pages]`. The artifact is intended only for manual visual verification; it is not benchmark output.
+The CI workflow renders 20 source pages (15 cited gold pages plus 5 contextual pages) at 150 DPI and upload them as the private, temporary artifact `blind-v3.2-gold-page-images` when the commit message contains `[export-blind-v3.2-pages]`. The artifact is intended only for manual visual verification; it is not benchmark output.
 
 ## Freeze checklist
 
@@ -42,7 +42,7 @@ The CI workflow can render the 19 annotated source pages at 150 DPI and upload t
 
 This is a prospective draft, not a measured benchmark. The five unsupported-condition controls test fine-grained abstention within known papers; the five out-of-corpus controls test source-level abstention. These are different tasks and must be reported separately. The A12–A13 direct SOFC stratum must be distinguished from A14–A15 catalytic H₂ combustion/PAR and A16 PEFC off-gas. No v3.2 benchmark has been executed.
 
-- AI-assisted visual second pass completed for every cited gold page in all 30 answerable cases: A12 p.1; A13 p.1; A14 p.4, p.6, p.7, p.8, p.14; A15 p.3, p.4, p.5, p.6, p.13; A16 p.1, p.2, p.3. All three table assertions were checked against the rendered original pages.
+- AI-assisted visual second pass completed for every cited gold page in all 30 answerable cases; the rendered artifact contains 20 pages total, including five contextual pages: A12 p.1; A13 p.1; A14 p.4, p.6, p.7, p.8, p.14; A15 p.3, p.4, p.5, p.6, p.13; A16 p.1, p.2, p.3. All three table assertions were checked against the rendered original pages.
 - B32-24 was corrected from A15 local PDF p.12 to p.13 (printed journal p.1386). The corrected page image confirms the conclusion values: foam 57–89%, plates 50–87%, pellets 37–78%.
 - The ten abstention controls were reviewed against the stated source coverage and tested conditions: B32-31–35 request unsupported values/conditions within A12–A16; B32-36–40 reference absent source IDs A22–A26. The two control types must remain separately reported.
 - Visual verification is an AI-assisted second pass, not a separate human annotator's sign-off. Supervisor/independent human approval remains a research-quality limitation to disclose.
