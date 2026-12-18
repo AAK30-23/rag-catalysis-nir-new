@@ -1,6 +1,6 @@
 # Visual structured-table validation log
 
-**Validation scope:** all 13 unique gold tables referenced by the current Audited v2, Dev v3 and historical Blind v3.1 evaluation datasets have now been visually compared with rendered original PDF pages. **Total: 409 data cells across 13 tables.**
+**Validation scope:** the original 13 gold tables from Audited v2, Dev v3 and historical Blind v3.1 were visually checked (409 data cells). Three additional gold-table references from Blind v3.2 have now been checked on original rendered pages (24 additional cells). **Cumulative: 16 gold-table references and 433 checked data cells.** A14 Table 1 is intentionally represented by a verified Average-row subset, not a full-table transcription.
 
 | Source | PDF page | Table | Data cells checked | Result |
 |---|---:|---|---:|---|
@@ -17,6 +17,9 @@
 | A11 | 4 | Table 2 | 35 | Pass |
 | A11 | 11 | Table 3 | 60 | Pass |
 | A11 | 11 | Table 4 | 16 | Pass |
+| A14 | 7 | Table 1 (Average-row subset) | 8 | Pass |
+| A15 | 3 | Table 1 | 4 | Pass |
+| A15 | 6 | Table 3 | 12 | Pass |
 
 ## Additional original-page audit evidence
 
@@ -38,3 +41,7 @@ A02 Table 3 and A03 Table 1 were checked from rendered original pages; column as
 ## Scope limitations
 
 This is a table-specific validation of the 13 gold tables used by the current evaluation datasets. It does not certify every non-gold table in A01–A11, OCR robustness on arbitrary degraded scans, or the accuracy of all digitized graph points. Graph and OCR validation scopes remain separately documented.
+
+## Blind v3.2 additional gold-table verification
+
+The three table references introduced in Blind v3.2 were transcribed into curated JSON blocks after checking the rendered original PDF pages from the `blind-v3.2-gold-page-images` artifact. A14 Table 1 contains only the Average row required by B32-13; the remaining rows are intentionally omitted and the JSON limitations state that it is a subset. A15 Table 1 (two parameter rows) and A15 Table 3 (all four geometric-property rows) are fully transcribed. These records are available as `reports/table1_A14_structured.json`, `reports/table1_A15_structured.json`, and `reports/table3_A15_structured.json`.
