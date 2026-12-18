@@ -13,7 +13,7 @@ Branch: main
 - The AI-assisted visual second pass has been completed for all cited gold pages. The CI artifact also includes five contextual pages, for 20 rendered pages total; the 15 distinct cited gold pages are A12 p.1, A13 p.1, A14 p.4/p.6/p.7/p.8/p.14, A15 p.3/p.4/p.5/p.6/p.13, and A16 p.1/p.2/p.3.
 - B32-28 was narrowed to the explicit Fig. 1(a) caption on A16 PDF p.3. The prose on PDF p.2 conflicts on H₂ concentration; flow rate from p.2 was removed from the gold answer to avoid combining inconsistent statements.
 - B32-24 locator correction: the foam/plate/pellet conversion ranges are stated in the A15 Conclusions on local PDF p.13 (printed journal p.1386), not local PDF p.12. The p.12 image contains CFD temperature profiles and does not support the conversion-range answer. The p.13 image confirms the corrected evidence.
-- PDF page locators are recorded as 1-based local PDF page indices (not printed journal page numbers). Current checked locators include A14 Table 1 on PDF p.7 and start-up characteristics on PDF p.8; A15 Table 1 on PDF p.3, CFD mesh parameters and durability-test setup on PDF p.4, Pt particle-size comparison on PDF p.5, Table 3 on PDF p.6, and conversion ranges on PDF p.13; A16 pulse timing on PDF p.1 and humid-feed values on PDF p.2. These locator notes do not imply that every corresponding answer has completed visual second-pass review.
+- PDF page locators are recorded as 1-based local PDF page indices (not printed journal page numbers). Current checked locators include A14 Table 1 on PDF p.7 and start-up characteristics on PDF p.8; A15 Table 1 on PDF p.3, CFD mesh parameters and durability-test setup on PDF p.4, Pt particle-size comparison on PDF p.5, Table 3 on PDF p.6, and conversion ranges on PDF p.13; A16 pulse timing on PDF p.1 and humid-feed values on PDF p.2. The visual second pass covers every cited gold page listed above; five additional contextual pages were rendered for cross-checking.
 - SHA-256 values were calculated from the exact PDF bytes in the repository. Page counts and text-extraction status are from CI corpus audit #509.
 
 ## Source strata
@@ -24,7 +24,7 @@ Branch: main
 
 ## Visual review artifact
 
-The CI workflow renders 20 source pages (15 cited gold pages plus 5 contextual pages) at 150 DPI and upload them as the private, temporary artifact `blind-v3.2-gold-page-images` when the commit message contains `[export-blind-v3.2-pages]`. The artifact is intended only for manual visual verification; it is not benchmark output.
+The CI workflow renders 20 source pages (15 cited gold pages plus 5 contextual pages) at 150 DPI and uploads them as the private, temporary artifact `blind-v3.2-gold-page-images` when the commit message contains `[export-blind-v3.2-pages]`. The artifact is intended only for manual visual verification; it is not benchmark output.
 
 ## Freeze checklist
 
