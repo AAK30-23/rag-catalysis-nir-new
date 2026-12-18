@@ -1,85 +1,121 @@
 # Runbook: установка, проверка и демонстрация
 
-Инструкция относится к актуальной TypeScript / React 19 / Express версии `Catalysis RAG Workbench` (корпус `A01–A11`, наборы `Audited v2`, `Dev v3` и исторический regression-набор `Blind Test v3.1`).
+Актуальная версия проекта — TypeScript / React 19 / Express, универсальный RAG по научным PDF. Текущий корпус: **A01–A16, 16 PDF, 223 страницы**. Последний замороженный набор — **Blind v3.2** (40 кейсов: 30 answerable + 10 abstention controls). Исторический Blind v3.1 не является независимой оценкой.
 
 ## 1. Установка и окружение
 
-Требуется Node.js 20+ и npm. Для рендеринга растровых страниц PDF (`scripts/render-dev-v3-audit-pages.sh`) в Linux требуются `poppler-utils` и `python3-pil`.
+Требуется Node.js 22+ и npm. Для растеризации страниц PDF в Linux нужны `poppler-utils` и `python3-pil`.
 
 ```bash
 npm install
 cp .env.example .env
 ```
 
-В `.env` (или в переменных окружения Render / GitHub Actions Secrets) задайте `GEMINI_API_KEY=...` для облачной LLM-генерации, `Gemini Embedding 2`, Gemini OCR, семантического судьи и оцифровки графиков. Не коммитьте `.env` в Git. Без ключа система честно работает в локальном extractive/детерминированном режиме.
+Для облачной генерации и эмбеддингов задайте `GEMINI_API_KEY` в локальном `.env` или в GitHub Actions Secrets. Не коммитьте ключ и файл `.env`. Ключ не следует вставлять в переписку или логи.
 
-## 2. Полный локальный контрольный прогон (без расхода API)
+Без ключа приложение может работать в локальном диагностическом режиме, но такой режим **не эквивалентен** облачному benchmark с Gemini Embedding 2.
+
+## 2. Локальная проверка без облачных API
 
 ```bash
-npm run lint                         # tsc --noEmit (0 ошибок)
-npm test                             # 30/30 тестов (tests/evaluator.test.ts + tests/rag.test.ts)
-npm run build                        # production-сборка Vite
-npm run corpus:check                 # аудит 11 PDF A01–A11 (165 стр.) -> corpus_check_report.json
-npm run smoke:test                   # API/upload/restart/delete smoke test
-npm run audit:corpus                 # постраничный аудит текстового слоя -> reports/corpus_ingestion_audit.json
-npm run benchmark:retrieval:dev:v3   # Dev v3 retrieval ablation -> reports/live_retrieval_benchmark_dev_v3_dev.json
-npm run benchmark:answers:dev:v3     # Dev v3 answer benchmark -> reports/live_answer_benchmark_dev_v3.json
-npm run experiments:dev:v3           # Simple RAG vs Legacy vs Hybrid + RRF/Top-K -> reports/experiments_dev_v3.json
-npm run audit:evaluation:isolation   # audit page/table/row/cell overlaps in historical v3.1
-npm run audit:gold-table-coverage    # require every evaluation gold table to have a visual Pass record
-npm run audit:bootstrap:dev:v3       # 95% case-bootstrap uncertainty for Dev v3
-npm run benchmark:retrieval:dev      # Audited v2 Dev retrieval (8 кейсов)
-npm run benchmark:answers:dev        # Audited v2 Dev answers (8 кейсов)
-npm run benchmark:answers:controls   # Audited v2 diagnostic_controls (3 кейса)
+npm run lint
+npm test
+npm run build
+npm run corpus:check
+npm run smoke:test
+npm run audit:corpus
+npm run audit:evaluation:isolation
+npm run audit:isolation:blind:v3_2
+npm run audit:gold-table-coverage
+npm run audit:bootstrap:dev:v3
+npm run benchmark:retrieval:dev:v3
+npm run benchmark:answers:dev:v3
+npm run experiments:dev:v3
+npm run benchmark:retrieval:dev
+npm run benchmark:answers:dev
+npm run benchmark:answers:controls
 ```
 
-## 3. Облачный прогон с `GEMINI_API_KEY` (вручную или GitHub Actions `Gemini Dev v3 Experiments`)
+Основные выходные файлы:
+- `corpus_check_report.json` — целостность и текстовый слой PDF;
+- `reports/corpus_ingestion_audit.json` — аудит извлечения текста;
+- `reports/evaluation_isolation_audit.json` и `reports/blind_v3_2_isolation_audit.json` — проверка изоляции наборов;
+- `reports/gold_table_validation_coverage.json` — визуальная проверка эталонных таблиц;
+- `reports/live_retrieval_benchmark_dev_v3_dev.json`, `reports/live_answer_benchmark_dev_v3.json` — Dev v3;
+- `reports/experiments_dev_v3.json` — сравнение вариантов RAG.
+
+## 3. Облачные эксперименты
+
+### Gemini Embedding 2
 
 ```bash
-# 1. Сборка 768-мерного кэша Gemini Embedding 2 по всем блокам A01–A11 (968/968)
 npm run embeddings:gemini:build
 REQUIRE_GEMINI_EMBEDDINGS=1 npm run benchmark:retrieval:dev:v3
+```
 
-# 2. Облачный answer benchmark + LLM-as-a-judge (Dev v3)
+В последнем Blind v3.2 прогоне было подтверждено **1,373/1,373 эмбеддингов (100%)** по A01–A16; проверка SHA-256 кэша прошла. Сам файл кэша не коммитится в репозиторий.
+
+### Cloud answer benchmark
+
+Для Dev v3 облачный прогон запускается отдельно:
+
+```bash
 RUN_CLOUD_ANSWER_BENCHMARK=1 RUN_SEMANTIC_JUDGE=1 npm run benchmark:answers:dev:v3
+```
 
-# 3. Тест OCR на растровом скане A10_p03_scan_fixture.pdf (требуются poppler-utils и python3-pil)
+Основной текстовый endpoint в текущем коде — `gemini-4-hydrogen`, резервный — `gemini-3.5-flash-lite`. При исчерпании дневной квоты или недоступности основной модели резервная модель используется только при явном разрешении `ALLOW_MODEL_FALLBACK=1`. В отчёте необходимо указывать фактически использованные модели и долю fallback.
+
+Бесплатная квота зависит от модели, проекта и тарифа; не следует считать её фиксированной или планировать большой benchmark без проверки актуального лимита. Ошибки `429 RESOURCE_EXHAUSTED`, `503 UNAVAILABLE` и `504 DEADLINE_EXCEEDED` требуют разных действий: квота не восстановится от немедленного повторного запуска, а временную перегрузку можно повторить позднее.
+
+### Blind v3.2 — только зафиксированный результат
+
+Blind v3.2 уже использован как независимый тестовый набор. **Не подбирайте параметры по его результатам и не называйте повторный запуск независимой оценкой.** Для дальнейшей разработки используйте Dev v3; после изменений подготовьте новый blind-набор с отдельным аудитом изоляции.
+
+Первый полный прогон завершён в GitHub Actions **run #612**:
+https://github.com/AAK30-23/rag-catalysis-nir-new/actions/runs/50389447738
+
+Ключевые результаты:
+- Retrieval, 30 answerable cases: Gemini semantic-only Success@1/@3/@5 = **60.0% / 96.7% / 100%**; hybrid deterministic rerank = **60.0% / 83.3% / 93.3%**; hybrid RRF = **50.0% / 86.7% / 96.7%**.
+- Dedicated table retrieval: **0/3** gold tables — критическая незакрытая проблема.
+- Answer benchmark: key-fact token coverage **53.93%**, strict key-fact coverage **7.61%**, complete answer rate **36.67% (11/30)**, mean citation precision **50.51%**, mean citation recall **56.67%**, table assertion accuracy **0%**.
+- Основная модель достигла дневной Free Tier квоты; 35 кейсов выполнены через fallback `gemini-3.5-flash-lite`, один — основной моделью, четыре — детерминированными gates. Это смешанный прогон, а не оценка одной модели.
+- В отчёте есть несогласованность метрики отказов: общий показатель показывает 40%, а per-stratum evaluator — 70%. До исправления классификатора этот показатель нельзя использовать как окончательный.
+- Semantic judge в этом прогоне отключён.
+
+Артефакты Retrieval и Answer Benchmark доступны во вкладке Actions указанного запуска. Сами результаты также зафиксированы в `reports/blind_v3_2_annotation_log.md`.
+
+### OCR и графики
+
+```bash
 bash scripts/render-dev-v3-audit-pages.sh
 npm run audit:scan-fixture
 npm run ocr:gemini:audit
-
-# 4. Аудит извлечения числовых точек графиков Gemini
 npx tsx scripts/audit-chart-digitization.ts
 ```
 
-> Примечание о бесплатном ключе Gemini API: суточная квота `gemini-embedding-2` ограничена `1,000` запросов в день (`968` блоков корпуса занимают `61` batch-запрос), а при временной перегрузке `gemini-4-hydrogen` (`503`/`504`) клиент автоматически переключается на `gemini-3.1-flash-lite`.
+OCR scan audit обнаруживает растровую страницу без текстового слоя; само обнаружение **не доказывает**, что OCR распознал её содержимое правильно. Для заявления о качестве OCR нужен отдельный отчёт с эталонной транскрипцией и метриками.
 
 ## 4. Запуск веб-приложения
 
 ```bash
-# Разработка (порт 3000)
 npm run dev
-
-# Production
 npm run build
 npm start
 ```
 
-Основные API-эндпоинты:
-- `GET /api/health` — статус сервера, корпуса, кэша `Gemini Embedding 2` и покрытия по источникам;
-- `GET /api/corpus` — список источников, страниц, таблиц и рисунков/графиков;
-- `POST /api/search` — сравнительный поиск (`simple_raw_bm25`, `legacy_baseline`, `clean_hybrid_v2`, `pairwise_cross_encoder`);
-- `POST /api/answer` — ответ с манифестом доказательств, верификацией (цитаты, числа, единицы, `Row × Column`) и автокоррекцией;
-- `POST /api/ingest/pdf` — загрузка нового PDF (проверки `%PDF-`, 25 МБ, SHA-256 дубликат `409`, corrupt/encrypted `422`);
-- `POST /api/corpus/document/:sourceId/extract-charts` — оцифровка графиков через Gemini (`160 DPI PNG`);
-- `GET /api/benchmark`, `POST /api/benchmark/run`, `POST /api/benchmark/answers` — прогоны `Audited v2` и `Dev v3`.
+Основные API:
+- `GET /api/health` — состояние сервера, корпуса и эмбеддингов;
+- `GET /api/corpus` — документы, страницы, таблицы и подписи к рисункам;
+- `POST /api/search` — поиск и сравнение retrieval-режимов;
+- `POST /api/answer` — ответ с манифестом доказательств и верификацией;
+- `POST /api/ingest/pdf` — загрузка нового PDF;
+- `POST /api/corpus/document/:sourceId/extract-charts` — извлечение точек с графиков;
+- `GET /api/benchmark`, `POST /api/benchmark/run`, `POST /api/benchmark/answers` — benchmark endpoints.
 
-> **Важно о Blind v3.1:** этот исторический набор имеет подтверждённые пересечения с Dev v2/v3. Его результаты предназначены только для регрессионной диагностики и не являются независимой оценкой обобщающей способности. Не запускайте его как финальный blind benchmark.
+## 5. Ручная проверка интерфейса
 
-## 5. Сценарии ручной проверки интерфейса перед сдачей
-
-1. **Вкладка «Вопросы» (Q&A):** сравнить ответы в режимах `Hybrid + Reranker` и `Simple BM25`; проверить карточку верификации (цитаты, числа, единицы, `Строка × Столбец`, попытки автокоррекции) и отказ на вопросе с несуществующим катализатором (`NiO/ZrO2-CeO2` или `Au/CeO2 10 bar`).
-2. **Вкладка «Search Lab»:** выполнить запрос и сверить выдачу BM25 vs Hybrid / Pairwise Cross-Encoder.
-3. **Вкладка «Корпус и графики»:** загрузить новый PDF, проверить отклонение дубликата (`409`) и битого файла (`422`), проверить кнопку оцифровки графиков и удаление пользовательского документа.
-4. **Вкладка «Инспектор»:** просмотреть исходную страницу PDF рядом с текстом и таблицей.
-5. **Вкладка «Бенчмарк»:** переключить набор на `Dev v3 (A09–A11, 28 кейсов)`, запустить Retrieval и Answer Benchmark, убедиться в консистентности метрик.
+1. **Q&A:** проверить ответ, источники и цитаты, числовые значения и единицы; отдельно проверить отказ при неподдерживаемом веществе или условии.
+2. **Search Lab:** сравнить BM25, semantic и hybrid retrieval; проверять не только страницу, но и попадание нужной таблицы.
+3. **Корпус:** загрузить новый PDF, проверить дубликат и некорректный файл; убедиться, что новый документ появляется в корпусе.
+4. **Инспектор:** сверить извлечённый текст, таблицу и figure caption с оригинальной страницей PDF.
+5. **Бенчмарк:** для итераций использовать Dev v3. Blind v3.2 оставить только для отчёта о первом замороженном прогоне.
