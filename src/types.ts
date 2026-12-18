@@ -151,6 +151,10 @@ export interface PipelineEvidenceManifest {
   pipeline_mode: "clean_hybrid_reranked" | "legacy_baseline" | "simple_raw_bm25";
   semantic_backend: string;
   reranker_backend: string;
+  reranker_model?: string | null;
+  reranker_fallback_used?: boolean;
+  reranker_fallback_reason?: string | null;
+  reranker_retry_count?: number;
   bridged_terms: string[];
   selected_blocks: SelectedEvidenceItem[];
   rejected_tables_count: number;
@@ -170,6 +174,7 @@ export interface AnswerResponse {
   fallback_used?: boolean;
   fallback_reason?: string | null;
   retry_count?: number;
+  reranker_model?: string | null;
   judge_model?: string | null;
   elapsed_seconds: number;
   answer: string | null;

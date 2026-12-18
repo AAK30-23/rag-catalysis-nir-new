@@ -77,10 +77,12 @@ async function main() {
     ? resolveConfiguredTextModel(process.env.GEMINI_MODEL_OVERRIDE)
     : "extractive-synthesis";
   const allowFallback = process.env.ALLOW_MODEL_FALLBACK === "1";
+  const useLlmRerank = process.env.DISABLE_LLM_RERANK === "1" ? false : undefined;
   const delayMs = cloudConfigured
     ? Math.max(0, Number(process.env.BENCHMARK_DELAY_MS ?? 1500))
     : 0;
   const modelsUsed: Record<string, number> = {};
+  const rerankerModelsUsed: Record<string, number> = {};
   const judgeModelsUsed: Record<string, number> = {};
   let fallbackCasesCount = 0;
 
@@ -108,8 +110,12 @@ async function main() {
       runSemanticJudge: process.env.RUN_SEMANTIC_JUDGE === "1",
       model: cloudConfigured ? requestedModel : undefined,
       allowFallback: cloudConfigured ? allowFallback : undefined,
+      useLlmRerank,
     });
     modelsUsed[result.model] = (modelsUsed[result.model] ?? 0) + 1;
+    if (result.reranker_model) {
+      rerankerModelsUsed[result.reranker_model] = (rerankerModelsUsed[result.reranker_model] ?? 0) + 1;
+    }
     if (result.judge_model) {
       judgeModelsUsed[result.judge_model] = (judgeModelsUsed[result.judge_model] ?? 0) + 1;
     }
@@ -151,6 +157,7 @@ async function main() {
       fallback_used: Boolean(result.fallback_used),
       fallback_reason: result.fallback_reason ?? null,
       retry_count: result.retry_count ?? 0,
+      reranker_model: result.reranker_model ?? null,
       judge_model: result.judge_model ?? null,
       semantic_backend: result.manifest.semantic_backend,
       reranker_backend: result.manifest.reranker_backend,
@@ -189,7 +196,9 @@ async function main() {
     allow_model_fallback: allowFallback,
     benchmark_delay_ms: delayMs,
     models_used: modelsUsed,
+    reranker_models_used: rerankerModelsUsed,
     judge_models_used: judgeModelsUsed,
+    llm_rerank_disabled: useLlmRerank === false,
     fallback_cases_count: fallbackCasesCount,
     embedding_status: embeddingStatus,
     semantic_judge_enabled: process.env.RUN_SEMANTIC_JUDGE === "1",

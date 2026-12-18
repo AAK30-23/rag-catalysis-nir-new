@@ -417,6 +417,8 @@ async function startServer() {
       : undefined;
     const allowFallback =
       typeof req.body?.allowFallback === "boolean" ? req.body.allowFallback : undefined;
+    const useLlmRerank =
+      typeof req.body?.useLlmRerank === "boolean" ? req.body.useLlmRerank : undefined;
 
     try {
       const result = await pipeline.answerQuestion(question, {
@@ -427,6 +429,7 @@ async function startServer() {
         minRelevanceScore: Number(req.body?.minRelevanceScore ?? 0.22),
         model: validatedModel,
         allowFallback,
+        useLlmRerank,
       });
       res.json(result);
     } catch (err) {

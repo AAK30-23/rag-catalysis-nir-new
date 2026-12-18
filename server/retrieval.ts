@@ -3,7 +3,7 @@ import path from "node:path";
 import {
   embedSingleQuery,
   embedTextsBatch,
-  generateStructuredObject,
+  generateStructuredObjectDetailed,
   isGeminiConfigured,
   ThinkingLevel,
   Type,
@@ -482,6 +482,8 @@ export class HybridRetriever {
       disableQueryBridge?: boolean;
       rrfWeightBm25?: number;
       rrfWeightSemantic?: number;
+      model?: string;
+      allowFallback?: boolean;
     } = {}
   ): Promise<{
     hits: BlockSearchHit[];
@@ -493,6 +495,10 @@ export class HybridRetriever {
       | "pairwise_cross_encoder"
       | "deterministic_multi_signal"
       | "none";
+    reranker_model: string | null;
+    reranker_fallback_used: boolean;
+    reranker_fallback_reason: string | null;
+    reranker_retry_count: number;
   }> {
     const topK = Math.max(1, Math.min(30, options.topK ?? 12));
     const minRelevance = options.minRelevanceScore ?? 0.22;
@@ -694,6 +700,11 @@ export class HybridRetriever {
       : "deterministic_multi_signal";
 
     // 4. Optional Stage 2 Gemini LLM-based reranker over top-14 candidates
+    let rerankerModel: string | null = null;
+    let rerankerFallbackUsed = false;
+    let rerankerFallbackReason: string | null = null;
+    let rerankerRetryCount = 0;
+
     const wantsLlmRerank =
       explicitMode === "llm_listwise" || (explicitMode === undefined && Boolean(options.useLlmRerank));
     if (useDeterministicRerank && wantsLlmRerank && isGeminiConfigured() && topPool.length > 0) {
@@ -706,7 +717,7 @@ export class HybridRetriever {
           )
           .join("\n\n---\n\n");
 
-        const reranked = await generateStructuredObject<{
+        const rerankedRes = await generateStructuredObjectDetailed<{
           scores: Array<{ index: number; relevance: number; reason: string }>;
         }>({
           systemInstruction:
@@ -729,8 +740,16 @@ export class HybridRetriever {
             },
           },
           thinkingLevel: ThinkingLevel.LOW,
+          model: options.model,
+          allowFallback: options.allowFallback,
         });
 
+        rerankerModel = rerankedRes.model;
+        rerankerFallbackUsed = rerankedRes.usedFallback;
+        rerankerFallbackReason = rerankedRes.fallbackReason;
+        rerankerRetryCount = rerankedRes.retryCount;
+
+        const reranked = rerankedRes.data;
         if (Array.isArray(reranked.scores) && reranked.scores.length > 0) {
           rerankerBackend = "gemini-llm-reranker";
           const byIdx = new Map(reranked.scores.map((s) => [s.index, s]));
@@ -768,6 +787,10 @@ export class HybridRetriever {
       bridged_terms: bridgedTerms,
       semantic_backend: semanticBackend,
       reranker_backend: rerankerBackend,
+      reranker_model: rerankerModel,
+      reranker_fallback_used: rerankerFallbackUsed,
+      reranker_fallback_reason: rerankerFallbackReason,
+      reranker_retry_count: rerankerRetryCount,
     };
   }
 

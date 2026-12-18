@@ -46,6 +46,10 @@ export interface PipelineEvidenceManifest {
   pipeline_mode: PipelineMode;
   semantic_backend: string;
   reranker_backend: string;
+  reranker_model?: string | null;
+  reranker_fallback_used?: boolean;
+  reranker_fallback_reason?: string | null;
+  reranker_retry_count?: number;
   bridged_terms: string[];
   selected_blocks: SelectedEvidenceItem[];
   rejected_tables_count: number;
@@ -65,6 +69,7 @@ export interface RagAnswerResult {
   fallback_used?: boolean;
   fallback_reason?: string | null;
   retry_count?: number;
+  reranker_model?: string | null;
   judge_model?: string | null;
   elapsed_seconds: number;
   answer: string | null;
@@ -204,6 +209,9 @@ export class RagPipeline {
       topTables?: number;
       mode?: PipelineMode;
       minRelevanceScore?: number;
+      model?: string;
+      allowFallback?: boolean;
+      useLlmRerank?: boolean;
     } = {}
   ): Promise<{
     contextMarkdown: string;
@@ -289,6 +297,10 @@ export class RagPipeline {
     const isLangChainStyle = mode === "simple_langchain_rag";
     const isPapersManualReranked = mode === "papers_manual_reranked";
     const sourceIntent = isLangChainStyle ? new Set<string>() : this.resolveSourceIntent(query);
+    const allowLlmRerank =
+      typeof options.useLlmRerank === "boolean"
+        ? options.useLlmRerank
+        : process.env.DISABLE_LLM_RERANK !== "1";
     const searchOut = await this.retriever.searchHybridBlocks(query, {
       topK: Math.max(topBlocks + 4, 12),
       sourceIds: sourceIntent.size === 1 ? Array.from(sourceIntent) : undefined,
@@ -297,10 +309,12 @@ export class RagPipeline {
       allowLocalSemanticFallback: isLangChainStyle,
       disableQueryBridge: isLangChainStyle,
       rerankMode: isLangChainStyle ? "none" : "deterministic",
-      useLlmRerank: !isLangChainStyle && !isPapersManualReranked && isGeminiConfigured() && sourceIntent.size !== 1,
+      useLlmRerank: allowLlmRerank && !isLangChainStyle && !isPapersManualReranked && isGeminiConfigured() && sourceIntent.size !== 1,
       useGeminiEmbeddings: true,
       blockTypes: isLangChainStyle ? ["text_chunk"] : isPapersManualReranked ? ["text_chunk", "figure_caption"] : undefined,
       minRelevanceScore: isLangChainStyle ? 0.1 : (options.minRelevanceScore ?? 0.22),
+      model: options.model,
+      allowFallback: options.allowFallback,
     });
 
     const chosenMap = new Map<string, BlockSearchHit>();
@@ -473,6 +487,10 @@ export class RagPipeline {
         pipeline_mode: mode,
         semantic_backend: searchOut.semantic_backend,
         reranker_backend: searchOut.reranker_backend,
+        reranker_model: searchOut.reranker_model,
+        reranker_fallback_used: searchOut.reranker_fallback_used,
+        reranker_fallback_reason: searchOut.reranker_fallback_reason,
+        reranker_retry_count: searchOut.reranker_retry_count,
         bridged_terms: searchOut.bridged_terms,
         selected_blocks: manifestItems,
         rejected_tables_count: rejectedTablesCount,
@@ -731,6 +749,7 @@ export class RagPipeline {
       runSemanticJudge?: boolean;
       model?: string;
       allowFallback?: boolean;
+      useLlmRerank?: boolean;
     } = {}
   ): Promise<RagAnswerResult> {
     const started = performance.now();
@@ -741,6 +760,9 @@ export class RagPipeline {
       topTables: options.topTables,
       mode: options.mode,
       minRelevanceScore: options.minRelevanceScore,
+      model: options.model,
+      allowFallback: options.allowFallback,
+      useLlmRerank: options.useLlmRerank,
     });
 
     if (options.contextOnly) {
@@ -930,14 +952,21 @@ export class RagPipeline {
       }
     }
 
+    const anyFallbackUsed =
+      fallbackUsed ||
+      Boolean(manifest.reranker_fallback_used) ||
+      Boolean(verification?.semantic_audit.judge_fallback_used);
+    const totalRetryCount = retryCount + (manifest.reranker_retry_count ?? 0);
+
     return {
       question,
       generation_method: generationMethod,
       model: usedModel,
       requested_model: requestedModel,
-      fallback_used: fallbackUsed,
-      fallback_reason: fallbackReason,
-      retry_count: retryCount,
+      fallback_used: anyFallbackUsed,
+      fallback_reason: fallbackReason ?? manifest.reranker_fallback_reason ?? null,
+      retry_count: totalRetryCount,
+      reranker_model: manifest.reranker_model ?? null,
       judge_model: verification?.semantic_audit.judge_model ?? null,
       elapsed_seconds: Number(((performance.now() - started) / 1000).toFixed(3)),
       answer: answerText,
