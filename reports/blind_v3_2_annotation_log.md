@@ -46,3 +46,5 @@ This is a prospective draft, not a measured benchmark. The five unsupported-cond
 - B32-24 was corrected from A15 local PDF p.12 to p.13 (printed journal p.1386). The corrected page image confirms the conclusion values: foam 57–89%, plates 50–87%, pellets 37–78%.
 - The ten abstention controls were reviewed against the stated source coverage and tested conditions: B32-31–35 request unsupported values/conditions within A12–A16; B32-36–40 reference absent source IDs A22–A26. The two control types must remain separately reported.
 - Visual verification is an AI-assisted second pass, not a separate human annotator's sign-off. Supervisor/independent human approval remains a research-quality limitation to disclose.
+
+- Benchmark execution trigger: `test: run frozen Blind v3.2 Gemini benchmarks [run-blind-v3.2]` (commit `5cd86733505aa805adf4b9cf3b8d7aa1d38bfb03`). Awaiting the GitHub Actions run and artifact verification; no benchmark result is claimed here.
