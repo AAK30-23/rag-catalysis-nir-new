@@ -1,57 +1,103 @@
 # Catalysis RAG Workbench
 
-Исследовательская RAG-система и интерактивное веб-приложение для поиска и проверяемых ответов по научным публикациям о каталитическом сжигании водорода, отходящих газов ТОТЭ (SOFC off-gas) и ЛОС (VOC). Проект включает веб-интерфейс (React 19 + TypeScript), сервер (Node.js + Express), гибридный retrieval (`BM25 + Gemini Embedding 2 + RRF + Reranking`), многоуровневую верификацию, Gemini OCR / оцифровку графиков и воспроизводимые наборы для оценки (`Audited v2`, `Dev v3`, `Blind Test v3.1`).
+Исследовательская RAG-система и веб-приложение для поиска и проверки информации в научных PDF по каталитическому сжиганию водорода, отходящим газам твердооксидных топливных элементов (SOFC off-gas) и смежным процессам.
 
-> **Статус:** инженерный прототип и основной набор CI-проверок реализованы; CI проверяет 30/30 unit/integration тестов, type-check, production build, PDF corpus audit, API smoke test и Dev v3 experiments. Облачные замеры Gemini и отдельные OCR/graph trials сохранены в `reports/`. **Полная научная готовность не подтверждена:** Blind v3.1 ретроспективно признан набором с пересечениями по страницам и таблицам (см. `reports/evaluation_isolation_audit.md`), независимый holdout и полноценный академический текст НИР ещё не завершены.
+**Текущий статус:** основной программный контур и routine CI проверены; реестр содержит **16 PDF (A01–A16), 223 страницы**. Измерения Dev v3 относятся к исходному подкорпусу A01–A11 (24 retrieval-кейса и отдельные answer experiments). Blind v3.2 — независимый holdout на 40 кейсов — имеет завершённые retrieval- и answer-артефакты. Blind v3.3 также заморожен и прошёл аудит изоляции и визуальную проверку; первый benchmark запущен в CI #688, его показатели необходимо считать pending до появления двух артефактов. Исторический Blind v3.1 признан regression/diagnostic из-за пересечений по страницам и таблицам.
 
-## Текущий стек и модули
+## Архитектура
 
-- **Frontend:** React 19, TypeScript, Vite (`src/`), 5 экранов: Вопросы (Q&A), Search Lab, Корпус и графики, Инспектор доказательств, Бенчмарк (`Audited v2` / `Dev v3`).
-- **Backend:** Node.js, Express, TypeScript (`server.ts`, `server/`).
-- **PDF, OCR и графики:** PDF.js text layer с флагом `needs_ocr` (< 120 символов); Gemini multimodal OCR (`reports/gemini_ocr_scan_audit.json`); визуальная оцифровка графиков через рендер страниц в 160 DPI PNG с разделением подграфиков (`reports/chart_digitization_audit.json`, эндпоинт `POST /api/corpus/document/:sourceId/extract-charts`).
-- **Лексический канал:** BM25 по единым `EvidenceBlocks` (текстовые чанки, структурированные таблицы, подписи к рисункам и оцифрованные графики) с научной нормализацией химических формул (`H₂O → H2O`, `Co₃O₄ → Co3O4`) и двуязычным RU↔EN словарём.
-- **Плотный семантический канал и fallback:** `Gemini Embedding 2` (768-мерный кэш `data_processed/embeddings_v2.json`, **968/968** блоков). При отсутствии ключа или исчерпании суточного лимита в основном поиске работает BM25-only (слабый `character-trigram TF-IDF` не подмешивается автоматически из-за подтверждённой деградации MRR@5 при смешивании 1:1).
-- **Reranking и гейтинг:** `deterministic` multi-signal (штраф за отсутствующие составные катализаторы и библиографию), `pairwise_cross_encoder`, опциональный Gemini `llm_listwise`.
-- **Верификация и автокоррекция (`server/verifier.ts`):** проверка цитат в контексте, чисел, неравенств (`<, >, ≤, ≥`), единиц, выравнивания `строка × столбец`, плюс опциональный Gemini `LLM-as-a-judge` и bounded 1-step self-correction.
-- **Защита загрузки PDF (`server/evidenceStore.ts`):** SHA-256 дубликаты (`409 PDF_DUPLICATE`), проверка `%PDF-` (`400 PDF_INVALID`), зашифрованные/битые PDF (`422`), лимит 25 МБ (`413`), атомарная запись манифеста и `validateTableAgainstPageText`.
+- **Frontend:** React 19, TypeScript, Vite; пять рабочих экранов: Q&A, Search Lab, Corpus, Evidence Inspector и Benchmark.
+- **Backend:** Node.js, Express, TypeScript.
+- **PDF:** PDF.js text layer, определение страниц без текстового слоя, контролируемый Gemini OCR.
+- **Evidence model:** единые EvidenceBlocks для текстовых фрагментов, структурированных таблиц, подписей и данных оцифрованных графиков.
+- **Retrieval:** BM25 + Gemini Embedding 2 dense retrieval + Reciprocal Rank Fusion (RRF) + deterministic reranking.
+- **Answer verification:** проверка наличия цитат в контексте, чисел, единиц, неравенств и связей Row × Column; abstention при недостаточности доказательств.
+- **Evaluation:** Dev v3, Blind v3.2 и Blind v3.3; аудит изоляции наборов, retrieval/answer metrics, bootstrap uncertainty и визуальная проверка gold-страниц.
 
-## Требования и запуск
+## Быстрый запуск
 
-Требуется Node.js 20+ и npm (для `render-dev-v3-audit-pages.sh` в Linux — `poppler-utils` и `python3-pil`). Ключ `GEMINI_API_KEY` задаётся в `.env` (или в переменных среды Render / GitHub Actions Secrets).
+Требуется Node.js 22+ и npm. В Linux для растеризации PDF нужны `poppler-utils` и `python3-pil`.
 
 ```bash
 npm install
-cp .env.example .env   # добавьте GEMINI_API_KEY при необходимости
-npm run lint           # tsc --noEmit
-npm test               # 30 unit/integration тестов (tests/evaluator.test.ts + tests/rag.test.ts)
-npm run build          # Vite production build
-npm run corpus:check   # аудит 11 PDF (A01–A11, 165 страниц)
-npm run smoke:test     # end-to-end API & upload/restart/delete smoke test
-npm run dev            # запуск сервера разработки на порту 3000
+cp .env.example .env
+# при необходимости задайте GEMINI_API_KEY в .env
+npm run lint
+npm test
+npm run build
+npm run corpus:check
+npm run smoke:test
+npm run dev
 ```
 
-## Корпус и тестовые наборы
+Откройте `http://localhost:3000`. Для локального диагностического режима ключ Gemini не обязателен, однако локальный fallback не эквивалентен облачным экспериментам Gemini Embedding 2 / Gemini generation. Не коммитьте `.env` и не публикуйте API-ключ.
 
-- **Корпус (`A01–A11`, 11 PDF, 165 страниц):** `A01, A04, A11` (H₂/воздух), `A02, A03, A09, A10` (SOFC off-gas), `A05–A08` (совместное сжигание ЛОС). `13` эталонных таблиц (`409` ячеек) прошли визуальную сверку (`reports/table_validation_log.md`).
-- **`evaluation_dataset_v2.json` (18 кейсов, заморожен):** `8 dev`, `7 blind_test` (исторический прогон: `17.86%` key facts), `3 diagnostic_controls`.
-- **`evaluation_dataset_v3.json` (`dev-v3.0-draft`, 28 кейсов):** `24 dev` (`A09–A11`) + `4 diagnostic_controls` (`D3-25..D3-28`), `0 blind_test`.
-- **`evaluation_dataset_blind_v3.json` (`blind-v3.1`, 12 кейсов, заморожен):** `10` ответных кейсов по `A01, A02, A03, A07, A09, A10, A11` (`6` с проверкой `Row × Column`) + `2` отказа (`B3-11, B3-12`). Ретроспективный аудит выявил повторное использование gold pages в 8/10 ответных кейсов и gold tables в 6/10; v3.1 — исторический regression-набор, а не независимый holdout (`reports/evaluation_isolation_audit.md`).
+## Основные команды
 
-## Основные измеренные результаты
+| Команда | Назначение |
+|---|---|
+| `npm run lint` | TypeScript type-check |
+| `npm test` | unit/integration tests |
+| `npm run build` | production frontend build |
+| `npm run corpus:check` | проверка 16 PDF / 223 страниц |
+| `npm run smoke:test` | API, PDF upload/restart/delete smoke test |
+| `npm run audit:corpus` | аудит извлечения исходных PDF |
+| `npm run benchmark:retrieval:dev:v3` | Dev v3 retrieval |
+| `npm run benchmark:answers:dev:v3` | Dev v3 answer baseline |
+| `npm run experiments:dev:v3` | controlled offline experiments |
+| `npm run audit:isolation:blind:v3_2` | аудит изоляции Blind v3.2 |
+| `npm run audit:isolation:blind:v3_3` | аудит изоляции Blind v3.3 |
 
-- **Настоящий `Gemini Embedding 2` на Dev v3 (`24 dev`, `reports/live_retrieval_benchmark_dev_v3_gemini_dense.json`):**
-  - `semantic_only (gemini-embedding-2)`: **S@1=`70.83%`, MRR@5=`0.8021`, nDCG@5=`0.8281`** (против TF-IDF S@1=`37.5%`, MRR@5=`0.5764`).
-  - `hybrid_deterministic_rerank`: **S@1=`70.83%`, S@3=`95.83%`, S@10=`100.0%`, MRR@5=`0.8333`, nDCG@5=`0.8669`**, `Table Hit@1 = 90.91%`.
-- **Сравнение систем на Dev v3 (`reports/experiments_dev_v3_summary.md`, 28 кейсов оффлайн):**
-  - `Legacy 39-rule`=`2.4%` фактов, `Simple LangChain RAG`=`20.5%`, `Simple BM25 RAG`=`49.4%`, `Clean Hybrid (без таблиц)`=`68.7%`, **`Clean Hybrid v2 (полный)`=`73.5%` key-fact токенов, `84.2%` числовых токенов, `90.0%` `Row × Column`, `79.2%` citation P/R, `100%` отказ (`4/4`)**.
-- **Облачные ответы + Semantic Judge на Dev v3 (`reports/live_answer_benchmark_dev_v3_cloud.json`):**
-  - **`89.47%` (`85/95`) числовых токенов**, **`95.8%` (`23/24`) достоверность по `LLM-as-a-judge`**, `100%` (`4/4`) отказ, `90.9%` gold-таблиц.
-- **Gemini OCR и оцифровка графиков:**
-  - `A10_p03_scan_fixture.pdf` (растровый скан, 0 символов PDF.js): **Gemini OCR прошёл (`1474` знака, токены `548`, `0.25`, `H2` — 3/3)** (`reports/gemini_ocr_scan_audit.json`).
-  - Оцифровка графиков (`A11` 15 графиков, `A10` 8 графиков): на 5 золотых точках `Fig. 11(b)` / `12(b)` — **5/5 (100%) в пределах ±2 п.п., MAE = 0.8 п.п.** (`reports/chart_digitization_audit.json`).
-- **Исторический regression-набор `Blind Test v3.1` (`reports/blind_v3_1_results_audit.md`, 12 кейсов с пересечениями):**
-  - **Retrieval:** `Hybrid + Rerank` **S@1=`60.0%`, S@3=`80.0%`, S@5=`90.0%`, MRR@5=`0.7033`, Table Hit@1=`100%`**.
-  - **Offline Extractive:** `66.67%` фактов, **`70.0%` (`7/10`)** полных ответов, **`83.33%` (`5/6`)** `Row × Column`, **`100%` (`2/2`)** отказ.
-  - **Cloud LLM + Semantic Judge:** **`75.76%`** key-fact токенов, **`80.0%` (`8/10`)** полных ответов, **`83.33%` (`5/6`)** `Row × Column`, **`80.0% / 80.0%`** citation P/R, **`100%` (`2/2`)** отказ, **`100%` (`10/10`) `is_faithful = true` (0 галлюцинаций)**.
+## Состав корпуса и наборы оценки
 
-Полный академический черновик НИР: [docs/ACADEMIC_NIR_DRAFT.md](docs/ACADEMIC_NIR_DRAFT.md). Входные PDF, необходимые для независимого Blind v3.2: [список документов A12–A16](docs/BLIND_V3_2_INPUTS_REQUIRED.md). Научная рамка и предварительный обзор литературы: [docs/LITERATURE_REVIEW_AND_RESEARCH_FRAMEWORK.md](docs/LITERATURE_REVIEW_AND_RESEARCH_FRAMEWORK.md). Кандидаты новых независимых источников A12+: [docs/PROSPECTIVE_SOURCE_CANDIDATES_A12_A16.md](docs/PROSPECTIVE_SOURCE_CANDIDATES_A12_A16.md). Статистическая неопределённость Dev v3: [bootstrap report](reports/dev_v3_bootstrap_uncertainty.md). Подробности: [Аудит пересечений](reports/evaluation_isolation_audit.md), [FINAL_RESEARCH_REPORT.md](FINAL_RESEARCH_REPORT.md), [RESEARCH_READINESS_CHECKLIST.md](RESEARCH_READINESS_CHECKLIST.md), [SUBMISSION_RUNBOOK.md](SUBMISSION_RUNBOOK.md), [docs/DEV_V3_PROTOCOL.md](docs/DEV_V3_PROTOCOL.md), [reports/blind_v3_1_results_audit.md](reports/blind_v3_1_results_audit.md).
+- **Corpus registry:** A01–A16, 16 PDF, 223 страницы.
+- **Measured Dev v3 subset:** A01–A11, 11 PDF, 165 страниц, 968 evidence blocks; Dev retrieval — 24 answerable cases.
+- **Blind v3.1:** исторический набор с пересечениями (8/10 gold-page и 6/10 gold-table overlap), используется только для regression/diagnostic.
+- **Blind v3.2:** 40 cases (30 answerable + 10 abstention controls), A12–A16; structural isolation passed; workflow #678 completed.
+- **Blind v3.3:** 40 cases (30 answerable + 10 abstention controls), A12–A16; no question/fact/page/table/cell overlap with previous datasets; candidate pages rendered and 15 gold pages inspected at full resolution. First benchmark is CI #688; use its artifacts before quoting metrics.
+
+## Измеренные результаты
+
+**Dev v3 retrieval (24 answerable cases, Gemini Embedding 2):**
+
+| Method | Success@1 | Success@3 | Success@10 | MRR@5 | nDCG@5 |
+|---|---:|---:|---:|---:|---:|
+| BM25 | 58.3% | 95.8% | 95.8% | 0.7569 | 0.8107 |
+| Gemini semantic | 70.8% | 87.5% | 95.8% | 0.8021 | 0.8281 |
+| Hybrid RRF | 66.7% | 91.7% | 95.8% | 0.8021 | 0.8321 |
+| Hybrid + deterministic rerank | 70.8% | 95.8% | 100.0% | 0.8333 | 0.8669 |
+
+Парный bootstrap-интервал разности MRR hybrid vs BM25 включает ноль; статистически доказанное превосходство не заявляется.
+
+**Dev v3 answer quality:**
+- Offline Clean Hybrid v2: key-fact token coverage 73.5%, numeric token coverage 84.2%, row×column table assertion accuracy 90.0%, abstention 4/4.
+- Cloud answer benchmark: numeric token coverage 89.47% (85/95), judge faithfulness 23/24, complete answers 11/24 (45.8%). Faithfulness и completeness — разные метрики.
+
+**Blind v3.2 — frozen independent holdout:**
+- Retrieval, 30 answerable cases: BM25 MRR@5 0.5567; Gemini semantic-only 0.7306 (Success@1 53.33%, Success@3 90.0%, Success@10 100%); hybrid RRF 0.6750; hybrid + deterministic rerank 0.6344.
+- Answer: key-fact coverage 59.55%, strict coverage 8.72%, complete answers 13/30 (43.33%), citation precision 45.76%, recall 56.67%, correct abstentions 7/10 (70%).
+- Backend was mixed: 36/40 cases used fallback `gemini-3.5-flash-lite`, four deterministic gates; semantic judge disabled. Embeddings 1515/1515. Table assertion accuracy 3/3 only on applicable cases. This is not a clean single-model Gemini benchmark.
+
+## Documentation and reports
+
+- [Final research report](FINAL_RESEARCH_REPORT.md)
+- [Academic NIR draft](docs/ACADEMIC_NIR_DRAFT.md)
+- [Research readiness checklist](RESEARCH_READINESS_CHECKLIST.md)
+- [Submission runbook](SUBMISSION_RUNBOOK.md)
+- [Blind v3.3 annotation log](reports/blind_v3_3_annotation_log.md)
+- [Dev v3 bootstrap uncertainty](reports/dev_v3_bootstrap_uncertainty.md)
+- [Literature review and research framework](docs/LITERATURE_REVIEW_AND_RESEARCH_FRAMEWORK.md)
+
+## API endpoints
+
+- `GET /api/health` — server and corpus status.
+- `GET /api/corpus` — corpus documents and structured evidence.
+- `POST /api/search` — retrieval and mode comparison.
+- `POST /api/answer` — evidence-grounded answer and verification.
+- `POST /api/ingest/pdf` — ingest a new PDF.
+- `POST /api/corpus/document/:sourceId/extract-charts` — chart digitization.
+- `GET /api/benchmark`, `POST /api/benchmark/run`, `POST /api/benchmark/answers` — benchmark endpoints.
+
+## Limitations
+
+The system is a research prototype, not an autonomous scientific authority. Retrieval quality does not guarantee a complete answer. Cloud models may fall back under quota or availability errors; benchmark reports must record actual models and settings. OCR and chart digitization were validated on limited fixtures/reference points, not on all possible scientific PDFs. Human verification against the source paper remains necessary.
