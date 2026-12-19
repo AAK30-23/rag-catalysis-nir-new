@@ -74,3 +74,11 @@ The experiment report is `reports/experiments_dev_v3_summary.md`. Its token-cove
 - Dedicated table retrieval on 11 gold-table cases: Hit@1 = 72.7%, Hit@3 = 90.9%, MRR = 0.803. Previous measured values were 63.6%, 81.8% and 0.7121 respectively.
 - Local extractive answer baseline: key-fact token coverage 74.70%, numeric token coverage 85.26%, complete answer rate 62.5% (15/24), abstention accuracy 100% (4/4). Gemini API and semantic judge were not active; embedding coverage was 0/1,376.
 - Blind v3.2 was not changed or used for tuning. The Dev v3.1 results are not a replacement for an independent blind evaluation.
+
+
+## Dev v3.1 answer-context ablation and multi-page synthesis (CI run #627)
+
+- CI: https://github.com/AAK30-23/rag-catalysis-nir-new/actions/runs/50488349006 (success).
+- Extractive fallback now considers all retrieved evidence blocks from the primary source paper, including adjacent PDF pages, while excluding evidence from other sources. Scientific ratio notation `R H2` and `R CO` is normalized to `RH2` and `RCO` so token retrieval and sentence selection can match PDF text where spaces were inserted by extraction.
+- Default context-size ablation: top-8 = key-fact 81.93%, numeric 90.53%, complete 66.67%; top-12 = 84.34%, 92.63%, 66.67%; top-16 = 85.54%, 92.63%, 70.83%. The benchmark default is updated to top-16 (pipeline maximum).
+- At top-16, 17/24 answerable cases are complete, numeric token coverage is 88/95, and 24/24 answerable-case citations are supported by selected evidence. Abstention accuracy remains 4/4. These are deterministic local/extractive metrics, not a semantic judge or Gemini cloud-generation score.

@@ -78,7 +78,7 @@ async function main() {
     : "extractive-synthesis";
   const allowFallback = process.env.ALLOW_MODEL_FALLBACK === "1";
   const useLlmRerank = process.env.DISABLE_LLM_RERANK === "1" ? false : undefined;
-  const answerTopBlocks = Math.max(1, Math.min(16, Number.parseInt(process.env.ANSWER_TOP_BLOCKS ?? "12", 10) || 12));
+  const answerTopBlocks = Math.max(1, Math.min(16, Number.parseInt(process.env.ANSWER_TOP_BLOCKS ?? "16", 10) || 12));
   const delayMs = cloudConfigured
     ? Math.max(0, Number(process.env.BENCHMARK_DELAY_MS ?? 1500))
     : 0;
