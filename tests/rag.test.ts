@@ -61,6 +61,18 @@ test("Corpus integrity: every registered source and physical PDF exists", async 
     assert.ok(store.pages.size >= 165, "Expanded corpus must retain at least the original 165 pages");
     assert.ok(store.blocks.length >= 450);
 
+    // A09-A11 previously came only from legacy chunks.jsonl, which interleaved
+    // two-column PDF text. The original PDFs must now supply the page-aware blocks.
+    const a09Page5 = store.pages.get("A09:5");
+    assert.ok(a09Page5, "A09 PDF page 5 must be re-extracted from the original PDF");
+    assert.match(a09Page5?.text ?? "", /70\.75/);
+    assert.match(a09Page5?.text ?? "", /74\.15/);
+    const a09Page5Block = store.blocks.find(
+      (block) => block.source_id === "A09" && block.page_pdf === 5 && block.block_type === "text_chunk"
+    );
+    assert.equal(a09Page5Block?.extraction_method, "pdfjs_layout_semantic_chunk");
+
+
     const pdfDir = path.join(process.cwd(), "corpus", "data", "pdf");
     for (const src of store.sources) {
       const fullPath = path.join(pdfDir, src.local_filename);
