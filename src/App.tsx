@@ -87,16 +87,16 @@ function sourceRoleLabel(role: string): string {
   return "Дополнительный источник";
 }
 function semanticBackendLabel(value: string): string {
-  if (!value || value === "disabled") return "не использовался в этом запуске";
-  if (/gemini/i.test(value)) return "включён (модель Gemini)";
-  if (/local_subword_tfidf/i.test(value)) return "включён в упрощённом локальном режиме";
+  if (!value || value === "disabled") return "не применялся в этом запуске";
+  if (/gemini/i.test(value)) return "нейросетевой поиск по смыслу (модель Gemini)";
+  if (/local_subword_tfidf/i.test(value)) return "упрощённый локальный поиск по смысловой близости (без нейросетевой модели)";
   return "включён";
 }
 function rerankerBackendLabel(value: string): string {
   if (!value || value === "none") return "не выполнялась";
-  if (value === "pairwise_cross_encoder") return "сравнение каждого найденного фрагмента с вопросом";
-  if (value === "deterministic_multi_signal") return "программная оценка по нескольким признакам";
-  if (value === "gemini-llm-reranker") return "дополнительная оценка языковой моделью";
+  if (value === "pairwise_cross_encoder") return "модель отдельно сравнивает каждый найденный фрагмент с вопросом";
+  if (value === "deterministic_multi_signal") return "программа повторно сортирует фрагменты по заданным признакам";
+  if (value === "gemini-llm-reranker") return "языковая модель повторно оценивает соответствие фрагментов вопросу";
   return "выполнялась";
 }
 function blockTypeLabel(value: string): string {
@@ -477,10 +477,10 @@ export default function App() {
 
   const navTabs: Array<{ id: TabId; label: string; icon: React.ReactNode }> = [
     { id: "qa", label: "Вопрос–Ответ", icon: <FlaskConical className="h-4 w-4" /> },
-    { id: "search", label: "Сравнение способов поиска", icon: <Search className="h-4 w-4" /> },
+    { id: "search", label: "Методы поиска (для разработчика)", icon: <Search className="h-4 w-4" /> },
     { id: "corpus", label: "Корпус и таблицы", icon: <Database className="h-4 w-4" /> },
     { id: "inspector", label: "Сравнение с оригиналом", icon: <FileSearch className="h-4 w-4" /> },
-    { id: "benchmark", label: "Проверка качества", icon: <BarChart3 className="h-4 w-4" /> },
+    { id: "benchmark", label: "Проверка системы (для разработчика)", icon: <BarChart3 className="h-4 w-4" /> },
   ];
 
   const selectedSourceInfo = corpus?.sources.find((s) => s.source_id === inspectSourceId);
@@ -537,10 +537,10 @@ export default function App() {
                 return !value;
               });
             }}
-            title="Обычный режим предназначен для работы с документами. Экспертный режим открывает настройки поиска и инструменты проверки."
+            title="Основной режим предназначен для повседневной работы с документами. Дополнительные инструменты открывают экспериментальные настройки поиска и проверки качества, которые нужны разработчику."
             className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100"
           >
-            {expertMode ? "Обычный режим" : "Экспертный режим"}
+            {expertMode ? "Скрыть дополнительные инструменты" : "Дополнительные инструменты"}
           </button>
 
           <button
@@ -706,7 +706,7 @@ export default function App() {
                       onChange={(e) => setContextOnly(e.target.checked)}
                       className="rounded border-slate-300"
                     />
-                    Найти только подтверждающие фрагменты (без формирования ответа)
+                    Найти только подтверждающие фрагменты
                   </label>
                 </div>}
               </div>
@@ -742,7 +742,7 @@ export default function App() {
                   <div className="flex items-center justify-between">
                     <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
                       <Cpu className="h-3.5 w-3.5" />
-                      Векторный индекс
+                      Подготовка поиска по смыслу
                     </h3>
                     <span className="font-mono text-[11px] text-slate-600 tabular-nums">
                       {corpus.embeddings.cached_blocks}/{corpus.embeddings.total_blocks} (
@@ -751,8 +751,8 @@ export default function App() {
                   </div>
                   <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
                     {corpus.embeddings_available
-                      ? "Доступны плотные нейросетевые эмбеддинги с кэшированием по content_hash."
-                      : "Семантический канал работает на автономном локальном индексе (subword + word TF-IDF)."}
+                      ? "Доступны нейросетевые числовые представления текста. Они позволяют сравнивать смысл вопроса и фрагментов; готовые представления сохраняются, чтобы не вычислять их повторно."
+                      : "Поиск по смыслу работает в упрощённом локальном режиме: программа сравнивает слова и их части, а не использует полноценную нейросетевую модель."}
                   </p>
                   {corpus.embeddings_available && corpus.embeddings.coverage_ratio < 1 && (
                     <button
@@ -762,8 +762,8 @@ export default function App() {
                       className="mt-2.5 w-full rounded border border-blue-300 bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-800 hover:bg-blue-100 disabled:opacity-50"
                     >
                       {indexingEmbeddings
-                        ? "Генерация векторных эмбеддингов..."
-                        : "Доиндексировать векторные блоки"}
+                        ? "Подготовка числовых представлений текста..."
+                        : "Подготовить поиск по смыслу для оставшихся фрагментов"}
                     </button>
                   )}
                   {embeddingMsg && (
@@ -831,7 +831,7 @@ export default function App() {
                         />
                       ) : (
                         <p className="text-xs text-slate-500">
-                          Включён режим context-only: ответ модели не генерировался.
+                          Включён режим поиска без составления ответа. Ниже показаны только найденные фрагменты документов.
                         </p>
                       )}
                     </div>
@@ -853,7 +853,7 @@ export default function App() {
                           ) : (
                             <ShieldAlert className="h-4 w-4 text-amber-600" />
                           )}
-                          Проверка ответа по исходным документам
+                          Проверка ответа по исходным статьям
                         </h3>
                         <span
                           className={`rounded px-2 py-0.5 font-mono text-[11px] font-semibold uppercase ${
@@ -944,16 +944,16 @@ export default function App() {
                   <div className="rounded-lg border border-slate-200 bg-white p-5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                        Фрагменты документов, использованные для ответа ({qaResult.manifest.selected_blocks.length})
+                        Фрагменты статей, на которых основан ответ ({qaResult.manifest.selected_blocks.length})
                       </h3>
                       <span className="font-mono text-[11px] text-slate-500 tabular-nums">
-                        Повторная оценка найденных фрагментов: {rerankerBackendLabel(qaResult.manifest.reranker_backend)} · Таблиц не прошло проверку: {qaResult.manifest.rejected_tables_count}
+                        Повторная сортировка: {rerankerBackendLabel(qaResult.manifest.reranker_backend)} · Таблиц отклонено при автоматической проверке: {qaResult.manifest.rejected_tables_count}
                       </span>
                     </div>
 
                     {expertMode && qaResult.manifest.bridged_terms.length > 0 && (
                       <p className="mt-1.5 font-mono text-[11px] text-slate-500">
-                        Дополнительные поисковые термины:{" "}
+                        Английские соответствия, добавленные к запросу:{" "}
                         {qaResult.manifest.bridged_terms.join(", ")}
                       </p>
                     )}
@@ -1060,9 +1060,9 @@ export default function App() {
                 <details className="mt-3 border-t border-slate-100 pt-3 text-[11px] text-slate-600">
                   <summary className="cursor-pointer font-medium text-slate-700">Как система обработала запрос?</summary>
                   <div className="mt-2 space-y-1.5 leading-relaxed">
-                    <p><b>Поиск по смыслу:</b> {semanticBackendLabel(searchResult.semantic_backend)}. Он помогает находить подходящие фрагменты, даже если формулировка вопроса отличается от текста статьи. {searchResult.semantic_backend === "disabled" ? "В этом запуске смысловые оценки не участвовали: для них нужны доступные векторные представления текста и подключение к модели. Поэтому результаты нельзя считать полноценным сравнением смыслового и комбинированного поиска." : ""}</p>
-                    <p><b>Повторная оценка результатов:</b> {rerankerBackendLabel(searchResult.reranker_backend)}. Она уточняет порядок уже найденных фрагментов.</p>
-                    <p><b>Дополнительные английские слова:</b> поскольку статьи написаны на английском, система добавляет к русскому запросу подходящие английские термины из общего словаря научных понятий. Это помогает искать по статьям на другом языке.</p>
+                    <p><b>Поиск по смыслу:</b> {semanticBackendLabel(searchResult.semantic_backend)}. Этот способ ищет не только одинаковые слова, но и близкие по значению формулировки. {searchResult.semantic_backend === "disabled" ? "В этом запуске он был отключён, поэтому сравнение смыслового и комбинированного поиска неполное. Причина отключения определяется настройками и доступностью соответствующего поискового механизма." : ""}</p>
+                    <p><b>Повторная сортировка:</b> {rerankerBackendLabel(searchResult.reranker_backend)}. Она не ищет новые документы, а меняет порядок уже найденных фрагментов, чтобы наиболее подходящие оказались выше.</p>
+                    <p><b>Перевод терминов для поиска:</b> поскольку статьи написаны на английском, система может дополнить русский запрос английскими научными терминами. Это общий словарь соответствий, подготовленный разработчиком, а не 39 специальных правил из второго метода. Список ниже показывает, какие именно слова были добавлены к этому запросу.</p>
                     <p className="font-mono text-[10px] text-slate-500">{searchResult.bridged_terms.length > 0 ? searchResult.bridged_terms.join(", ") : "Для этого запроса дополнительные слова не добавлялись."}</p>
                   </div>
                 </details>
@@ -1074,9 +1074,9 @@ export default function App() {
                 {/* Col 1: BM25 Raw */}
                 <div className="rounded-lg border border-slate-200 bg-white p-4">
                   <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                    Способ 1. Поиск по словам (BM25)
+                    Метод 1. Поиск по совпадению слов
                   </h3>
-                  <p className="mt-1 text-[11px] leading-relaxed text-slate-500">Находит страницы, где встречаются слова из вопроса. Лучше подходит для точных терминов, обозначений и формул.</p>
+                  <p className="mt-1 text-[11px] leading-relaxed text-slate-500">Ищет совпадения между словами вопроса и словами в статье. Особенно полезен для точных химических названий, формул, обозначений веществ и числовых параметров.</p>
                   <div className="mt-3 space-y-2">
                     {searchResult.bm25_raw.length === 0 ? (
                       <p className="rounded border border-slate-200 bg-slate-50 p-3 text-xs leading-relaxed text-slate-500">
@@ -1104,9 +1104,9 @@ export default function App() {
                 {/* Col 2: Legacy 39-rule Overfitted BM25 */}
                 <div className="rounded-lg border border-amber-200 bg-white p-4">
                   <h3 className="text-xs font-semibold uppercase tracking-wide text-amber-800">
-                    Способ 2. Старый поиск с добавлением слов
+                    Метод 2. Поиск с ручным добавлением переводов
                   </h3>
-                  <p className="mt-1 text-[11px] leading-relaxed text-slate-500">К отдельным русским словам добавляются заранее заданные английские соответствия. Эти 39 правил вручную составили на раннем этапе разработки под формулировки уже известных проверочных вопросов. Поэтому способ может хорошо работать на знакомых вопросах, но хуже — на новых. В основной версии он не используется и оставлен только для сравнения.</p>
+                  <p className="mt-1 text-[11px] leading-relaxed text-slate-500">К некоторым русским словам добавляются заранее записанные английские соответствия. Список из 39 правил разработчик вручную составил на раннем этапе проекта по уже известным проверочным вопросам. Это не универсальный словарь и не правила из научных статей: такой способ мог подстраиваться под знакомые вопросы и хуже работать с новыми. В основной версии системы он не используется и показан только для сравнения.</p>
                   <details className="mt-2 text-[11px] text-slate-600">
                     <summary className="cursor-pointer font-medium">Какие слова добавлены к этому вопросу?</summary>
                     <p className="mt-1 break-words font-mono text-[10px]">{searchResult.legacy_overfitted_added_terms.length > 0 ? searchResult.legacy_overfitted_added_terms.join(", ") : "Для этого вопроса ни одно из 39 правил не сработало."}</p>
@@ -1132,9 +1132,9 @@ export default function App() {
                 {/* Col 3: Clean Hybrid v2 Blocks */}
                 <div className="rounded-lg border border-blue-200 bg-white p-4">
                   <h3 className="text-xs font-semibold uppercase tracking-wide text-blue-800">
-                    Способ 3. Комбинированный поиск
+                    Метод 3. Комбинированный поиск
                   </h3>
-                  <p className="mt-1 text-[11px] leading-relaxed text-slate-500">Объединяет поиск по словам и поиск по смыслу. Затем поднимает выше фрагменты, которые лучше отвечают на вопрос.</p>
+                  <p className="mt-1 text-[11px] leading-relaxed text-slate-500">Сначала объединяет результаты поиска по совпадению слов и поиска по смыслу. Затем повторно оценивает найденные фрагменты и располагает наиболее подходящие выше. Это основной способ, используемый при подготовке ответов.</p>
                   <div className="mt-3 space-y-2">
                     {searchResult.clean_hybrid_v2.map((hit: CleanBlockHit) => (
                       <div
@@ -1151,7 +1151,7 @@ export default function App() {
                           <span className="tabular-nums">{hit.rerank_score.toFixed(3)}</span>
                         </div>
                         <div className="mt-0.5 text-[10px] text-slate-500">
-                          {blockTypeLabel(hit.block_type)} · {hit.passed_gate ? "прошёл проверку соответствия" : "не прошёл проверку соответствия"}
+                          {blockTypeLabel(hit.block_type)} · {hit.passed_gate ? "прошёл автоматическую проверку соответствия" : "не прошёл автоматическую проверку соответствия"}
                         </div>
                         <p className="mt-1 text-[11px] text-slate-700 line-clamp-3">{hit.text}</p>
                       </div>
@@ -1162,9 +1162,9 @@ export default function App() {
                 {/* Col 4: Gated Tables */}
                 <div className="rounded-lg border border-teal-200 bg-white p-4">
                   <h3 className="text-xs font-semibold uppercase tracking-wide text-teal-800">
-                    Дополнительно найденные таблицы
+                    Отдельно найденные таблицы
                   </h3>
-                  <p className="mt-1 text-[11px] leading-relaxed text-slate-500">Это не четвёртый способ поиска. Здесь показаны таблицы, которые система дополнительно нашла и проверила на соответствие вопросу.</p>
+                  <p className="mt-1 text-[11px] leading-relaxed text-slate-500">Это не четвёртый метод. Таблицы ищутся отдельно от обычных текстовых фрагментов, потому что важны не только слова, но и правильная связь заголовков столбцов со значениями в строках. Найденные таблицы дополнительно проверяются на соответствие вопросу.</p>
                   <div className="mt-3 space-y-2">
                     {searchResult.table_hits.length === 0 ? (
                       <p className="rounded border border-slate-200 bg-slate-50 p-3 text-xs text-slate-500">
@@ -1273,7 +1273,7 @@ export default function App() {
             {/* Sources Registry */}
             <section className="rounded-lg border border-slate-200 bg-white p-5">
               <h2 className="text-sm font-semibold text-slate-900">
-                Реестр источников ({corpus.sources.length})
+                Список статей ({corpus.sources.length})
               </h2>
               <div className="mt-3 overflow-x-auto">
                 <table className="min-w-full divide-y divide-slate-200 text-xs">
@@ -1281,7 +1281,7 @@ export default function App() {
                     <tr>
                       <th className="px-3 py-2 font-semibold" title="Внутренний номер статьи в библиотеке документов.">Код</th>
                       <th className="px-3 py-2 font-semibold">Название и авторы</th>
-                      <th className="px-3 py-2 font-semibold" title="Показывает, насколько статья близка к основной теме исследования.">Назначение статьи</th>
+                      <th className="px-3 py-2 font-semibold" title="Показывает, насколько статья близка к основной теме исследования.">Роль статьи в библиотеке</th>
                       <th className="px-3 py-2 font-semibold" title="Количество страниц, извлечённых текстовых фрагментов и таблиц.">Страниц · фрагментов · таблиц</th>
                       <th className="px-3 py-2 font-semibold">Действия</th>
                     </tr>
@@ -1549,14 +1549,14 @@ export default function App() {
               )}
             </div>
 
-            <p className="rounded-lg border border-blue-100 bg-blue-50/60 px-4 py-3 text-xs leading-relaxed text-blue-900">Этот раздел нужен, чтобы проверить, правильно ли система прочитала статью. Слева показаны извлечённые текст, таблицы и подписи; справа — та же страница в исходном PDF. Сравните их, если нужно убедиться, что не потерялись числа, формулы, строки таблицы или подписи к рисункам.</p>
+            <p className="rounded-lg border border-blue-100 bg-blue-50/60 px-4 py-3 text-xs leading-relaxed text-blue-900">Здесь можно проверить качество чтения статьи программой. Слева показаны извлечённые текст, таблицы и подписи к рисункам; справа — та же страница исходного документа. Сравните их, если нужно убедиться, что программа не пропустила числа, формулы, строки таблицы или подписи.</p>
 
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
               {/* Left: text and tables extracted from the PDF page */}
               <div className="space-y-4 lg:col-span-6">
                 <div className="rounded-lg border border-slate-200 bg-white p-4">
                   <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                    Извлечённые данные со страницы {selectedSourceInfo?.title ?? inspectSourceId}, PDF стр. {inspectPagePdf}
+                    Что система извлекла со страницы {selectedSourceInfo?.title ?? inspectSourceId}, PDF стр. {inspectPagePdf}
                   </h3>
                   {inspectLoading ? (
                     <p className="mt-4 text-xs text-slate-500">Загрузка...</p>
@@ -1633,8 +1633,8 @@ export default function App() {
                     }}
                     className="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium"
                   >
-                    <option value="evaluation_dataset_v3.json">Набор для настройки v3 (статьи A01–A11, 28 вопросов)</option>
-                    <option value="evaluation_dataset_v2.json">Проверенный набор v2 (18 вопросов)</option>
+                    <option value="evaluation_dataset_v3.json">Вопросы для разработки и настройки (28 вопросов, статьи A01–A11)</option>
+                    <option value="evaluation_dataset_v2.json">Ранее использовавшийся набор вопросов (18 вопросов)</option>
                   </select>
                   <select
                     value={answerBenchSplit}
@@ -1642,13 +1642,13 @@ export default function App() {
                     className="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium"
                   >
                     <option value="dev">
-                      {benchmarkDataset === "evaluation_dataset_v3.json" ? "Набор для настройки v3 (24 вопроса)" : "Набор для настройки v2 (8 вопросов)"}
+                      {benchmarkDataset === "evaluation_dataset_v3.json" ? "Основные вопросы для настройки (24)" : "Основные вопросы прежнего набора (8)"}
                     </option>
                     <option value="diagnostic_controls">
-                      {benchmarkDataset === "evaluation_dataset_v3.json" ? "Дополнительные проверочные вопросы v3 (4)" : "Дополнительные проверочные вопросы v2 (3)"}
+                      {benchmarkDataset === "evaluation_dataset_v3.json" ? "Дополнительные контрольные вопросы (4)" : "Дополнительные контрольные вопросы прежнего набора (3)"}
                     </option>
                     {benchmarkDataset === "evaluation_dataset_v2.json" && (
-                      <option value="blind_test">Независимая итоговая проверка v2 (7 вопросов, архив)</option>
+                      <option value="blind_test">Независимая итоговая проверка прежнего набора (7 вопросов)</option>
                     )}
                     <option value="all">Все вопросы набора</option>
                   </select>
@@ -1668,7 +1668,7 @@ export default function App() {
               {answerBenchReport && (
                 <div className="mt-4 space-y-4 border-t border-slate-100 pt-4">
                   <div className="flex flex-wrap gap-x-4 text-xs text-slate-500">
-                    <span>Вид проверки: {splitLabel(answerBenchReport.split_filter)}</span>
+                    <span>Какие вопросы проверялись: {splitLabel(answerBenchReport.split_filter)}</span>
                     <span>·</span>
                     <span>Вопросов: {answerBenchReport.cases_total}</span>
                     <span>·</span>
@@ -1751,7 +1751,7 @@ export default function App() {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="text-sm font-semibold text-slate-900">
-                    Повторяемое сравнение способов поиска на одном наборе вопросов
+                    Сравнение методов поиска на одинаковых вопросах
                   </h2>
                   <p className="mt-1 text-xs text-slate-600">
                     Все способы поиска проверяются на одних и тех же вопросах и статьях. Это позволяет сравнить, как часто каждый способ находит страницу с правильным ответом и насколько высоко она оказывается в списке. Раздел предназначен для исследования и настройки системы, а не для повседневной работы с вопросами.
@@ -1769,9 +1769,9 @@ export default function App() {
                     className="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium"
                   >
                     <option value="all">Все вопросы ({benchmarkDataset === "evaluation_dataset_v3.json" ? "28" : "18"})</option>
-                    <option value="dev">Вопросы для настройки</option>
+                    <option value="dev">Вопросы для настройки системы</option>
                     {benchmarkDataset === "evaluation_dataset_v2.json" && (
-                      <option value="blind_test">Независимая итоговая проверка (архив)</option>
+                      <option value="blind_test">Независимая итоговая проверка прежнего набора</option>
                     )}
                     <option value="diagnostic_controls">Дополнительные проверочные вопросы</option>
                   </select>
@@ -1794,7 +1794,7 @@ export default function App() {
               {liveBenchReport && (
                 <div className="mt-4 space-y-5 border-t border-slate-100 pt-4">
                   <div className="flex flex-wrap gap-x-4 text-xs text-slate-500">
-                    <span>Вид проверки: {splitLabel(liveBenchReport.split_filter)}</span>
+                    <span>Какие вопросы проверялись: {splitLabel(liveBenchReport.split_filter)}</span>
                     <span>·</span>
                     <span>Смысловой поиск: {semanticBackendLabel(liveBenchReport.semantic_backend)}</span>
                     <span>·</span>
@@ -1927,7 +1927,7 @@ export default function App() {
 
                 <div className="rounded-lg border border-slate-200 bg-white p-5">
                   <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                    Список проверочных вопросов{" "}
+                    Вопросы, используемые для проверки системы{" "}
                     {benchmarkDataset === "evaluation_dataset_v3.json"
                       ? `Набор для настройки v3 (${benchmark.dataset_v3?.cases?.length ?? 0} вопросов)`
                       : `Проверенный набор v2 (${benchmark.dataset_v2?.cases?.length ?? 0} вопросов)`}
@@ -1943,7 +1943,7 @@ export default function App() {
                       >
                         <div className="min-w-0">
                           <div className="font-mono text-[11px] font-semibold text-slate-900">
-                            Внутренний номер вопроса: {tc.id} · {splitLabel(tc.split)} · Ожидается: {behaviorLabel(tc.expected_behavior)}
+                            Тип вопроса: {splitLabel(tc.split)} · Ожидаемое поведение: {behaviorLabel(tc.expected_behavior)}
                           </div>
                           <p className="mt-0.5 text-[11px] text-slate-600 line-clamp-2">
                             {tc.question}
