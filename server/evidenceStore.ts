@@ -215,7 +215,7 @@ export function validateTableAgainstPageText(
 }
 
 const ROOT_DIR = process.cwd();
-const PDF_EXTRACTION_VERSION = "pdfjs-column-boundaries-v2";
+const PDF_EXTRACTION_VERSION = "poppler-layout-columns-v1";
 const CHUNKS_PATH = path.join(ROOT_DIR, "data_processed", "chunks.jsonl");
 const SOURCES_CSV_PATH = path.join(ROOT_DIR, "sources_manifest.csv");
 const REPORTS_DIR = path.join(ROOT_DIR, "reports");
@@ -619,6 +619,85 @@ export function getOcrPageStatus(
   };
 }
 
+export function splitPopplerLayoutColumns(rawPage: string): string {
+  const lines = rawPage.replace(/\r/g, "").split("\n");
+  const gapPositions: number[] = [];
+  for (const line of lines) {
+    for (const match of line.matchAll(/ {8,}/g)) {
+      const start = match.index ?? -1;
+      const end = start + match[0].length;
+      if (start >= 0 && line.slice(0, start).trim() && line.slice(end).trim()) {
+        gapPositions.push(start);
+      }
+    }
+  }
+
+  if (gapPositions.length < 8) return cleanPdfText(rawPage);
+  gapPositions.sort((a, b) => a - b);
+  let bestStart = 0;
+  let bestEnd = 0;
+  let right = 0;
+  for (let left = 0; left < gapPositions.length; left++) {
+    while (right < gapPositions.length && gapPositions[right] - gapPositions[left] <= 12) right++;
+    if (right - left > bestEnd - bestStart) {
+      bestStart = left;
+      bestEnd = right;
+    }
+  }
+  const cluster = gapPositions.slice(bestStart, bestEnd);
+  if (cluster.length < 8) return cleanPdfText(rawPage);
+  const splitAt = cluster[Math.floor(cluster.length / 2)];
+
+  const leftLines: string[] = [];
+  const rightLines: string[] = [];
+  for (const line of lines) {
+    const left = line.slice(0, splitAt).trim();
+    const rightText = line.slice(splitAt).trim();
+    if (left) leftLines.push(left);
+    if (rightText) rightLines.push(rightText);
+  }
+  if (leftLines.length < 5 || rightLines.length < 5) return cleanPdfText(rawPage);
+
+  return cleanPdfText(\`\${leftLines.join("\\n")}\\n\\n\${rightLines.join("\\n")}\`);
+}
+
+function extractPagesWithPoppler(
+  buffer: Buffer
+): Array<{ page_pdf: number; text: string; needs_ocr: boolean }> | null {
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "rag-poppler-"));
+  const tempPdf = path.join(tempDir, "source.pdf");
+  try {
+    fs.writeFileSync(tempPdf, buffer);
+    const output = execFileSync(
+      "pdftotext",
+      ["-layout", "-enc", "UTF-8", tempPdf, "-"],
+      { encoding: "utf8", maxBuffer: 128 * 1024 * 1024 }
+    );
+    const rawPages = output.split("\\f");
+    if (rawPages.length > 1 && rawPages[rawPages.length - 1].trim() === "") rawPages.pop();
+    if (rawPages.length === 0) return null;
+    return rawPages.map((raw, index) => {
+      const text = splitPopplerLayoutColumns(raw);
+      return {
+        page_pdf: index + 1,
+        text,
+        needs_ocr: text.replace(/\\s/g, "").length < 40,
+      };
+    });
+  } catch {
+    // Poppler is optional at runtime; fall back to PDF.js on Windows or minimal installs.
+    return null;
+  } finally {
+    fs.rmSync(tempDir, { recursive: true, force: true });
+  }
+}
+
+async function extractPagesWithPdf(
+  buffer: Buffer
+): Promise<Array<{ page_pdf: number; text: string; needs_ocr: boolean }>> {
+  return extractPagesWithPoppler(buffer) ?? await extractPagesWithPdf(buffer);
+}
+
 async function extractPagesWithPdfJs(buffer: Buffer): Promise<Array<{ page_pdf: number; text: string; needs_ocr: boolean }>> {
   const loadingTask = pdfjsLib.getDocument({
     data: new Uint8Array(buffer),
@@ -767,7 +846,7 @@ export class EvidenceStore {
           normalized_text: normalizeForIndexing(p.text),
           document_role: role,
           is_user_uploaded: isUploaded,
-          extraction_method: isUploaded ? "pdfjs_layout_semantic_chunk" : "reconstructed_semantic_chunk",
+          extraction_method: isUploaded ? "pdf_layout_semantic_chunk" : "reconstructed_semantic_chunk",
           quality_status: page.needs_ocr ? "low_text_density" : "clean",
         });
       });
@@ -1276,7 +1355,7 @@ export class EvidenceStore {
     // Parse the PDF before persisting it so malformed or encrypted files do not leave orphaned uploads.
     let pages: Array<{ page_pdf: number; text: string; needs_ocr: boolean }>;
     try {
-      pages = await extractPagesWithPdfJs(params.buffer);
+      pages = await extractPagesWithPdf(params.buffer);
     } catch (parseErr) {
       const errName = (parseErr as { name?: string })?.name ?? "";
       const errMsg = parseErr instanceof Error ? parseErr.message : String(parseErr);
@@ -1735,7 +1814,7 @@ export class EvidenceStore {
   }
 
   public async auditPdfBuffer(buffer: Buffer): Promise<Array<{ page_pdf: number; text_characters: number; needs_ocr: boolean }>> {
-    const pages = await extractPagesWithPdfJs(buffer);
+    const pages = await extractPagesWithPdf(buffer);
     return pages.map((page) => ({
       page_pdf: page.page_pdf,
       text_characters: page.text.length,
@@ -1756,7 +1835,7 @@ export class EvidenceStore {
     for (const source of this.loadBaseSources()) {
       const pdfPath = path.join(ROOT_DIR, "corpus", "data", "pdf", source.local_filename);
       if (!fs.existsSync(pdfPath)) continue;
-      const pages = await extractPagesWithPdfJs(fs.readFileSync(pdfPath));
+      const pages = await extractPagesWithPdf(fs.readFileSync(pdfPath));
       results.push({
         source_id: source.source_id,
         file_name: source.local_filename,
