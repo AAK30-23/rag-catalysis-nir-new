@@ -725,27 +725,28 @@
       "id": "B33-24",
       "split": "blind_test",
       "difficulty": 3,
-      "question": "Какой постоянный расход H2 использовали при durability test foam-supported Pt/Al2O3 в A15?",
+      "question": "Каковы gas hourly space velocity (GHSV) и inlet velocity при 1 bar в расчётных условиях A12?",
       "expected_behavior": "answer",
       "gold_pages": [
         {
-          "source_id": "A15",
-          "page_pdf": 9
+          "source_id": "A12",
+          "page_pdf": 4
         }
       ],
       "gold_tables": [],
       "key_facts": [
-        "Constant H2 flow = 138 mL/min"
+        "GHSV = 92,000 h−1",
+        "Inlet velocity at 1 bar = 1 m/s"
       ],
-      "gold_answer": "При испытании поддерживали постоянный поток H2 138 mL/min.",
+      "gold_answer": "GHSV составляла 92,000 h−1; inlet velocity при 1 bar была 1 m/s.",
       "gold_evidence": [
         {
-          "source_id": "A15",
-          "page_pdf": 9,
-          "evidence_span": "the foam-supported Pt/Al2O3 catalyst was exposed to a constant H2 flow of 138 mL/min for 480 h."
+          "source_id": "A12",
+          "page_pdf": 4,
+          "evidence_span": "The inlet velocity is UIN = 1 m/s at 1 bar ... The resulting GHSV (gas hourly space velocity) is 92 000 h−1."
         }
       ],
-      "application_stratum": "passive_autocatalytic_recombiner"
+      "application_stratum": "SOFC_offgas"
     },
     {
       "id": "B33-25",
