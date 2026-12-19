@@ -1778,18 +1778,19 @@ export class EvidenceStore {
       const buffer = fs.readFileSync(pdfPath);
       const sha256 = crypto.createHash("sha256").update(buffer).digest("hex");
       const existing = this.loadUploadedDocs().find((doc) => doc.source.source_id.toUpperCase() === source.source_id.toUpperCase());
+      const alreadyIndexed = Array.from(this.pages.values()).some((page) => page.source_id.toUpperCase() === source.source_id.toUpperCase());
       const needsLayoutRebuild = Boolean(
-        existing &&
-        existing.pdf_sha256 === sha256 &&
-        existing.pages.length > 0 &&
-        existing.extraction_version !== PDF_EXTRACTION_VERSION
+        (existing &&
+          existing.pdf_sha256 === sha256 &&
+          existing.pages.length > 0 &&
+          existing.extraction_version !== PDF_EXTRACTION_VERSION) ||
+        (!existing && alreadyIndexed && ["A09", "A10", "A11"].includes(source.source_id.toUpperCase()))
       );
       if (existing?.pdf_sha256 === sha256 && existing.pages.length > 0 && !needsLayoutRebuild) {
         results.push({ source_id: source.source_id, pages_extracted: existing.pages.length, tables_extracted: existing.tables.length, figures_extracted: existing.figures.length, skipped: true });
         continue;
       }
-      const alreadyIndexed = Array.from(this.pages.values()).some((page) => page.source_id.toUpperCase() === source.source_id.toUpperCase());
-      if (alreadyIndexed && !existing) continue;
+      if (alreadyIndexed && !existing && !needsLayoutRebuild) continue;
 
       // A one-time layout rebuild must be deterministic and must not trigger
       // paid multimodal extraction just because an API key happens to be present.
