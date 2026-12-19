@@ -51,6 +51,30 @@ export function cleanPdfText(raw: string): string {
 }
 
 /**
+ * Split extracted PDF text into readable sentence candidates for extractive answers.
+ * PDF column/layout artifacts often leave a lowercase continuation immediately after
+ * a period. Splitting at every sentence boundary and requiring a plausible sentence
+ * start plus a terminal boundary prevents those orphaned fragments from being cited
+ * as standalone scientific claims.
+ */
+export function splitReadableEvidenceSentences(text: string): string[] {
+  const normalized = cleanPdfText(text).replace(/[ \\t]+/g, " ");
+  return normalized
+    .split(/(?<=[.!?])\\s+(?=[A-Za-zА-ЯЁа-яё0-9])/u)
+    .map((part) => part.trim().replace(/^[•◦]\\s*/, ""))
+    .filter((sentence) => sentence.length >= 30 && sentence.length <= 800)
+    .filter((sentence) =>
+      /^[A-ZА-ЯЁ0-9Α-Ω]/u.test(sentence) ||
+      /^[a-z]\\s*=/i.test(sentence) ||
+      /^\\d+(?:[.,]\\d+)?\\s*(?:%|ppm|ppb|°\\s*C|eV|эВ|mm|LPM|bar|K)\\b/i.test(sentence)
+    )
+    .filter((sentence) =>
+      /[.!?]["'”’)}\\]]?$/.test(sentence) ||
+      /(?:%|ppm|ppb|°\\s*C|eV|эВ|mm|LPM|bar|K|cells?)["'”’)}\\]]?$/i.test(sentence)
+    );
+}
+
+/**
  * Normalizes chemical notation, units, and subscripts/superscripts for retrieval tokenization.
  * Domain-general only: zero test-question or corpus-specific phrase hacks.
  */
