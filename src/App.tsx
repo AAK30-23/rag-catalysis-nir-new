@@ -538,7 +538,7 @@ export default function App() {
     <div className="min-h-screen bg-[#F8FAFC] text-slate-900">
       {/* Single 1-row 3-zone Workbench Header */}
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-3">
           <div className="flex items-center gap-3">
             <div className="flex h-8 w-8 items-center justify-center rounded-md border border-slate-300 bg-slate-900 text-white">
               <FlaskConical className="h-4 w-4" />
@@ -555,7 +555,7 @@ export default function App() {
             </div>
           </div>
 
-          <nav className="hidden items-center gap-1 lg:flex">
+          <nav className="order-3 hidden w-full flex-wrap items-center gap-1 border-t border-slate-100 pt-2 lg:flex">
             {navTabs.filter((tab) => expertMode || tab.id === "qa" || tab.id === "corpus").map((tab) => {
               const active = activeTab === tab.id;
               return (
@@ -570,7 +570,15 @@ export default function App() {
                   }`}
                 >
                   {tab.icon}
-                  {tab.id === "corpus" ? "Документы" : tab.id === "qa" ? "Задать вопрос" : tab.label}
+                  {tab.id === "corpus"
+                    ? "Документы"
+                    : tab.id === "qa"
+                      ? "Задать вопрос"
+                      : tab.id === "search"
+                        ? "Методы поиска"
+                        : tab.id === "inspector"
+                          ? "Сверка с PDF"
+                          : "Проверка качества"}
                 </button>
               );
             })}
