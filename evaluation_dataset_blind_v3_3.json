@@ -289,7 +289,7 @@
       "id": "B33-08",
       "split": "blind_test",
       "difficulty": 3,
-      "question": "Какие базовые условия использовали в лабораторном испытании каталитического сжигания CH4 в A13?",
+      "question": "Какие геометрические размеры имел Inconel reactor, использованный для каталитического окисления CH4 в A13?",
       "expected_behavior": "answer",
       "gold_pages": [
         {
@@ -299,17 +299,16 @@
       ],
       "gold_tables": [],
       "key_facts": [
-        "H2O = 10 wt%",
-        "O2/2CH4 = 20",
-        "GHSV = 10000 h−1",
-        "Inlet temperature = 580 °C"
+        "Outer diameter = 25.4 mm",
+        "Internal diameter = 22.0 mm",
+        "Reactor length = 600 mm"
       ],
-      "gold_answer": "H2O — 10 wt%; O2/2CH4 — 20; GHSV — 10000 h−1; inlet temperature — 580 °C.",
+      "gold_answer": "Внешний диаметр — 25.4 mm, внутренний — 22.0 mm, длина — 600 mm.",
       "gold_evidence": [
         {
           "source_id": "A13",
           "page_pdf": 3,
-          "evidence_span": "H2O concentration of 10 wt%, O2/2CH4 ratio of 20, inlet temperature of 580 °C, and a GHSV of 10,000 h−1."
+          "evidence_span": "The catalytic oxidation of the CH4 was performed in a 1-inch diameter Inconel reactor ... outer diameter = 25.4 mm, internal diameter = 22.0 mm, and length = 600 mm."
         }
       ],
       "application_stratum": "CH4_catalytic_combustion"
@@ -318,7 +317,7 @@
       "id": "B33-09",
       "split": "blind_test",
       "difficulty": 3,
-      "question": "Каковы total feed rate и GHSV в 5-kW scale AOG combustion experiment статьи A13?",
+      "question": "Каковы общий расход подачи и условия предварительного восстановления катализатора в 5-kW scale AOG experiment A13?",
       "expected_behavior": "answer",
       "gold_pages": [
         {
@@ -329,14 +328,15 @@
       "gold_tables": [],
       "key_facts": [
         "Total feed rate = 403.0 mL/min",
-        "GHSV = 16800 h−1"
+        "Catalyst reduction = 400 °C for 60 min",
+        "Reduction gas = 10% H2/N2"
       ],
-      "gold_answer": "403.0 mL/min и 16800 h−1.",
+      "gold_answer": "Общий расход составлял 403.0 mL/min. Катализатор предварительно восстанавливали при 400 °C в течение 60 min в потоке 10% H2/N2.",
       "gold_evidence": [
         {
           "source_id": "A13",
           "page_pdf": 3,
-          "evidence_span": "The total feed rate was calculated as 403.0 mL/min, and the catalyst was modified to provide a GHSV of 16,800 h−1."
+          "evidence_span": "The total feed rate for the 5-kW scale AOG combustion experiment was calculated as 403.0 mL/min ... The catalyst was reduced at 400 °C for 60 min under a 10% H2/N2 flow before the reaction."
         }
       ],
       "application_stratum": "CH4_catalytic_combustion"
@@ -399,7 +399,7 @@
       "id": "B33-12",
       "split": "blind_test",
       "difficulty": 4,
-      "question": "При каких inlet temperatures сжигание CH4 начиналось и при каких температурах CH4 переставал обнаруживаться для catalysts C и D?",
+      "question": "При какой inlet temperature CH4 combustion начиналось для catalyst A и при какой температуре CH4 переставал обнаруживаться?",
       "expected_behavior": "answer",
       "gold_pages": [
         {
@@ -409,15 +409,15 @@
       ],
       "gold_tables": [],
       "key_facts": [
-        "Catalyst C: combustion at 200 °C; CH4 not detected at 300 °C",
-        "Catalyst D: combustion at 300 °C; CH4 not detected at 400 °C"
+        "Catalyst A combustion onset = 300 °C",
+        "Catalyst A CH4 not detected = 580 °C"
       ],
-      "gold_answer": "Catalyst C: начало при 200 °C, CH4 не обнаруживался при 300 °C. Catalyst D: начало при 300 °C, CH4 не обнаруживался при 400 °C.",
+      "gold_answer": "Для catalyst A сжигание CH4 начиналось при 300 °C; при 580 °C CH4 уже не обнаруживался.",
       "gold_evidence": [
         {
           "source_id": "A13",
-          "page_pdf": 6,
-          "evidence_span": "The CH4 combustion with catalysts C and D occurred at the inlet temperatures of 200 and 300 °C, respectively, and unburned CH4 was not detected at 300 and 400 °C, respectively."
+          "page_pdf": 5,
+          "evidence_span": "The CH4 combustion with catalyst A did not occur until the inlet temperature reached 300 °C ... CH4 was no longer detected at 580 °C."
         }
       ],
       "application_stratum": "CH4_catalytic_combustion"
@@ -426,7 +426,7 @@
       "id": "B33-13",
       "split": "blind_test",
       "difficulty": 4,
-      "question": "Какие CO и CH4 conversions получили для catalyst C в 5-kW scale test при O2/C ratios 15 и 12?",
+      "question": "Как менялась CO2 concentration в продукте 5-kW AOG experiment A13 при изменении O2/C ratio с 15 до 12?",
       "expected_behavior": "answer",
       "gold_pages": [
         {
@@ -436,16 +436,15 @@
       ],
       "gold_tables": [],
       "key_facts": [
-        "CO conversion exceeded 98% for all air-fuel ratios",
-        "CH4 conversion = 72.5% at O2/C 15",
-        "CH4 conversion = 70.3% at O2/C 12"
+        "O2/C ratio 15: CO2 = 3.18%",
+        "O2/C ratio 12: CO2 = 3.05%"
       ],
-      "gold_answer": "CO conversion превышала 98%; CH4 conversion составляла 72.5% при O2/C = 15 и 70.3% при O2/C = 12.",
+      "gold_answer": "При O2/C = 15 концентрация CO2 составляла 3.18%; при O2/C = 12 — 3.05%.",
       "gold_evidence": [
         {
           "source_id": "A13",
           "page_pdf": 6,
-          "evidence_span": "the catalyst showed a CO combustion conversion exceeding 98 % ... The CH4 conversion was 72.5 % when the O2/C ratio was 15 % and 70.3 % when the O2/C ratio increased to 12."
+          "evidence_span": "The CO2 concentration was approximately 3.18% when the O2/C ratio was 15 and 3.05% when the O2/C ratio increased to 12."
         }
       ],
       "application_stratum": "CH4_catalytic_combustion"
@@ -509,7 +508,7 @@
       "id": "B33-16",
       "split": "blind_test",
       "difficulty": 2,
-      "question": "Какой длительности stability test проводили для Pt/Al2O3 и Pt-Co/Al2O3 catalysts?",
+      "question": "Каковы максимальные combustion temperatures для 2 wt% и 0.2 wt% Co/Al2O3 catalysts и в какой момент времени они наблюдались?",
       "expected_behavior": "answer",
       "gold_pages": [
         {
@@ -519,14 +518,15 @@
       ],
       "gold_tables": [],
       "key_facts": [
-        "Stability test duration = 500 h"
+        "2 wt% Co: 73.9 °C at 13 min 25 s",
+        "0.2 wt% Co: 30.1 °C at 9 min 27 s"
       ],
-      "gold_answer": "500 h.",
+      "gold_answer": "Для 2 wt% Co максимальная температура составила 73.9 °C через 13 min 25 s; для 0.2 wt% Co — 30.1 °C через 9 min 27 s.",
       "gold_evidence": [
         {
           "source_id": "A14",
-          "page_pdf": 5,
-          "evidence_span": "In this research work, a 500 h stability test was performed for Pt/Al2O3 and PteCo/Al2O3 catalysts."
+          "page_pdf": 9,
+          "evidence_span": "The maximum temperature obtained during 1 h of CHC for the 2 wt% Co catalyst peaked at 73.9 °C after 13 min and 25 s, while the maximum temperature of 30.1 °C was obtained for the 0.2 wt% Co catalyst when the time was 9 min and 27 s."
         }
       ],
       "application_stratum": "catalytic_hydrogen_combustion"
@@ -725,7 +725,7 @@
       "id": "B33-24",
       "split": "blind_test",
       "difficulty": 3,
-      "question": "Какой constant H2 flow использовали в durability test и как долго проводили испытание?",
+      "question": "Какой постоянный расход H2 использовали при durability test foam-supported Pt/Al2O3 в A15?",
       "expected_behavior": "answer",
       "gold_pages": [
         {
@@ -735,10 +735,9 @@
       ],
       "gold_tables": [],
       "key_facts": [
-        "Constant H2 flow = 138 mL/min",
-        "Test duration = 480 h"
+        "Constant H2 flow = 138 mL/min"
       ],
-      "gold_answer": "138 mL/min в течение 480 h.",
+      "gold_answer": "При испытании поддерживали постоянный поток H2 138 mL/min.",
       "gold_evidence": [
         {
           "source_id": "A15",
@@ -752,7 +751,7 @@
       "id": "B33-25",
       "split": "blind_test",
       "difficulty": 4,
-      "question": "Через какое время начиналось H2 combustion на fresh foam-supported Pt/Al2O3 и сколько времени требовалось для достижения steady state?",
+      "question": "Какова thermal conductivity of the Al foam, указанная при обсуждении температурных профилей в A15?",
       "expected_behavior": "answer",
       "gold_pages": [
         {
@@ -762,15 +761,14 @@
       ],
       "gold_tables": [],
       "key_facts": [
-        "Initiation at ~24 °C after 35 s",
-        "Steady state after ~215 s"
+        "Al foam thermal conductivity = 237 W/m/K"
       ],
-      "gold_answer": "При температуре около 24 °C реакция начиналась через 35 s; steady state достигался примерно через 215 s.",
+      "gold_answer": "Теплопроводность Al foam указана как 237 W/m/K.",
       "gold_evidence": [
         {
           "source_id": "A15",
           "page_pdf": 9,
-          "evidence_span": "On fresh foam-supported Pt/Al2O3, H2 combustion was initiated at ambient temperature (~24 °C) after a time of 35 s. The combustion temperature subsequently increased over a period of ~215 s before steady state was achieved."
+          "evidence_span": "the high thermal conductivity of the Al foam (237 W/m/K)."
         }
       ],
       "application_stratum": "passive_autocatalytic_recombiner"
