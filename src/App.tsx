@@ -84,7 +84,7 @@ export default function App() {
   const [benchmark, setBenchmark] = useState<BenchmarkResponse | null>(null);
 
   // Q&A state
-  const [question, setQuestion] = useState(PRESET_QUESTIONS[0].question);
+  const [question, setQuestion] = useState("");
   const [pipelineMode, setPipelineMode] = useState<
     "clean_hybrid_reranked" | "legacy_baseline" | "simple_raw_bm25"
   >("clean_hybrid_reranked");
@@ -222,12 +222,7 @@ export default function App() {
     }
   };
 
-  useEffect(() => {
-    runAnswer(PRESET_QUESTIONS[0].question);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const runSearch = async () => {
+    const runSearch = async () => {
     const q = searchQuery.trim();
     if (!q) return;
     setSearchLoading(true);
@@ -438,7 +433,7 @@ export default function App() {
               </h1>
               <p className="font-mono text-[11px] text-slate-500 tabular-nums">
                 {corpus
-                  ? `${corpus.stats.pdf_count} статей · ${corpus.stats.chunk_count} блоков · ${corpus.stats.table_count} таблиц`
+                  ? `${corpus.stats.pdf_count} документов · ${corpus.stats.unique_pages} страниц · ${corpus.stats.table_count} таблиц`
                   : "Загрузка индекса корпуса..."}
               </p>
             </div>
@@ -534,9 +529,11 @@ export default function App() {
                   value={question}
                   onChange={(e) => setQuestion(e.target.value)}
                   rows={4}
-                  placeholder="Введите вопрос о катализаторах, конверсии H₂, составе газа или условиях эксперимента..."
+                  placeholder="Например: при какой температуре достигается 99% конверсии водорода на Pt/Al₂O₃?"
                   className="mt-2.5 w-full rounded-md border border-slate-300 bg-slate-50/50 p-2.5 text-sm text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none"
                 />
+
+                <p className="mt-2 text-[11px] leading-relaxed text-slate-500">Задайте вопрос обычными словами. Например, спросите об условиях эксперимента, составе газа, температуре или эффективности катализатора. Ответ будет сопровождаться ссылками на статьи и страницы.</p>
 
                 <div className="mt-3 flex items-center justify-between gap-2">
                   <button
@@ -719,11 +716,11 @@ export default function App() {
                           Способ поиска: {qaResult.manifest.pipeline_mode === "clean_hybrid_reranked" ? "комбинированный поиск" : qaResult.manifest.pipeline_mode === "simple_raw_bm25" ? "поиск по словам" : "исторический вариант поиска"}
                         </span>
                         <span>·</span>
-                        <span className="font-mono">{qaResult.model}</span>
+                        {expertMode && <><span className="font-mono">{qaResult.model}</span>
                         <span>·</span>
                         <span className="font-mono">{qaResult.manifest.semantic_backend}</span>
                         <span>·</span>
-                        <span className="font-mono tabular-nums">{qaResult.elapsed_seconds} с</span>
+                        <span className="font-mono tabular-nums">{qaResult.elapsed_seconds} с</span></>}
                       </div>
                       <button
                         type="button"
