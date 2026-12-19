@@ -10,6 +10,7 @@ import { HybridRetriever } from "../server/retrieval";
 import { RagPipeline } from "../server/ragPipeline";
 import {
   computePageMetrics,
+  resolveSourceIntent,
   selectBenchmarkCases,
   type EvalCaseV2,
 } from "../server/evaluator";
@@ -381,6 +382,9 @@ test("A14 and A15 curated tables load and source-scoped retrieval selects the ex
 
     // Regression: D3-01's A09 Table 1 was absent from the dedicated table results
     // because tableBm25Index existed but was never queried independently.
+    assert.deepEqual(resolveSourceIntent("Arumugam et al. (2025)", store.sources), ["A09"]);
+    assert.deepEqual(resolveSourceIntent("Arumugam et al. (2023)", store.sources), ["A12"]);
+
     const a09YearScopedContext = await pipeline.buildFocusedContext(
       "Из Table 1 статьи Arumugam et al. (2025) извлеки четыре значения давления, при которых исследовалось каталитическое сжигание SOFC off-gas. Укажи единицы.",
       { topBlocks: 5, topTables: 2 },
