@@ -399,7 +399,7 @@
       "id": "B33-12",
       "split": "blind_test",
       "difficulty": 4,
-      "question": "При какой inlet temperature CH4 combustion начиналось для catalyst A и при какой температуре CH4 переставал обнаруживаться?",
+      "question": "При какой inlet temperature CH4 combustion начиналось для catalyst D и при какой температуре unburned CH4 переставал обнаруживаться?",
       "expected_behavior": "answer",
       "gold_pages": [
         {
@@ -409,15 +409,15 @@
       ],
       "gold_tables": [],
       "key_facts": [
-        "Catalyst A combustion onset = 300 °C",
-        "Catalyst A CH4 not detected = 580 °C"
+        "Catalyst D combustion onset = 300 °C",
+        "Catalyst D CH4 not detected = 400 °C"
       ],
-      "gold_answer": "Для catalyst A сжигание CH4 начиналось при 300 °C; при 580 °C CH4 уже не обнаруживался.",
+      "gold_answer": "Для catalyst D сжигание CH4 начиналось при 300 °C; при 400 °C непрореагировавший CH4 уже не обнаруживался.",
       "gold_evidence": [
         {
           "source_id": "A13",
-          "page_pdf": 5,
-          "evidence_span": "The CH4 combustion with catalyst A did not occur until the inlet temperature reached 300 °C ... CH4 was no longer detected at 580 °C."
+          "page_pdf": 6,
+          "evidence_span": "The CH4 combustion with catalysts C and D occurred at the inlet temperatures of 200 and 300 °C, respectively, and unburned CH4 was not detected at 300 and 400 °C, respectively."
         }
       ],
       "application_stratum": "CH4_catalytic_combustion"
