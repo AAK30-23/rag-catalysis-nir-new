@@ -627,7 +627,7 @@ export function splitPopplerLayoutColumns(rawPage: string): string {
       const start = match.index ?? -1;
       const end = start + match[0].length;
       if (start >= 0 && line.slice(0, start).trim() && line.slice(end).trim()) {
-        gapPositions.push(start);
+        gapPositions.push(end);
       }
     }
   }
