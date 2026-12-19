@@ -36,37 +36,37 @@ type TabId = "qa" | "search" | "corpus" | "inspector" | "benchmark";
 const PRESET_QUESTIONS = [
   {
     id: "U03_DIAG",
-    label: "U03 — Какие металлы эффективны для сжигания водорода? (статья A04, стр. 17)",
+    label: "Какие металлы эффективны для сжигания водорода? (статья A04, стр. 17)",
     question:
       "Какие металлы наиболее эффективны для каталитического сжигания водорода и какова их типичная загрузка?",
   },
   {
     id: "T07",
-    label: "T07 — Состав отходящего газа топливного элемента (статья A02, табл. 2)",
+    label: "Состав отходящего газа топливного элемента (статья A02, табл. 2)",
     question:
-      "Согласно таблице 2 исследования влияния активного металла на сжигание отходящего газа SOFC, укажи состав (а) модельной смеси отходящего газа и (б) потока на входе в реактор для N₂, H₂, NH₃, H₂O и O₂.",
+      "Согласно таблице 2 исследования влияния активного металла на сжигание отходящего газа твёрдооксидного топливного элемента, укажи состав (а) модельной смеси отходящего газа и (б) потока на входе в реактор для N₂, H₂, NH₃, H₂O и O₂.",
   },
   {
     id: "T09",
-    label: "T09 — Температура достижения 50% конверсии H₂ и NH₃ (статья A02, табл. 3)",
+    label: "Температура достижения 50% конверсии H₂ и NH₃ (статья A02, табл. 3)",
     question:
-      "Сравни по таблице 3 исследования отходящего газа SOFC температуры light-off (T при 50% конверсии) для H₂ и NH₃ у катализаторов Pt/Al₂O₃ и Pd/Al₂O₃.",
+      "Сравни по таблице 3 исследования отходящего газа твёрдооксидного топливного элемента температуры достижения 50% конверсии для H₂ и NH₃ у катализаторов Pt/Al₂O₃ и Pd/Al₂O₃.",
   },
   {
     id: "T04",
-    label: "T04 — Конверсия водорода при двух расходах газа (статья A01, табл. 4)",
+    label: "Конверсия водорода при двух расходах газа (статья A01, табл. 4)",
     question:
       "Какая конверсия указана для катализатора 0.5Pt/pine-freeze drying при смеси 1 об.% H₂/воздух и расходах 200 и 600 мл/мин? Рассчитай изменение в процентных пунктах.",
   },
   {
     id: "T14",
-    label: "T14 — Температуры окисления ароматических соединений (статья A06, стр. 6)",
+    label: "Температуры окисления ароматических соединений (статья A06, стр. 6)",
     question:
-      "Для бензола, толуола, этилбензола и ксилола извлеки температуры light-off, указанные для свежего и отработанного Pd/Al₂O₃ в статье о совместном сжигании ароматических VOC с водородом.",
+      "Для бензола, толуола, этилбензола и ксилола извлеки температуры достижения 50% конверсии, указанные для свежего и отработанного Pd/Al₂O₃ в статье о совместном сжигании летучих органических соединений с водородом.",
   },
   {
     id: "U01_ABSTAIN",
-    label: "U01 — Проверка отказа при отсутствии сведений",
+    label: "Проверка того, что система не придумывает отсутствующие сведения",
     question:
       "Какая температура начала окисления CO (T50) указана для катализатора Au/CeO2 при давлении 10 бар в исследовании Weissenberger?",
   },
@@ -714,7 +714,7 @@ export default function App() {
               {/* Preset diagnostic & benchmark queries */}
               {expertMode && <div className="rounded-lg border border-slate-200 bg-white p-4">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500" title="Подготовленные разработчиком вопросы для проверки поиска, ответов и корректного отказа при отсутствии сведений.">
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500" title="Это заранее составленные разработчиком примеры. Они проверяют, находит ли система нужные сведения и умеет ли сообщить об их отсутствии, вместо того чтобы придумывать ответ.">
                     Тестовые вопросы для проверки системы
                   </h3>
                   <a href="/scenario-guide.html" target="_blank" rel="noreferrer" className="text-[11px] font-medium text-blue-700 underline decoration-blue-200 underline-offset-2 hover:text-blue-900">Что это значит?</a>
@@ -811,7 +811,7 @@ export default function App() {
                         onClick={() => setShowRawContext((v) => !v)}
                         className="rounded border border-slate-200 px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-50"
                       >
-                        {showRawContext ? "Скрыть найденные фрагменты" : `Показать найденные фрагменты (${qaResult.manifest.context_chars} знаков)`}
+                        {showRawContext ? "Скрыть найденные фрагменты" : `Показать найденные подтверждения (${qaResult.manifest.context_chars} знаков)`}
                       </button>
                     </div>
 
@@ -831,7 +831,7 @@ export default function App() {
                         />
                       ) : (
                         <p className="text-xs text-slate-500">
-                          Включён режим поиска без составления ответа. Ниже показаны только найденные фрагменты документов.
+                          Выбран режим «Найти только подтверждающие фрагменты»: система покажет подходящие места в статьях, но не будет составлять связный ответ.
                         </p>
                       )}
                     </div>
@@ -1018,10 +1018,10 @@ export default function App() {
           <div className="space-y-5">
             <div className="rounded-lg border border-slate-200 bg-white p-5">
               <h2 className="text-sm font-semibold text-slate-900">
-                Экспертное сравнение способов поиска
+                Сравнение методов поиска (дополнительный раздел)
               </h2>
               <p className="mt-1 text-xs text-slate-600">
-                Здесь можно сравнить, какие страницы находят три способа поиска. В четвёртом блоке отдельно показаны таблицы, которые система смогла подобрать к вопросу. Сравнение нужно для исследования качества поиска; для обычной работы используйте раздел «Задать вопрос».
+                В этом разделе разработчик может сравнить три метода поиска на одном вопросе. Первые три блока показывают результаты каждого метода. Отдельно ниже отображаются таблицы, найденные специальным поиском по табличным данным. Для повседневной работы этот раздел не нужен — задайте вопрос на главной странице.
               </p>
 
               <div className="mt-3 flex flex-col gap-2 sm:flex-row">
@@ -1108,7 +1108,7 @@ export default function App() {
                   </h3>
                   <p className="mt-1 text-[11px] leading-relaxed text-slate-500">К некоторым русским словам добавляются заранее записанные английские соответствия. Список из 39 правил разработчик вручную составил на раннем этапе проекта по уже известным проверочным вопросам. Это не универсальный словарь и не правила из научных статей: такой способ мог подстраиваться под знакомые вопросы и хуже работать с новыми. В основной версии системы он не используется и показан только для сравнения.</p>
                   <details className="mt-2 text-[11px] text-slate-600">
-                    <summary className="cursor-pointer font-medium">Какие слова добавлены к этому вопросу?</summary>
+                    <summary className="cursor-pointer font-medium">Какие английские соответствия добавлены к запросу?</summary>
                     <p className="mt-1 break-words font-mono text-[10px]">{searchResult.legacy_overfitted_added_terms.length > 0 ? searchResult.legacy_overfitted_added_terms.join(", ") : "Для этого вопроса ни одно из 39 правил не сработало."}</p>
                   </details>
                   <div className="mt-3 space-y-2">
@@ -1612,10 +1612,10 @@ export default function App() {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="text-sm font-semibold text-slate-900">
-                    Проверка полного цикла подготовки ответов
+                    Проверка качества готовых ответов
                   </h2>
                   <p className="mt-1 max-w-3xl text-xs text-slate-600">
-                    Для каждого проверочного вопроса система заново ищет сведения в статьях и формирует ответ. Затем проверяется, присутствуют ли в нём все обязательные факты, правильно ли указаны числа и единицы измерения, ведут ли ссылки на нужные страницы и таблицы и отказывается ли система отвечать, если в документах нет нужных сведений. Сначала используйте вопросы для настройки; независимый набор оставьте для итоговой проверки.
+                    Эта проверка имитирует обычную работу пользователя: для каждого вопроса система заново ищет информацию в статьях и составляет ответ. Затем программа сравнивает его с заранее подготовленным правильным результатом: проверяет обязательные факты, числа, единицы измерения, ссылки на страницы и таблицы, а также отказ от ответа, если сведений в статьях нет. Для текущей настройки используйте основные вопросы; независимый набор оставляйте для заключительной проверки.
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -1796,9 +1796,9 @@ export default function App() {
                   <div className="flex flex-wrap gap-x-4 text-xs text-slate-500">
                     <span>Какие вопросы проверялись: {splitLabel(liveBenchReport.split_filter)}</span>
                     <span>·</span>
-                    <span>Смысловой поиск: {semanticBackendLabel(liveBenchReport.semantic_backend)}</span>
+                    <span>Поиск по смыслу: {semanticBackendLabel(liveBenchReport.semantic_backend)}</span>
                     <span>·</span>
-                    <span>Отдельный поиск по смыслу: {semanticBackendLabel(liveBenchReport.semantic_only_backend)}</span>
+                    <span>Самостоятельный поиск по смыслу: {semanticBackendLabel(liveBenchReport.semantic_only_backend)}</span>
                     <span>·</span>
                     <span className="font-mono tabular-nums">
                       Нужная таблица на первом месте: {pct(liveBenchReport.table_retrieval_summary.hit_at_1)} · в первых трёх:{" "}
@@ -1893,10 +1893,10 @@ export default function App() {
                   <summary className="cursor-pointer text-xs font-semibold uppercase tracking-wide text-slate-500">Исторические результаты прежней версии системы</summary>
                   <div className="mt-3">
                   <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                    Архивные показатели
+                    Результаты прежней версии
                   </h3>
                   <p className="mt-1 text-xs text-slate-600">
-                    Эти результаты сохранены для сравнения с прежней версией. Они показывают, насколько изменилось качество после доработок, и не описывают работу текущей версии. Проверка проводилась на пяти ответах.
+                    Эти результаты оставлены только для истории и сравнения с прежней версией программы. Они не показывают качество текущей версии. Проверка была небольшой — всего пять ответов.
                   </p>
                   {benchmark.structured_gen_v2?.summary && (
                     <div className="mt-3 grid grid-cols-3 gap-2 font-mono text-xs tabular-nums">
@@ -1929,8 +1929,8 @@ export default function App() {
                   <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                     Вопросы, используемые для проверки системы{" "}
                     {benchmarkDataset === "evaluation_dataset_v3.json"
-                      ? `Набор для настройки v3 (${benchmark.dataset_v3?.cases?.length ?? 0} вопросов)`
-                      : `Проверенный набор v2 (${benchmark.dataset_v2?.cases?.length ?? 0} вопросов)`}
+                      ? `${benchmark.dataset_v3?.cases?.length ?? 0} вопросов для настройки`
+                      : `${benchmark.dataset_v2?.cases?.length ?? 0} вопросов прежнего набора`}
                   </h3>
                   <div className="mt-3 max-h-72 space-y-2 overflow-y-auto pr-1">
                     {((benchmarkDataset === "evaluation_dataset_v3.json"
