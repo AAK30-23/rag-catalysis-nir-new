@@ -1417,7 +1417,7 @@ export default function App() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  {corpusBlockView === "figures" && corpusSourceFilter !== "ALL" && (
+                  {expertMode && corpusBlockView === "figures" && corpusSourceFilter !== "ALL" && (
                     <button
                       type="button"
                       disabled={extractingCharts}
@@ -1443,6 +1443,7 @@ export default function App() {
                   </select>
                 </div>
               </div>
+              <p className="mt-2 text-xs leading-relaxed text-slate-600">Здесь собраны таблицы и описания рисунков, извлечённые из статей. Это помогает находить числовые значения и сохранять связь между значением, названием столбца, веществом, катализатором и условиями эксперимента. Открывать этот список для обычного вопроса необязательно — он нужен для просмотра и проверки исходных данных.</p>
               {chartExtractMsg && (
                 <p className="mt-2 font-mono text-xs text-slate-700">{chartExtractMsg}</p>
               )}
