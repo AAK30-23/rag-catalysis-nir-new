@@ -1,0 +1,57 @@
+{
+  "created_at": "2026-12-19T13:00:16.069Z",
+  "candidate_file": "evaluation_dataset_blind_v3_3.json",
+  "candidate_version": "blind-v3.3",
+  "status": "FROZEN DATASET — structural/text isolation audit; original-page visual verification is recorded separately",
+  "prior_files": [
+    "evaluation_dataset_v2.json",
+    "evaluation_dataset_v3.json",
+    "evaluation_dataset_blind_v3.json",
+    "evaluation_dataset_blind_v3_2.json"
+  ],
+  "counts": {
+    "total": 40,
+    "answerable": 30,
+    "abstention_controls": 10
+  },
+  "stratum_counts": {
+    "SOFC_offgas": 6,
+    "CH4_catalytic_combustion": 8,
+    "catalytic_hydrogen_combustion": 8,
+    "passive_autocatalytic_recombiner": 7,
+    "PEMFC_hydrogen_oxidation": 1,
+    "abstention_control": 10
+  },
+  "candidate_sources": [
+    "A12",
+    "A13",
+    "A14",
+    "A15",
+    "A16"
+  ],
+  "expected_source_id_overlap": [
+    "A12",
+    "A13",
+    "A14",
+    "A15",
+    "A16"
+  ],
+  "candidate_page_pool_count": 38,
+  "prior_v3_2_context_page_count": 20,
+  "near_duplicate_questions_threshold": 0.78,
+  "near_duplicate_questions": [],
+  "within_candidate_near_duplicates": [],
+  "exact_question_overlaps": [],
+  "exact_key_fact_overlaps": [],
+  "page_overlaps": [],
+  "table_overlaps": [],
+  "row_assertion_overlaps": [],
+  "exact_cell_assertion_overlaps": [],
+  "structural_summary": {
+    "cases_with_page_overlap": 0,
+    "cases_with_table_overlap": 0,
+    "cases_with_row_assertion_overlap": 0,
+    "cases_with_exact_cell_overlap": 0
+  },
+  "validation_errors": []
+}
