@@ -79,6 +79,7 @@ function pct(val: number | undefined): string {
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<TabId>("qa");
+  const [expertMode, setExpertMode] = useState(false);
   const [corpus, setCorpus] = useState<CorpusResponse | null>(null);
   const [benchmark, setBenchmark] = useState<BenchmarkResponse | null>(null);
 
@@ -444,7 +445,7 @@ export default function App() {
           </div>
 
           <nav className="hidden items-center gap-1 lg:flex">
-            {navTabs.map((tab) => {
+            {navTabs.filter((tab) => expertMode || tab.id === "qa" || tab.id === "corpus").map((tab) => {
               const active = activeTab === tab.id;
               return (
                 <button
@@ -458,11 +459,20 @@ export default function App() {
                   }`}
                 >
                   {tab.icon}
-                  {tab.label}
+                  {tab.id === "corpus" ? "Документы" : tab.id === "qa" ? "Задать вопрос" : tab.label}
                 </button>
               );
             })}
           </nav>
+
+          <button
+            type="button"
+            onClick={() => setExpertMode((value) => !value)}
+            title="Обычный режим предназначен для работы с документами. Экспертный режим открывает настройки поиска и инструменты проверки."
+            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100"
+          >
+            {expertMode ? "Обычный режим" : "Экспертный режим"}
+          </button>
 
           <button
             type="button"
@@ -479,7 +489,7 @@ export default function App() {
 
         {/* Mobile/tablet secondary nav */}
         <div className="flex gap-1 overflow-x-auto border-t border-slate-100 px-4 py-1.5 lg:hidden">
-          {navTabs.map((tab) => (
+          {navTabs.filter((tab) => expertMode || tab.id === "qa" || tab.id === "corpus").map((tab) => (
             <button
               key={tab.id}
               type="button"
@@ -491,7 +501,7 @@ export default function App() {
               }`}
             >
               {tab.icon}
-              {tab.label}
+              {tab.id === "corpus" ? "Документы" : tab.id === "qa" ? "Задать вопрос" : tab.label}
             </button>
           ))}
         </div>
@@ -506,7 +516,7 @@ export default function App() {
               <div className="rounded-lg border border-slate-200 bg-white p-4">
                 <div className="flex items-center justify-between">
                   <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                    Запрос к научному корпусу
+                    Задать вопрос по научным документам
                   </h2>
                   <span className="font-mono text-[11px] text-slate-500">
                     {corpus?.llm_backend.mode === "cloud"
@@ -531,14 +541,14 @@ export default function App() {
                     className="inline-flex flex-1 items-center justify-center gap-2 rounded-md bg-blue-700 px-4 py-2 text-xs font-medium text-white transition hover:bg-blue-800 disabled:opacity-50"
                   >
                     <Play className="h-3.5 w-3.5" />
-                    {qaLoading ? "Поиск и верификация..." : "Выполнить RAG-запрос"}
+                    {qaLoading ? "Поиск и верификация..." : "Найти ответ в документах"}
                   </button>
                 </div>
 
-                <div className="mt-4 space-y-3 border-t border-slate-100 pt-3">
+                {expertMode && <div className="mt-4 space-y-3 border-t border-slate-100 pt-3">
                   <div>
                     <label className="block text-[11px] font-medium text-slate-600">
-                      Архитектура конвейера
+                      Способ поиска и подготовки ответа
                     </label>
                     <div className="mt-1 grid grid-cols-3 gap-1.5">
                       <button
@@ -579,7 +589,7 @@ export default function App() {
 
                   <div className="grid grid-cols-3 gap-2">
                     <div>
-                      <label className="block text-[11px] text-slate-500">Блоки</label>
+                      <label className="block text-[11px] text-slate-500" title="Количество текстовых фрагментов, которые система рассматривает при подготовке ответа.">Число фрагментов</label>
                       <input
                         type="number"
                         min={2}
@@ -590,7 +600,7 @@ export default function App() {
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-slate-500">Таблицы</label>
+                      <label className="block text-[11px] text-slate-500" title="Максимальное число таблиц, которые система дополнительно проверит по вопросу.">Число таблиц</label>
                       <input
                         type="number"
                         min={0}
@@ -601,7 +611,7 @@ export default function App() {
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-slate-500">Порог gate</label>
+                      <label className="block text-[11px] text-slate-500" title="Минимальная оценка соответствия вопросу. Фрагменты ниже порога не включаются в ответ.">Порог соответствия</label>
                       <input
                         type="number"
                         step={0.05}
@@ -621,15 +631,15 @@ export default function App() {
                       onChange={(e) => setContextOnly(e.target.checked)}
                       className="rounded border-slate-300"
                     />
-                    Только собрать доказательный контекст (без генерации)
+                    Только найти подтверждающие фрагменты (не формировать ответ)
                   </label>
-                </div>
+                </div>}
               </div>
 
               {/* Preset diagnostic & benchmark queries */}
-              <div className="rounded-lg border border-slate-200 bg-white p-4">
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  Контрольные и аудиторские сценарии
+              {expertMode && <div className="rounded-lg border border-slate-200 bg-white p-4">
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500" title="Подготовленные разработчиком вопросы для проверки поиска, ответов и корректного отказа при отсутствии сведений.">
+                  Тестовые вопросы для проверки системы
                 </h3>
                 <div className="mt-2.5 space-y-1.5">
                   {PRESET_QUESTIONS.map((preset) => (
@@ -646,10 +656,10 @@ export default function App() {
                     </button>
                   ))}
                 </div>
-              </div>
+              </div>}
 
               {/* Embedding Cache Status */}
-              {corpus && (
+              {expertMode && corpus && (
                 <div className="rounded-lg border border-slate-200 bg-white p-4">
                   <div className="flex items-center justify-between">
                     <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
@@ -701,7 +711,7 @@ export default function App() {
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
                         <span className="font-semibold text-slate-900">
-                          Режим: {qaResult.manifest.pipeline_mode}
+                          Способ поиска: {qaResult.manifest.pipeline_mode === "clean_hybrid_reranked" ? "комбинированный поиск" : qaResult.manifest.pipeline_mode === "simple_raw_bm25" ? "поиск по словам" : "исторический вариант поиска"}
                         </span>
                         <span>·</span>
                         <span className="font-mono">{qaResult.model}</span>
@@ -715,7 +725,7 @@ export default function App() {
                         onClick={() => setShowRawContext((v) => !v)}
                         className="rounded border border-slate-200 px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-50"
                       >
-                        {showRawContext ? "Скрыть промпт-контекст" : `Контекст (${qaResult.manifest.context_chars} симв.)`}
+                        {showRawContext ? "Скрыть найденные фрагменты" : `Показать найденные фрагменты (${qaResult.manifest.context_chars} знаков)`}
                       </button>
                     </div>
 
@@ -757,7 +767,7 @@ export default function App() {
                           ) : (
                             <ShieldAlert className="h-4 w-4 text-amber-600" />
                           )}
-                          Многоуровневая верификация достоверности
+                          Проверка ответа по исходным документам
                         </h3>
                         <span
                           className={`rounded px-2 py-0.5 font-mono text-[11px] font-semibold uppercase ${
@@ -924,10 +934,10 @@ export default function App() {
           <div className="space-y-5">
             <div className="rounded-lg border border-slate-200 bg-white p-5">
               <h2 className="text-sm font-semibold text-slate-900">
-                Сравнительная лаборатория поиска: Raw BM25 vs Legacy 39-Rule Overfitted vs Clean Hybrid v2
+                Экспертное сравнение способов поиска
               </h2>
               <p className="mt-1 text-xs text-slate-600">
-                Диагностика качества ранжирования без подгонки словарей под тестовые вопросы (попробуйте например запрос «эффективные металлы» для A04 p. 17).
+                Этот раздел предназначен для исследования алгоритмов. BM25 ищет совпадения слов; исторический вариант BM25 использует дополнительные правила; гибридный поиск объединяет совпадения слов и смысловое сходство. Результаты нужны для сравнения методов, а не для обычной работы с документами.
               </p>
 
               <div className="mt-3 flex flex-col gap-2 sm:flex-row">
@@ -944,7 +954,7 @@ export default function App() {
                     checked={searchUseLlmRerank}
                     onChange={(e) => setSearchUseLlmRerank(e.target.checked)}
                   />
-                  Stage-2 LLM Cross-Rerank
+                  Дополнительная переоценка найденных фрагментов
                 </label>
                 <button
                   type="button"
@@ -953,7 +963,7 @@ export default function App() {
                   className="inline-flex items-center justify-center gap-1.5 rounded-md bg-blue-700 px-4 py-2 text-xs font-medium text-white hover:bg-blue-800 disabled:opacity-50"
                 >
                   <Search className="h-3.5 w-3.5" />
-                  {searchLoading ? "Поиск..." : "Сравнить ранжирование"}
+                  {searchLoading ? "Поиск..." : "Сравнить способы поиска"}
                 </button>
               </div>
 
@@ -1106,10 +1116,10 @@ export default function App() {
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
                   <h2 className="text-sm font-semibold text-slate-900">
-                    Загрузка и индексация нового научного PDF-документа
+                    Добавить научную статью в библиотеку документов
                   </h2>
                   <p className="mt-1 text-xs text-slate-600">
-                    Выполняется постраничная Y/X-реконструкция (pdfjs-dist), семантическое разбиение на блоки, извлечение таблиц и подписей рисунков, а также детекция сканированных страниц для OCR.
+                    Система прочитает PDF-файл, извлечёт текст, таблицы и подписи к рисункам. Если страница содержит только изображение скана, будет предпринята попытка распознать текст. После обработки документ появится в библиотеке и станет доступен для поиска.
                   </p>
                 </div>
                 <input
