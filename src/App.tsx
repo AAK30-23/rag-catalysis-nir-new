@@ -1521,7 +1521,7 @@ export default function App() {
                   >
                     {availablePages.map((p) => (
                       <option key={p} value={p}>
-                        PDF стр. {p}
+                        PDF, стр. {p}
                       </option>
                     ))}
                   </select>
@@ -1668,7 +1668,7 @@ export default function App() {
                   <div className="flex flex-wrap gap-x-4 text-xs text-slate-500">
                     <span>Вид проверки: {splitLabel(answerBenchReport.split_filter)}</span>
                     <span>·</span>
-                    <span>Кейсов: {answerBenchReport.cases_total}</span>
+                    <span>Вопросов: {answerBenchReport.cases_total}</span>
                     <span>·</span>
                     <span>Среднее время: {answerBenchReport.summary.mean_elapsed_seconds.toFixed(2)} с/кейс</span>
                     <span>·</span>
@@ -1688,17 +1688,17 @@ export default function App() {
                       <div key={String(label)} className="rounded border border-slate-200 p-2.5">
                         <div className="text-[10px] text-slate-500">{label}</div>
                         <div className="mt-1 font-mono text-sm font-semibold tabular-nums">
-                          {typeof value === "number" ? pct(value) : "n/a"}
+                          {typeof value === "number" ? pct(value) : "не рассчитывалось"}
                         </div>
                       </div>
                     ))}
                   </div>
                   <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
                     <div className="rounded border border-slate-200 p-2.5 text-xs">
-                      Доля ответов со ссылкой на нужную таблицу: <strong>{answerBenchReport.summary.gold_table_citation_rate === null ? "n/a" : pct(answerBenchReport.summary.gold_table_citation_rate)}</strong>
+                      Доля ответов со ссылкой на нужную таблицу: <strong>{answerBenchReport.summary.gold_table_citation_rate === null ? "не рассчитывалось" : pct(answerBenchReport.summary.gold_table_citation_rate)}</strong>
                     </div>
                     <div className="rounded border border-slate-200 p-2.5 text-xs">
-                      Ответ таблицей: <strong>{answerBenchReport.summary.table_response_rate === null ? "n/a" : pct(answerBenchReport.summary.table_response_rate)}</strong>
+                      Ответ таблицей: <strong>{answerBenchReport.summary.table_response_rate === null ? "не рассчитывалось" : pct(answerBenchReport.summary.table_response_rate)}</strong>
                     </div>
                     <div className="rounded border border-slate-200 p-2.5 text-xs">
                       Точность сведений в строках таблиц: <strong>{answerBenchReport.summary.table_assertion_accuracy === null ? "нет эталонных данных для сравнения" : pct(answerBenchReport.summary.table_assertion_accuracy)}</strong>
@@ -1728,7 +1728,7 @@ export default function App() {
                             <td className="px-3 py-2">{item.unit_preservation === null ? "—" : pct(item.unit_preservation)}</td>
                             <td className="px-3 py-2">{pct(item.citation_precision)} / {pct(item.citation_recall)}</td>
                             <td className="px-3 py-2">{item.gold_table_cited === null ? "—" : item.gold_table_cited ? "ссылка есть" : "ссылки нет"}</td>
-                            <td className="px-3 py-2">{item.elapsed_seconds.toFixed(2)}s</td>
+                            <td className="px-3 py-2">{item.elapsed_seconds.toFixed(2)} с</td>
                           </tr>
                         ))}
                       </tbody>
@@ -1769,7 +1769,7 @@ export default function App() {
                     <option value="all">Все вопросы ({benchmarkDataset === "evaluation_dataset_v3.json" ? "28" : "18"})</option>
                     <option value="dev">Вопросы для настройки</option>
                     {benchmarkDataset === "evaluation_dataset_v2.json" && (
-                      <option value="blind_test">Split: blind_test (архив)</option>
+                      <option value="blind_test">Независимая итоговая проверка (архив)</option>
                     )}
                     <option value="diagnostic_controls">Дополнительные проверочные вопросы</option>
                   </select>
@@ -1857,23 +1857,24 @@ export default function App() {
                         {liveBenchReport.per_case.map((c) => (
                           <tr key={c.id} className="hover:bg-slate-50">
                             <td className="px-3 py-2">
-                              <span className="font-semibold text-slate-900">{c.id}</span>{" "}
-                              <span className="text-slate-500">({c.split})</span>
+                              <span className="font-semibold text-slate-900">Вопрос {c.id}</span>{" "}
+                              <span className="text-slate-500">({splitLabel(c.split)})</span>
+                              <p className="mt-1 max-w-xs whitespace-normal font-sans text-[10px] leading-relaxed text-slate-600">{c.question}</p>
                             </td>
                             <td className="px-3 py-2 text-slate-700">
-                              {c.gold_pages.map((g) => `${g.source_id}:p${g.page_pdf}`).join(", ")}
+                              {c.gold_pages.map((g) => `${g.source_id}, PDF стр. ${g.page_pdf}`).join("; ")}
                             </td>
-                            <td className="px-3 py-2">{c.ranks.bm25_raw ?? "miss"}</td>
-                            <td className="px-3 py-2">{c.ranks.legacy_overfitted_bm25 ?? "miss"}</td>
-                            <td className="px-3 py-2">{c.ranks.bm25_only ?? "miss"}</td>
-                            <td className="px-3 py-2">{c.ranks.semantic_only ?? "miss"}</td>
-                            <td className="px-3 py-2">{c.ranks.hybrid_rrf ?? "miss"}</td>
+                            <td className="px-3 py-2">{c.ranks.bm25_raw ?? "не найдена"}</td>
+                            <td className="px-3 py-2">{c.ranks.legacy_overfitted_bm25 ?? "не найдена"}</td>
+                            <td className="px-3 py-2">{c.ranks.bm25_only ?? "не найдена"}</td>
+                            <td className="px-3 py-2">{c.ranks.semantic_only ?? "не найдена"}</td>
+                            <td className="px-3 py-2">{c.ranks.hybrid_rrf ?? "не найдена"}</td>
                             <td className={`px-3 py-2 font-semibold ${
                               c.ranks.hybrid_reranked !== null && c.ranks.hybrid_reranked <= 3
                                 ? "text-emerald-700"
                                 : "text-amber-700"
-                            }`}>{c.ranks.hybrid_reranked ?? "miss"}</td>
-                            <td className="px-3 py-2">{c.gold_table_rank ?? "—"}</td>
+                            }`}>{c.ranks.hybrid_reranked ?? "не найдена"}</td>
+                            <td className="px-3 py-2">{c.gold_table_rank ?? "не найдена"}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -1937,7 +1938,7 @@ export default function App() {
                       >
                         <div className="min-w-0">
                           <div className="font-mono text-[11px] font-semibold text-slate-900">
-                            Вопрос {tc.id} · {splitLabel(tc.split)} · Ожидается: {behaviorLabel(tc.expected_behavior)}
+                            Вопрос Внутренний номер: {tc.id} · {splitLabel(tc.split)} · Ожидается: {behaviorLabel(tc.expected_behavior)}
                           </div>
                           <p className="mt-0.5 text-[11px] text-slate-600 line-clamp-2">
                             {tc.question}
