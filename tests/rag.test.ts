@@ -90,7 +90,7 @@ test("Corpus integrity: every registered source and physical PDF exists", async 
     const xpsText = (xpsBlock?.text ?? "").replace(/\s+/g, " ");
     assert.match(
       xpsText,
-      /The spectrometer \(VG ESCALAB 220iXL, Thermo Fisher Scientific\) employed an Al K α radiation/
+      /The spectrometer \(VG ESCALAB 220iXL, Thermo Fisher Scientific\) employed an Al K ?α radiation/
     );
     assert.doesNotMatch(xpsText, /the channel center\), revealing a near transport-limited catalytic con\s+- Thermo Fisher/);
 
