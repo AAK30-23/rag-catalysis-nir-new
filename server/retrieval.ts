@@ -593,13 +593,33 @@ export class HybridRetriever {
     const bm25Weight = !useBm25Channel ? 0 : (options.rrfWeightBm25 ?? defaultBm25W);
     const semWeight = !useSemanticChannel || !semanticActive ? 0 : (options.rrfWeightSemantic ?? defaultSemW);
 
+    const queryEntities = extractChemicalAndEntityTokens(query);
+    const compoundCatalysts = queryEntities.filter((e) => e.includes("/") && /[a-z]/.test(e));
+    const wantsTable = /таблиц|table/i.test(query) || (sourceFilter !== null && /composition|состав смеси|feed composition|GHSV|residence time|burnout|выгорание|rate constant|константа скорости|activation energy|энергия активации/i.test(query));
+    const wantsFigure = /рисун|фигур|подпис|график|fig\.?|figure/i.test(query);
+
+    // Dedicated table BM25 channel. Previously tableBm25Index was built but never queried:
+    // table candidates had to enter the general top-80 block pool, so a valid table could
+    // disappear before the table-specific ranking stage. Keep table retrieval independent.
+    const blockPositionById = new Map(this.store.blocks.map((block, index) => [block.block_id, index]));
+    const tableBm25Raw = wantsTable
+      ? searchBm25(uniqueQueryTokens, this.tableBm25Index, Math.min(12, this.store.tableBlocks.length))
+      : [];
+    const tableBm25RankMap = new Map<number, { rank: number; score: number }>();
+    tableBm25Raw.forEach((hit, idx) => {
+      const table = this.store.tableBlocks[hit.position];
+      if (!table) return;
+      if (sourceFilter && !sourceFilter.has(table.source_id.toUpperCase())) return;
+      const blockPosition = blockPositionById.get(table.block_id);
+      if (blockPosition !== undefined) {
+        tableBm25RankMap.set(blockPosition, { rank: idx + 1, score: hit.score });
+      }
+    });
+
     const candidatePositions = sourceFilter
       ? new Set<number>(this.store.blocks.map((block, index) => ({ block, index })).filter(({ block }) => sourceFilter.has(block.source_id.toUpperCase())).map(({ index }) => index))
       : new Set<number>([...bm25RankMap.keys(), ...semRankMap.keys()]);
-    const queryEntities = extractChemicalAndEntityTokens(query);
-    const compoundCatalysts = queryEntities.filter((e) => e.includes("/") && /[a-z]/.test(e));
-    const wantsTable = /таблиц|table/i.test(query) || (sourceFilter !== null && /composition|состав смеси|feed composition|GHSV|residence time|burnout|выгорани|rate constant|константа скорости|activation energy|энергия активации/i.test(query));
-    const wantsFigure = /рисун|фигур|подпис|график|fig\.?|figure/i.test(query);
+    for (const pos of tableBm25RankMap.keys()) candidatePositions.add(pos);
 
     const candidates: BlockSearchHit[] = [];
 
@@ -776,10 +796,20 @@ export class HybridRetriever {
       .filter((c) => c.block.block_type === "table")
       .map((c) => {
         const llmMatched = topPool.find((tp) => tp.block.block_id === c.block.block_id);
-        return llmMatched ?? c;
+        const base = llmMatched ?? c;
+        const tableRank = tableBm25RankMap.get(blockPositionById.get(c.block.block_id) ?? -1);
+        // A small reciprocal-rank contribution lets the dedicated table channel
+        // rescue a relevant table without overriding strong entity/evidence signals.
+        const tableChannelBoost = tableRank ? 0.18 / tableRank.rank : 0;
+        const combinedScore = Number(Math.min(1, base.rerank_score + tableChannelBoost).toFixed(4));
+        return {
+          ...base,
+          rerank_score: combinedScore,
+          passed_gate: base.passed_gate || combinedScore >= minRelevance,
+        };
       })
-      .filter((t) => t.passed_gate && (sourceFilter !== null || t.bm25_score === null || t.bm25_score >= 2.2) && (t.block.validation_passed !== false || t.block.quality_status === "curated"))
-      .sort((a, b) => b.rerank_score - a.rerank_score);
+      .filter((t) => t.passed_gate && (sourceFilter !== null || t.bm25_score === null || t.bm25_score >= 2.2 || tableBm25RankMap.has(blockPositionById.get(t.block.block_id) ?? -1)) && (t.block.validation_passed !== false || t.block.quality_status === "curated"))
+      .sort((a, b) => b.rerank_score - a.rerank_score || b.rrf_score - a.rrf_score);
 
     return {
       hits: topPool.slice(0, topK),
