@@ -98,9 +98,9 @@ CI run #621 завершился успешно: https://github.com/AAK30-23/rag
 Результаты локального режима (без Gemini API и без семантического судьи):
 - Page retrieval, 24 Dev cases: BM25 Success@1/@3/@5/@10 = **58.3% / 95.8% / 95.8% / 100%**; hybrid deterministic rerank = **66.7% / 95.8% / 95.8% / 100%**, MRR@5 **0.7986**, nDCG@5 **0.8432**.
 - Dedicated table retrieval, 11 gold-table cases: Hit@1 **72.7%**, Hit@3 **90.9%**, MRR **0.803**. До исправлений было 63.6% / 81.8% / 0.7121.
-- Extractive answer baseline after multi-page same-source evidence synthesis: key-fact token coverage **85.54%**, numeric token coverage **92.63%**, complete answer rate **70.83% (17/24)**, abstention accuracy **100% (4/4)**, all 24 answerable-case citations supported by selected evidence.
-- Context-size ablation: top-8 = **81.93%** key facts / **90.53%** numeric / **66.67%** complete; top-12 = **84.34%** / **92.63%** / **66.67%**; top-16 = **85.54%** / **92.63%** / **70.83%**. The default is therefore set to **16 evidence blocks**, the maximum supported by the focused-context pipeline.
-- Backend: `local_subword_tfidf`; Gemini Embedding 2 cache **0/1,376**; generation used local extractive synthesis. These results demonstrate the deterministic/local pipeline, not cloud Gemini semantic performance or full semantic correctness.
+- Extractive answer baseline with the selected default top-16 context: key-fact token coverage **85.54%**, numeric token coverage **92.63%**, complete answer rate **70.83% (17/24)**, abstention accuracy **100% (4/4)**, all 24 answerable-case citations supported by selected evidence.
+- Context-size ablation: top-8 = **81.93%** key facts / **90.53%** numeric / **66.67%** complete; top-12 = **84.34%** / **92.63%** / **66.67%**; top-16 = **85.54%** / **92.63%** / **70.83%**. The default is **16 evidence blocks**, the maximum supported by the focused-context pipeline.
+- The Dev v3.1 answer baseline and both context-size ablations are available in the artifacts of CI run #627. Backend: `local_subword_tfidf`; Gemini Embedding 2 cache **0/1,376**; generation used local extractive synthesis. These results demonstrate the deterministic/local pipeline, not cloud Gemini semantic performance or full semantic correctness.
 
 Blind v3.2 remains frozen and unchanged. These Dev v3.1 measurements are for development only; the new table-search logic must be evaluated on a newly frozen blind set before making final generalization claims.
 

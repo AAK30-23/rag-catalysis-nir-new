@@ -82,3 +82,12 @@ The experiment report is `reports/experiments_dev_v3_summary.md`. Its token-cove
 - Extractive fallback now considers all retrieved evidence blocks from the primary source paper, including adjacent PDF pages, while excluding evidence from other sources. Scientific ratio notation `R H2` and `R CO` is normalized to `RH2` and `RCO` so token retrieval and sentence selection can match PDF text where spaces were inserted by extraction.
 - Default context-size ablation: top-8 = key-fact 81.93%, numeric 90.53%, complete 66.67%; top-12 = 84.34%, 92.63%, 66.67%; top-16 = 85.54%, 92.63%, 70.83%. The benchmark default is updated to top-16 (pipeline maximum).
 - At top-16, 17/24 answerable cases are complete, numeric token coverage is 88/95, and 24/24 answerable-case citations are supported by selected evidence. Abstention accuracy remains 4/4. These are deterministic local/extractive metrics, not a semantic judge or Gemini cloud-generation score.
+
+
+## Dev v3.1 latest local result after ratio normalization and top-16 context (CI run #627)
+
+- Run: https://github.com/AAK30-23/rag-catalysis-nir-new/actions/runs/50488349006 (success).
+- The benchmark default now uses 16 retrieved evidence blocks (the pipeline maximum). The separate top-8/top-12/top-16 ablation measured key-fact coverage of 81.93% / 84.34% / 85.54%, numeric coverage of 90.53% / 92.63% / 92.63%, and complete-answer rates of 66.67% / 66.67% / 70.83% respectively.
+- At top-16: 17/24 complete answers, 88/95 numeric tokens matched, 24/24 answerable-case citations supported by selected evidence, and 4/4 diagnostic abstentions correct.
+- The normalization of spaced `R H2` / `R CO` notation improved D3-06 from 0/2 to 2/2 matched key facts. The overall key-fact coverage is 84.34% at the earlier top-12 setting and 85.54% at top-16.
+- This is still an offline local-extractive benchmark: no Gemini Embedding 2 vectors, cloud answer model, or semantic judge were active. The deterministic coverage score is not a semantic correctness metric.
