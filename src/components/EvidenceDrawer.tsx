@@ -2,6 +2,13 @@ import React from "react";
 import { ExternalLink, FileText, Table as TableIcon, X } from "lucide-react";
 import type { DocumentPageInspectionResponse, SelectedEvidenceItem } from "../types";
 
+function blockTypeLabel(value: string): string {
+  if (value === "text_chunk") return "Текстовый фрагмент";
+  if (value === "table") return "Таблица";
+  if (value === "figure_caption") return "Подпись к рисунку";
+  return "Фрагмент статьи";
+}
+
 interface EvidenceDrawerProps {
   isOpen: boolean;
   onClose: () => void;
@@ -29,7 +36,7 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
         <div className="flex items-start justify-between border-b border-slate-200 px-6 py-4">
           <div>
             <p className="font-mono text-xs uppercase tracking-wide text-slate-500">
-              Инспектор доказательства
+              Подробности найденного фрагмента
             </p>
             <h3 className="mt-1 text-base font-semibold text-slate-900">
               {target.sourceId} · PDF стр. {target.pagePdf}
@@ -51,12 +58,12 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
               className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
             >
               <ExternalLink className="h-3.5 w-3.5" />
-              Открыть PDF/страницу
+              Сверить со статьёй
             </button>
             <button
               type="button"
               onClick={onClose}
-              aria-label="Закрыть инспектор"
+              aria-label="Закрыть окно"
               className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
             >
               <X className="h-4 w-4" />
@@ -69,16 +76,15 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
             <section className="rounded-md border border-blue-200 bg-blue-50/40 p-4">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
                 <span className="font-semibold text-slate-900">
-                  Отобранный блок #{matchedSelectedBlock.rank} ({matchedSelectedBlock.block_type})
+                  Найденный фрагмент №{matchedSelectedBlock.rank} · {blockTypeLabel(matchedSelectedBlock.block_type)}
                 </span>
                 <span className="font-mono tabular-nums">
-                  rerank: {matchedSelectedBlock.rerank_score.toFixed(3)} · RRF:{" "}
-                  {matchedSelectedBlock.rrf_score.toFixed(4)}
+                  Оценка соответствия: {matchedSelectedBlock.rerank_score.toFixed(3)}
                 </span>
               </div>
               {matchedSelectedBlock.rerank_reason && (
                 <p className="mt-1.5 text-xs text-blue-900">
-                  Оценка reranker: {matchedSelectedBlock.rerank_reason}
+                  Почему фрагмент оказался выше в списке: {matchedSelectedBlock.rerank_reason}
                 </p>
               )}
               <pre className="mt-3 whitespace-pre-wrap rounded border border-slate-200 bg-white p-3 font-mono text-xs leading-relaxed text-slate-800">
@@ -91,7 +97,7 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
             <div className="mb-2 flex items-center justify-between">
               <h4 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-600">
                 <FileText className="h-3.5 w-3.5" />
-                Очищенный текст и блоки страницы {target.pagePdf}
+                Извлечённый текст и таблицы со страницы {target.pagePdf}
               </h4>
               {pageInspection?.page && (
                 <span className="font-mono text-xs text-slate-500 tabular-nums">
@@ -102,7 +108,7 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
 
             {loading ? (
               <div className="rounded-md border border-slate-200 bg-slate-50 p-6 text-center text-xs text-slate-500">
-                Загрузка страницы из EvidenceStore...
+                Загрузка извлечённого содержимого страницы...
               </div>
             ) : pageInspection?.blocks && pageInspection.blocks.length > 0 ? (
               <div className="space-y-3">
@@ -119,7 +125,7 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
                         {blk.title}
                       </span>
                       <span className="font-mono text-[11px] text-slate-500">
-                        {blk.block_type}
+                        {blockTypeLabel(blk.block_type)}
                       </span>
                     </div>
                     <pre className="whitespace-pre-wrap font-mono text-xs leading-relaxed text-slate-700">
@@ -130,7 +136,7 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
               </div>
             ) : (
               <div className="rounded-md border border-slate-200 bg-slate-50 p-4 text-xs text-slate-500">
-                Для указанной страницы {target.sourceId} стр. {target.pagePdf} текст в локальном индексе не найден.
+                Из этой страницы ({target.sourceId}, стр. {target.pagePdf}) пока не удалось извлечь текст.
               </div>
             )}
           </section>
