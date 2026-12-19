@@ -19,7 +19,7 @@ This ledger distinguishes verified implementation, measured benchmark results, a
 | Figure digitization | VERIFIED SUBSET | 23 charts were digitized in A10/A11; 5 reference points from A11 Figures 11(b)/12(b) were within ±2 percentage points (MAE 0.8 p.p.). This is a limited validation sample, not a general accuracy guarantee. |
 | OCR | VERIFIED CONTROLLED FIXTURE | Raster-only A10 fixture was detected as requiring OCR; Gemini OCR recovered the checked tokens. This does not establish robustness on arbitrary degraded scans. |
 | Blind v3.2 isolation, visual review and benchmark | COMPLETE; MIXED BACKEND | 40 cases (30 answerable, 10 abstention controls), A12–A16. Structural isolation audit passed; workflow #678 completed. Embeddings 1515/1515. Retrieval and answer artifacts saved; answer run used fallback model for 36/40 cases and disabled semantic judge. Metrics are recorded below. |
-| Blind v3.3 preparation and first run | FROZEN; CI #688 QUEUED/RUNNING | 40 cases (30 answerable, 10 abstention controls), A12–A16. Structural isolation audit passed; 38-page candidate pool rendered; 15 distinct gold pages inspected at full resolution; four structured tables curated, two used by gold-table cases. First retrieval/answer run triggered by commit marker; results pending until both artifacts exist. |
+| Blind v3.3 preparation and first run | FROZEN; FIRST ATTEMPT FAILED, FIXED; RERUN PENDING | 40 cases (30 answerable, 10 abstention controls), A12–A16. Structural isolation audit passed; 38-page candidate pool rendered; 15 distinct gold pages inspected at full resolution; four structured tables curated, two used by gold-table cases. First attempt in CI #688 stopped at the generic evaluator's dataset allowlist before metrics. The allowlist fix and regression test passed type-check/unit tests in CI #697; a fresh marked run is pending. |
 | Routine CI | PASS | CI #687 passed type-check, tests, dataset-isolation audits, gold-table coverage audit, Dev v3 baselines, corpus check, smoke test and PDF source-page audit. |
 
 ## 2. Measured research results — keep datasets and modes separate
@@ -54,7 +54,7 @@ Reclassified as regression/diagnostic due to overlap with Dev evidence. It is no
 
 ## 3. Immediate finalization blockers
 
-1. **Complete and inspect Blind v3.3 run #688.** Confirm both retrieval and answer artifacts exist; inspect model fallback, embedding coverage, sample sizes and metrics. If API quota blocks it, document that honestly and do not retry repeatedly.
+1. **Complete the corrected first Blind v3.3 run.** CI #688 failed before metrics because the generic retrieval evaluator did not allow the v3.3 filename. The code fix and regression test passed type-check/unit tests in CI #697. Inspect the new marked run and confirm both retrieval and answer artifacts exist; record backend, fallback, embedding coverage, sample sizes and metrics. If API quota blocks it, document that honestly and do not retry repeatedly.
 2. **Keep the final results table consistent.** Dev v3, Blind v3.2 and Blind v3.3 must remain separate; separate local extraction from cloud generation and disclose fallback models.
 3. **Final product verification.** Confirm latest CI passes; review build, tests, corpus check and smoke test outputs. If practical, perform a clean local launch and verify retrieval, citations, tables and abstention in the UI.
 4. **Submission package.** Finalize report, presentation, run instructions and a short defence/demo script. Supervisor and department formatting requirements must still be confirmed by the student.
