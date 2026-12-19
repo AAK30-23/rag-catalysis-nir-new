@@ -87,14 +87,14 @@ function sourceRoleLabel(role: string): string {
   return "Дополнительный источник";
 }
 function semanticBackendLabel(value: string): string {
-  if (!value || value === "disabled") return "отключён";
+  if (!value || value === "disabled") return "не использовался в этом запуске";
   if (/gemini/i.test(value)) return "включён (модель Gemini)";
   if (/local_subword_tfidf/i.test(value)) return "включён в упрощённом локальном режиме";
   return "включён";
 }
 function rerankerBackendLabel(value: string): string {
   if (!value || value === "none") return "не выполнялась";
-  if (value === "pairwise_cross_encoder") return "сопоставление вопроса с каждым найденным фрагментом";
+  if (value === "pairwise_cross_encoder") return "сравнение каждого найденного фрагмента с вопросом";
   if (value === "deterministic_multi_signal") return "программная оценка по нескольким признакам";
   if (value === "gemini-llm-reranker") return "дополнительная оценка языковой моделью";
   return "выполнялась";
@@ -674,7 +674,7 @@ export default function App() {
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-slate-500" title="Сколько таблиц система дополнительно проверит и может использовать в ответе. Ноль отключает дополнительный поиск таблиц.">Число таблиц</label>
+                      <label className="block text-[11px] text-slate-500" title="Сколько таблиц система дополнительно проверит и может использовать в ответе. Ноль отключает дополнительный поиск таблиц.">Максимум таблиц для ответа</label>
                       <input
                         type="number"
                         min={0}
@@ -1037,8 +1037,9 @@ export default function App() {
                     type="checkbox"
                     checked={searchUseLlmRerank}
                     onChange={(e) => setSearchUseLlmRerank(e.target.checked)}
+                    title="После основного поиска языковая модель ещё раз сравнит найденные фрагменты с вопросом и попробует поставить более подходящие выше. Это может увеличить время обработки."
                   />
-                  Дополнительная переоценка найденных фрагментов
+                  Дополнительно пересортировать найденное с помощью языковой модели
                 </label>
                 <button
                   type="button"
@@ -1059,7 +1060,7 @@ export default function App() {
                 <details className="mt-3 border-t border-slate-100 pt-3 text-[11px] text-slate-600">
                   <summary className="cursor-pointer font-medium text-slate-700">Как система обработала запрос?</summary>
                   <div className="mt-2 space-y-1.5 leading-relaxed">
-                    <p><b>Поиск по смыслу:</b> {semanticBackendLabel(searchResult.semantic_backend)}. Он помогает находить подходящие фрагменты, даже если формулировка вопроса отличается от текста статьи.</p>
+                    <p><b>Поиск по смыслу:</b> {semanticBackendLabel(searchResult.semantic_backend)}. Он помогает находить подходящие фрагменты, даже если формулировка вопроса отличается от текста статьи. {searchResult.semantic_backend === "disabled" ? "В этом запуске смысловые оценки не участвовали: для них нужны доступные векторные представления текста и подключение к модели. Поэтому результаты нельзя считать полноценным сравнением смыслового и комбинированного поиска." : ""}</p>
                     <p><b>Повторная оценка результатов:</b> {rerankerBackendLabel(searchResult.reranker_backend)}. Она уточняет порядок уже найденных фрагментов.</p>
                     <p><b>Дополнительные английские слова:</b> поскольку статьи написаны на английском, система добавляет к русскому запросу подходящие английские термины из общего словаря научных понятий. Это помогает искать по статьям на другом языке.</p>
                     <p className="font-mono text-[10px] text-slate-500">{searchResult.bridged_terms.length > 0 ? searchResult.bridged_terms.join(", ") : "Для этого запроса дополнительные слова не добавлялись."}</p>
