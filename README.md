@@ -2,7 +2,7 @@
 
 Исследовательская RAG-система и веб-приложение для поиска и проверки информации в научных PDF по каталитическому сжиганию водорода, отходящим газам твердооксидных топливных элементов (SOFC off-gas) и смежным процессам.
 
-**Текущий статус:** основной программный контур и routine CI проверены; реестр содержит **16 PDF (A01–A16), 223 страницы**. Измерения Dev v3 относятся к исходному подкорпусу A01–A11 (24 retrieval-кейса и отдельные answer experiments). Blind v3.2 — независимый holdout на 40 кейсов — имеет завершённые retrieval- и answer-артефакты. Blind v3.3 также заморожен и прошёл аудит изоляции и визуальную проверку; первый benchmark запущен в CI #688, его показатели необходимо считать pending до появления двух артефактов. Исторический Blind v3.1 признан regression/diagnostic из-за пересечений по страницам и таблицам.
+**Текущий статус:** основной программный контур и routine CI проверены; реестр содержит **16 PDF (A01–A16), 223 страницы**. Измерения Dev v3 относятся к исходному подкорпусу A01–A11 (24 retrieval-кейса и отдельные answer experiments). Blind v3.2 — независимый holdout на 40 кейсов — имеет завершённые retrieval- и answer-артефакты. Blind v3.3 также заморожен и прошёл аудит изоляции и визуальную проверку. Первая попытка CI #688 остановилась до метрик из-за пропуска имени v3.3 в allowlist общего evaluator; исправление и regression test прошли в CI #697. Повторный benchmark запускается отдельным маркером; до появления обоих артефактов показатели pending. Исторический Blind v3.1 признан regression/diagnostic из-за пересечений по страницам и таблицам.
 
 ## Архитектура
 
@@ -54,7 +54,7 @@ npm run dev
 - **Measured Dev v3 subset:** A01–A11, 11 PDF, 165 страниц, 968 evidence blocks; Dev retrieval — 24 answerable cases.
 - **Blind v3.1:** исторический набор с пересечениями (8/10 gold-page и 6/10 gold-table overlap), используется только для regression/diagnostic.
 - **Blind v3.2:** 40 cases (30 answerable + 10 abstention controls), A12–A16; structural isolation passed; workflow #678 completed.
-- **Blind v3.3:** 40 cases (30 answerable + 10 abstention controls), A12–A16; no question/fact/page/table/cell overlap with previous datasets; candidate pages rendered and 15 gold pages inspected at full resolution. First benchmark is CI #688; use its artifacts before quoting metrics.
+- **Blind v3.3:** 40 cases (30 answerable + 10 abstention controls), A12–A16; no question/fact/page/table/cell overlap with previous datasets; candidate pages rendered and 15 gold pages inspected at full resolution. First attempt CI #688 failed before metrics due to an evaluator allowlist omission; the code fix and regression test passed in CI #697. A corrected first run is being triggered; quote no v3.3 metrics until both artifacts exist.
 
 ## Измеренные результаты
 
