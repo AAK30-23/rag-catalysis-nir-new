@@ -112,7 +112,7 @@ jobs:
         with:
           name: pdf-layout-diagnostic-A09-p5
           path: |
-            reports/pdfjs_layout_A09_p5.txt
+            reports/pipeline_layout_A09_p5.txt
             reports/poppler_layout_A09_p5.txt
           if-no-files-found: error
 
