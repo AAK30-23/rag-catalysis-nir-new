@@ -871,17 +871,16 @@ export default function App() {
                   <div className="rounded-lg border border-slate-200 bg-white p-5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                        Отобранные блоки доказательств ({qaResult.manifest.selected_blocks.length})
+                        Фрагменты документов, использованные для ответа ({qaResult.manifest.selected_blocks.length})
                       </h3>
                       <span className="font-mono text-[11px] text-slate-500 tabular-nums">
-                        Reranker: {qaResult.manifest.reranker_backend} · Отсеяно таблиц gate:{" "}
-                        {qaResult.manifest.rejected_tables_count}
+                        Повторная сортировка результатов: {qaResult.manifest.reranker_backend} · Таблиц не прошло проверку: {qaResult.manifest.rejected_tables_count}
                       </span>
                     </div>
 
                     {qaResult.manifest.bridged_terms.length > 0 && (
                       <p className="mt-1.5 font-mono text-[11px] text-slate-500">
-                        Двуязычные научные корни (domain-general):{" "}
+                        Дополнительные поисковые термины:{" "}
                         {qaResult.manifest.bridged_terms.join(", ")}
                       </p>
                     )}
@@ -905,12 +904,11 @@ export default function App() {
                                 </span>
                                 <span className="text-slate-400">·</span>
                                 <span className="font-mono text-[11px] text-slate-600">
-                                  {blk.block_type}
+                                  {blk.block_type === "text_chunk" ? "Текстовый фрагмент" : blk.block_type === "table" ? "Таблица" : "Подпись к рисунку"}
                                 </span>
                                 <span className="text-slate-400">·</span>
                                 <span className="font-mono text-[11px] text-slate-500 tabular-nums">
-                                  rerank {blk.rerank_score.toFixed(3)} (BM25 #{blk.bm25_rank ?? "—"},
-                                  Sem #{blk.semantic_rank ?? "—"})
+                                  порядок в поиске: {blk.rank}
                                 </span>
                               </div>
                               <p className="mt-1 text-xs font-medium text-slate-800">{blk.title}</p>
@@ -1005,8 +1003,9 @@ export default function App() {
                 {/* Col 1: BM25 Raw */}
                 <div className="rounded-lg border border-slate-200 bg-white p-4">
                   <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                    1. Legacy BM25 Raw (страницы)
+                    Способ 1. Поиск по словам (BM25)
                   </h3>
+                  <p className="mt-1 text-[11px] leading-relaxed text-slate-500">Находит страницы, где встречаются слова из вопроса. Лучше подходит для точных терминов, обозначений и формул.</p>
                   <div className="mt-3 space-y-2">
                     {searchResult.bm25_raw.length === 0 ? (
                       <p className="rounded border border-slate-200 bg-slate-50 p-3 text-xs leading-relaxed text-slate-500">
@@ -1034,8 +1033,9 @@ export default function App() {
                 {/* Col 2: Legacy 39-rule Overfitted BM25 */}
                 <div className="rounded-lg border border-amber-200 bg-white p-4">
                   <h3 className="text-xs font-semibold uppercase tracking-wide text-amber-800">
-                    2. Legacy 39-Rule Overfitted BM25
+                    Способ 2. Поиск по словам с дополнительными правилами
                   </h3>
+                  <p className="mt-1 text-[11px] leading-relaxed text-slate-500">Предыдущая экспериментальная версия поиска с набором вручную заданных правил. Оставлена для сравнения с другими способами.</p>
                   <div className="mt-3 space-y-2">
                     {searchResult.bm25_overfitted_legacy.map((hit) => (
                       <div
@@ -1057,8 +1057,9 @@ export default function App() {
                 {/* Col 3: Clean Hybrid v2 Blocks */}
                 <div className="rounded-lg border border-blue-200 bg-white p-4">
                   <h3 className="text-xs font-semibold uppercase tracking-wide text-blue-800">
-                    3. Clean Hybrid v2 (блоки + rerank)
+                    Способ 3. Комбинированный поиск
                   </h3>
+                  <p className="mt-1 text-[11px] leading-relaxed text-slate-500">Объединяет поиск по словам и поиск по смыслу. Затем поднимает выше фрагменты, которые лучше отвечают на вопрос.</p>
                   <div className="mt-3 space-y-2">
                     {searchResult.clean_hybrid_v2.map((hit: CleanBlockHit) => (
                       <div
@@ -1086,8 +1087,9 @@ export default function App() {
                 {/* Col 4: Gated Tables */}
                 <div className="rounded-lg border border-teal-200 bg-white p-4">
                   <h3 className="text-xs font-semibold uppercase tracking-wide text-teal-800">
-                    4. Gated Validated Tables
+                    Дополнительно найденные таблицы
                   </h3>
+                  <p className="mt-1 text-[11px] leading-relaxed text-slate-500">Это не четвёртый способ поиска. Здесь показаны таблицы, которые система дополнительно нашла и проверила на соответствие вопросу.</p>
                   <div className="mt-3 space-y-2">
                     {searchResult.table_hits.length === 0 ? (
                       <p className="rounded border border-slate-200 bg-slate-50 p-3 text-xs text-slate-500">
