@@ -485,6 +485,7 @@ export default function App() {
 
   const selectedSourceInfo = corpus?.sources.find((s) => s.source_id === inspectSourceId);
   const availablePages = selectedSourceInfo?.available_pages ?? [1];
+  const sourceTitle = (sourceId: string) => corpus?.sources.find((source) => source.source_id === sourceId)?.title ?? sourceId;
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-slate-900">
@@ -925,7 +926,7 @@ export default function App() {
                       {qaResult.verification.lines_without_citations.length > 0 && (
                         <div className="mt-3 rounded border border-amber-200 bg-amber-50/60 p-2.5 text-xs text-amber-900">
                           <p className="font-medium">
-                            Строки (включая строки таблиц) без явной ссылки [Source, PDF p. N]:
+                            Строки (включая строки таблиц) без ссылки на источник:
                           </p>
                           <ul className="mt-1 list-disc pl-4 font-mono text-[11px]">
                             {qaResult.verification.lines_without_citations.slice(0, 5).map((l) => (
@@ -971,7 +972,7 @@ export default function App() {
                             <div className="min-w-0 flex-1">
                               <div className="flex flex-wrap items-center gap-x-2 text-xs">
                                 <span className="font-mono font-semibold text-slate-900">
-                                  #{blk.rank} {blk.source_id} · PDF, стр. {blk.page_pdf}
+                                  #{blk.rank} {sourceTitle(blk.source_id)} · PDF, стр. {blk.page_pdf}
                                   {blk.table_id ? ` · ${blk.table_id}` : ""}
                                 </span>
                                 <span className="text-slate-400">·</span>
@@ -1088,7 +1089,7 @@ export default function App() {
                         >
                           <div className="flex justify-between font-mono font-semibold text-slate-900">
                             <span>
-                              #{hit.rank} {hit.source_id} · p. {hit.page_pdf}
+                              #{hit.rank} {sourceTitle(hit.source_id)} · стр. {hit.page_pdf}
                             </span>
                             <span className="tabular-nums">{hit.score.toFixed(2)}</span>
                           </div>
@@ -1179,7 +1180,7 @@ export default function App() {
                         >
                           <div className="flex justify-between font-mono font-semibold text-slate-900">
                             <span>
-                              {t.source_id} · p. {t.page_pdf} · {t.table_id}
+                              {sourceTitle(t.source_id)} · стр. {t.page_pdf} · {t.table_id}
                             </span>
                             <span className="tabular-nums">{t.rerank_score.toFixed(3)}</span>
                           </div>
@@ -1277,7 +1278,7 @@ export default function App() {
                 <table className="min-w-full divide-y divide-slate-200 text-xs">
                   <thead className="bg-slate-50 text-left text-slate-600">
                     <tr>
-                      <th className="px-3 py-2 font-semibold">ID</th>
+                      <th className="px-3 py-2 font-semibold" title="Внутренний номер статьи в библиотеке документов.">Код</th>
                       <th className="px-3 py-2 font-semibold">Название и авторы</th>
                       <th className="px-3 py-2 font-semibold" title="Показывает, насколько статья близка к основной теме исследования.">Назначение статьи</th>
                       <th className="px-3 py-2 font-semibold" title="Количество страниц, извлечённых текстовых фрагментов и таблиц.">Страниц · фрагментов · таблиц</th>
@@ -1382,7 +1383,7 @@ export default function App() {
                     <option value="ALL">Все источники ({corpus.sources.length})</option>
                     {corpus.sources.map((s) => (
                       <option key={s.source_id} value={s.source_id}>
-                        {s.source_id} — {s.short_name}
+                        {s.title} ({s.source_id})
                       </option>
                     ))}
                   </select>
@@ -1402,7 +1403,7 @@ export default function App() {
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
                           <div className="font-mono text-xs font-semibold text-slate-900">
-                            {tbl.source_id} · PDF, стр. {tbl.page_pdf} · {tbl.table_id}
+                            {sourceTitle(tbl.source_id)} · PDF, стр. {tbl.page_pdf} · {tbl.table_id}
                           </div>
                           <div className="mt-0.5 text-xs font-medium text-slate-800">
                             {tbl.title}
@@ -1424,7 +1425,7 @@ export default function App() {
 
                       {tbl.validation_issues.length > 0 && (
                         <div className="mt-2 rounded border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] text-amber-900">
-                          Замечания структурного валидатора: {tbl.validation_issues.join("; ")}
+                          Что требует проверки: {tbl.validation_issues.join("; ")}
                         </div>
                       )}
 
@@ -1466,7 +1467,7 @@ export default function App() {
                     >
                       <div className="flex justify-between font-mono font-semibold text-slate-900">
                         <span>
-                          {fig.source_id} · PDF, стр. {fig.page_pdf} · {fig.figure_id}
+                          {sourceTitle(fig.source_id)} · PDF, стр. {fig.page_pdf} · {fig.figure_id}
                         </span>
                         <span className="text-[11px] font-normal text-slate-500">
                           {extractionMethodLabel(fig.extraction_method)}
@@ -1554,7 +1555,7 @@ export default function App() {
               <div className="space-y-4 lg:col-span-6">
                 <div className="rounded-lg border border-slate-200 bg-white p-4">
                   <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                    Извлечённые данные со страницы {inspectSourceId} p. {inspectPagePdf}
+                    Извлечённые данные со страницы {selectedSourceInfo?.title ?? inspectSourceId}, PDF стр. {inspectPagePdf}
                   </h3>
                   {inspectLoading ? (
                     <p className="mt-4 text-xs text-slate-500">Загрузка...</p>
@@ -1913,7 +1914,7 @@ export default function App() {
                       <div className="rounded border border-slate-200 p-2.5">
                         <div className="text-[11px] text-slate-500">Среднее время ответа</div>
                         <div className="font-semibold">
-                          {benchmark.structured_gen_v2.summary.mean_elapsed_seconds}s
+                          {benchmark.structured_gen_v2.summary.mean_elapsed_seconds} с
                         </div>
                       </div>
                     </div>
@@ -1938,7 +1939,7 @@ export default function App() {
                       >
                         <div className="min-w-0">
                           <div className="font-mono text-[11px] font-semibold text-slate-900">
-                            Вопрос Внутренний номер: {tc.id} · {splitLabel(tc.split)} · Ожидается: {behaviorLabel(tc.expected_behavior)}
+                            Внутренний номер вопроса: {tc.id} · {splitLabel(tc.split)} · Ожидается: {behaviorLabel(tc.expected_behavior)}
                           </div>
                           <p className="mt-0.5 text-[11px] text-slate-600 line-clamp-2">
                             {tc.question}
