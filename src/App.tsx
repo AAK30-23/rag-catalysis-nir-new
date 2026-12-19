@@ -796,7 +796,7 @@ export default function App() {
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
                         <span className="font-semibold text-slate-900">
-                          Способ поиска: {qaResult.manifest.pipeline_mode === "clean_hybrid_reranked" ? "комбинированный поиск" : qaResult.manifest.pipeline_mode === "simple_raw_bm25" ? "поиск по словам" : "исторический вариант поиска"}
+                          Способ поиска: {qaResult.manifest.pipeline_mode === "clean_hybrid_reranked" ? "комбинированный поиск" : qaResult.manifest.pipeline_mode === "simple_raw_bm25" ? "поиск по словам" : "прежний поиск с 39 ручными правилами"}
                         </span>
                         <span>·</span>
                         {expertMode && <><span className="font-mono">{qaResult.model}</span>
@@ -971,7 +971,7 @@ export default function App() {
                             <div className="min-w-0 flex-1">
                               <div className="flex flex-wrap items-center gap-x-2 text-xs">
                                 <span className="font-mono font-semibold text-slate-900">
-                                  #{blk.rank} {blk.source_id} · PDF p. {blk.page_pdf}
+                                  #{blk.rank} {blk.source_id} · PDF, стр. {blk.page_pdf}
                                   {blk.table_id ? ` · ${blk.table_id}` : ""}
                                 </span>
                                 <span className="text-slate-400">·</span>
@@ -1055,18 +1055,15 @@ export default function App() {
               )}
 
               {searchResult && (
-                <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-slate-100 pt-3 font-mono text-[11px] text-slate-600">
-                  <span>Semantic: {searchResult.semantic_backend}</span>
-                  <span>·</span>
-                  <span>Reranker: {searchResult.reranker_backend}</span>
-                  <span>·</span>
-                  <span>
-                    General bridged terms:{" "}
-                    {searchResult.bridged_terms.length > 0
-                      ? searchResult.bridged_terms.join(", ")
-                      : "—"}
-                  </span>
-                </div>
+                <details className="mt-3 border-t border-slate-100 pt-3 text-[11px] text-slate-600">
+                  <summary className="cursor-pointer font-medium text-slate-700">Как система обработала запрос?</summary>
+                  <div className="mt-2 space-y-1.5 leading-relaxed">
+                    <p><b>Поиск по смыслу:</b> {semanticBackendLabel(searchResult.semantic_backend)}. Он помогает находить подходящие фрагменты, даже если формулировка вопроса отличается от текста статьи.</p>
+                    <p><b>Повторная оценка результатов:</b> {rerankerBackendLabel(searchResult.reranker_backend)}. Она уточняет порядок уже найденных фрагментов.</p>
+                    <p><b>Дополнительные английские слова:</b> поскольку статьи написаны на английском, система добавляет к русскому запросу подходящие английские термины из общего словаря научных понятий. Это помогает искать по статьям на другом языке.</p>
+                    <p className="font-mono text-[10px] text-slate-500">{searchResult.bridged_terms.length > 0 ? searchResult.bridged_terms.join(", ") : "Для этого запроса дополнительные слова не добавлялись."}</p>
+                  </div>
+                </details>
               )}
             </div>
 
@@ -1105,9 +1102,13 @@ export default function App() {
                 {/* Col 2: Legacy 39-rule Overfitted BM25 */}
                 <div className="rounded-lg border border-amber-200 bg-white p-4">
                   <h3 className="text-xs font-semibold uppercase tracking-wide text-amber-800">
-                    Способ 2. Поиск по словам с дополнительными правилами
+                    Способ 2. Прежний поиск с 39 ручными правилами
                   </h3>
-                  <p className="mt-1 text-[11px] leading-relaxed text-slate-500">Предыдущая экспериментальная версия поиска с набором вручную заданных правил. Оставлена для сравнения с другими способами.</p>
+                  <p className="mt-1 text-[11px] leading-relaxed text-slate-500">К отдельным русским словам добавляются заранее заданные английские соответствия. Эти 39 правил вручную составили на раннем этапе разработки под формулировки уже известных проверочных вопросов. Поэтому способ может хорошо работать на знакомых вопросах, но хуже — на новых. В основной версии он не используется и оставлен только для сравнения.</p>
+                  <details className="mt-2 text-[11px] text-slate-600">
+                    <summary className="cursor-pointer font-medium">Какие слова добавлены к этому вопросу?</summary>
+                    <p className="mt-1 break-words font-mono text-[10px]">{searchResult.legacy_overfitted_added_terms.length > 0 ? searchResult.legacy_overfitted_added_terms.join(", ") : "Для этого вопроса ни одно из 39 правил не сработало."}</p>
+                  </details>
                   <div className="mt-3 space-y-2">
                     {searchResult.bm25_overfitted_legacy.map((hit) => (
                       <div
@@ -1147,8 +1148,8 @@ export default function App() {
                           </span>
                           <span className="tabular-nums">{hit.rerank_score.toFixed(3)}</span>
                         </div>
-                        <div className="mt-0.5 font-mono text-[10px] text-slate-500">
-                          {hit.block_type} · {hit.passed_gate ? "gate: PASS" : "gate: LOW"}
+                        <div className="mt-0.5 text-[10px] text-slate-500">
+                          {blockTypeLabel(hit.block_type)} · {hit.passed_gate ? "прошёл проверку соответствия" : "не прошёл проверку соответствия"}
                         </div>
                         <p className="mt-1 text-[11px] text-slate-700 line-clamp-3">{hit.text}</p>
                       </div>
@@ -1165,7 +1166,7 @@ export default function App() {
                   <div className="mt-3 space-y-2">
                     {searchResult.table_hits.length === 0 ? (
                       <p className="rounded border border-slate-200 bg-slate-50 p-3 text-xs text-slate-500">
-                        Таблицы отсеяны порогом релевантности (предотвращена слепая подмешка нерелевантных таблиц).
+                        Подходящие таблицы по этому вопросу не найдены или их оценка соответствия оказалась ниже установленного порога.
                       </p>
                     ) : (
                       searchResult.table_hits.map((t) => (
@@ -1227,7 +1228,7 @@ export default function App() {
                   className="inline-flex items-center gap-2 rounded-md bg-blue-700 px-4 py-2 text-xs font-medium text-white hover:bg-blue-800 disabled:opacity-50"
                 >
                   <Upload className="h-3.5 w-3.5" />
-                  {uploadingPdf ? "Обработка и индексация..." : "Выбрать PDF до 25 МБ"}
+                  {uploadingPdf ? "Обработка документа..." : "Выбрать PDF до 25 МБ"}
                 </button>
               </div>
 
@@ -1250,14 +1251,14 @@ export default function App() {
                   )}
                   Добавлен источник <strong className="font-mono">{uploadReport.source.source_id}</strong> (
                   {uploadReport.source.title}): страниц {uploadReport.pages_extracted}, блоков{" "}
-                  {uploadReport.blocks_added}, таблиц {uploadReport.tables_extracted}, рисунков{" "}
-                  {uploadReport.figures_extracted}. OCR обнаружен на страницах{" "}
-                  {uploadReport.ocr_pages_detected.length > 0 ? uploadReport.ocr_pages_detected.join(", ") : "не требовался"}; успешно обработан{" "}
+                  {uploadReport.blocks_added} фрагментов текста, таблиц {uploadReport.tables_extracted}, рисунков{" "}
+                  {uploadReport.figures_extracted}. Распознавание текста потребовалось на страницах{" "}
+                  {uploadReport.ocr_pages_detected.length > 0 ? uploadReport.ocr_pages_detected.join(", ") : "не потребовалось"}; успешно обработан{" "}
                   {uploadReport.ocr_pages_processed.length > 0 ? uploadReport.ocr_pages_processed.join(", ") : "0"}.
                   {uploadReport.ocr_pages_unresolved.length > 0 && (
                     <p className="mt-2 font-semibold">
-                      Не удалось подтвердить OCR для страниц: {uploadReport.ocr_pages_unresolved.join(", ")}.
-                      Не используй эти страницы как извлечённый текст; проверь их вручную или повтори обработку с доступным OCR.
+                      Не удалось распознать текст на страницах: {uploadReport.ocr_pages_unresolved.join(", ")}.
+                      Эти страницы следует проверить вручную: текст мог быть извлечён не полностью.
                     </p>
                   )}
                   {uploadReport.warnings.map((warning, index) => (
@@ -1401,7 +1402,7 @@ export default function App() {
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
                           <div className="font-mono text-xs font-semibold text-slate-900">
-                            {tbl.source_id} · PDF p. {tbl.page_pdf} · {tbl.table_id}
+                            {tbl.source_id} · PDF, стр. {tbl.page_pdf} · {tbl.table_id}
                           </div>
                           <div className="mt-0.5 text-xs font-medium text-slate-800">
                             {tbl.title}
@@ -1416,7 +1417,7 @@ export default function App() {
                                 : "bg-amber-50 text-amber-800 ring-1 ring-amber-200"
                             }`}
                           >
-                            {tbl.validation_passed !== false ? "VALIDATED" : "FLAGGED"}
+                            {tbl.validation_passed !== false ? "Проверено" : "Требует проверки"}
                           </span>
                         </div>
                       </div>
@@ -1465,7 +1466,7 @@ export default function App() {
                     >
                       <div className="flex justify-between font-mono font-semibold text-slate-900">
                         <span>
-                          {fig.source_id} · PDF p. {fig.page_pdf} · {fig.figure_id}
+                          {fig.source_id} · PDF, стр. {fig.page_pdf} · {fig.figure_id}
                         </span>
                         <span className="text-[11px] font-normal text-slate-500">
                           {extractionMethodLabel(fig.extraction_method)}
@@ -1546,8 +1547,10 @@ export default function App() {
               )}
             </div>
 
+            <p className="rounded-lg border border-blue-100 bg-blue-50/60 px-4 py-3 text-xs leading-relaxed text-blue-900">Этот раздел нужен, чтобы проверить, правильно ли система прочитала статью. Слева показаны извлечённые текст, таблицы и подписи; справа — та же страница в исходном PDF. Сравните их, если нужно убедиться, что не потерялись числа, формулы, строки таблицы или подписи к рисункам.</p>
+
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-              {/* Left: Reconstructed clean text + extracted blocks */}
+              {/* Left: text and tables extracted from the PDF page */}
               <div className="space-y-4 lg:col-span-6">
                 <div className="rounded-lg border border-slate-200 bg-white p-4">
                   <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
