@@ -1,6 +1,6 @@
 {
   "dataset_name": "Scientific RAG Development Benchmark v3 — expanded SOFC and catalytic hydrogen combustion corpus",
-  "dataset_version": "dev-v3.0-draft",
+  "dataset_version": "dev-v3.1-draft",
   "status": "Development/tuning set. 24 answerable Dev questions and 4 out-of-corpus abstention controls; zero blind cases. Gold pages and key numeric facts are checked against source publications. Seven structured tables (237 cells) have visual audits; 22 row/column assertions are present across 11 Dev cases. Graph-derived values remain approximate. Keep this dataset separate from the frozen Blind v3.1 evaluation set.",
   "corpus_sources": [
     "A09",
@@ -13,7 +13,7 @@
       "id": "D3-01",
       "split": "dev",
       "difficulty": 2,
-      "question": "Из Table 1 статьи Arumugam et al. извлеки четыре значения давления, при которых исследовалось каталитическое сжигание SOFC off-gas. Укажи единицы.",
+      "question": "Из Table 1 статьи Arumugam et al. (2025) извлеки четыре значения давления, при которых исследовалось каталитическое сжигание SOFC off-gas. Укажи единицы.",
       "gold_pages": [
         {
           "source_id": "A09",
@@ -54,7 +54,7 @@
       "id": "D3-02",
       "split": "dev",
       "difficulty": 3,
-      "question": "Из Table 1 статьи Arumugam et al. извлеки объёмный состав смеси Case A1 в порядке столбцов таблицы: H2, CO, H2O и CO2. Сохрани проценты и не перепутай компоненты.",
+      "question": "Из Table 1 статьи Arumugam et al. (2025) извлеки объёмный состав смеси Case A1 в порядке столбцов таблицы: H2, CO, H2O и CO2. Сохрани проценты и не перепутай компоненты.",
       "gold_pages": [
         {
           "source_id": "A09",
@@ -107,7 +107,7 @@
       "id": "D3-03",
       "split": "dev",
       "difficulty": 2,
-      "question": "Какова глобальная fuel-to-air equivalence ratio φ, принятая для всех исследованных случаев в статье Arumugam et al.?",
+      "question": "Какова глобальная fuel-to-air equivalence ratio φ, принятая для всех исследованных случаев в статье Arumugam et al. (2025)?",
       "gold_pages": [
         {
           "source_id": "A09",
@@ -125,7 +125,7 @@
       "id": "D3-04",
       "split": "dev",
       "difficulty": 3,
-      "question": "Какие энергии связи двух пиков Pt 4f указаны в XPS-анализе поверхности платинового катализатора в статье Arumugam et al.? Укажи оба значения в эВ и объясни, что авторы заключили о наличии оксидов PtO и PtO2.",
+      "question": "Какие энергии связи двух пиков Pt 4f указаны в XPS-анализе поверхности платинового катализатора в статье Arumugam et al. (2025)? Укажи оба значения в эВ и объясни, что авторы заключили о наличии оксидов PtO и PtO2.",
       "gold_pages": [
         {
           "source_id": "A09",
@@ -146,7 +146,7 @@
       "id": "D3-05",
       "split": "dev",
       "difficulty": 3,
-      "question": "На какой осевой координате канала уже наблюдалось каталитическое зажигание H2 во всех случаях Fig. 5 в статье Arumugam et al.?",
+      "question": "На какой осевой координате канала уже наблюдалось каталитическое зажигание H2 во всех случаях Fig. 5 в статье Arumugam et al. (2025)?",
       "gold_pages": [
         {
           "source_id": "A09",
@@ -164,7 +164,7 @@
       "id": "D3-06",
       "split": "dev",
       "difficulty": 3,
-      "question": "Какой диапазон отношения RH2 (wall-to-center H2 mole fraction ratio, пристенная концентрация H2 к концентрации в центре канала) получен для Group A при трёх давлениях в статье Arumugam et al.? Укажи проценты.",
+      "question": "Какой диапазон отношения RH2 (wall-to-center H2 mole fraction ratio, пристенная концентрация H2 к концентрации в центре канала) получен для Group A при трёх давлениях в статье Arumugam et al. (2025)? Укажи проценты.",
       "gold_pages": [
         {
           "source_id": "A09",
@@ -183,7 +183,7 @@
       "id": "D3-07",
       "split": "dev",
       "difficulty": 4,
-      "question": "Для low-FUR cases в статье Arumugam et al. укажи (а) нижнюю границу RH2, выше которой находились все предсказанные значения, и (б) верхнюю границу RCO на последней измерительной позиции x = 139 mm.",
+      "question": "Для low-FUR cases в статье Arumugam et al. (2025) укажи (а) нижнюю границу RH2, выше которой находились все предсказанные значения, и (б) верхнюю границу RCO на последней измерительной позиции x = 139 mm.",
       "gold_pages": [
         {
           "source_id": "A09",
@@ -203,7 +203,7 @@
       "id": "D3-08",
       "split": "dev",
       "difficulty": 5,
-      "question": "При каких условиях в статье Arumugam et al. возникало homogeneous gas-phase ignition, и какие конверсии H2 и CO были достигнуты примерно к x = 36 mm? Раздели условие зажигания и результат конверсии.",
+      "question": "При каких условиях в статье Arumugam et al. (2025) возникало homogeneous gas-phase ignition, и какие конверсии H2 и CO были достигнуты примерно к x = 36 mm? Раздели условие зажигания и результат конверсии.",
       "gold_pages": [
         {
           "source_id": "A09",
@@ -957,7 +957,7 @@
       "id": "D3-25",
       "split": "diagnostic_controls",
       "difficulty": 3,
-      "question": "Какова конверсия H2 на Au/CeO2 при 10 bar и 950 °C в эксперименте Arumugam et al.?",
+      "question": "Какова конверсия H2 на Au/CeO2 при 10 bar и 950 °C в эксперименте Arumugam et al. (2025)?",
       "gold_pages": [],
       "gold_tables": [],
       "expected_behavior": "abstain",

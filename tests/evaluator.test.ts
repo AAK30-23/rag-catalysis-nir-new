@@ -381,6 +381,24 @@ test("A14 and A15 curated tables load and source-scoped retrieval selects the ex
 
     // Regression: D3-01's A09 Table 1 was absent from the dedicated table results
     // because tableBm25Index existed but was never queried independently.
+    const a09YearScopedContext = await pipeline.buildFocusedContext(
+      "Из Table 1 статьи Arumugam et al. (2025) извлеки четыре значения давления, при которых исследовалось каталитическое сжигание SOFC off-gas. Укажи единицы.",
+      { topBlocks: 5, topTables: 2 },
+    );
+    assert.ok(
+      a09YearScopedContext.selectedBlocks.some((block) =>
+        block.block_type === "table" &&
+        block.source_id === "A09" &&
+        block.page_pdf === 4 &&
+        block.table_id === "Table 1"
+      ),
+      "Year-qualified Arumugam reference must resolve to A09, not the 2023 A12 paper",
+    );
+    assert.ok(
+      a09YearScopedContext.selectedBlocks.every((block) => block.source_id === "A09"),
+      "Year-qualified source intent must prevent cross-paper evidence mixing",
+    );
+
     const a09TableSearch = await new HybridRetriever(store).searchHybridBlocks(
       "Из Table 1 статьи Arumugam et al. извлеки четыре значения давления, при которых исследовалось каталитическое сжигание SOFC off-gas. Укажи единицы.",
       {
@@ -556,7 +574,7 @@ test("figure caption extraction retains multiple continuation lines", () => {
 test("Dev v3 is isolated from Blind Test v2", () => {
   const datasetPath = path.join(process.cwd(), "evaluation_dataset_v3.json");
   const dataset = JSON.parse(fs.readFileSync(datasetPath, "utf8"));
-  assert.equal(dataset.dataset_version, "dev-v3.0-draft");
+  assert.equal(dataset.dataset_version, "dev-v3.1-draft");
   assert.equal(dataset.cases.length, 28);
   assert.ok(dataset.cases.every((item: { split: string }) => item.split !== "blind_test"));
   assert.equal(dataset.cases.filter((item: { split: string }) => item.split === "dev").length, 24);

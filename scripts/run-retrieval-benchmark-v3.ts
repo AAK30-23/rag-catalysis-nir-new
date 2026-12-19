@@ -12,7 +12,7 @@ async function main() {
   }
 
   const dataset = JSON.parse(fs.readFileSync("evaluation_dataset_v3.json", "utf8"));
-  if (dataset.dataset_version !== "dev-v3.0-draft" || !Array.isArray(dataset.cases)) {
+  if (dataset.dataset_version !== "dev-v3.1-draft" || !Array.isArray(dataset.cases)) {
     throw new Error("The retrieval benchmark must load evaluation_dataset_v3.json with the expected Dev v3 version.");
   }
   const devCount = dataset.cases.filter((item: { split: string }) => item.split === "dev").length;

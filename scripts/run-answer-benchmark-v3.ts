@@ -49,7 +49,7 @@ function citationAudit(answer: string, selected: Array<{ source_id: string; page
 async function main() {
   process.env.RAG_DISABLE_MULTIMODAL_INGESTION = "1";
   const dataset = JSON.parse(fs.readFileSync("evaluation_dataset_v3.json", "utf8"));
-  if (dataset.dataset_version !== "dev-v3.0-draft" || !Array.isArray(dataset.cases)) {
+  if (dataset.dataset_version !== "dev-v3.1-draft" || !Array.isArray(dataset.cases)) {
     throw new Error("The answer benchmark must load evaluation_dataset_v3.json with the expected Dev v3 version.");
   }
   const devCount = dataset.cases.filter((item: { split: string }) => item.split === "dev").length;

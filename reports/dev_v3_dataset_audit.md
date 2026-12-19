@@ -57,3 +57,10 @@ The Dev v3 runner verifies the expected split composition before executing: 24 D
 - the measured in-memory scan used a local sparse fallback, not a dense vector index.
 
 The experiment report is `reports/experiments_dev_v3_summary.md`. Its token-coverage metrics must not be described as proof of full semantic correctness. Cloud Gemini embedding and answer-generation measurements remain separate pending experiments.
+
+
+## Dev v3.1 source disambiguation update (2026-12-19)
+
+- Dataset version bumped to `dev-v3.1-draft`; case count and split membership are unchanged (24 answerable + 4 diagnostic controls).
+- Questions referring to Arumugam et al. now specify the publication year 2025. This disambiguates A09 (2025) from A12 (2023), which shares the same first author and previously caused cross-paper retrieval in D3-01 and other A09 questions.
+- This is a Dev-only clarification; no Blind v3.2 questions, answers, or gold evidence were changed.
