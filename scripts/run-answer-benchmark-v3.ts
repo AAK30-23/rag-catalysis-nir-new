@@ -78,6 +78,7 @@ async function main() {
     : "extractive-synthesis";
   const allowFallback = process.env.ALLOW_MODEL_FALLBACK === "1";
   const useLlmRerank = process.env.DISABLE_LLM_RERANK === "1" ? false : undefined;
+  const answerTopBlocks = Math.max(1, Math.min(16, Number.parseInt(process.env.ANSWER_TOP_BLOCKS ?? "12", 10) || 12));
   const delayMs = cloudConfigured
     ? Math.max(0, Number(process.env.BENCHMARK_DELAY_MS ?? 1500))
     : 0;
@@ -104,7 +105,7 @@ async function main() {
       await new Promise((r) => setTimeout(r, delayMs));
     }
     const result = await pipeline.answerQuestion(item.question, {
-      topBlocks: 12,
+      topBlocks: answerTopBlocks,
       topTables: 4,
       minRelevanceScore: 0.22,
       runSemanticJudge: process.env.RUN_SEMANTIC_JUDGE === "1",
@@ -199,6 +200,7 @@ async function main() {
     reranker_models_used: rerankerModelsUsed,
     judge_models_used: judgeModelsUsed,
     llm_rerank_disabled: useLlmRerank === false,
+    answer_top_blocks: answerTopBlocks,
     fallback_cases_count: fallbackCasesCount,
     embedding_status: embeddingStatus,
     semantic_judge_enabled: process.env.RUN_SEMANTIC_JUDGE === "1",

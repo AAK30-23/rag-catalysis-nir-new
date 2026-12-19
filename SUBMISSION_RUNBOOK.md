@@ -30,6 +30,8 @@ npm run audit:gold-table-coverage
 npm run audit:bootstrap:dev:v3
 npm run benchmark:retrieval:dev:v3
 npm run benchmark:answers:dev:v3
+ANSWER_TOP_BLOCKS=8 REPORT_OUT_NAME=live_answer_benchmark_dev_v3_top8.json npm run benchmark:answers:dev:v3
+ANSWER_TOP_BLOCKS=16 REPORT_OUT_NAME=live_answer_benchmark_dev_v3_top16.json npm run benchmark:answers:dev:v3
 npm run experiments:dev:v3
 npm run benchmark:retrieval:dev
 npm run benchmark:answers:dev
@@ -42,6 +44,7 @@ npm run benchmark:answers:controls
 - `reports/evaluation_isolation_audit.json` и `reports/blind_v3_2_isolation_audit.json` — проверка изоляции наборов;
 - `reports/gold_table_validation_coverage.json` — визуальная проверка эталонных таблиц;
 - `reports/live_retrieval_benchmark_dev_v3_dev.json`, `reports/live_answer_benchmark_dev_v3.json` — Dev v3;
+- `reports/live_answer_benchmark_dev_v3_top8.json` и `reports/live_answer_benchmark_dev_v3_top16.json` — ablation размера контекста ответа;
 - `reports/experiments_dev_v3.json` — сравнение вариантов RAG.
 
 ## 3. Облачные эксперименты
