@@ -77,6 +77,74 @@ function pct(val: number | undefined): string {
   return `${(val * 100).toFixed(1)}%`;
 }
 
+function sourceRoleLabel(role: string): string {
+  const value = role.trim().toLowerCase();
+  if (value === "core") return "Основной источник по теме";
+  if (value === "core / adjacent") return "Основной и смежный источник";
+  if (value === "background / adjacent") return "Обзорный и смежный источник";
+  if (value === "adjacent") return "Источник по смежной теме";
+  if (value === "uploaded") return "Документ, добавленный пользователем";
+  return "Дополнительный источник";
+}
+function semanticBackendLabel(value: string): string {
+  if (!value || value === "disabled") return "отключён";
+  if (/gemini/i.test(value)) return "включён (модель Gemini)";
+  if (/local_subword_tfidf/i.test(value)) return "включён в упрощённом локальном режиме";
+  return "включён";
+}
+function rerankerBackendLabel(value: string): string {
+  if (!value || value === "none") return "не выполнялась";
+  if (value === "pairwise_cross_encoder") return "сопоставление вопроса с каждым найденным фрагментом";
+  if (value === "deterministic_multi_signal") return "программная оценка по нескольким признакам";
+  if (value === "gemini-llm-reranker") return "дополнительная оценка языковой моделью";
+  return "выполнялась";
+}
+function blockTypeLabel(value: string): string {
+  if (value === "text_chunk") return "Текстовый фрагмент";
+  if (value === "table") return "Таблица";
+  if (value === "figure_caption") return "Подпись или описание рисунка";
+  return "Фрагмент документа";
+}
+function extractionMethodLabel(value: string): string {
+  const labels: Record<string, string> = {
+    narrative_figure_context: "Описание рисунка в тексте статьи",
+    caption_pattern: "Извлечение подписи к рисунку",
+    pdf_layout_semantic_chunk: "Извлечение текста с учётом расположения на странице",
+    reconstructed_semantic_chunk: "Восстановление текстовых фрагментов из PDF",
+    gemini_multimodal_pdf: "Извлечение по тексту и изображению PDF",
+    "PDF text caption + provisional graph-data transcription": "Подпись из PDF и предварительное считывание данных графика",
+    "provisional graph-data transcription": "Предварительное считывание данных графика",
+    "Docling + Automated Structural Validator": "Извлечение таблицы и автоматическая проверка её структуры",
+    "Gemini Multimodal PDF Table Extractor": "Извлечение таблицы с помощью модели Gemini",
+    "Gemini Multimodal Visual Chart Digitizer (page-PNG 160dpi)": "Оцифровка графика по изображению страницы",
+    "Curated JSON": "Подготовленные структурированные данные",
+  };
+  return labels[value] ?? value;
+}
+function splitLabel(value: string): string {
+  if (value === "dev") return "для настройки";
+  if (value === "blind_test") return "для независимой итоговой проверки";
+  if (value === "diagnostic_controls") return "дополнительная проверка";
+  if (value === "all") return "все вопросы";
+  return value;
+}
+function behaviorLabel(value: string): string {
+  if (value === "answer") return "ответить";
+  if (value === "abstain") return "сообщить, что данных недостаточно";
+  return value;
+}
+function retrievalMethodLabel(value: string): string {
+  const labels: Record<string, string> = {
+    "bm25_raw (legacy)": "Прежний поиск по словам на уровне страниц",
+    "bm25_overfitted_39rules (legacy)": "Прежний поиск по словам с 39 ручными правилами",
+    "bm25_only (clean evidence blocks)": "Поиск по словам в отдельных фрагментах",
+    "semantic_only (clean evidence blocks)": "Поиск по смыслу",
+    "hybrid_rrf (without reranking)": "Объединённый поиск без повторной сортировки",
+    "hybrid_deterministic_rerank": "Объединённый поиск с повторной сортировкой",
+  };
+  return labels[value] ?? value.replaceAll("_", " ");
+}
+
 export default function App() {
   const [activeTab, setActiveTab] = useState<TabId>("qa");
   const [expertMode, setExpertMode] = useState(false);
@@ -409,10 +477,10 @@ export default function App() {
 
   const navTabs: Array<{ id: TabId; label: string; icon: React.ReactNode }> = [
     { id: "qa", label: "Вопрос–Ответ", icon: <FlaskConical className="h-4 w-4" /> },
-    { id: "search", label: "Лаборатория поиска", icon: <Search className="h-4 w-4" /> },
+    { id: "search", label: "Сравнение способов поиска", icon: <Search className="h-4 w-4" /> },
     { id: "corpus", label: "Корпус и таблицы", icon: <Database className="h-4 w-4" /> },
-    { id: "inspector", label: "Инспекция PDF", icon: <FileSearch className="h-4 w-4" /> },
-    { id: "benchmark", label: "Бенчмарк", icon: <BarChart3 className="h-4 w-4" /> },
+    { id: "inspector", label: "Сравнение с оригиналом", icon: <FileSearch className="h-4 w-4" /> },
+    { id: "benchmark", label: "Проверка качества", icon: <BarChart3 className="h-4 w-4" /> },
   ];
 
   const selectedSourceInfo = corpus?.sources.find((s) => s.source_id === inspectSourceId);
@@ -429,12 +497,12 @@ export default function App() {
             </div>
             <div>
               <h1 className="text-sm font-semibold tracking-tight text-slate-950">
-                Catalysis RAG Workbench
+                Поиск по научным статьям о катализаторах
               </h1>
               <p className="font-mono text-[11px] text-slate-500 tabular-nums">
                 {corpus
                   ? `${corpus.stats.pdf_count} документов · ${corpus.stats.unique_pages} страниц · ${corpus.stats.table_count} таблиц`
-                  : "Загрузка индекса корпуса..."}
+                  : "Загрузка библиотеки документов..."}
               </p>
             </div>
           </div>
@@ -520,8 +588,8 @@ export default function App() {
                   </h2>
                   <span className="font-mono text-[11px] text-slate-500">
                     {corpus?.llm_backend.mode === "cloud"
-                      ? "Нейросетевой синтез (API)"
-                      : "Автономный доказательный режим"}
+                      ? "Ответ с помощью языковой модели"
+                      : "Ответ на основе найденных фрагментов"}
                   </span>
                 </div>
 
@@ -543,14 +611,14 @@ export default function App() {
                     className="inline-flex flex-1 items-center justify-center gap-2 rounded-md bg-blue-700 px-4 py-2 text-xs font-medium text-white transition hover:bg-blue-800 disabled:opacity-50"
                   >
                     <Play className="h-3.5 w-3.5" />
-                    {qaLoading ? "Поиск и верификация..." : "Найти ответ в документах"}
+                    {qaLoading ? "Поиск и проверка ответа..." : "Найти ответ в документах"}
                   </button>
                 </div>
 
                 {expertMode && <div className="mt-4 space-y-3 border-t border-slate-100 pt-3">
                   <div>
                     <label className="block text-[11px] font-medium text-slate-600">
-                      Способ поиска и подготовки ответа
+                      Способ поиска материалов
                     </label>
                     <div className="mt-1 grid grid-cols-3 gap-1.5">
                       <button
@@ -567,7 +635,7 @@ export default function App() {
                       </button>
                       <button
                         type="button"
-                        title="Исторический экспериментальный вариант с дополнительными правилами поиска. Оставлен для сравнения."
+                        title="Старый экспериментальный вариант: к запросу добавляются английские слова по 39 правилам, вручную составленным для прежних тестовых вопросов. Метод сохранён только для сравнения и не является основным."
                         onClick={() => setPipelineMode("legacy_baseline")}
                         className={`rounded border px-2 py-1.5 text-left text-[11px] font-medium ${
                           pipelineMode === "legacy_baseline"
@@ -575,7 +643,7 @@ export default function App() {
                             : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                         }`}
                       >
-                        Поиск с дополнительными правилами
+                        Прежний поиск с 39 ручными правилами
                       </button>
                       <button
                         type="button"
@@ -594,7 +662,7 @@ export default function App() {
 
                   <div className="grid grid-cols-3 gap-2">
                     <div>
-                      <label className="block text-[11px] text-slate-500" title="Количество текстовых фрагментов, которые система рассматривает при подготовке ответа.">Число фрагментов</label>
+                      <label className="block text-[11px] text-slate-500" title="Сколько найденных частей текста из статей система передаст для подготовки ответа. Больше фрагментов могут дать больше сведений, но также добавить лишнюю информацию.">Количество фрагментов из статей</label>
                       <input
                         type="number"
                         min={2}
@@ -605,7 +673,7 @@ export default function App() {
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-slate-500" title="Максимальное число таблиц, которые система дополнительно проверит по вопросу.">Число таблиц</label>
+                      <label className="block text-[11px] text-slate-500" title="Сколько таблиц система дополнительно проверит и может использовать в ответе. Ноль отключает дополнительный поиск таблиц.">Число таблиц</label>
                       <input
                         type="number"
                         min={0}
@@ -616,7 +684,7 @@ export default function App() {
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-slate-500" title="Минимальная оценка соответствия вопросу. Фрагменты ниже порога не включаются в ответ.">Порог соответствия</label>
+                      <label className="block text-[11px] text-slate-500" title="Минимальная внутренняя оценка соответствия фрагмента вопросу. Это не вероятность и не процент уверенности. Чем выше значение, тем строже отбор.">Порог соответствия</label>
                       <input
                         type="number"
                         step={0.05}
@@ -628,6 +696,7 @@ export default function App() {
                       />
                     </div>
                   </div>
+                  <p className="text-[10px] leading-relaxed text-slate-500">По умолчанию: 8 текстовых фрагментов, 1 таблица и порог 0,22. Это стартовые настройки программы, заданные разработчиком, а не значения из научных статей. Больше фрагментов и таблиц могут добавить сведения, но увеличить объём лишней информации; более высокий порог строже отбирает результаты.</p>
 
                   <label className="flex items-center gap-2 text-xs text-slate-700">
                     <input
@@ -636,7 +705,7 @@ export default function App() {
                       onChange={(e) => setContextOnly(e.target.checked)}
                       className="rounded border-slate-300"
                     />
-                    Только найти подтверждающие фрагменты (не формировать ответ)
+                    Найти только подтверждающие фрагменты (без формирования ответа)
                   </label>
                 </div>}
               </div>
@@ -877,11 +946,11 @@ export default function App() {
                         Фрагменты документов, использованные для ответа ({qaResult.manifest.selected_blocks.length})
                       </h3>
                       <span className="font-mono text-[11px] text-slate-500 tabular-nums">
-                        Повторная сортировка результатов: {qaResult.manifest.reranker_backend} · Таблиц не прошло проверку: {qaResult.manifest.rejected_tables_count}
+                        Повторная оценка найденных фрагментов: {rerankerBackendLabel(qaResult.manifest.reranker_backend)} · Таблиц не прошло проверку: {qaResult.manifest.rejected_tables_count}
                       </span>
                     </div>
 
-                    {qaResult.manifest.bridged_terms.length > 0 && (
+                    {expertMode && qaResult.manifest.bridged_terms.length > 0 && (
                       <p className="mt-1.5 font-mono text-[11px] text-slate-500">
                         Дополнительные поисковые термины:{" "}
                         {qaResult.manifest.bridged_terms.join(", ")}
@@ -930,7 +999,7 @@ export default function App() {
                               }
                               className="shrink-0 rounded border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-blue-700 hover:border-blue-300 hover:bg-blue-50"
                             >
-                              Инспектировать
+                              Сверить со статьёй
                             </button>
                           </div>
                         ))}
@@ -1209,8 +1278,8 @@ export default function App() {
                     <tr>
                       <th className="px-3 py-2 font-semibold">ID</th>
                       <th className="px-3 py-2 font-semibold">Название и авторы</th>
-                      <th className="px-3 py-2 font-semibold">Роль</th>
-                      <th className="px-3 py-2 font-semibold">Стр. / Блоки / Табл.</th>
+                      <th className="px-3 py-2 font-semibold" title="Показывает, насколько статья близка к основной теме исследования.">Назначение статьи</th>
+                      <th className="px-3 py-2 font-semibold" title="Количество страниц, извлечённых текстовых фрагментов и таблиц.">Страниц · фрагментов · таблиц</th>
                       <th className="px-3 py-2 font-semibold">Действия</th>
                     </tr>
                   </thead>
@@ -1227,7 +1296,7 @@ export default function App() {
                           </div>
                         </td>
                         <td className="px-3 py-2.5 font-mono text-[11px] text-slate-600">
-                          {src.role}
+                          {sourceRoleLabel(src.role)}
                         </td>
                         <td className="px-3 py-2.5 font-mono text-slate-700 tabular-nums">
                           {src.page_count} · {src.chunk_count} · {src.table_count}
@@ -1241,7 +1310,7 @@ export default function App() {
                               }
                               className="rounded border border-slate-200 px-2 py-1 text-[11px] font-medium text-blue-700 hover:bg-blue-50"
                             >
-                              Инспекция
+                              Посмотреть страницу
                             </button>
                             {src.is_user_uploaded && (
                               <button
@@ -1339,7 +1408,7 @@ export default function App() {
                           </div>
                         </div>
                         <div className="flex items-center gap-2 font-mono text-[11px]">
-                          <span className="text-slate-500">{tbl.extraction_method}</span>
+                          <span className="text-slate-500">{extractionMethodLabel(tbl.extraction_method)}</span>
                           <span
                             className={`rounded px-2 py-0.5 font-semibold ${
                               tbl.validation_passed !== false
@@ -1399,7 +1468,7 @@ export default function App() {
                           {fig.source_id} · PDF p. {fig.page_pdf} · {fig.figure_id}
                         </span>
                         <span className="text-[11px] font-normal text-slate-500">
-                          {fig.extraction_method}
+                          {extractionMethodLabel(fig.extraction_method)}
                         </span>
                       </div>
                       <p className="mt-1.5 leading-relaxed text-slate-700">{fig.text}</p>
@@ -1482,7 +1551,7 @@ export default function App() {
               <div className="space-y-4 lg:col-span-6">
                 <div className="rounded-lg border border-slate-200 bg-white p-4">
                   <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                    Индексированные блоки страницы {inspectSourceId} p. {inspectPagePdf}
+                    Извлечённые данные со страницы {inspectSourceId} p. {inspectPagePdf}
                   </h3>
                   {inspectLoading ? (
                     <p className="mt-4 text-xs text-slate-500">Загрузка...</p>
@@ -1492,7 +1561,7 @@ export default function App() {
                         <div key={b.block_id} className="rounded border border-slate-200 bg-slate-50/50 p-3">
                           <div className="flex justify-between font-mono text-[11px] text-slate-600">
                             <span className="font-semibold text-slate-900">{b.title}</span>
-                            <span>{b.block_type}</span>
+                            <span>{blockTypeLabel(b.block_type)}</span>
                           </div>
                           <pre className="mt-2 whitespace-pre-wrap font-mono text-xs leading-relaxed text-slate-800">
                             {b.markdown || b.text}
@@ -1509,7 +1578,7 @@ export default function App() {
               {/* Right: Embedded PDF Preview */}
               <div className="rounded-lg border border-slate-200 bg-white p-4 lg:col-span-6">
                 <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  Оригинальный PDF-документ
+                  Исходная страница статьи
                 </h3>
                 {inspectData?.has_pdf_file || selectedSourceInfo?.has_pdf_file ? (
                   <iframe
@@ -1538,10 +1607,10 @@ export default function App() {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="text-sm font-semibold text-slate-900">
-                    End-to-end benchmark: качество сгенерированных ответов
+                    Проверка полного цикла подготовки ответов
                   </h2>
                   <p className="mt-1 max-w-3xl text-xs text-slate-600">
-                    Отдельно запускает полный RAG для каждого кейса и проверяет key facts, числа, единицы, ссылки на страницы/таблицы и корректность отказов. Для настройки используй dev; blind_test запускай только для итоговой проверки.
+                    Для каждого проверочного вопроса система заново ищет сведения в статьях и формирует ответ. Затем проверяется, присутствуют ли в нём все обязательные факты, правильно ли указаны числа и единицы измерения, ведут ли ссылки на нужные страницы и таблицы и отказывается ли система отвечать, если в документах нет нужных сведений. Сначала используйте вопросы для настройки; независимый набор оставьте для итоговой проверки.
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -1559,8 +1628,8 @@ export default function App() {
                     }}
                     className="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium"
                   >
-                    <option value="evaluation_dataset_v3.json">Dev v3 (A01–A11, 28 кейсов)</option>
-                    <option value="evaluation_dataset_v2.json">Audited v2 (18 кейсов)</option>
+                    <option value="evaluation_dataset_v3.json">Набор для настройки v3 (статьи A01–A11, 28 вопросов)</option>
+                    <option value="evaluation_dataset_v2.json">Проверенный набор v2 (18 вопросов)</option>
                   </select>
                   <select
                     value={answerBenchSplit}
@@ -1568,15 +1637,15 @@ export default function App() {
                     className="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium"
                   >
                     <option value="dev">
-                      {benchmarkDataset === "evaluation_dataset_v3.json" ? "Dev v3 (24 кейса)" : "Dev v2 (8 кейсов)"}
+                      {benchmarkDataset === "evaluation_dataset_v3.json" ? "Набор для настройки v3 (24 вопроса)" : "Набор для настройки v2 (8 вопросов)"}
                     </option>
                     <option value="diagnostic_controls">
-                      {benchmarkDataset === "evaluation_dataset_v3.json" ? "Controls v3 (4)" : "Controls v2 (3)"}
+                      {benchmarkDataset === "evaluation_dataset_v3.json" ? "Дополнительные проверочные вопросы v3 (4)" : "Дополнительные проверочные вопросы v2 (3)"}
                     </option>
                     {benchmarkDataset === "evaluation_dataset_v2.json" && (
-                      <option value="blind_test">Blind test v2 (7, архив)</option>
+                      <option value="blind_test">Независимая итоговая проверка v2 (7 вопросов, архив)</option>
                     )}
-                    <option value="all">Все кейсы набора</option>
+                    <option value="all">Все вопросы набора</option>
                   </select>
                   <button
                     type="button"
@@ -1594,24 +1663,24 @@ export default function App() {
               {answerBenchReport && (
                 <div className="mt-4 space-y-4 border-t border-slate-100 pt-4">
                   <div className="flex flex-wrap gap-x-4 text-xs text-slate-500">
-                    <span>Split: {answerBenchReport.split_filter}</span>
+                    <span>Вид проверки: {splitLabel(answerBenchReport.split_filter)}</span>
                     <span>·</span>
                     <span>Кейсов: {answerBenchReport.cases_total}</span>
                     <span>·</span>
                     <span>Среднее время: {answerBenchReport.summary.mean_elapsed_seconds.toFixed(2)} с/кейс</span>
                     <span>·</span>
-                    <span>Dataset: {answerBenchReport.dataset_version}</span>
+                    <span>Версия набора вопросов: {answerBenchReport.dataset_version}</span>
                   </div>
                   <div className="grid grid-cols-2 gap-2 md:grid-cols-4 xl:grid-cols-8">
                     {[
                       ["Факты", answerBenchReport.summary.mean_key_fact_coverage],
                       ["Числа", answerBenchReport.summary.mean_numeric_fact_accuracy],
                       ["Единицы", answerBenchReport.summary.mean_unit_preservation],
-                      ["Citation precision", answerBenchReport.summary.mean_citation_precision],
-                      ["Citation recall", answerBenchReport.summary.mean_citation_recall],
+                      ["Точность ссылок", answerBenchReport.summary.mean_citation_precision],
+                      ["Полнота ссылок", answerBenchReport.summary.mean_citation_recall],
                       ["Правильный отказ", answerBenchReport.summary.correct_abstention_rate],
                       ["Ложный ответ", answerBenchReport.summary.false_answer_rate],
-                      ["Отказ на answerable", answerBenchReport.summary.answerable_refusal_rate],
+                      ["Ошибочный отказ при наличии ответа", answerBenchReport.summary.answerable_refusal_rate],
                     ].map(([label, value]) => (
                       <div key={String(label)} className="rounded border border-slate-200 p-2.5">
                         <div className="text-[10px] text-slate-500">{label}</div>
@@ -1623,25 +1692,25 @@ export default function App() {
                   </div>
                   <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
                     <div className="rounded border border-slate-200 p-2.5 text-xs">
-                      Table citation rate: <strong>{answerBenchReport.summary.gold_table_citation_rate === null ? "n/a" : pct(answerBenchReport.summary.gold_table_citation_rate)}</strong>
+                      Доля ответов со ссылкой на нужную таблицу: <strong>{answerBenchReport.summary.gold_table_citation_rate === null ? "n/a" : pct(answerBenchReport.summary.gold_table_citation_rate)}</strong>
                     </div>
                     <div className="rounded border border-slate-200 p-2.5 text-xs">
                       Ответ таблицей: <strong>{answerBenchReport.summary.table_response_rate === null ? "n/a" : pct(answerBenchReport.summary.table_response_rate)}</strong>
                     </div>
                     <div className="rounded border border-slate-200 p-2.5 text-xs">
-                      Row-level assertions: <strong>{answerBenchReport.summary.table_assertion_accuracy === null ? "нет gold-разметки" : pct(answerBenchReport.summary.table_assertion_accuracy)}</strong>
+                      Точность сведений в строках таблиц: <strong>{answerBenchReport.summary.table_assertion_accuracy === null ? "нет эталонных данных для сравнения" : pct(answerBenchReport.summary.table_assertion_accuracy)}</strong>
                     </div>
                   </div>
                   <div className="overflow-x-auto rounded border border-slate-200">
                     <table className="min-w-full divide-y divide-slate-200 text-xs">
                       <thead className="bg-slate-50 text-left text-slate-600">
                         <tr>
-                          <th className="px-3 py-2">Кейс</th>
+                          <th className="px-3 py-2">Вопрос</th>
                           <th className="px-3 py-2">Ожидалось / получено</th>
                           <th className="px-3 py-2">Факты</th>
                           <th className="px-3 py-2">Числа</th>
                           <th className="px-3 py-2">Единицы</th>
-                          <th className="px-3 py-2">Цитаты P/R</th>
+                          <th className="px-3 py-2">Точность / полнота ссылок</th>
                           <th className="px-3 py-2">Таблица</th>
                           <th className="px-3 py-2">Время</th>
                         </tr>
@@ -1650,12 +1719,12 @@ export default function App() {
                         {answerBenchReport.per_case.map((item) => (
                           <tr key={item.id} className="align-top hover:bg-slate-50">
                             <td className="px-3 py-2 font-semibold">{item.id}</td>
-                            <td className="px-3 py-2">{item.expected_behavior} / {item.actual_behavior}</td>
+                            <td className="px-3 py-2">{behaviorLabel(item.expected_behavior)} / {behaviorLabel(item.actual_behavior)}</td>
                             <td className="px-3 py-2">{item.key_fact_coverage === null ? "—" : pct(item.key_fact_coverage)}</td>
                             <td className="px-3 py-2">{item.numeric_fact_accuracy === null ? "—" : pct(item.numeric_fact_accuracy)}</td>
                             <td className="px-3 py-2">{item.unit_preservation === null ? "—" : pct(item.unit_preservation)}</td>
                             <td className="px-3 py-2">{pct(item.citation_precision)} / {pct(item.citation_recall)}</td>
-                            <td className="px-3 py-2">{item.gold_table_cited === null ? "—" : item.gold_table_cited ? "citation ✓" : "citation ✗"}</td>
+                            <td className="px-3 py-2">{item.gold_table_cited === null ? "—" : item.gold_table_cited ? "ссылка есть" : "ссылки нет"}</td>
                             <td className="px-3 py-2">{item.elapsed_seconds.toFixed(2)}s</td>
                           </tr>
                         ))}
@@ -1677,10 +1746,10 @@ export default function App() {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="text-sm font-semibold text-slate-900">
-                    Воспроизводимый живой бенчмарк (Audited Evaluation Dataset v2)
+                    Повторяемое сравнение способов поиска на одном наборе вопросов
                   </h2>
                   <p className="mt-1 text-xs text-slate-600">
-                    Контролируемая абляция на одном EvidenceBlocks-корпусе: BM25-only, semantic-only, hybrid RRF без reranking и hybrid с deterministic reranking; legacy BM25 оставлен как исторический baseline.
+                    Все способы поиска проверяются на одних и тех же вопросах и статьях. Это позволяет сравнить, как часто каждый способ находит страницу с правильным ответом и насколько высоко она оказывается в списке. Раздел предназначен для исследования и настройки системы, а не для повседневной работы с вопросами.
                   </p>
                 </div>
 
@@ -1694,12 +1763,12 @@ export default function App() {
                     }
                     className="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium"
                   >
-                    <option value="all">Все кейсы ({benchmarkDataset === "evaluation_dataset_v3.json" ? "28" : "18"})</option>
-                    <option value="dev">Split: dev</option>
+                    <option value="all">Все вопросы ({benchmarkDataset === "evaluation_dataset_v3.json" ? "28" : "18"})</option>
+                    <option value="dev">Вопросы для настройки</option>
                     {benchmarkDataset === "evaluation_dataset_v2.json" && (
                       <option value="blind_test">Split: blind_test (архив)</option>
                     )}
-                    <option value="diagnostic_controls">Контроль: diagnostic_controls</option>
+                    <option value="diagnostic_controls">Дополнительные проверочные вопросы</option>
                   </select>
                   <button
                     type="button"
@@ -1720,15 +1789,15 @@ export default function App() {
               {liveBenchReport && (
                 <div className="mt-4 space-y-5 border-t border-slate-100 pt-4">
                   <div className="flex flex-wrap gap-x-4 text-xs text-slate-500">
-                    <span>Split: {liveBenchReport.split_filter}</span>
+                    <span>Вид проверки: {splitLabel(liveBenchReport.split_filter)}</span>
                     <span>·</span>
-                    <span>Hybrid semantic: {liveBenchReport.semantic_backend}</span>
+                    <span>Смысловой поиск: {semanticBackendLabel(liveBenchReport.semantic_backend)}</span>
                     <span>·</span>
-                    <span>Semantic-only baseline: {liveBenchReport.semantic_only_backend}</span>
+                    <span>Отдельный поиск по смыслу: {semanticBackendLabel(liveBenchReport.semantic_only_backend)}</span>
                     <span>·</span>
                     <span className="font-mono tabular-nums">
-                      Таблицы Hit@1: {pct(liveBenchReport.table_retrieval_summary.hit_at_1)} · Hit@3:{" "}
-                      {pct(liveBenchReport.table_retrieval_summary.hit_at_3)} · MRR:{" "}
+                      Нужная таблица на первом месте: {pct(liveBenchReport.table_retrieval_summary.hit_at_1)} · в первых трёх:{" "}
+                      {pct(liveBenchReport.table_retrieval_summary.hit_at_3)} · средняя оценка позиции:{" "}
                       {liveBenchReport.table_retrieval_summary.mrr.toFixed(3)}
                     </span>
                   </div>
@@ -1737,21 +1806,21 @@ export default function App() {
                     <table className="min-w-full divide-y divide-slate-200 text-xs">
                       <thead className="bg-slate-50 text-left text-slate-600">
                         <tr>
-                          <th className="px-3 py-2 font-semibold">Метод</th>
-                          <th className="px-3 py-2 font-semibold">Кейсы</th>
-                          <th className="px-3 py-2 font-semibold">S@1</th>
-                          <th className="px-3 py-2 font-semibold">S@3</th>
-                          <th className="px-3 py-2 font-semibold">S@5</th>
-                          <th className="px-3 py-2 font-semibold">S@10</th>
-                          <th className="px-3 py-2 font-semibold">MRR@5</th>
-                          <th className="px-3 py-2 font-semibold">nDCG@5</th>
+                          <th className="px-3 py-2 font-semibold">Способ поиска</th>
+                          <th className="px-3 py-2 font-semibold">Вопросов</th>
+                          <th title="Доля вопросов, для которых нужная страница оказалась первой." className="px-3 py-2 font-semibold">Нужная страница — 1-я</th>
+                          <th title="Доля вопросов, для которых нужная страница попала в первые три результата." className="px-3 py-2 font-semibold">В первых 3</th>
+                          <th title="Доля вопросов, для которых нужная страница попала в первые пять результатов." className="px-3 py-2 font-semibold">В первых 5</th>
+                          <th title="Доля вопросов, для которых нужная страница попала в первые десять результатов." className="px-3 py-2 font-semibold">В первых 10</th>
+                          <th title="Показатель выше, если нужная страница находится ближе к началу списка." className="px-3 py-2 font-semibold">Положение нужной страницы</th>
+                          <th title="Оценивает, насколько правильно упорядочены первые пять результатов." className="px-3 py-2 font-semibold">Качество порядка</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100 font-mono tabular-nums">
                         {liveBenchReport.summary_by_method.map((row) => (
                           <tr key={row.method} className="hover:bg-slate-50">
                             <td className="px-3 py-2 font-sans font-medium text-slate-900">
-                              {row.method}
+                              {retrievalMethodLabel(row.method)}
                             </td>
                             <td className="px-3 py-2">{row.cases_evaluated}</td>
                             <td className="px-3 py-2">{pct(row.success_at_1)}</td>
@@ -1770,15 +1839,15 @@ export default function App() {
                     <table className="min-w-full divide-y divide-slate-200 text-xs">
                       <thead className="bg-slate-50 text-left text-slate-600">
                         <tr>
-                          <th className="px-3 py-2 font-semibold">ID / Split</th>
-                          <th className="px-3 py-2 font-semibold">Золотые страницы</th>
-                          <th className="px-3 py-2 font-semibold">BM25 Raw</th>
-                          <th className="px-3 py-2 font-semibold">Legacy 39</th>
-                          <th className="px-3 py-2 font-semibold">BM25 only</th>
-                          <th className="px-3 py-2 font-semibold">Semantic only</th>
-                          <th className="px-3 py-2 font-semibold">Hybrid RRF</th>
-                          <th className="px-3 py-2 font-semibold">Reranked</th>
-                          <th className="px-3 py-2 font-semibold">Table Rank</th>
+                          <th className="px-3 py-2 font-semibold">Вопрос и тип проверки</th>
+                          <th className="px-3 py-2 font-semibold">Страницы с правильным ответом</th>
+                          <th className="px-3 py-2 font-semibold">Прежний поиск по словам</th>
+                          <th className="px-3 py-2 font-semibold">Поиск с 39 ручными правилами</th>
+                          <th className="px-3 py-2 font-semibold">Поиск по словам</th>
+                          <th className="px-3 py-2 font-semibold">Поиск по смыслу</th>
+                          <th className="px-3 py-2 font-semibold">Объединённый поиск</th>
+                          <th className="px-3 py-2 font-semibold">После повторной сортировки</th>
+                          <th className="px-3 py-2 font-semibold">Место нужной таблицы</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100 font-mono text-[11px] tabular-nums">
@@ -1816,29 +1885,29 @@ export default function App() {
               <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
                 <div className="rounded-lg border border-slate-200 bg-white p-5">
                   <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                    Архивный аудит генерации (до исправлений, qwen2.5:3b)
+                    Исторические результаты прежней версии системы
                   </h3>
                   <p className="mt-1 text-xs text-slate-600">
-                    Исторические замеры репозитория (фиксируются как точка отсчёта: 1/5 full pass на T02–T10 в structured_generation_v2 и переобученные словари в retrieval_benchmark_unified).
+                    Эти результаты сохранены для сравнения с прежней версией. Они показывают, насколько изменилось качество после доработок, и не описывают работу текущей версии. Проверка проводилась на пяти ответах.
                   </p>
                   {benchmark.structured_gen_v2?.summary && (
                     <div className="mt-3 grid grid-cols-3 gap-2 font-mono text-xs tabular-nums">
                       <div className="rounded border border-slate-200 p-2.5">
-                        <div className="text-[11px] text-slate-500">Valid JSON</div>
+                        <div className="text-[11px] text-slate-500">Ответ в требуемом формате</div>
                         <div className="font-semibold">
                           {benchmark.structured_gen_v2.summary.valid_json}/
                           {benchmark.structured_gen_v2.summary.runs}
                         </div>
                       </div>
                       <div className="rounded border border-slate-200 p-2.5">
-                        <div className="text-[11px] text-slate-500">Full Pass</div>
+                        <div className="text-[11px] text-slate-500">Полностью верные ответы</div>
                         <div className="font-semibold text-amber-700">
                           {benchmark.structured_gen_v2.summary.full_passes}/
                           {benchmark.structured_gen_v2.summary.runs}
                         </div>
                       </div>
                       <div className="rounded border border-slate-200 p-2.5">
-                        <div className="text-[11px] text-slate-500">Mean Time</div>
+                        <div className="text-[11px] text-slate-500">Среднее время ответа</div>
                         <div className="font-semibold">
                           {benchmark.structured_gen_v2.summary.mean_elapsed_seconds}s
                         </div>
@@ -1849,10 +1918,10 @@ export default function App() {
 
                 <div className="rounded-lg border border-slate-200 bg-white p-5">
                   <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                    Реестр кейсов{" "}
+                    Список проверочных вопросов{" "}
                     {benchmarkDataset === "evaluation_dataset_v3.json"
-                      ? `Dev v3 (${benchmark.dataset_v3?.cases?.length ?? 0})`
-                      : `Audited v2 (${benchmark.dataset_v2?.cases?.length ?? 0})`}
+                      ? `Набор для настройки v3 (${benchmark.dataset_v3?.cases?.length ?? 0} вопросов)`
+                      : `Проверенный набор v2 (${benchmark.dataset_v2?.cases?.length ?? 0} вопросов)`}
                   </h3>
                   <div className="mt-3 max-h-72 space-y-2 overflow-y-auto pr-1">
                     {((benchmarkDataset === "evaluation_dataset_v3.json"
@@ -1865,7 +1934,7 @@ export default function App() {
                       >
                         <div className="min-w-0">
                           <div className="font-mono text-[11px] font-semibold text-slate-900">
-                            {tc.id} · {tc.split} · {tc.expected_behavior}
+                            Вопрос {tc.id} · {splitLabel(tc.split)} · Ожидается: {behaviorLabel(tc.expected_behavior)}
                           </div>
                           <p className="mt-0.5 text-[11px] text-slate-600 line-clamp-2">
                             {tc.question}
