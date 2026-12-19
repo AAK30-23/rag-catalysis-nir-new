@@ -658,7 +658,7 @@ export function splitPopplerLayoutColumns(rawPage: string): string {
   }
   if (leftLines.length < 5 || rightLines.length < 5) return cleanPdfText(rawPage);
 
-  return cleanPdfText(\`${leftLines.join("\n")}\n\n${rightLines.join("\n")}\`);
+  return cleanPdfText(`${leftLines.join("\n")}\n\n${rightLines.join("\n")}`);
 }
 
 function extractPagesWithPoppler(
@@ -695,7 +695,7 @@ function extractPagesWithPoppler(
 async function extractPagesWithPdf(
   buffer: Buffer
 ): Promise<Array<{ page_pdf: number; text: string; needs_ocr: boolean }>> {
-  return extractPagesWithPoppler(buffer) ?? await extractPagesWithPdf(buffer);
+  return extractPagesWithPoppler(buffer) ?? await extractPagesWithPdfJs(buffer);
 }
 
 async function extractPagesWithPdfJs(buffer: Buffer): Promise<Array<{ page_pdf: number; text: string; needs_ocr: boolean }>> {
