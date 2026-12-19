@@ -5,7 +5,7 @@ import path from "node:path";
 import test from "node:test";
 import { runAnswerBenchmark } from "../server/answerEvaluator";
 import { runLiveRetrievalBenchmark } from "../server/evaluator";
-import { EvidenceStore, splitIntoSemanticPassages, validateTableAgainstPageText } from "../server/evidenceStore";
+import { EvidenceStore, splitIntoSemanticPassages, splitPopplerLayoutColumns, validateTableAgainstPageText } from "../server/evidenceStore";
 import { classifyGeminiError, resolveConfiguredTextModel } from "../server/geminiClient";
 import { classifyTableQueryIntent, RagPipeline } from "../server/ragPipeline";
 import { HybridRetriever } from "../server/retrieval";
@@ -24,6 +24,19 @@ test("Extractive sentence splitter drops lowercase PDF column-continuation fragm
   assert.ok(sentences[0].includes("PtO and PtO2"));
   assert.ok(sentences[1].startsWith("Finally,"));
   assert.ok(sentences[2].includes("0.38–1.54%"));
+});
+
+test("Poppler layout splitter separates stable two-column text", () => {
+  const raw = Array.from({ length: 10 }, (_, index) =>
+    `Left column sentence ${index}.                Right column sentence ${index}.`
+  ).join("\n");
+  const split = splitPopplerLayoutColumns(raw);
+  const columns = split.split(/\n{2,}/);
+  assert.equal(columns.length, 2);
+  assert.match(columns[0], /Left column sentence 0/);
+  assert.doesNotMatch(columns[0], /Right column/);
+  assert.match(columns[1], /Right column sentence 9/);
+  assert.doesNotMatch(columns[1], /Left column/);
 });
 
 test("PDF evidence passages preserve hard boundaries between extracted columns", () => {
@@ -70,7 +83,7 @@ test("Corpus integrity: every registered source and physical PDF exists", async 
     const a09Page5Block = store.blocks.find(
       (block) => block.source_id === "A09" && block.page_pdf === 5 && block.block_type === "text_chunk"
     );
-    assert.equal(a09Page5Block?.extraction_method, "pdfjs_layout_semantic_chunk");
+    assert.equal(a09Page5Block?.extraction_method, "pdf_layout_semantic_chunk");
 
 
     const pdfDir = path.join(process.cwd(), "corpus", "data", "pdf");
