@@ -1,0 +1,74 @@
+{
+  "source_id": "A12",
+  "source_file": "A12_Heterogeneous and Combined HeterogeneousHomogeneous Combustion Modeling of SOFC Off-Gases.pdf",
+  "pdf_page": 10,
+  "table_id": "Table 2",
+  "table_title": "H2 emissions (ppmv) for only catalytic (C) and combined catalytic and gas-phase (C + G) chemistry simulations",
+  "extraction_method": "Curated transcription from the original PDF Table 2; all four pressure rows and six result columns visually verified",
+  "columns": [
+    "Pressure (bar)",
+    "Case 1 C",
+    "Case 1 C+G",
+    "Case 2 C",
+    "Case 2 C+G",
+    "Case 3 C",
+    "Case 3 C+G"
+  ],
+  "column_keys": [
+    "pressure_bar",
+    "case1_c_ppmv",
+    "case1_cg_ppmv",
+    "case2_c_ppmv",
+    "case2_cg_ppmv",
+    "case3_c_ppmv",
+    "case3_cg_ppmv"
+  ],
+  "rows": [
+    {
+      "pressure_bar": "1",
+      "case1_c_ppmv": "20",
+      "case1_cg_ppmv": "20",
+      "case2_c_ppmv": "21",
+      "case2_cg_ppmv": "21",
+      "case3_c_ppmv": "116",
+      "case3_cg_ppmv": "110"
+    },
+    {
+      "pressure_bar": "3",
+      "case1_c_ppmv": "14",
+      "case1_cg_ppmv": "13",
+      "case2_c_ppmv": "14",
+      "case2_cg_ppmv": "14",
+      "case3_c_ppmv": "79",
+      "case3_cg_ppmv": "70"
+    },
+    {
+      "pressure_bar": "5",
+      "case1_c_ppmv": "12",
+      "case1_cg_ppmv": "10",
+      "case2_c_ppmv": "12",
+      "case2_cg_ppmv": "11",
+      "case3_c_ppmv": "65",
+      "case3_cg_ppmv": "47"
+    },
+    {
+      "pressure_bar": "8",
+      "case1_c_ppmv": "9.5",
+      "case1_cg_ppmv": "8.0",
+      "case2_c_ppmv": "9.8",
+      "case2_cg_ppmv": "8.3",
+      "case3_c_ppmv": "54",
+      "case3_cg_ppmv": "30"
+    }
+  ],
+  "validation": {
+    "passed": true,
+    "checked_cells": 28,
+    "matched_cells": 28,
+    "errors": [],
+    "visual_review": "All headers and all four rows were checked against the rendered original A12 PDF page 10."
+  },
+  "limitations": [
+    "C means only catalytic chemistry; C+G means combined catalytic and gas-phase chemistry. Units are ppmv."
+  ]
+}

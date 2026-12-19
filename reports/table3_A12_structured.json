@@ -1,0 +1,74 @@
+{
+  "source_id": "A12",
+  "source_file": "A12_Heterogeneous and Combined HeterogeneousHomogeneous Combustion Modeling of SOFC Off-Gases.pdf",
+  "pdf_page": 10,
+  "table_id": "Table 3",
+  "table_title": "CO emissions (ppmv) for only catalytic (C) and combined catalytic and gas-phase (C + G) chemistry simulations",
+  "extraction_method": "Curated transcription from the original PDF Table 3; all four pressure rows and six result columns visually verified",
+  "columns": [
+    "Pressure (bar)",
+    "Case 1 C",
+    "Case 1 C+G",
+    "Case 2 C",
+    "Case 2 C+G",
+    "Case 3 C",
+    "Case 3 C+G"
+  ],
+  "column_keys": [
+    "pressure_bar",
+    "case1_c_ppmv",
+    "case1_cg_ppmv",
+    "case2_c_ppmv",
+    "case2_cg_ppmv",
+    "case3_c_ppmv",
+    "case3_cg_ppmv"
+  ],
+  "rows": [
+    {
+      "pressure_bar": "1",
+      "case1_c_ppmv": "0.025",
+      "case1_cg_ppmv": "0.29",
+      "case2_c_ppmv": "0.001",
+      "case2_cg_ppmv": "0.33",
+      "case3_c_ppmv": "0.009",
+      "case3_cg_ppmv": "6.1"
+    },
+    {
+      "pressure_bar": "3",
+      "case1_c_ppmv": "0.014",
+      "case1_cg_ppmv": "1.34",
+      "case2_c_ppmv": "0.020",
+      "case2_cg_ppmv": "1.41",
+      "case3_c_ppmv": "0.001",
+      "case3_cg_ppmv": "34"
+    },
+    {
+      "pressure_bar": "5",
+      "case1_c_ppmv": "0.004",
+      "case1_cg_ppmv": "2.32",
+      "case2_c_ppmv": "0.006",
+      "case2_cg_ppmv": "2.49",
+      "case3_c_ppmv": "0.001",
+      "case3_cg_ppmv": "51"
+    },
+    {
+      "pressure_bar": "8",
+      "case1_c_ppmv": "0.001",
+      "case1_cg_ppmv": "3.36",
+      "case2_c_ppmv": "0.001",
+      "case2_cg_ppmv": "3.62",
+      "case3_c_ppmv": "0.001",
+      "case3_cg_ppmv": "52"
+    }
+  ],
+  "validation": {
+    "passed": true,
+    "checked_cells": 28,
+    "matched_cells": 28,
+    "errors": [],
+    "visual_review": "All headers and all four rows were checked against the rendered original A12 PDF page 10."
+  },
+  "limitations": [
+    "C means only catalytic chemistry; C+G means combined catalytic and gas-phase chemistry. Values of 0.001 ppmv are the lower reporting floor used by the paper."
+  ]
+}

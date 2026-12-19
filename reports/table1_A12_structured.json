@@ -1,0 +1,65 @@
+{
+  "source_id": "A12",
+  "source_file": "A12_Heterogeneous and Combined HeterogeneousHomogeneous Combustion Modeling of SOFC Off-Gases.pdf",
+  "pdf_page": 4,
+  "table_id": "Table 1",
+  "table_title": "Compositions and adiabatic equilibrium temperatures of simulated SOFC off-gas cases",
+  "extraction_method": "Curated transcription from the original PDF Table 1; all three rows and six numeric columns visually verified",
+  "columns": [
+    "Case",
+    "H2 (vol%)",
+    "CO (vol%)",
+    "H2O (vol%)",
+    "CO2 (vol%)",
+    "100·air/(air + react.)",
+    "Tad (K)"
+  ],
+  "column_keys": [
+    "case",
+    "h2_vol_percent",
+    "co_vol_percent",
+    "h2o_vol_percent",
+    "co2_vol_percent",
+    "air_fraction_percent",
+    "tad_k"
+  ],
+  "rows": [
+    {
+      "case": "1",
+      "h2_vol_percent": "0.740",
+      "co_vol_percent": "5.54",
+      "h2o_vol_percent": "42.48",
+      "co2_vol_percent": "51.25",
+      "air_fraction_percent": "14.24",
+      "tad_k": "1386.7"
+    },
+    {
+      "case": "2",
+      "h2_vol_percent": "0.825",
+      "co_vol_percent": "5.32",
+      "h2o_vol_percent": "40.58",
+      "co2_vol_percent": "50.14",
+      "air_fraction_percent": "14.37",
+      "tad_k": "1388.7"
+    },
+    {
+      "case": "3",
+      "h2_vol_percent": "1.480",
+      "co_vol_percent": "9.67",
+      "h2o_vol_percent": "39.57",
+      "co2_vol_percent": "49.28",
+      "air_fraction_percent": "22.77",
+      "tad_k": "1584.6"
+    }
+  ],
+  "validation": {
+    "passed": true,
+    "checked_cells": 21,
+    "matched_cells": 21,
+    "errors": [],
+    "visual_review": "All column headers and all three data rows were checked against the rendered original A12 PDF page 4."
+  },
+  "limitations": [
+    "Tin = 1073 K and equivalence ratio phi = 0.90 apply to all cases as stated in the table footnote; these common conditions are not repeated in each row."
+  ]
+}

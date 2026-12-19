@@ -385,6 +385,33 @@ test("A14 and A15 curated tables load and source-scoped retrieval selects the ex
     assert.deepEqual(resolveSourceIntent("Arumugam et al. (2025)", store.sources), ["A09"]);
     assert.deepEqual(resolveSourceIntent("Arumugam et al. (2023)", store.sources), ["A12"]);
 
+    const a12Table1 = await pipeline.buildFocusedContext(
+      "Из Table 1 статьи Arumugam et al. (2023) извлеки состав и адиабатическую температуру для case 3.",
+      { topBlocks: 5, topTables: 3 },
+    );
+    const a12Table1Block = a12Table1.selectedBlocks.find((block) => block.block_type === "table" && block.source_id === "A12" && block.table_id === "Table 1");
+    assert.ok(a12Table1Block?.structured_rows);
+    assert.deepEqual(a12Table1Block?.structured_rows?.rows[2], ["3", "1.480", "9.67", "39.57", "49.28", "22.77", "1584.6"]);
+
+    const a12Table2 = await pipeline.buildFocusedContext(
+      "Из Table 2 статьи A12 извлеки H2 emissions для case 3 при 8 bar в режиме C+G.",
+      { topBlocks: 5, topTables: 3 },
+    );
+    assert.ok(a12Table2.selectedBlocks.some((block) => block.block_type === "table" && block.source_id === "A12" && block.table_id === "Table 2"));
+    const a12Table3 = await pipeline.buildFocusedContext(
+      "Из Table 3 статьи A12 извлеки CO emissions для case 3 при 8 bar в режиме C+G.",
+      { topBlocks: 5, topTables: 3 },
+    );
+    assert.ok(a12Table3.selectedBlocks.some((block) => block.block_type === "table" && block.source_id === "A12" && block.table_id === "Table 3"));
+
+    const a13Table1 = await pipeline.buildFocusedContext(
+      "Из Table 1 статьи Lee et al. (2023) извлеки содержание Pd и Pt для catalyst C.",
+      { topBlocks: 5, topTables: 3 },
+    );
+    const a13Table1Block = a13Table1.selectedBlocks.find((block) => block.block_type === "table" && block.source_id === "A13" && block.table_id === "Table 1");
+    assert.ok(a13Table1Block?.structured_rows);
+    assert.deepEqual(a13Table1Block?.structured_rows?.rows[2], ["C (400)", "0.56", "0.12", "26", "17.6", "0.49"]);
+
     const a09YearScopedContext = await pipeline.buildFocusedContext(
       "Из Table 1 статьи Arumugam et al. (2025) извлеки четыре значения давления, при которых исследовалось каталитическое сжигание SOFC off-gas. Укажи единицы.",
       { topBlocks: 5, topTables: 2 },

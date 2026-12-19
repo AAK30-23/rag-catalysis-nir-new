@@ -1,6 +1,6 @@
 # Visual structured-table validation log
 
-**Validation scope:** the original 13 gold tables from Audited v2, Dev v3 and historical Blind v3.1 were visually checked (409 data cells). Three additional gold-table references from Blind v3.2 have now been checked on original rendered pages (24 additional cells). **Cumulative: 16 gold-table references and 433 checked data cells.** A14 Table 1 is intentionally represented by a verified Average-row subset, not a full-table transcription.
+**Validation scope:** the original 13 gold tables from Audited v2, Dev v3 and historical Blind v3.1 were visually checked (409 data cells). Three additional gold-table references from Blind v3.2 have now been checked on original rendered pages (24 additional cells). **Cumulative before this update: 16 gold-table references and 433 checked data cells.** A14 Table 1 is intentionally represented by a verified Average-row subset, not a full-table transcription.
 
 | Source | PDF page | Table | Data cells checked | Result |
 |---|---:|---|---:|---|
@@ -20,6 +20,10 @@
 | A14 | 7 | Table 1 (Average-row subset) | 8 | Pass |
 | A15 | 3 | Table 1 | 4 | Pass |
 | A15 | 6 | Table 3 | 12 | Pass |
+| A12 | 4 | Table 1 | 21 | Pass |
+| A12 | 10 | Table 2 | 28 | Pass |
+| A12 | 10 | Table 3 | 28 | Pass |
+| A13 | 3 | Table 1 | 24 | Pass |
 
 ## Additional original-page audit evidence
 
@@ -45,3 +49,8 @@ This is a table-specific validation of the 13 gold tables used by the current ev
 ## Blind v3.2 additional gold-table verification
 
 The three table references introduced in Blind v3.2 were transcribed into curated JSON blocks after checking the rendered original PDF pages from the `blind-v3.2-gold-page-images` artifact. A14 Table 1 contains only the Average row required by B32-13; the remaining rows are intentionally omitted and the JSON limitations state that it is a subset. A15 Table 1 (two parameter rows) and A15 Table 3 (all four geometric-property rows) are fully transcribed. These records are available as `reports/table1_A14_structured.json`, `reports/table1_A15_structured.json`, and `reports/table3_A15_structured.json`.
+
+
+## Blind v3.3 candidate-page table curation (2026-12-19)
+
+Four additional tables were transcribed and visually verified from pages that are disjoint from Blind v3.2 gold/context pages: A12 Table 1 (PDF p.4; 21 cells), A12 Table 2 (PDF p.10; 28 cells), A12 Table 3 (PDF p.10; 28 cells), and A13 Table 1 (PDF p.3; 24 cells). The curated JSON files are `table1_A12_structured.json`, `table2_A12_structured.json`, `table3_A12_structured.json`, and `table1_A13_structured.json`. All 101 data cells were visually checked against original PDF page images. Cumulative validation inventory: 20 gold-table references, 534 checked data cells.

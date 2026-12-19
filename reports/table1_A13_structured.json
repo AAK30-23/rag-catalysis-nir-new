@@ -1,0 +1,68 @@
+{
+  "source_id": "A13",
+  "source_file": "A13_Evaluation of monolith catalyst in catalytic combustion.pdf",
+  "pdf_page": 3,
+  "table_id": "Table 1",
+  "table_title": "Characteristics of the monolithic catalysts",
+  "extraction_method": "Curated transcription from the original PDF Table 1; all four catalyst rows and five measured columns visually verified",
+  "columns": [
+    "Catalyst (CPSI)",
+    "Pd content (wt%)",
+    "Pt content (wt%)",
+    "BET specific surface (m2/g)",
+    "Metal dispersion (%)",
+    "Metal specific surface (m2/g)"
+  ],
+  "column_keys": [
+    "catalyst",
+    "pd_wt_percent",
+    "pt_wt_percent",
+    "bet_surface_m2_g",
+    "metal_dispersion_percent",
+    "metal_specific_surface_m2_g"
+  ],
+  "rows": [
+    {
+      "catalyst": "A (100)",
+      "pd_wt_percent": "0.06",
+      "pt_wt_percent": "0.26",
+      "bet_surface_m2_g": "9",
+      "metal_dispersion_percent": "12.7",
+      "metal_specific_surface_m2_g": "0.13"
+    },
+    {
+      "catalyst": "B (200)",
+      "pd_wt_percent": "0.07",
+      "pt_wt_percent": "0.29",
+      "bet_surface_m2_g": "11",
+      "metal_dispersion_percent": "14.0",
+      "metal_specific_surface_m2_g": "0.15"
+    },
+    {
+      "catalyst": "C (400)",
+      "pd_wt_percent": "0.56",
+      "pt_wt_percent": "0.12",
+      "bet_surface_m2_g": "26",
+      "metal_dispersion_percent": "17.6",
+      "metal_specific_surface_m2_g": "0.49"
+    },
+    {
+      "catalyst": "D (200)",
+      "pd_wt_percent": "0.28",
+      "pt_wt_percent": "0.11",
+      "bet_surface_m2_g": "27",
+      "metal_dispersion_percent": "2.2",
+      "metal_specific_surface_m2_g": "0.06"
+    }
+  ],
+  "validation": {
+    "passed": true,
+    "checked_cells": 24,
+    "matched_cells": 24,
+    "errors": [],
+    "visual_review": "All headers and four catalyst rows were checked against the rendered original A13 PDF page 3."
+  },
+  "limitations": [
+    "CPSI is retained in the catalyst label. Metal contents are reported separately for Pd and Pt."
+  ]
+}
