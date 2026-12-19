@@ -1,6 +1,6 @@
 # Runbook: установка, проверка и демонстрация
 
-Актуальная версия — TypeScript / React 19 / Express, RAG по научным PDF. Корпус: **A01–A16, 16 PDF, 223 страницы**. Измеренные Dev v3 результаты относятся к A01–A11. Независимый Blind v3.2 завершён; Blind v3.3 заморожен, прошёл аудит изоляции и визуальную проверку, первая попытка CI #688 остановилась до метрик из-за отсутствующего имени v3.3 в allowlist общего evaluator; исправление и regression test прошли в CI #697, повторный запуск инициируется.
+Актуальная версия — TypeScript / React 19 / Express, RAG по научным PDF. Корпус: **A01–A16, 16 PDF, 223 страницы**. Измеренные Dev v3 результаты относятся к A01–A11. Независимые Blind v3.2 и v3.3 завершены. Blind v3.3 CI #702 сохранил оба benchmark-артефакта; retrieval использовал локальный subword-TF-IDF (query-time Gemini dense backend disabled), answer benchmark был смешанным: 35/40 fallback на `gemini-3.5-flash-lite` из-за дневной квоты.
 
 ## 1. Установка и окружение
 
@@ -91,9 +91,9 @@ Answer benchmark:
 
 Важное ограничение: 36/40 cases использовали fallback `gemini-3.5-flash-lite`, четыре завершились детерминированными gate-решениями; semantic judge отключён. Это mixed-backend diagnostic run, не чистая оценка одной модели.
 
-### Blind v3.3 (frozen; first run CI #688)
+### Blind v3.3 (frozen; measured in CI #702)
 
-40 cases (30 answerable + 10 abstention controls), пять предметных групп, A12–A16. Структурный аудит и визуальная проверка gold pages завершены. Первая попытка CI #688 завершилась до метрик из-за отсутствия v3.3 в allowlist общего evaluator. Исправление внесено; type-check и unit tests прошли в CI #697. Повторный первый benchmark запускается; до появления обоих артефактов результаты pending. Не подставлять метрики v3.2 или Dev v3 вместо v3.3. После завершения CI скачать и проверить:
+40 cases (30 answerable + 10 abstention controls), пять предметных групп, A12–A16. Структурный аудит и визуальная проверка gold pages завершены. Первая попытка CI #688 остановилась из-за allowlist; исправление прошло в CI #697. Повторный запуск CI #702 завершился успешно, retrieval- и answer-артефакты сохранены. Retrieval использовал local subword TF-IDF, поскольку `semantic_backend=disabled`, несмотря на полный cache 1515/1515. Answer benchmark: 2 случая `gemini-4-hydrogen`, 35 fallback `gemini-3.5-flash-lite` из-за дневной квоты, 3 deterministic gates; semantic judge off. Не трактовать результаты как чистый Gemini Embedding 2 / single-model benchmark. Ключевые метрики: retrieval hybrid RRF S@10=100%, MRR@5=0,8750, gold-table Hit@1=3/3; answer key-fact coverage=32,26%, complete=9/30 (30%), citation P/R=88,89%/93,33%, abstention=5/10 (50%).
 - `retrieval-benchmark-blind-v3.3`
 - `answer-benchmark-blind-v3.3`
 
