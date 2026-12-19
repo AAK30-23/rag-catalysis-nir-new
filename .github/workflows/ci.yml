@@ -102,6 +102,20 @@ jobs:
       - name: Install PDF rendering dependencies
         run: sudo apt-get update && sudo apt-get install -y poppler-utils python3-pil
 
+      - name: Export PDF.js versus Poppler layout diagnostic
+        if: contains(github.event.head_commit.message, '[pdf-layout-diagnostic]')
+        run: npx tsx scripts/export-pdfjs-layout-diagnostic.ts
+
+      - name: Upload PDF layout diagnostic
+        if: contains(github.event.head_commit.message, '[pdf-layout-diagnostic]')
+        uses: actions/upload-artifact@v4
+        with:
+          name: pdf-layout-diagnostic-A09-p5
+          path: |
+            reports/pdfjs_layout_A09_p5.txt
+            reports/poppler_layout_A09_p5.txt
+          if-no-files-found: error
+
       - name: Render Blind v3.2 annotated source pages
         if: contains(github.event.head_commit.message, '[export-blind-v3.2-pages]')
         run: bash scripts/render-blind-v3-2-gold-pages.sh
