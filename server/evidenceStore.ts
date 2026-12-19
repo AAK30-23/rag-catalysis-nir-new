@@ -510,7 +510,7 @@ function splitIntoSemanticPassages(
     if (para.length <= targetChars) {
       units.push(para);
     } else {
-      const sentences = para.split(/(?<=[.!?])\s+(?=[A-ZА-ЯЁ0-9([])/);
+      const sentences = para.split(/(?<=[.!?])\s+(?=[A-Za-zА-ЯЁа-яё0-9([])/);
       for (const s of sentences) {
         const st = s.trim();
         if (st) units.push(st);
@@ -672,8 +672,9 @@ async function extractPagesWithPdfJs(buffer: Buffer): Promise<Array<{ page_pdf: 
         ]
       : [items];
 
-    const lines: string[] = [];
+    const columnTexts: string[] = [];
     for (const columnItems of columnGroups) {
+      const columnLines: string[] = [];
       const lineBuckets: Array<{ y: number; items: Array<{ x: number; str: string }> }> = [];
       for (const item of columnItems) {
         const bucket = lineBuckets.find((line) => Math.abs(line.y - item.y) <= 3.5);
@@ -685,11 +686,15 @@ async function extractPagesWithPdfJs(buffer: Buffer): Promise<Array<{ page_pdf: 
       for (const line of lineBuckets) {
         line.items.sort((left, right) => left.x - right.x);
         const text = line.items.map((item) => item.str).join(" ").replace(/\s+/g, " ").trim();
-        if (text) lines.push(text);
+        if (text) columnLines.push(text);
       }
+      if (columnLines.length > 0) columnTexts.push(columnLines.join("\n"));
     }
 
-    const pageText = cleanPdfText(lines.join("\n"));
+    // Preserve a hard boundary between columns. Without it, passage chunking can
+    // join the bottom of the left column to the top of the right column, creating
+    // apparently fluent but factually corrupted sentences.
+    const pageText = cleanPdfText(columnTexts.join("\n\n"));
     pages.push({
       page_pdf: p,
       text: pageText,
