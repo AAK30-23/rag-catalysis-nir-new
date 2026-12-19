@@ -66,6 +66,21 @@ test("split filters preserve only the requested split", () => {
   );
 });
 
+
+test("Blind v3.3 frozen dataset is accepted by the benchmark schema", () => {
+  const dataset = JSON.parse(
+    fs.readFileSync("evaluation_dataset_blind_v3_3.json", "utf-8"),
+  ) as { dataset_version: string; status: string; cases: EvalCaseV2[] };
+
+  assert.equal(dataset.dataset_version, "blind-v3.3");
+  assert.equal(dataset.status, "FROZEN_PENDING_FIRST_MEASUREMENT");
+  assert.equal(dataset.cases.length, 40);
+  assert.equal(dataset.cases.filter((item) => item.split === "blind_test").length, 40);
+  assert.equal(dataset.cases.filter((item) => item.expected_behavior === "answer").length, 30);
+  assert.equal(dataset.cases.filter((item) => item.expected_behavior === "abstain").length, 10);
+  assert.ok(dataset.cases.some((item) => item.gold_tables.length > 0));
+});
+
 test("retrieval metrics deduplicate retrieved and gold pages", () => {
   const metrics = computePageMetrics("test", [
     {
