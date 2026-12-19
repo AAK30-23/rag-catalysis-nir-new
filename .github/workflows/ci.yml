@@ -45,6 +45,9 @@ jobs:
       - name: Audit prospective Blind v3.2 isolation draft
         run: npm run audit:isolation:blind:v3_2
 
+      - name: Audit prospective Blind v3.3 isolation draft
+        run: npm run audit:isolation:blind:v3_3
+
       - name: Upload Blind v3.2 isolation audit
         uses: actions/upload-artifact@v4
         with:

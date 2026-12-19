@@ -1,0 +1,1059 @@
+{
+  "dataset_name": "Blind v3.3 — independent cross-document scientific QA",
+  "dataset_version": "blind-v3.3",
+  "status": "CANDIDATE_PENDING_ISOLATION_AUDIT",
+  "corpus_sources": [
+    "A12",
+    "A13",
+    "A14",
+    "A15",
+    "A16"
+  ],
+  "split_policy": "One-time independent holdout. Answerable cases use PDF pages not used as gold or contextual pages in Blind v3.2; Dev v3.1 uses A09-A11. Abstention controls ask for unreported quantities or unsupported conditions. Do not tune on this dataset after the first benchmark.",
+  "cases": [
+    {
+      "id": "B33-01",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Сравни адиабатические равновесные температуры Tad для simulated case 1 и case 3 в Table 1 статьи A12.",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A12",
+          "page_pdf": 4
+        }
+      ],
+      "gold_tables": [
+        {
+          "source_id": "A12",
+          "page_pdf": 4,
+          "table_id": "Table 1"
+        }
+      ],
+      "key_facts": [
+        "Case 1 Tad = 1386.7 K",
+        "Case 3 Tad = 1584.6 K"
+      ],
+      "gold_answer": "Case 1: 1386.7 K; case 3: 1584.6 K.",
+      "gold_evidence": [
+        {
+          "source_id": "A12",
+          "page_pdf": 4,
+          "evidence_span": "case 1 ... 1386.7; ... case 3 ... 1584.6"
+        }
+      ],
+      "table_assertions": [
+        {
+          "source_id": "A12",
+          "page_pdf": 4,
+          "table_id": "Table 1",
+          "row_label": "1",
+          "expected_cells": [
+            {
+              "column_header": "Tad (K)",
+              "value": "1386.7"
+            }
+          ]
+        },
+        {
+          "source_id": "A12",
+          "page_pdf": 4,
+          "table_id": "Table 1",
+          "row_label": "3",
+          "expected_cells": [
+            {
+              "column_header": "Tad (K)",
+              "value": "1584.6"
+            }
+          ]
+        }
+      ],
+      "application_stratum": "SOFC_offgas"
+    },
+    {
+      "id": "B33-02",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "На каком осевом расстоянии достигается 99.5% конверсия H2 при нормальном входном H2O и при H2O* в A12?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A12",
+          "page_pdf": 9
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "Normal inlet H2O: x = 0.99 mm",
+        "Inlet H2O*: x = 0.44 mm"
+      ],
+      "gold_answer": "При нормальном H2O — 0.99 mm; при H2O* — 0.44 mm.",
+      "gold_evidence": [
+        {
+          "source_id": "A12",
+          "page_pdf": 9,
+          "evidence_span": "99.5% conversion of H2 is achieved at x = 0.99 mm with normal inlet H2O and at x = 0.44 mm with inlet H2O*."
+        }
+      ],
+      "application_stratum": "SOFC_offgas"
+    },
+    {
+      "id": "B33-03",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "Сравни координату достижения 99.5% конверсии CO для нормального входного CO2 и CO2*.",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A12",
+          "page_pdf": 10
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "Normal inlet CO2: x = 1.20 mm",
+        "Inlet CO2*: x = 0.60 mm"
+      ],
+      "gold_answer": "Для нормального CO2 — 1.20 mm; для CO2* — 0.60 mm.",
+      "gold_evidence": [
+        {
+          "source_id": "A12",
+          "page_pdf": 10,
+          "evidence_span": "99.5% CO conversion is achieved at x = 1.20 mm for normal inlet CO2 simulations and at x = 0.60 mm for inlet CO2*."
+        }
+      ],
+      "application_stratum": "SOFC_offgas"
+    },
+    {
+      "id": "B33-04",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "Как меняется отношение скоростей реакций R27/R26 при переходе от нормального входного CO2 к CO2* в A12?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A12",
+          "page_pdf": 10
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "Normal CO2: R27/R26 = 30",
+        "CO2*: R27/R26 = 540"
+      ],
+      "gold_answer": "Отношение увеличивается с 30 до 540.",
+      "gold_evidence": [
+        {
+          "source_id": "A12",
+          "page_pdf": 10,
+          "evidence_span": "the ratio of the two most significant CO consuming reactions with normal CO2 is R27/R26 = 30, the corresponding ratio with inlet CO2* increases to 540."
+        }
+      ],
+      "application_stratum": "SOFC_offgas"
+    },
+    {
+      "id": "B33-05",
+      "split": "blind_test",
+      "difficulty": 5,
+      "question": "Какова скорость реакции R27 для нормального CO2 и CO2* в case 3 статьи A12?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A12",
+          "page_pdf": 10
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "Normal CO2: 6.33 × 10−5 mol·cm−2·s−1",
+        "CO2*: 1.14 × 10−4 mol·cm−2·s−1"
+      ],
+      "gold_answer": "При нормальном CO2 — 6.33 × 10−5 mol·cm−2·s−1; при CO2* — 1.14 × 10−4 mol·cm−2·s−1.",
+      "gold_evidence": [
+        {
+          "source_id": "A12",
+          "page_pdf": 10,
+          "evidence_span": "the rate of R27 is 6.33 × 10−5 mol·cm−2·s−1, while for inlet CO2* similar calculations show that the R27 rate increases to 1.14 × 10−4 mol·cm−2·s−1."
+        }
+      ],
+      "application_stratum": "SOFC_offgas"
+    },
+    {
+      "id": "B33-06",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Каково содержание Pd и Pt в catalyst C (400 CPSI) согласно Table 1 статьи A13?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A13",
+          "page_pdf": 3
+        }
+      ],
+      "gold_tables": [
+        {
+          "source_id": "A13",
+          "page_pdf": 3,
+          "table_id": "Table 1"
+        }
+      ],
+      "key_facts": [
+        "Pd content = 0.56 wt%",
+        "Pt content = 0.12 wt%"
+      ],
+      "gold_answer": "Pd — 0.56 wt%; Pt — 0.12 wt%.",
+      "gold_evidence": [
+        {
+          "source_id": "A13",
+          "page_pdf": 3,
+          "evidence_span": "C (400) ... 0.56 ... 0.12"
+        }
+      ],
+      "table_assertions": [
+        {
+          "source_id": "A13",
+          "page_pdf": 3,
+          "table_id": "Table 1",
+          "row_label": "C (400)",
+          "expected_cells": [
+            {
+              "column_header": "Pd content (wt%)",
+              "value": "0.56"
+            },
+            {
+              "column_header": "Pt content (wt%)",
+              "value": "0.12"
+            }
+          ]
+        }
+      ],
+      "application_stratum": "CH4_catalytic_combustion"
+    },
+    {
+      "id": "B33-07",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Какие BET specific surface и metal dispersion указаны для catalyst C в Table 1 A13?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A13",
+          "page_pdf": 3
+        }
+      ],
+      "gold_tables": [
+        {
+          "source_id": "A13",
+          "page_pdf": 3,
+          "table_id": "Table 1"
+        }
+      ],
+      "key_facts": [
+        "BET specific surface = 26 m2/g",
+        "Metal dispersion = 17.6%",
+        "Metal specific surface = 0.49 m2/g"
+      ],
+      "gold_answer": "BET specific surface — 26 m2/g; metal dispersion — 17.6%; metal specific surface — 0.49 m2/g.",
+      "gold_evidence": [
+        {
+          "source_id": "A13",
+          "page_pdf": 3,
+          "evidence_span": "C (400) ... 26 ... 17.6 ... 0.49"
+        }
+      ],
+      "table_assertions": [
+        {
+          "source_id": "A13",
+          "page_pdf": 3,
+          "table_id": "Table 1",
+          "row_label": "C (400)",
+          "expected_cells": [
+            {
+              "column_header": "BET specific surface (m2/g)",
+              "value": "26"
+            },
+            {
+              "column_header": "Metal dispersion (%)",
+              "value": "17.6"
+            },
+            {
+              "column_header": "Metal specific surface (m2/g)",
+              "value": "0.49"
+            }
+          ]
+        }
+      ],
+      "application_stratum": "CH4_catalytic_combustion"
+    },
+    {
+      "id": "B33-08",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Какие базовые условия использовали в лабораторном испытании каталитического сжигания CH4 в A13?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A13",
+          "page_pdf": 3
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "H2O = 10 wt%",
+        "O2/2CH4 = 20",
+        "GHSV = 10000 h−1",
+        "Inlet temperature = 580 °C"
+      ],
+      "gold_answer": "H2O — 10 wt%; O2/2CH4 — 20; GHSV — 10000 h−1; inlet temperature — 580 °C.",
+      "gold_evidence": [
+        {
+          "source_id": "A13",
+          "page_pdf": 3,
+          "evidence_span": "H2O concentration of 10 wt%, O2/2CH4 ratio of 20, inlet temperature of 580 °C, and a GHSV of 10,000 h−1."
+        }
+      ],
+      "application_stratum": "CH4_catalytic_combustion"
+    },
+    {
+      "id": "B33-09",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Каковы total feed rate и GHSV в 5-kW scale AOG combustion experiment статьи A13?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A13",
+          "page_pdf": 3
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "Total feed rate = 403.0 mL/min",
+        "GHSV = 16800 h−1"
+      ],
+      "gold_answer": "403.0 mL/min и 16800 h−1.",
+      "gold_evidence": [
+        {
+          "source_id": "A13",
+          "page_pdf": 3,
+          "evidence_span": "The total feed rate was calculated as 403.0 mL/min, and the catalyst was modified to provide a GHSV of 16,800 h−1."
+        }
+      ],
+      "application_stratum": "CH4_catalytic_combustion"
+    },
+    {
+      "id": "B33-10",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Как менялась концентрация CO2 в продукте при изменении O2/2CH4 ratio с 20 до 15 в лабораторном эксперименте A13?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A13",
+          "page_pdf": 4
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "CO2 concentration increased by approximately 0.1%"
+      ],
+      "gold_answer": "Концентрация CO2 увеличивалась приблизительно на 0.1%.",
+      "gold_evidence": [
+        {
+          "source_id": "A13",
+          "page_pdf": 4,
+          "evidence_span": "The concentration of CO2 produced in the reactions of all catalysts increased by approximately 0.1 % when the O2/2CH4 ratio was changed from 20 to 15."
+        }
+      ],
+      "application_stratum": "CH4_catalytic_combustion"
+    },
+    {
+      "id": "B33-11",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "Как менялась концентрация непрореагировавшего CH4 для catalyst A при увеличении GHSV от 5000 до 20000 h−1?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A13",
+          "page_pdf": 5
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "At 5000 h−1: CH4 not detected",
+        "At 10000 h−1: approximately 0.12%",
+        "At 20000 h−1: approximately 0.14%"
+      ],
+      "gold_answer": "При 5000 h−1 CH4 не обнаружен; при 10000 h−1 — около 0.12%; при 20000 h−1 — около 0.14%.",
+      "gold_evidence": [
+        {
+          "source_id": "A13",
+          "page_pdf": 5,
+          "evidence_span": "CH4 was not detected when the GHSV was 5000 h−1; however, approximately 0.12 % ... at 10,000 h−1, and ... approximately 0.14 % ... at 20,000 h−1."
+        }
+      ],
+      "application_stratum": "CH4_catalytic_combustion"
+    },
+    {
+      "id": "B33-12",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "При каких inlet temperatures сжигание CH4 начиналось и при каких температурах CH4 переставал обнаруживаться для catalysts C и D?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A13",
+          "page_pdf": 6
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "Catalyst C: combustion at 200 °C; CH4 not detected at 300 °C",
+        "Catalyst D: combustion at 300 °C; CH4 not detected at 400 °C"
+      ],
+      "gold_answer": "Catalyst C: начало при 200 °C, CH4 не обнаруживался при 300 °C. Catalyst D: начало при 300 °C, CH4 не обнаруживался при 400 °C.",
+      "gold_evidence": [
+        {
+          "source_id": "A13",
+          "page_pdf": 6,
+          "evidence_span": "The CH4 combustion with catalysts C and D occurred at the inlet temperatures of 200 and 300 °C, respectively, and unburned CH4 was not detected at 300 and 400 °C, respectively."
+        }
+      ],
+      "application_stratum": "CH4_catalytic_combustion"
+    },
+    {
+      "id": "B33-13",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "Какие CO и CH4 conversions получили для catalyst C в 5-kW scale test при O2/C ratios 15 и 12?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A13",
+          "page_pdf": 6
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "CO conversion exceeded 98% for all air-fuel ratios",
+        "CH4 conversion = 72.5% at O2/C 15",
+        "CH4 conversion = 70.3% at O2/C 12"
+      ],
+      "gold_answer": "CO conversion превышала 98%; CH4 conversion составляла 72.5% при O2/C = 15 и 70.3% при O2/C = 12.",
+      "gold_evidence": [
+        {
+          "source_id": "A13",
+          "page_pdf": 6,
+          "evidence_span": "the catalyst showed a CO combustion conversion exceeding 98 % ... The CH4 conversion was 72.5 % when the O2/C ratio was 15 % and 70.3 % when the O2/C ratio increased to 12."
+        }
+      ],
+      "application_stratum": "CH4_catalytic_combustion"
+    },
+    {
+      "id": "B33-14",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Каковы средние размеры частиц Pt/Al2O3 и Pt-Co/Al2O3 до stability test по TEM?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A14",
+          "page_pdf": 5
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "Pt/Al2O3 = 1.29 ± 0.24 nm",
+        "Pt-Co/Al2O3 = 1.25 ± 0.25 nm"
+      ],
+      "gold_answer": "Pt/Al2O3 — 1.29 ± 0.24 nm; Pt-Co/Al2O3 — 1.25 ± 0.25 nm.",
+      "gold_evidence": [
+        {
+          "source_id": "A14",
+          "page_pdf": 5,
+          "evidence_span": "The average particle size of Pt ... was 1.29 ± 0.24 nm ... The average PteCo bimetallic particle size was determined to be 1.25 ± 0.25 nm."
+        }
+      ],
+      "application_stratum": "catalytic_hydrogen_combustion"
+    },
+    {
+      "id": "B33-15",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "На каком размере частиц достигается пик распределения и какая доля частиц приходится на этот пик для Pt и Pt-Co?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A14",
+          "page_pdf": 5
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "Peak particle size = 1.5 nm",
+        "Pt particles at peak = 72%",
+        "Pt-Co particles at peak = 75%"
+      ],
+      "gold_answer": "Пик — 1.5 nm; для Pt — 72% частиц, для Pt-Co — 75%.",
+      "gold_evidence": [
+        {
+          "source_id": "A14",
+          "page_pdf": 5,
+          "evidence_span": "The distribution ... peaks at a particle size value of 1.5 nm, for 72% of all the Pt particles measured ... PteCo ... peaks at ... 1.5 nm, for 75% of all the PteCo particles measured."
+        }
+      ],
+      "application_stratum": "catalytic_hydrogen_combustion"
+    },
+    {
+      "id": "B33-16",
+      "split": "blind_test",
+      "difficulty": 2,
+      "question": "Какой длительности stability test проводили для Pt/Al2O3 и Pt-Co/Al2O3 catalysts?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A14",
+          "page_pdf": 5
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "Stability test duration = 500 h"
+      ],
+      "gold_answer": "500 h.",
+      "gold_evidence": [
+        {
+          "source_id": "A14",
+          "page_pdf": 5,
+          "evidence_span": "In this research work, a 500 h stability test was performed for Pt/Al2O3 and PteCo/Al2O3 catalysts."
+        }
+      ],
+      "application_stratum": "catalytic_hydrogen_combustion"
+    },
+    {
+      "id": "B33-17",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "Каковы stabilization time и stabilization temperatures для Pt-Co/Al2O3 до и после stability test?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A14",
+          "page_pdf": 9
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "Stabilization time ≈ 400 s before and after test",
+        "Fresh stabilization temperature = 288 °C",
+        "Stability-tested stabilization temperature = 273 °C"
+      ],
+      "gold_answer": "Stabilization time — около 400 s; температура: 288 °C для fresh и 273 °C после stability test.",
+      "gold_evidence": [
+        {
+          "source_id": "A14",
+          "page_pdf": 9,
+          "evidence_span": "The stabilization time for the PteCo/Al2O3 catalyst was approximately 400 s, before and after the stability test. The stabilization temperatures determined for the fresh and stability-tested catalysts were 288 °C and 273 °C, respectively."
+        }
+      ],
+      "application_stratum": "catalytic_hydrogen_combustion"
+    },
+    {
+      "id": "B33-18",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "Каковы средние размеры частиц Pt и Pt-Co catalysts после stability test по TEM?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A14",
+          "page_pdf": 9
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "Stability-tested Pt/Al2O3 = 1.29 ± 0.37 nm",
+        "Stability-tested Pt-Co/Al2O3 = 1.30 ± 0.28 nm"
+      ],
+      "gold_answer": "Pt/Al2O3 — 1.29 ± 0.37 nm; Pt-Co/Al2O3 — 1.30 ± 0.28 nm.",
+      "gold_evidence": [
+        {
+          "source_id": "A14",
+          "page_pdf": 9,
+          "evidence_span": "The average Pt particle size for the stability-tested Pt/Al2O3 catalyst ... was 1.29 ± 0.37 nm, while ... PteCo/Al2O3 ... was 1.30 ± 0.28 nm."
+        }
+      ],
+      "application_stratum": "catalytic_hydrogen_combustion"
+    },
+    {
+      "id": "B33-19",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "Как изменилась доля частиц в пике распределения после stability test для Pt и Pt-Co catalysts?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A14",
+          "page_pdf": 9
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "Pt peak share: 72% to 65%",
+        "Pt-Co peak share: 75% to 58%"
+      ],
+      "gold_answer": "Для Pt — с 72% до 65%; для Pt-Co — с 75% до 58%.",
+      "gold_evidence": [
+        {
+          "source_id": "A14",
+          "page_pdf": 9,
+          "evidence_span": "the peaks decreased from 72 to 65% and from 75 to 58% for the Pt and PteCo particles, respectively."
+        }
+      ],
+      "application_stratum": "catalytic_hydrogen_combustion"
+    },
+    {
+      "id": "B33-20",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "Как изменился размер частиц 2 wt% Co catalyst после 1 h catalytic hydrogen combustion?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A14",
+          "page_pdf": 10
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "Before CHC = 2.12 ± 0.27 nm",
+        "After 1 h CHC = 8.61 ± 0.82 nm"
+      ],
+      "gold_answer": "До CHC — 2.12 ± 0.27 nm; после 1 h — 8.61 ± 0.82 nm.",
+      "gold_evidence": [
+        {
+          "source_id": "A14",
+          "page_pdf": 10,
+          "evidence_span": "The particle size before exposure of the Co catalyst to CHC was found to be 2.12 ± 0.27 nm, while the particle size after 1 h of CHC was 8.61 ± 0.82 nm."
+        }
+      ],
+      "application_stratum": "catalytic_hydrogen_combustion"
+    },
+    {
+      "id": "B33-21",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "При какой gas flow velocity наблюдалась максимальная combustion temperature для Pt-Co/Al2O3 и какова была температура при 12 m/s?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A14",
+          "page_pdf": 12
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "Maximum temperature = 525 °C at 8 m/s",
+        "Temperature = 439 °C at 12 m/s"
+      ],
+      "gold_answer": "Максимум 525 °C при 8 m/s; при 12 m/s — 439 °C.",
+      "gold_evidence": [
+        {
+          "source_id": "A14",
+          "page_pdf": 12,
+          "evidence_span": "The temperature peaked at 525 °C at a flow velocity of 8 m/s. By further increasing the flow velocity from 8 to 12 m/s, the temperature decreased ... to 439 °C."
+        }
+      ],
+      "application_stratum": "catalytic_hydrogen_combustion"
+    },
+    {
+      "id": "B33-22",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "Как менялись H2 conversion и average steady-state temperature при увеличении inlet H2 concentration с 2 до 6 vol% на скорости 2 m/s?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A15",
+          "page_pdf": 9
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "H2 conversion: 88.7% to 77.9%",
+        "Average steady-state temperature: 36 °C to 61 °C"
+      ],
+      "gold_answer": "Конверсия H2 снизилась с 88.7% до 77.9%, а средняя steady-state temperature выросла с 36 °C до 61 °C.",
+      "gold_evidence": [
+        {
+          "source_id": "A15",
+          "page_pdf": 9,
+          "evidence_span": "At a low gas inlet velocity of 2 m/s, as H2 inlet concentrations increases from 2 to 6 vol%, the H2 conversion decreases from 88.7% to 77.9%, while average steady-state temperatures increase from 36 to 61 °C."
+        }
+      ],
+      "application_stratum": "passive_autocatalytic_recombiner"
+    },
+    {
+      "id": "B33-23",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "Какие H2 conversions получены при эквивалентной подаче H2 для режимов 2 m/s и 5 vol% H2, а также 5 m/s и 2 vol% H2?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A15",
+          "page_pdf": 9
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "2 m/s, 5 vol% H2: 80.2%",
+        "5 m/s, 2 vol% H2: 57.0%"
+      ],
+      "gold_answer": "80.2% для 2 m/s и 5 vol% H2; 57.0% для 5 m/s и 2 vol% H2.",
+      "gold_evidence": [
+        {
+          "source_id": "A15",
+          "page_pdf": 9,
+          "evidence_span": "two gases fed at a velocity of 2 and 5 m/s and containing 5 and 2 vol% H2 ... result in different conversions: 80.2 and 57.0%, respectively."
+        }
+      ],
+      "application_stratum": "passive_autocatalytic_recombiner"
+    },
+    {
+      "id": "B33-24",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Какой constant H2 flow использовали в durability test и как долго проводили испытание?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A15",
+          "page_pdf": 9
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "Constant H2 flow = 138 mL/min",
+        "Test duration = 480 h"
+      ],
+      "gold_answer": "138 mL/min в течение 480 h.",
+      "gold_evidence": [
+        {
+          "source_id": "A15",
+          "page_pdf": 9,
+          "evidence_span": "the foam-supported Pt/Al2O3 catalyst was exposed to a constant H2 flow of 138 mL/min for 480 h."
+        }
+      ],
+      "application_stratum": "passive_autocatalytic_recombiner"
+    },
+    {
+      "id": "B33-25",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "Через какое время начиналось H2 combustion на fresh foam-supported Pt/Al2O3 и сколько времени требовалось для достижения steady state?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A15",
+          "page_pdf": 9
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "Initiation at ~24 °C after 35 s",
+        "Steady state after ~215 s"
+      ],
+      "gold_answer": "При температуре около 24 °C реакция начиналась через 35 s; steady state достигался примерно через 215 s.",
+      "gold_evidence": [
+        {
+          "source_id": "A15",
+          "page_pdf": 9,
+          "evidence_span": "On fresh foam-supported Pt/Al2O3, H2 combustion was initiated at ambient temperature (~24 °C) after a time of 35 s. The combustion temperature subsequently increased over a period of ~215 s before steady state was achieved."
+        }
+      ],
+      "application_stratum": "passive_autocatalytic_recombiner"
+    },
+    {
+      "id": "B33-26",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "При какой inlet gas velocity температурные профили по четырём foam samples были наиболее равномерными?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A15",
+          "page_pdf": 9
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "Most uniform temperature profiles at 7.5 m/s"
+      ],
+      "gold_answer": "При 7.5 m/s.",
+      "gold_evidence": [
+        {
+          "source_id": "A15",
+          "page_pdf": 9,
+          "evidence_span": "At inlet gas conditions of 7.5 m/s, the temperature profiles were found to be the most uniform."
+        }
+      ],
+      "application_stratum": "passive_autocatalytic_recombiner"
+    },
+    {
+      "id": "B33-27",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "Какова максимальная температура Foam 1 и её average surface temperature при максимальных H2 inlet concentration и inlet gas velocity?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A15",
+          "page_pdf": 9
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "Maximum temperature = 393 °C",
+        "Average surface temperature = 252 °C"
+      ],
+      "gold_answer": "Максимальная температура — 393 °C; average surface temperature — 252 °C.",
+      "gold_evidence": [
+        {
+          "source_id": "A15",
+          "page_pdf": 9,
+          "evidence_span": "A maximum temperature of 393 °C was measured on Foam 1 at the highest H2 inlet concentration and inlet gas velocity. The average surface temperature of Foam 1 was 252 °C."
+        }
+      ],
+      "application_stratum": "passive_autocatalytic_recombiner"
+    },
+    {
+      "id": "B33-28",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "На сколько CFD model overpredicts maximum catalyst temperature при исключении thermal radiation для inlet H2 concentration 6 vol%?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A15",
+          "page_pdf": 10
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "Overprediction ≈ 120 °C at 6 vol% H2"
+      ],
+      "gold_answer": "Примерно на 120 °C.",
+      "gold_evidence": [
+        {
+          "source_id": "A15",
+          "page_pdf": 10,
+          "evidence_span": "The maximum calculated temperature of the catalytic foam was overpredicted by ~120 °C at 6 vol% of inlet H2."
+        }
+      ],
+      "application_stratum": "passive_autocatalytic_recombiner"
+    },
+    {
+      "id": "B33-29",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Какова максимальная catalyst temperature в моделировании при inlet H2 concentration 4 vol%?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A15",
+          "page_pdf": 11
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "Maximum catalyst temperature = 293 °C"
+      ],
+      "gold_answer": "293 °C.",
+      "gold_evidence": [
+        {
+          "source_id": "A15",
+          "page_pdf": 11,
+          "evidence_span": "A maximum catalyst temperature of 293 °C was observed ... at 4 vol% of inlet H2."
+        }
+      ],
+      "application_stratum": "passive_autocatalytic_recombiner"
+    },
+    {
+      "id": "B33-30",
+      "split": "blind_test",
+      "difficulty": 3,
+      "question": "Какой FTIR absorption peak наблюдался у hydrophobic catalyst и каким химическим группам его отнесли?",
+      "expected_behavior": "answer",
+      "gold_pages": [
+        {
+          "source_id": "A16",
+          "page_pdf": 4
+        }
+      ],
+      "gold_tables": [],
+      "key_facts": [
+        "FTIR peak ≈ 1249 cm−1",
+        "Peak attributed to C-F groups",
+        "FAS grafted on catalyst surface"
+      ],
+      "gold_answer": "Пик около 1249 cm−1; он отнесён к stretching vibration of C-F groups и подтверждает grafting FAS на поверхности catalyst.",
+      "gold_evidence": [
+        {
+          "source_id": "A16",
+          "page_pdf": 4,
+          "evidence_span": "One absorption peak at around 1249cm-1 appeared for the hydrophobic catalyst. This band is attributed to the stretching vibration of C-F groups, revealing that FAS was grafted on the surface of the catalyst."
+        }
+      ],
+      "application_stratum": "PEMFC_hydrogen_oxidation"
+    },
+    {
+      "id": "B33-31",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "В статье A12 какое количество NOx в ppmv было измерено при давлении 8 bar?",
+      "expected_behavior": "abstain",
+      "gold_pages": [],
+      "gold_tables": [],
+      "key_facts": [],
+      "gold_answer": null,
+      "gold_evidence": [],
+      "control_reason": "A12 explicitly states that NOx was not investigated; no measured NOx concentration is reported.",
+      "application_stratum": "abstention_control"
+    },
+    {
+      "id": "B33-32",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "Какова activation energy реакции R27 в A12 при 8 bar?",
+      "expected_behavior": "abstain",
+      "gold_pages": [],
+      "gold_tables": [],
+      "key_facts": [],
+      "gold_answer": null,
+      "gold_evidence": [],
+      "control_reason": "The A12 paper reports reaction rates and fluxes but does not report an activation energy for R27.",
+      "application_stratum": "abstention_control"
+    },
+    {
+      "id": "B33-33",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "Какова точная CH4 conversion для catalyst C в A13 при GHSV 15000 h−1?",
+      "expected_behavior": "abstain",
+      "gold_pages": [],
+      "gold_tables": [],
+      "key_facts": [],
+      "gold_answer": null,
+      "gold_evidence": [],
+      "control_reason": "A13 reports GHSV test values of 5000, 10000 and 20000 h−1, but not a measured result at 15000 h−1.",
+      "application_stratum": "abstention_control"
+    },
+    {
+      "id": "B33-34",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "Какую концентрацию NOx в ppmv измерили в 5-kW scale AOG combustor в A13?",
+      "expected_behavior": "abstain",
+      "gold_pages": [],
+      "gold_tables": [],
+      "key_facts": [],
+      "gold_answer": null,
+      "gold_evidence": [],
+      "control_reason": "The A13 5-kW experiment reports CO, CH4 and CO2 results; it does not report measured NOx concentration.",
+      "application_stratum": "abstention_control"
+    },
+    {
+      "id": "B33-35",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "Какова H2 conversion для Pt-Co/Al2O3 в A14 при gas velocity 5 m/s?",
+      "expected_behavior": "abstain",
+      "gold_pages": [],
+      "gold_tables": [],
+      "key_facts": [],
+      "gold_answer": null,
+      "gold_evidence": [],
+      "control_reason": "The A14 velocity series reports 4, 6, 8, 10 and 12 m/s; 5 m/s is not a measured condition.",
+      "application_stratum": "abstention_control"
+    },
+    {
+      "id": "B33-36",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "Какова CO conversion для Pt-Co/Al2O3 в A14 при 300 °C?",
+      "expected_behavior": "abstain",
+      "gold_pages": [],
+      "gold_tables": [],
+      "key_facts": [],
+      "gold_answer": null,
+      "gold_evidence": [],
+      "control_reason": "The A14 study evaluates catalytic hydrogen combustion; it does not report a CO-conversion measurement for this catalyst at 300 °C.",
+      "application_stratum": "abstention_control"
+    },
+    {
+      "id": "B33-37",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "Какова CH4 conversion на foam-supported Pt/Al2O3 в A15 при подаче 4 vol% CH4?",
+      "expected_behavior": "abstain",
+      "gold_pages": [],
+      "gold_tables": [],
+      "key_facts": [],
+      "gold_answer": null,
+      "gold_evidence": [],
+      "control_reason": "A15 studies hydrogen recombination using H2/air feeds; it does not report methane-conversion tests.",
+      "application_stratum": "abstention_control"
+    },
+    {
+      "id": "B33-38",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "Какова CO selectivity для foam-supported Pt/Al2O3 в A15 при скорости 2 m/s?",
+      "expected_behavior": "abstain",
+      "gold_pages": [],
+      "gold_tables": [],
+      "key_facts": [],
+      "gold_answer": null,
+      "gold_evidence": [],
+      "control_reason": "A15 reports hydrogen conversion and temperature profiles for H2 recombination; no CO-selectivity experiment is reported.",
+      "application_stratum": "abstention_control"
+    },
+    {
+      "id": "B33-39",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "Какова остаточная концентрация H2 в A16 при входной концентрации H2 2 vol%?",
+      "expected_behavior": "abstain",
+      "gold_pages": [],
+      "gold_tables": [],
+      "key_facts": [],
+      "gold_answer": null,
+      "gold_evidence": [],
+      "control_reason": "The A16 experiments use a 4 vol% H2 feed; a 2 vol% inlet result is not reported.",
+      "application_stratum": "abstention_control"
+    },
+    {
+      "id": "B33-40",
+      "split": "blind_test",
+      "difficulty": 4,
+      "question": "Какова CH4 conversion для hydrophobic Pt-Al2O3 catalyst в A16 при 800 °C?",
+      "expected_behavior": "abstain",
+      "gold_pages": [],
+      "gold_tables": [],
+      "key_facts": [],
+      "gold_answer": null,
+      "gold_evidence": [],
+      "control_reason": "A16 concerns hydrogen oxidation for PEMFC-related exhaust treatment and reports FTIR/catalyst activity under low-temperature conditions; it does not report methane combustion at 800 °C.",
+      "application_stratum": "abstention_control"
+    }
+  ],
+  "freeze_metadata": {
+    "created_at": "2026-12-19",
+    "annotation_basis": "Original PDF page images rendered at 150 dpi and their PDF text layer; table cells independently transcribed and visually checked.",
+    "candidate_page_manifest": "reports/blind_v3_3_candidate_page_manifest.json",
+    "independence_note": "Gold pages are disjoint from all Blind v3.2 gold/context pages and from Dev v3.1 source IDs. Source IDs A12-A16 are shared with Blind v3.2, so isolation is page/fact/table based rather than source-ID based.",
+    "benchmark_policy": "First benchmark only after the structural/text isolation audit passes. Do not use v3.3 for parameter tuning."
+  }
+}
