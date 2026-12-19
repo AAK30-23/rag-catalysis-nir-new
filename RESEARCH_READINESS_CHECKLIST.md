@@ -2,7 +2,7 @@
 
 **Last reviewed:** 2026-12-19  
 **Branch:** `main`  
-**Latest routine CI:** #684 — PASS  
+**Latest routine CI:** #687 — PASS  
 **Repository:** [rag-catalysis-nir-new](https://github.com/AAK30-23/rag-catalysis-nir-new)
 
 This ledger distinguishes verified implementation, measured benchmark results, and work that remains incomplete. A successful CI run is not, by itself, evidence of answer quality.
@@ -11,16 +11,16 @@ This ledger distinguishes verified implementation, measured benchmark results, a
 
 | Direction | Status | Evidence and scope |
 |---|---|---|
-| TypeScript, tests, frontend build | PASS | CI #684: type-check, unit tests and frontend build passed. |
+| TypeScript, tests, frontend build | PASS | CI #687: type-check, unit tests and frontend build passed. |
 | Corpus presence and PDF parsing | PASS for registered corpus | 16 PDFs A01–A16, 223 PDF pages; corpus check and API/PDF lifecycle smoke test passed in routine CI. This does not mean every page has full OCR or multimodal extraction. |
 | Upload and document lifecycle | PASS | Smoke tests cover valid upload, duplicate SHA-256, corrupt/encrypted/invalid PDFs, size limit, manifest persistence and deletion. |
 | Evidence and retrieval architecture | IMPLEMENTED | Text evidence, BM25, Gemini Embedding 2 dense retrieval, RRF, deterministic reranking, structured table evidence and answer verification are implemented. |
 | Table validation | PARTIAL / VERIFIED SUBSET | Earlier 13 gold tables / 409 cells were visually checked. Additional structured tables for A12–A15 were added and their source pages were visually checked. Do not claim exhaustive validation of every table in all 16 PDFs. |
 | Figure digitization | VERIFIED SUBSET | 23 charts were digitized in A10/A11; 5 reference points from A11 Figures 11(b)/12(b) were within ±2 percentage points (MAE 0.8 p.p.). This is a limited validation sample, not a general accuracy guarantee. |
 | OCR | VERIFIED CONTROLLED FIXTURE | Raster-only A10 fixture was detected as requiring OCR; Gemini OCR recovered the checked tokens. This does not establish robustness on arbitrary degraded scans. |
-| Blind v3.2 isolation and visual review | PASS | 40 cases (30 answerable, 10 abstention controls), A12–A16. Structural isolation audit passed; 20 source-page images were rendered and reviewed. One-time cloud benchmark was previously run with mixed model fallback and showed limited answer quality. |
-| Blind v3.3 preparation | FROZEN; FIRST BENCHMARK PENDING | 40 cases (30 answerable, 10 abstention controls), A12–A16. Structural isolation audit passed; 38-page candidate pool rendered; 15 distinct gold pages inspected at full resolution; four structured tables curated, two used by gold-table cases. No v3.3 benchmark result is yet recorded. |
-| Routine CI | PASS | CI #684 passed type-check, tests, dataset-isolation audits, gold-table coverage audit, Dev v3 baselines, corpus check, smoke test and PDF source-page audit. |
+| Blind v3.2 isolation, visual review and benchmark | COMPLETE; MIXED BACKEND | 40 cases (30 answerable, 10 abstention controls), A12–A16. Structural isolation audit passed; workflow #678 completed. Embeddings 1515/1515. Retrieval and answer artifacts saved; answer run used fallback model for 36/40 cases and disabled semantic judge. Metrics are recorded below. |
+| Blind v3.3 preparation and first run | FROZEN; CI #688 QUEUED/RUNNING | 40 cases (30 answerable, 10 abstention controls), A12–A16. Structural isolation audit passed; 38-page candidate pool rendered; 15 distinct gold pages inspected at full resolution; four structured tables curated, two used by gold-table cases. First retrieval/answer run triggered by commit marker; results pending until both artifacts exist. |
+| Routine CI | PASS | CI #687 passed type-check, tests, dataset-isolation audits, gold-table coverage audit, Dev v3 baselines, corpus check, smoke test and PDF source-page audit. |
 
 ## 2. Measured research results — keep datasets and modes separate
 
@@ -44,7 +44,9 @@ The bootstrap interval for the hybrid-vs-BM25 MRR difference includes zero. Repo
 
 ### Blind v3.2 answer benchmark
 
-The one-time benchmark is diagnostic, not a clean single-model comparison: Gemini quota/availability caused model fallback and deterministic fallback for some cases. Recorded results included 53.93% key-fact coverage, 7.61% strict key-fact coverage, 11/30 complete answers (36.67%), citation precision 50.51% and citation recall 56.67%. Do not present this as a pure single-model Gemini result.
+Workflow #678 completed with a full Gemini Embedding 2 cache (1515/1515 blocks). Retrieval on 30 answerable cases: BM25 MRR@5 0.5567; semantic-only 0.7306 (Success@1 53.33%, Success@3 90.0%, Success@10 100.0%); hybrid RRF 0.6750; hybrid + deterministic rerank 0.6344. Table retrieval hit@1 was 3/3 applicable cases.
+
+The answer benchmark is mixed-backend, not a clean single-model comparison: 36/40 cases used fallback `gemini-3.5-flash-lite`, four ended in deterministic gates, and semantic judge was disabled. Actual metrics: 59.55% key-fact coverage, 8.72% strict key-fact coverage, 13/30 complete answers (43.33%), citation precision 45.76%, citation recall 56.67%, and 7/10 correct abstentions (70.0%). Table assertion accuracy was 3/3 only on applicable cases. Do not present this as a pure single-model Gemini result.
 
 ### Historical Blind v3.1
 
@@ -52,12 +54,10 @@ Reclassified as regression/diagnostic due to overlap with Dev evidence. It is no
 
 ## 3. Immediate finalization blockers
 
-1. **Finish the already-started Blind v3.2 workflow #678.** It is building/resuming the Gemini Embedding 2 cache. Check its final conclusion and artifacts. Do not repeat paid calls if Gemini quota errors recur.
-2. **Run Blind v3.3 once, if the cached embeddings and API quota allow it.** Its dataset is frozen. Do not tune against its questions/results; preserve the first run as the independent measurement. If the API is unavailable, report the benchmark as blocked and retain the local Dev results rather than inventing a result.
-3. **Produce one final, internally consistent results table.** Separate Dev, Blind v3.2 and Blind v3.3; separate local extraction from cloud generation; state sample sizes and fallback models.
-4. **Update the academic draft and final report.** Replace stale statements about the active corpus (11 PDFs / 165 pages / 968 blocks) with the current 16-PDF / 223-page registry where describing the current product. Retain the 11-PDF Dev v3 subset only where describing the historical measured experiment. Add explicit limitations and benchmark conditions.
-5. **Final product verification.** Run the documented clean-install, build, tests, corpus check and smoke test. Confirm the UI can load the corpus and demonstrate retrieval, citations, tables and abstention.
-6. **Submission package.** Finalize the written report, result charts/tables, presentation, run instructions and short defence/demo script. Supervisor and department formatting requirements must still be confirmed by the student.
+1. **Complete and inspect Blind v3.3 run #688.** Confirm both retrieval and answer artifacts exist; inspect model fallback, embedding coverage, sample sizes and metrics. If API quota blocks it, document that honestly and do not retry repeatedly.
+2. **Keep the final results table consistent.** Dev v3, Blind v3.2 and Blind v3.3 must remain separate; separate local extraction from cloud generation and disclose fallback models.
+3. **Final product verification.** Confirm latest CI passes; review build, tests, corpus check and smoke test outputs. If practical, perform a clean local launch and verify retrieval, citations, tables and abstention in the UI.
+4. **Submission package.** Finalize report, presentation, run instructions and a short defence/demo script. Supervisor and department formatting requirements must still be confirmed by the student.
 
 ## 4. Stop criteria for the submission deadline
 
