@@ -1,42 +1,80 @@
 # Research readiness checklist
 
-Status ledger based exclusively on reproducible runs executed on `main`.
-Last reviewed: 2026-12-09
+**Last reviewed:** 2026-12-19  
+**Branch:** `main`  
+**Latest routine CI:** #684 — PASS  
+**Repository:** [rag-catalysis-nir-new](https://github.com/AAK30-23/rag-catalysis-nir-new)
 
-## Status
+This ledger distinguishes verified implementation, measured benchmark results, and work that remains incomplete. A successful CI run is not, by itself, evidence of answer quality.
 
-| Direction | Status | Measured evidence / remaining check |
+## 1. Verified implementation and infrastructure
+
+| Direction | Status | Evidence and scope |
 |---|---|---|
-| CI and code quality | PASS | `npm run lint` (`tsc --noEmit`), `npm test` (**30/30 tests** across `tests/evaluator.test.ts` and `tests/rag.test.ts`), `npm run build` (`vite build`), `npm run corpus:check`, `npm run smoke:test` all pass cleanly. `.github/workflows/ci.yml` installs `poppler-utils` and `python3-pil`, runs `Dev v3` baselines and the page/table/row/cell isolation audit; historical Blind v3.1 answer/retrieval runs are excluded from routine CI. |
-| Corpus completeness (A01–A16) | PASS for PDF presence/text extraction | All 16 manifest PDFs (`A01–A16`, 223 pages) are present and passed the PDF.js corpus check on 2026-12-09; 0 missing files and 0 parse errors. The detailed multimodal ingestion/embedding audit and historical Dev v3 metrics still describe the original A01–A11 subset. A12–A16 have not yet received independent gold annotations or a frozen benchmark. |
-| PDF upload & lifecycle hardening | PASS | Tested in `tests/rag.test.ts` & `scripts/smoke-test.ts`: valid upload (`U01`), SHA-256 duplicate rejection (`409 PDF_DUPLICATE`), corrupt `%PDF-` (`422 PDF_CORRUPT`), encrypted stub (`422`), missing signature (`400 PDF_INVALID`), >25 MB (`413 PDF_TOO_LARGE`), atomic manifest persistence across server restart, and clean `DELETE`. |
-| Tables & ingestion validation | PASS (all evaluation gold tables) | 13 unique gold tables across `A01–A03`, `A09–A11` (**409 data cells**) with 0 pending tables passed visual cell-by-cell check (`reports/table_validation_log.md`), plus `validateTableAgainstPageText` runtime check and verifier `Row × Column` swap detection. |
-| Figures & plot digitization | PASS (within documented ±2 p.p. tolerance) | Gemini Visual Chart Digitizer (`160 DPI PNG` + multi-panel splitting) extracted **15 charts in `A11`** and **8 charts in `A10`** (`reports/chart_digitization_audit.json`). Visual gold-point verification (`A11 Fig. 11(b) & 12(b)`): **5/5 (100%) within ±2 p.p., MAE = 0.8 p.p.** |
-| OCR detection & scan handling | PASS (controlled raster fixture) | PDF.js `needs_ocr` (<120 chars) cleanly tracks `detected / processed / unresolved`; `reports/scan_fixture_detection_audit.json` passed (`0` chars detected); live Gemini OCR on `A10_p03_scan_fixture.pdf` (`reports/gemini_ocr_scan_audit.json`) passed (`used_gemini_multimodal: true`, `1474` chars, tokens `548`, `0.25`, `H2` found `3/3`). Degraded archival scans remain outside tested scope. |
-| Gemini Embedding 2 & Retrieval (Dev v3) | PASS | **968/968 blocks (100%, 768d)** indexed (`reports/gemini_embedding2_corpus_audit.json`, `0.735 ms/query` vector scan). Live `gemini-embedding-2` Dev v3 benchmark (`reports/live_retrieval_benchmark_dev_v3_gemini_dense.json`): `semantic_only` improves from `S@1=37.5%` (TF-IDF) to **`S@1=70.83%`, `MRR@5=0.8021`**; `hybrid_deterministic_rerank` reaches **`S@1=70.83%`, `S@3=95.83%`, `S@10=100.0%`, `MRR@5=0.8333`, `nDCG@5=0.8669`**, `Table Hit@1 = 90.91%`. |
-| Dev v3 bootstrap uncertainty | PASS (descriptive only) | Case-cluster percentile bootstrap, 10,000 resamples, 95% CIs, and paired retrieval differences are recorded in `reports/dev_v3_bootstrap_uncertainty.md`. The hybrid-vs-BM25 MRR difference is +0.0764 with CI [−0.0417; +0.1944], which includes zero; no formal superiority claim is made. |
-| End-to-end answers & Judge (Dev v3) | PASS with completeness limitation | Offline `Clean Hybrid v2 (full)` (`reports/experiments_dev_v3.json`): `73.5%` key facts, `84.2%` numeric tokens, `90.0%` `Row × Column`, `100%` abstention (`4/4`). Cloud LLM + Judge (`reports/live_answer_benchmark_dev_v3_cloud.json`): **`89.5%` (`85/95`) numeric tokens, `95.8%` (`23/24`) judge faithfulness, `100%` (`4/4`) abstention**; however, only **`11/24` (`45.8%`) cloud answers were complete**. Faithfulness is not completeness. |
-| Blind v3.1 independence | FAIL / reclassified | Retrospective audit: 8/10 answerable cases reuse a gold page, 6/10 reuse a gold table, 2 cases reuse a table-row target and B3-09 repeats 3 exact cells from D3-24. v3.1 is a regression/diagnostic set, not independent-generalization evidence. |
-| Blind v3.2 prospective holdout | DRAFT / NOT FROZEN | First-pass 30 answerable + 10 abstention controls across A12–A16; source SHA-256 manifest and page/evidence spans committed. Automated isolation audit passed against v2/v3/v3.1 with zero source, exact/near-duplicate question, key-fact, page, table or cell overlaps; separate visual second-pass review and one-time retrieval/answer benchmark are still pending. No v3.2 metrics or independent-generalization claim yet. |
+| TypeScript, tests, frontend build | PASS | CI #684: type-check, unit tests and frontend build passed. |
+| Corpus presence and PDF parsing | PASS for registered corpus | 16 PDFs A01–A16, 223 PDF pages; corpus check and API/PDF lifecycle smoke test passed in routine CI. This does not mean every page has full OCR or multimodal extraction. |
+| Upload and document lifecycle | PASS | Smoke tests cover valid upload, duplicate SHA-256, corrupt/encrypted/invalid PDFs, size limit, manifest persistence and deletion. |
+| Evidence and retrieval architecture | IMPLEMENTED | Text evidence, BM25, Gemini Embedding 2 dense retrieval, RRF, deterministic reranking, structured table evidence and answer verification are implemented. |
+| Table validation | PARTIAL / VERIFIED SUBSET | Earlier 13 gold tables / 409 cells were visually checked. Additional structured tables for A12–A15 were added and their source pages were visually checked. Do not claim exhaustive validation of every table in all 16 PDFs. |
+| Figure digitization | VERIFIED SUBSET | 23 charts were digitized in A10/A11; 5 reference points from A11 Figures 11(b)/12(b) were within ±2 percentage points (MAE 0.8 p.p.). This is a limited validation sample, not a general accuracy guarantee. |
+| OCR | VERIFIED CONTROLLED FIXTURE | Raster-only A10 fixture was detected as requiring OCR; Gemini OCR recovered the checked tokens. This does not establish robustness on arbitrary degraded scans. |
+| Blind v3.2 isolation and visual review | PASS | 40 cases (30 answerable, 10 abstention controls), A12–A16. Structural isolation audit passed; 20 source-page images were rendered and reviewed. One-time cloud benchmark was previously run with mixed model fallback and showed limited answer quality. |
+| Blind v3.3 preparation | FROZEN; FIRST BENCHMARK PENDING | 40 cases (30 answerable, 10 abstention controls), A12–A16. Structural isolation audit passed; 38-page candidate pool rendered; 15 distinct gold pages inspected at full resolution; four structured tables curated, two used by gold-table cases. No v3.3 benchmark result is yet recorded. |
+| Routine CI | PASS | CI #684 passed type-check, tests, dataset-isolation audits, gold-table coverage audit, Dev v3 baselines, corpus check, smoke test and PDF source-page audit. |
 
-## Academic document status
+## 2. Measured research results — keep datasets and modes separate
 
-| Artifact | Status | Remaining work |
-|---|---|---|
-| `docs/ACADEMIC_NIR_DRAFT.md` | Expanded working draft | A12–A16 bibliography and corpus-scope caveat added. Still requires independently annotated/frozen evaluation, final results, supervisor-approved title/novelty and department formatting. |
-| `docs/LITERATURE_REVIEW_AND_RESEARCH_FRAMEWORK.md` | Working literature review | Expand database search and screening protocol; verify final bibliography metadata and align with departmental requirements. |
+### Dev v3 retrieval (24 answerable cases; Gemini Embedding 2 cloud embeddings)
 
-## Outstanding research-readiness blockers
+| Method | Success@1 | Success@3 | Success@10 | MRR@5 | nDCG@5 |
+|---|---:|---:|---:|---:|---:|
+| Local subword/TF-IDF semantic | 37.5% | 70.8% | 91.7% | 0.5764 | 0.6345 |
+| BM25 | 58.3% | 95.8% | 95.8% | 0.7569 | 0.8107 |
+| Gemini semantic | 70.8% | 87.5% | 95.8% | 0.8021 | 0.8281 |
+| Hybrid RRF | 66.7% | 91.7% | 95.8% | 0.8021 | 0.8321 |
+| Hybrid + deterministic reranking | 70.8% | 95.8% | 100.0% | 0.8333 | 0.8669 |
 
-- Complete the visual second-pass review of all 30 Blind v3.2 answerable cases, including the table cells, and resolve the automated isolation audit before freezing.
-- Freeze Blind v3.2 with its dataset hash, source checksums, application commit and model/backend settings; then run retrieval and answer evaluation once without tuning against holdout questions or results.
-- Expand graph gold-point verification and OCR robustness checks; current evidence covers five graph points and one controlled raster scan.
-- Academic NIR draft now exists at `docs/ACADEMIC_NIR_DRAFT.md` and the literature framework is at `docs/LITERATURE_REVIEW_AND_RESEARCH_FRAMEWORK.md`. Submission readiness still requires department formatting, supervisor-approved novelty/conclusions, a more comprehensive domain-specific bibliography and insertion of results from the independent A12+ holdout.
-- Verify a clean environment installation and API quota/error fallback scenarios.
+The bootstrap interval for the hybrid-vs-BM25 MRR difference includes zero. Report this as a promising observed result, not statistically established superiority.
 
-## Reproducible local verification suite
+### Dev v3 answer quality
+
+- Offline controlled experiment, full Clean Hybrid v2: 73.5% key-fact token coverage, 84.2% numeric token coverage, 90.0% row×column table assertion accuracy, 100% abstention accuracy (4/4).
+- Cloud answer experiment: 89.5% numeric token coverage (85/95), 23/24 judge faithfulness decisions positive, and 11/24 answers complete (45.8%). Faithfulness is not completeness; table header strict match was limited.
+- Context-size ablation (local extractive mode): top-16 was best among tested top-8/top-12/top-16 configurations on Dev v3, with 85.54% key-fact coverage, 92.63% numeric coverage and 17/24 complete answers. Do not compare this directly with the cloud answer run.
+
+### Blind v3.2 answer benchmark
+
+The one-time benchmark is diagnostic, not a clean single-model comparison: Gemini quota/availability caused model fallback and deterministic fallback for some cases. Recorded results included 53.93% key-fact coverage, 7.61% strict key-fact coverage, 11/30 complete answers (36.67%), citation precision 50.51% and citation recall 56.67%. Do not present this as a pure single-model Gemini result.
+
+### Historical Blind v3.1
+
+Reclassified as regression/diagnostic due to overlap with Dev evidence. It is not independent-generalization evidence.
+
+## 3. Immediate finalization blockers
+
+1. **Finish the already-started Blind v3.2 workflow #678.** It is building/resuming the Gemini Embedding 2 cache. Check its final conclusion and artifacts. Do not repeat paid calls if Gemini quota errors recur.
+2. **Run Blind v3.3 once, if the cached embeddings and API quota allow it.** Its dataset is frozen. Do not tune against its questions/results; preserve the first run as the independent measurement. If the API is unavailable, report the benchmark as blocked and retain the local Dev results rather than inventing a result.
+3. **Produce one final, internally consistent results table.** Separate Dev, Blind v3.2 and Blind v3.3; separate local extraction from cloud generation; state sample sizes and fallback models.
+4. **Update the academic draft and final report.** Replace stale statements about the active corpus (11 PDFs / 165 pages / 968 blocks) with the current 16-PDF / 223-page registry where describing the current product. Retain the 11-PDF Dev v3 subset only where describing the historical measured experiment. Add explicit limitations and benchmark conditions.
+5. **Final product verification.** Run the documented clean-install, build, tests, corpus check and smoke test. Confirm the UI can load the corpus and demonstrate retrieval, citations, tables and abstention.
+6. **Submission package.** Finalize the written report, result charts/tables, presentation, run instructions and short defence/demo script. Supervisor and department formatting requirements must still be confirmed by the student.
+
+## 4. Stop criteria for the submission deadline
+
+The NIR is ready for submission when:
+- the application builds and the documented smoke tests pass;
+- all reported metrics point to committed reports/artifacts and identify their dataset/backend;
+- the blind-set status is described truthfully, including any API quota limitation;
+- the academic text matches the implemented system and corpus scope;
+- limitations are explicit and no unmeasured improvement is claimed;
+- the report, presentation and reproducibility instructions are present.
+
+A perfect answer-quality score is **not** a stop criterion. The research contribution is the implemented and evaluated evidence-grounded RAG pipeline and the measured analysis of its limitations.
+
+## 5. Reproducible verification commands
 
 ```bash
+npm install
 npm run lint
 npm test
 npm run build
@@ -48,9 +86,7 @@ npm run benchmark:answers:dev:v3
 npm run experiments:dev:v3
 npm run audit:evaluation:isolation
 npm run audit:isolation:blind:v3_2
+npm run audit:isolation:blind:v3_3
 npm run audit:gold-table-coverage
 npm run audit:bootstrap:dev:v3
-npm run benchmark:retrieval:dev
-npm run benchmark:answers:dev
-npm run benchmark:answers:controls
 ```
