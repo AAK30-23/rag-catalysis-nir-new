@@ -105,6 +105,29 @@ function blockTypeLabel(value: string): string {
   if (value === "figure_caption") return "Подпись или описание рисунка";
   return "Фрагмент документа";
 }
+const BRIDGED_TERM_TRANSLATIONS: Record<string, string> = {
+  metal: "металл",
+  metals: "металлы",
+  efficient: "эффективный",
+  efficiency: "эффективность",
+  active: "активный",
+  activity: "активность",
+  catalysis: "катализ",
+  catalytic: "каталитический",
+  combustion: "сжигание",
+  oxidation: "окисление",
+  afterburning: "дожигание",
+  hydrogen: "водород",
+  h2: "водород (H₂)",
+};
+function bridgedTermsLabel(terms: string[]): string {
+  return terms
+    .map((term) => {
+      const translation = BRIDGED_TERM_TRANSLATIONS[term.toLowerCase()];
+      return translation ? `${translation} (${term})` : term;
+    })
+    .join(", ");
+}
 function tableIdLabel(value: string | null | undefined): string {
   if (!value) return "";
   return value
@@ -978,7 +1001,7 @@ export default function App() {
                     {expertMode && qaResult.manifest.bridged_terms.length > 0 && (
                       <p className="mt-1.5 font-mono text-[11px] text-slate-500">
                         Английские соответствия, добавленные к запросу:{" "}
-                        {qaResult.manifest.bridged_terms.join(", ")}
+                        {bridgedTermsLabel(qaResult.manifest.bridged_terms)}
                       </p>
                     )}
 
