@@ -1,7 +1,7 @@
 {
   "dataset_name": "Blind v3.3 — independent cross-document scientific QA",
   "dataset_version": "blind-v3.3",
-  "status": "CANDIDATE_PENDING_ISOLATION_AUDIT",
+  "status": "FROZEN_PENDING_FIRST_MEASUREMENT",
   "corpus_sources": [
     "A12",
     "A13",
@@ -1054,5 +1054,7 @@
     "candidate_page_manifest": "reports/blind_v3_3_candidate_page_manifest.json",
     "independence_note": "Gold pages are disjoint from all Blind v3.2 gold/context pages and from Dev v3.1 source IDs. Source IDs A12-A16 are shared with Blind v3.2, so isolation is page/fact/table based rather than source-ID based.",
     "benchmark_policy": "First benchmark only after the structural/text isolation audit passes. Do not use v3.3 for parameter tuning."
-  }
+  },
+  "frozen_at": "2026-12-19",
+  "freeze_note": "Structural/text isolation audit passed in CI run #660. Do not tune against this dataset after the first benchmark."
 }
