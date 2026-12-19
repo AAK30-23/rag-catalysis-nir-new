@@ -746,7 +746,7 @@ export default function App() {
                   </div>
                   <p className="text-[10px] leading-relaxed text-slate-500">По умолчанию программа использует 8 текстовых фрагментов, дополнительно проверяет 1 таблицу и отбирает фрагменты с оценкой не ниже 0,22. Эти значения выбраны разработчиком как начальные настройки, а не взяты из статей. Если увеличить число фрагментов или таблиц, в ответ может попасть больше сведений, но также больше лишней информации. Если повысить минимальную оценку, отбор станет строже и часть подходящих фрагментов может не попасть в ответ. Для обычной работы рекомендуется оставить значения по умолчанию.</p>
 
-                  <label className="flex items-center gap-2 text-xs text-slate-700">
+                  <label className="flex items-center gap-2 text-xs text-slate-700" title="Показывает только найденные места в статьях и не составляет связный ответ. Это удобно, если вы хотите самостоятельно проверить источник.">
                     <input
                       type="checkbox"
                       checked={contextOnly}
@@ -1400,7 +1400,7 @@ export default function App() {
                         : "border border-slate-200 text-slate-700 hover:bg-slate-50"
                     }`}
                   >
-                    Все таблицы ({corpus.stats.table_count} · валидировано{" "}
+                    Все таблицы ({corpus.stats.table_count} · проверено{" "}
                     {corpus.stats.validated_table_count})
                   </button>
                   <button
@@ -1628,7 +1628,7 @@ export default function App() {
                       ))}
                     </div>
                   ) : (
-                    <p className="mt-4 text-xs text-slate-500">Блоков на данной странице нет.</p>
+                    <p className="mt-4 text-xs text-slate-500">На этой странице не удалось извлечь текст, таблицы или подписи к рисункам.</p>
                   )}
                 </div>
               </div>
