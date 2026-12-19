@@ -218,11 +218,17 @@ const CHUNKS_PATH = path.join(ROOT_DIR, "data_processed", "chunks.jsonl");
 const SOURCES_CSV_PATH = path.join(ROOT_DIR, "sources_manifest.csv");
 const REPORTS_DIR = path.join(ROOT_DIR, "reports");
 const DOCLING_DIR = path.join(ROOT_DIR, "data_processed", "docling_trial");
-const UPLOAD_DIR = process.env.RAG_UPLOAD_DIR?.trim()
-  ? path.resolve(process.env.RAG_UPLOAD_DIR)
-  : path.join(ROOT_DIR, "data_processed", "uploaded_docs");
-const UPLOAD_PDF_DIR = path.join(UPLOAD_DIR, "pdfs");
-const UPLOAD_MANIFEST_PATH = path.join(UPLOAD_DIR, "uploaded_manifest.json");
+function getUploadDir(): string {
+  return process.env.RAG_UPLOAD_DIR?.trim()
+    ? path.resolve(process.env.RAG_UPLOAD_DIR)
+    : path.join(ROOT_DIR, "data_processed", "uploaded_docs");
+}
+function getUploadPdfDir(): string {
+  return path.join(getUploadDir(), "pdfs");
+}
+function getUploadManifestPath(): string {
+  return path.join(getUploadDir(), "uploaded_manifest.json");
+}
 const EXTRACTED_CHARTS_PATH = path.join(ROOT_DIR, "data_processed", "extracted_charts.json");
 const DATASET_V1_PATH = path.join(ROOT_DIR, "evaluation_dataset.json");
 const DATASET_V2_PATH = path.join(ROOT_DIR, "evaluation_dataset_v2.json");
@@ -983,9 +989,9 @@ export class EvidenceStore {
   }
 
   private loadUploadedDocs(): UploadedDocRecord[] {
-    if (!fs.existsSync(UPLOAD_MANIFEST_PATH)) return [];
+    if (!fs.existsSync(getUploadManifestPath())) return [];
     try {
-      const raw = fs.readFileSync(UPLOAD_MANIFEST_PATH, "utf-8");
+      const raw = fs.readFileSync(getUploadManifestPath(), "utf-8");
       const parsed = JSON.parse(raw);
       return Array.isArray(parsed) ? (parsed as UploadedDocRecord[]) : [];
     } catch {
@@ -994,8 +1000,8 @@ export class EvidenceStore {
   }
 
   private saveUploadedDocs(docs: UploadedDocRecord[]): void {
-    fs.mkdirSync(UPLOAD_PDF_DIR, { recursive: true });
-    writeJsonAtomically(UPLOAD_MANIFEST_PATH, docs);
+    fs.mkdirSync(getUploadPdfDir(), { recursive: true });
+    writeJsonAtomically(getUploadManifestPath(), docs);
   }
 
   private buildBasePages(chunks: RawChunk[]): Map<string, PageContent> {
@@ -1200,7 +1206,7 @@ export class EvidenceStore {
   public getPdfPath(sourceId: string): string | null {
     const src = this.sources.find((s) => s.source_id.toUpperCase() === sourceId.toUpperCase());
     if (!src) return null;
-    const uploadCandidate = path.join(UPLOAD_PDF_DIR, src.local_filename);
+    const uploadCandidate = path.join(getUploadPdfDir(), src.local_filename);
     if (fs.existsSync(uploadCandidate)) return uploadCandidate;
     const corpusCandidate = path.join(ROOT_DIR, "corpus", "data", "pdf", src.local_filename);
     if (fs.existsSync(corpusCandidate)) return corpusCandidate;
@@ -1456,8 +1462,8 @@ export class EvidenceStore {
       ingestion_method: usedGeminiMultimodal ? "pdfjs_plus_gemini_multimodal" : "pdfjs_text_layer",
     };
 
-    fs.mkdirSync(UPLOAD_PDF_DIR, { recursive: true });
-    const persistedPdfPath = path.join(UPLOAD_PDF_DIR, safeFileName);
+    fs.mkdirSync(getUploadPdfDir(), { recursive: true });
+    const persistedPdfPath = path.join(getUploadPdfDir(), safeFileName);
     fs.writeFileSync(persistedPdfPath, params.buffer);
 
     uploadedDocs.push({ source, pages, tables, figures, pdf_sha256: crypto.createHash("sha256").update(params.buffer).digest("hex") });
@@ -1786,7 +1792,7 @@ export class EvidenceStore {
     const target = uploadedDocs.find((d) => d.source.source_id.toUpperCase() === sourceId.toUpperCase());
     if (!target) return false;
 
-    const pdfPath = path.join(UPLOAD_PDF_DIR, target.source.local_filename);
+    const pdfPath = path.join(getUploadPdfDir(), target.source.local_filename);
     const tombstonePath = `${pdfPath}.deleting`;
     const hadPdf = fs.existsSync(pdfPath);
     if (hadPdf) fs.renameSync(pdfPath, tombstonePath);
