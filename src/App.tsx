@@ -429,10 +429,10 @@ export default function App() {
         body: JSON.stringify({ split: benchmarkSplit, datasetFile: benchmarkDataset }),
       });
       const data = await resp.json();
-      if (!resp.ok) throw new Error(data.error || "Ошибка запуска бенчмарка");
+      if (!resp.ok) throw new Error(data.error || "Ошибка запуска проверки");
       setLiveBenchReport(data as LiveBenchmarkReport);
     } catch (err) {
-      setLiveBenchError(err instanceof Error ? err.message : "Ошибка бенчмарка");
+      setLiveBenchError(err instanceof Error ? err.message : "Ошибка проверки качества");
     } finally {
       setLiveBenchLoading(false);
     }
@@ -448,7 +448,7 @@ export default function App() {
         body: JSON.stringify({ split: answerBenchSplit, datasetFile: benchmarkDataset }),
       });
       const data = await resp.json();
-      if (!resp.ok) throw new Error(data.error || "Ошибка answer benchmark");
+      if (!resp.ok) throw new Error(data.error || "Ошибка при проверке ответов");
       setAnswerBenchReport(data as AnswerBenchmarkReport);
     } catch (err) {
       setAnswerBenchError(err instanceof Error ? err.message : "Ошибка оценки ответов");
@@ -1079,7 +1079,7 @@ export default function App() {
                   <div className="mt-3 space-y-2">
                     {searchResult.bm25_raw.length === 0 ? (
                       <p className="rounded border border-slate-200 bg-slate-50 p-3 text-xs leading-relaxed text-slate-500">
-                        0 совпадений: в исходном BM25 без двуязычного моста русскоязычный запрос не находит англоязычные статьи.
+                        Совпадений нет: этот вариант ищет только исходные слова вопроса и не добавляет английские соответствия, поэтому русский запрос может не найти англоязычную статью.
                       </p>
                     ) : (
                       searchResult.bm25_raw.map((hit) => (
@@ -1118,7 +1118,7 @@ export default function App() {
                       >
                         <div className="flex justify-between font-mono font-semibold text-slate-900">
                           <span>
-                            #{hit.rank} {hit.source_id} · p. {hit.page_pdf}
+                            #{hit.rank} {sourceTitle(hit.source_id)} · стр. {hit.page_pdf}
                           </span>
                           <span className="tabular-nums">{hit.score.toFixed(2)}</span>
                         </div>
@@ -1145,7 +1145,7 @@ export default function App() {
                       >
                         <div className="flex justify-between font-mono font-semibold text-slate-900">
                           <span>
-                            #{hit.rank} {hit.source_id} · p. {hit.page_pdf}
+                            #{hit.rank} {sourceTitle(hit.source_id)} · стр. {hit.page_pdf}
                           </span>
                           <span className="tabular-nums">{hit.rerank_score.toFixed(3)}</span>
                         </div>
@@ -1499,7 +1499,7 @@ export default function App() {
                 >
                   {(corpus?.sources ?? []).map((s) => (
                     <option key={s.source_id} value={s.source_id}>
-                      {s.source_id} — {s.short_name}
+                      {s.title} ({s.source_id})
                     </option>
                   ))}
                 </select>
