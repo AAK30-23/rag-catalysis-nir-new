@@ -69,7 +69,7 @@ RUN_CLOUD_ANSWER_BENCHMARK=1 RUN_SEMANTIC_JUDGE=1 npm run benchmark:answers:dev:
 
 ### Blind v3.2 — только зафиксированный результат
 
-Blind v3.2 уже использован как независимый тестовый набор. **Не подбирайте параметры по его результатам и не называйте повторный запуск независимой оценкой.** Для дальнейшей разработки используйте Dev v3; после изменений подготовьте новый blind-набор с отдельным аудитом изоляции.
+Blind v3.2 уже использован как независимый тестовый набор. **Не подбирайте параметры по его результатам и не называйте повторный запуск независимой оценкой.** Для дальнейшей разработки используйте Dev v3.1; после изменений подготовьте новый blind-набор с отдельным аудитом изоляции.
 
 Первый полный прогон завершён в GitHub Actions **run #612**:
 https://github.com/AAK30-23/rag-catalysis-nir-new/actions/runs/50389447738
@@ -83,6 +83,21 @@ https://github.com/AAK30-23/rag-catalysis-nir-new/actions/runs/50389447738
 - Semantic judge в этом прогоне отключён.
 
 Артефакты Retrieval и Answer Benchmark доступны во вкладке Actions указанного запуска. Сами результаты также зафиксированы в `reports/blind_v3_2_annotation_log.md`.
+
+
+### Dev v3.1 — текущая локальная контрольная оценка
+
+После исправления выделенного BM25-канала таблиц и разрешения неоднозначности автора по году публикации Dev-набор обновлён до `dev-v3.1-draft`. Число кейсов не изменилось: 24 answerable + 4 diagnostic controls. Девять вопросов об Arumugam уточнены годом публикации 2025, чтобы отличать A09 (2025) от A12 (2023).
+
+CI run #621 завершился успешно: https://github.com/AAK30-23/rag-catalysis-nir-new/actions/runs/50487320685
+
+Результаты локального режима (без Gemini API и без семантического судьи):
+- Page retrieval, 24 Dev cases: BM25 Success@1/@3/@5/@10 = **58.3% / 95.8% / 95.8% / 100%**; hybrid deterministic rerank = **66.7% / 95.8% / 95.8% / 100%**, MRR@5 **0.7986**, nDCG@5 **0.8432**.
+- Dedicated table retrieval, 11 gold-table cases: Hit@1 **72.7%**, Hit@3 **90.9%**, MRR **0.803**. До исправлений было 63.6% / 81.8% / 0.7121.
+- Extractive answer baseline: key-fact token coverage **74.70%**, numeric token coverage **85.26%**, complete answer rate **62.5% (15/24)**, abstention accuracy **100% (4/4)**, all 24 answerable-case citations supported by selected evidence.
+- Backend: `local_subword_tfidf`; Gemini Embedding 2 cache **0/1,376**; generation used local extractive synthesis. These results demonstrate the deterministic/local pipeline, not cloud Gemini semantic performance or full semantic correctness.
+
+Blind v3.2 remains frozen and unchanged. These Dev v3.1 measurements are for development only; the new table-search logic must be evaluated on a newly frozen blind set before making final generalization claims.
 
 ### OCR и графики
 
@@ -118,4 +133,4 @@ npm start
 2. **Search Lab:** сравнить BM25, semantic и hybrid retrieval; проверять не только страницу, но и попадание нужной таблицы.
 3. **Корпус:** загрузить новый PDF, проверить дубликат и некорректный файл; убедиться, что новый документ появляется в корпусе.
 4. **Инспектор:** сверить извлечённый текст, таблицу и figure caption с оригинальной страницей PDF.
-5. **Бенчмарк:** для итераций использовать Dev v3. Blind v3.2 оставить только для отчёта о первом замороженном прогоне.
+5. **Бенчмарк:** для итераций использовать Dev v3.1. Blind v3.2 оставить только для отчёта о первом замороженном прогоне.

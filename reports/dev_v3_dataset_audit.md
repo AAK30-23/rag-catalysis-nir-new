@@ -1,7 +1,7 @@
 # Dev v3 dataset audit
 
 - Dataset: `evaluation_dataset_v3.json`
-- Version: `dev-v3.0-draft`
+- Version: `dev-v3.1-draft`
 - Cases: 28 total — 24 answerable Dev cases, 4 abstention diagnostic controls, 0 blind cases.
 - Development corpus extension: A09, A10 and A11.
 - Historical Blind Test v2 remains frozen and excluded from tuning against Dev v3.
@@ -51,9 +51,9 @@ D3-24 now has two additional assertions: Table 3, row 5.0 LPM, with rate constan
 ## Dev v3 benchmark protocol
 
 The Dev v3 runner verifies the expected split composition before executing: 24 Dev cases, 4 diagnostic controls, zero blind cases. It supports iterative tuning and controlled ablations. The current saved experiment summary is an **offline** run:
-- `GEMINI_API_KEY` was not configured;
+- `GEMINI_API_KEY` was not configured in the CI benchmark environment;
 - semantic backend was `local_subword_tfidf`;
-- Gemini embedding cache coverage was 0/946;
+- Gemini embedding cache coverage was 0/1,376;
 - the measured in-memory scan used a local sparse fallback, not a dense vector index.
 
 The experiment report is `reports/experiments_dev_v3_summary.md`. Its token-coverage metrics must not be described as proof of full semantic correctness. Cloud Gemini embedding and answer-generation measurements remain separate pending experiments.
@@ -64,3 +64,13 @@ The experiment report is `reports/experiments_dev_v3_summary.md`. Its token-cove
 - Dataset version bumped to `dev-v3.1-draft`; case count and split membership are unchanged (24 answerable + 4 diagnostic controls).
 - Questions referring to Arumugam et al. now specify the publication year 2025. This disambiguates A09 (2025) from A12 (2023), which shares the same first author and previously caused cross-paper retrieval in D3-01 and other A09 questions.
 - This is a Dev-only clarification; no Blind v3.2 questions, answers, or gold evidence were changed.
+
+
+## Dev v3.1 measured results (CI run #621, 2026-12-19)
+
+- Run: https://github.com/AAK30-23/rag-catalysis-nir-new/actions/runs/50487320685 (success).
+- The dedicated table BM25 channel is now queried independently of the general block top-80 pool. The benchmark source resolver also treats a year in a question as a hard bibliographic filter; this prevents the 2025 Arumugam paper A09 from being confused with the 2023 Arumugam paper A12.
+- Page retrieval on 24 Dev cases: BM25 Success@1/@3/@5/@10 = 58.3% / 95.8% / 95.8% / 100%; hybrid deterministic rerank = 66.7% / 95.8% / 95.8% / 100%, MRR@5 = 0.7986, nDCG@5 = 0.8432.
+- Dedicated table retrieval on 11 gold-table cases: Hit@1 = 72.7%, Hit@3 = 90.9%, MRR = 0.803. Previous measured values were 63.6%, 81.8% and 0.7121 respectively.
+- Local extractive answer baseline: key-fact token coverage 74.70%, numeric token coverage 85.26%, complete answer rate 62.5% (15/24), abstention accuracy 100% (4/4). Gemini API and semantic judge were not active; embedding coverage was 0/1,376.
+- Blind v3.2 was not changed or used for tuning. The Dev v3.1 results are not a replacement for an independent blind evaluation.
