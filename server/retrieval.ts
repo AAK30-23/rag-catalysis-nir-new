@@ -603,7 +603,7 @@ export class HybridRetriever {
     // disappear before the table-specific ranking stage. Keep table retrieval independent.
     const blockPositionById = new Map(this.store.blocks.map((block, index) => [block.block_id, index]));
     const tableBm25Raw = wantsTable
-      ? searchBm25(uniqueQueryTokens, this.tableBm25Index, Math.min(12, this.store.tableBlocks.length))
+      ? searchBm25(uniqueQueryTokens, this.tableBm25Index, sourceFilter ? this.store.tableBlocks.length : Math.min(12, this.store.tableBlocks.length))
       : [];
     const tableBm25RankMap = new Map<number, { rank: number; score: number }>();
     tableBm25Raw.forEach((hit, idx) => {
