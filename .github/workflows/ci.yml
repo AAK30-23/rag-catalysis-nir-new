@@ -116,6 +116,18 @@ jobs:
             reports/visual_audit/A02_p04.png
           if-no-files-found: error
 
+      - name: Render Blind v3.3 candidate pages (never used by Blind v3.2)
+        if: contains(github.event.head_commit.message, '[render-blind-v3.3-candidates]')
+        run: bash scripts/render-blind-v3_3-candidate-pages.sh
+
+      - name: Upload Blind v3.3 candidate page images
+        if: contains(github.event.head_commit.message, '[render-blind-v3.3-candidates]')
+        uses: actions/upload-artifact@v4
+        with:
+          name: blind-v3.3-candidate-page-images
+          path: reports/visual_audit/blind_v3_3_candidates/*.png
+          if-no-files-found: error
+
       - name: Verify raster-only scan detection
         run: npm run audit:scan-fixture
 

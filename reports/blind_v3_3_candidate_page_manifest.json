@@ -1,0 +1,164 @@
+{
+  "dataset_version": "blind-v3.3-candidate-pages",
+  "status": "CANDIDATE PAGE POOL ONLY — no questions or gold answers have been annotated yet",
+  "page_count": 38,
+  "excluded_sets": [
+    "Dev v3.1 (A09-A11)",
+    "Blind v3.2 (all gold and contextual pages)"
+  ],
+  "candidate_pages": [
+    {
+      "source_id": "A12",
+      "page_pdf": 2
+    },
+    {
+      "source_id": "A12",
+      "page_pdf": 3
+    },
+    {
+      "source_id": "A12",
+      "page_pdf": 4
+    },
+    {
+      "source_id": "A12",
+      "page_pdf": 5
+    },
+    {
+      "source_id": "A12",
+      "page_pdf": 6
+    },
+    {
+      "source_id": "A12",
+      "page_pdf": 7
+    },
+    {
+      "source_id": "A12",
+      "page_pdf": 8
+    },
+    {
+      "source_id": "A12",
+      "page_pdf": 9
+    },
+    {
+      "source_id": "A12",
+      "page_pdf": 10
+    },
+    {
+      "source_id": "A12",
+      "page_pdf": 11
+    },
+    {
+      "source_id": "A12",
+      "page_pdf": 12
+    },
+    {
+      "source_id": "A12",
+      "page_pdf": 13
+    },
+    {
+      "source_id": "A13",
+      "page_pdf": 2
+    },
+    {
+      "source_id": "A13",
+      "page_pdf": 3
+    },
+    {
+      "source_id": "A13",
+      "page_pdf": 4
+    },
+    {
+      "source_id": "A13",
+      "page_pdf": 5
+    },
+    {
+      "source_id": "A13",
+      "page_pdf": 6
+    },
+    {
+      "source_id": "A13",
+      "page_pdf": 7
+    },
+    {
+      "source_id": "A13",
+      "page_pdf": 8
+    },
+    {
+      "source_id": "A14",
+      "page_pdf": 1
+    },
+    {
+      "source_id": "A14",
+      "page_pdf": 2
+    },
+    {
+      "source_id": "A14",
+      "page_pdf": 5
+    },
+    {
+      "source_id": "A14",
+      "page_pdf": 9
+    },
+    {
+      "source_id": "A14",
+      "page_pdf": 10
+    },
+    {
+      "source_id": "A14",
+      "page_pdf": 11
+    },
+    {
+      "source_id": "A14",
+      "page_pdf": 12
+    },
+    {
+      "source_id": "A14",
+      "page_pdf": 15
+    },
+    {
+      "source_id": "A14",
+      "page_pdf": 16
+    },
+    {
+      "source_id": "A14",
+      "page_pdf": 17
+    },
+    {
+      "source_id": "A14",
+      "page_pdf": 18
+    },
+    {
+      "source_id": "A15",
+      "page_pdf": 7
+    },
+    {
+      "source_id": "A15",
+      "page_pdf": 8
+    },
+    {
+      "source_id": "A15",
+      "page_pdf": 9
+    },
+    {
+      "source_id": "A15",
+      "page_pdf": 10
+    },
+    {
+      "source_id": "A15",
+      "page_pdf": 11
+    },
+    {
+      "source_id": "A15",
+      "page_pdf": 14
+    },
+    {
+      "source_id": "A15",
+      "page_pdf": 15
+    },
+    {
+      "source_id": "A16",
+      "page_pdf": 4
+    }
+  ],
+  "policy": "This manifest is only a page-export plan. It does not constitute a frozen evaluation set. Select evidence spans from original pages, annotate answerable cases and abstention controls, then run exact/near-duplicate and fact-overlap audits before freezing Blind v3.3."
+}
