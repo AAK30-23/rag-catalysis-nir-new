@@ -108,10 +108,10 @@ function blockTypeLabel(value: string): string {
 function tableIdLabel(value: string | null | undefined): string {
   if (!value) return "";
   return value
-    .replace(/^AutoTable\\s*/i, "табл. ")
-    .replace(/^Table\\s*/i, "табл. ")
-    .replace(/^Fig\\.?\\s*/i, "рис. ")
-    .replace(/^Figure\\s*/i, "рис. ");
+    .replace(/^AutoTable\s*/i, "табл. ")
+    .replace(/^Table\s*/i, "табл. ")
+    .replace(/^Fig\.?\s*/i, "рис. ")
+    .replace(/^Figure\s*/i, "рис. ");
 }
 function extractionMethodLabel(value: string): string {
   const labels: Record<string, string> = {
