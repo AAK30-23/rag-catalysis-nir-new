@@ -119,14 +119,14 @@ function extractionMethodLabel(value: string): string {
     "Gemini Multimodal Visual Chart Digitizer (page-PNG 160dpi)": "Оцифровка графика по изображению страницы",
     "Curated JSON": "Подготовленные структурированные данные",
   };
-  return labels[value] ?? value;
+  return labels[value] ?? "Обработка документа";
 }
 function splitLabel(value: string): string {
   if (value === "dev") return "для настройки";
   if (value === "blind_test") return "для независимой итоговой проверки";
   if (value === "diagnostic_controls") return "дополнительная проверка";
   if (value === "all") return "все вопросы";
-  return value;
+  return "дополнительная проверка";
 }
 function behaviorLabel(value: string): string {
   if (value === "answer") return "ответить";
@@ -142,7 +142,21 @@ function retrievalMethodLabel(value: string): string {
     "hybrid_rrf (without reranking)": "Объединённый поиск без повторной сортировки",
     "hybrid_deterministic_rerank": "Объединённый поиск с повторной сортировкой",
   };
-  return labels[value] ?? value.replaceAll("_", " ");
+  return labels[value] ?? "Дополнительный вариант поиска";
+}
+function auditStatusLabel(value: string): string {
+  const labels: Record<string, string> = {
+    pass: "проверка пройдена",
+    passed: "проверка пройдена",
+    warning: "есть замечания",
+    fail: "проверка не пройдена",
+    failed: "проверка не пройдена",
+    error: "ошибка проверки",
+    disabled: "проверка не выполнялась",
+    skipped: "проверка пропущена",
+    unavailable: "проверка недоступна",
+  };
+  return labels[value?.toLowerCase()] ?? "результат проверки не определён";
 }
 
 export default function App() {
@@ -618,7 +632,7 @@ export default function App() {
 
                 {expertMode && <div className="mt-4 space-y-3 border-t border-slate-100 pt-3">
                   <div>
-                    <label className="block text-[11px] font-medium text-slate-600">
+                    <label className="block text-[11px] font-medium text-slate-600" title="Выберите, как программа будет искать подходящие места в статьях. Комбинированный поиск обычно подходит для обычной работы.">
                       Способ поиска материалов
                     </label>
                     <div className="mt-1 grid grid-cols-3 gap-1.5">
@@ -663,7 +677,7 @@ export default function App() {
 
                   <div className="grid grid-cols-3 gap-2">
                     <div>
-                      <label className="block text-[11px] text-slate-500" title="Сколько найденных частей текста из статей система передаст для подготовки ответа. Больше фрагментов могут дать больше сведений, но также добавить лишнюю информацию.">Количество фрагментов из статей</label>
+                      <label className="block text-[11px] text-slate-500" title="Сколько отдельных текстовых отрывков из статей программа передаст для подготовки ответа. Большее число может добавить полезные сведения, но также увеличить количество лишнего текста.">Количество текстовых фрагментов</label>
                       <input
                         type="number"
                         min={2}
@@ -674,7 +688,7 @@ export default function App() {
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-slate-500" title="Сколько таблиц система дополнительно проверит и может использовать в ответе. Ноль отключает дополнительный поиск таблиц.">Максимум таблиц для ответа</label>
+                      <label className="block text-[11px] text-slate-500" title="Сколько таблиц программа дополнительно проверит и сможет использовать в ответе. Ноль отключает отдельный поиск таблиц.">Максимум таблиц для ответа</label>
                       <input
                         type="number"
                         min={0}
@@ -685,7 +699,7 @@ export default function App() {
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-slate-500" title="Минимальная внутренняя оценка соответствия фрагмента вопросу. Это не вероятность и не процент уверенности. Чем выше значение, тем строже отбор.">Порог соответствия</label>
+                      <label className="block text-[11px] text-slate-500" title="Минимальная внутренняя оценка того, насколько найденный фрагмент подходит к вопросу. Это не вероятность правильности ответа. Чем выше значение, тем меньше фрагментов пройдёт отбор.">Минимальная оценка соответствия</label>
                       <input
                         type="number"
                         step={0.05}
@@ -697,7 +711,7 @@ export default function App() {
                       />
                     </div>
                   </div>
-                  <p className="text-[10px] leading-relaxed text-slate-500">По умолчанию: 8 текстовых фрагментов, 1 таблица и порог 0,22. Это стартовые настройки программы, заданные разработчиком, а не значения из научных статей. Больше фрагментов и таблиц могут добавить сведения, но увеличить объём лишней информации; более высокий порог строже отбирает результаты.</p>
+                  <p className="text-[10px] leading-relaxed text-slate-500">По умолчанию программа использует 8 текстовых фрагментов, дополнительно проверяет 1 таблицу и отбирает фрагменты с оценкой не ниже 0,22. Эти значения выбраны разработчиком как начальные настройки, а не взяты из статей. Если увеличить число фрагментов или таблиц, в ответ может попасть больше сведений, но также больше лишней информации. Если повысить минимальную оценку, отбор станет строже и часть подходящих фрагментов может не попасть в ответ. Для обычной работы рекомендуется оставить значения по умолчанию.</p>
 
                   <label className="flex items-center gap-2 text-xs text-slate-700">
                     <input
@@ -800,9 +814,9 @@ export default function App() {
                           Способ поиска: {qaResult.manifest.pipeline_mode === "clean_hybrid_reranked" ? "комбинированный поиск" : qaResult.manifest.pipeline_mode === "simple_raw_bm25" ? "поиск по словам" : "старый поиск с добавлением слов"}
                         </span>
                         <span>·</span>
-                        {expertMode && <><span className="font-mono">{qaResult.model}</span>
+                        {expertMode && <><span title="Служебное название модели, использованной для составления ответа.">Модель ответа: {qaResult.model}</span>
                         <span>·</span>
-                        <span className="font-mono">{qaResult.manifest.semantic_backend}</span>
+                        <span title="Какой механизм поиска по смыслу использовался при обработке вопроса.">{semanticBackendLabel(qaResult.manifest.semantic_backend)}</span>
                         <span>·</span>
                         <span className="font-mono tabular-nums">{qaResult.elapsed_seconds} с</span></>}
                       </div>
@@ -864,7 +878,7 @@ export default function App() {
                               : "bg-rose-50 text-rose-700 ring-1 ring-rose-200"
                           }`}
                         >
-                          {qaResult.verification.overall_status}
+                          {auditStatusLabel(qaResult.verification.overall_status)}
                         </span>
                       </div>
 
@@ -892,7 +906,7 @@ export default function App() {
                         <div className="rounded border border-slate-200 bg-slate-50/50 p-2.5">
                           <div className="text-[11px] text-slate-500">Семантический аудит</div>
                           <div className="mt-0.5 font-mono text-xs font-semibold text-slate-900">
-                            {qaResult.verification.semantic_audit.status}
+                            {auditStatusLabel(qaResult.verification.semantic_audit.status)}
                           </div>
                         </div>
                       </div>
@@ -1070,7 +1084,12 @@ export default function App() {
             </div>
 
             {searchResult && (
-              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-4">
+              <div className="space-y-3">
+                <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
+                  <h3 className="text-xs font-semibold text-slate-800">Три метода поиска</h3>
+                  <p className="mt-1 text-[11px] leading-relaxed text-slate-600">Первый ищет совпадения слов, второй использует заранее заданные переводы отдельных терминов, третий объединяет поиск по словам и по смыслу. Сравнение показывает, какие фрагменты находит каждый метод.</p>
+                </div>
+                <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
                 {/* Col 1: BM25 Raw */}
                 <div className="rounded-lg border border-slate-200 bg-white p-4">
                   <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
@@ -1160,7 +1179,7 @@ export default function App() {
                 </div>
 
                 {/* Col 4: Gated Tables */}
-                <div className="rounded-lg border border-teal-200 bg-white p-4">
+                <div className="rounded-lg border border-teal-200 bg-white p-4 xl:col-span-3">
                   <h3 className="text-xs font-semibold uppercase tracking-wide text-teal-800">
                     Отдельно найденные таблицы
                   </h3>
@@ -1192,6 +1211,7 @@ export default function App() {
                       ))
                     )}
                   </div>
+                </div>
                 </div>
               </div>
             )}
@@ -1595,8 +1615,7 @@ export default function App() {
                 ) : (
                   <div className="mt-3 rounded-md border border-amber-200 bg-amber-50/60 p-5 text-xs leading-relaxed text-amber-900">
                     Исходный бинарный PDF для источника <strong className="font-mono">{inspectSourceId}</strong> отсутствует в локальном каталоге{" "}
-                    <code className="font-mono">corpus/data/pdf/</code> (обзор доступен в текстовых фрагментах{" "}
-                    <code className="font-mono">chunks.jsonl</code> и извлечённых таблицах Docling слева).
+                    в локальной библиотеке нет исходного файла этой статьи. Доступны только ранее извлечённые текст и таблицы.
                   </div>
                 )}
               </div>
