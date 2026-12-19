@@ -105,6 +105,14 @@ function blockTypeLabel(value: string): string {
   if (value === "figure_caption") return "Подпись или описание рисунка";
   return "Фрагмент документа";
 }
+function tableIdLabel(value: string | null | undefined): string {
+  if (!value) return "";
+  return value
+    .replace(/^AutoTable\\s*/i, "табл. ")
+    .replace(/^Table\\s*/i, "табл. ")
+    .replace(/^Fig\\.?\\s*/i, "рис. ")
+    .replace(/^Figure\\s*/i, "рис. ");
+}
 function extractionMethodLabel(value: string): string {
   const labels: Record<string, string> = {
     narrative_figure_context: "Описание рисунка в тексте статьи",
@@ -989,7 +997,7 @@ export default function App() {
                               <div className="flex flex-wrap items-center gap-x-2 text-xs">
                                 <span className="font-mono font-semibold text-slate-900">
                                   #{blk.rank} {sourceTitle(blk.source_id)} · PDF, стр. {blk.page_pdf}
-                                  {blk.table_id ? ` · ${blk.table_id}` : ""}
+                                  {blk.table_id ? ` · ${tableIdLabel(blk.table_id)}` : ""}
                                 </span>
                                 <span className="text-slate-400">·</span>
                                 <span className="font-mono text-[11px] text-slate-600">
@@ -1202,7 +1210,7 @@ export default function App() {
                         >
                           <div className="flex justify-between font-mono font-semibold text-slate-900">
                             <span>
-                              {sourceTitle(t.source_id)} · стр. {t.page_pdf} · {t.table_id}
+                              {sourceTitle(t.source_id)} · стр. {t.page_pdf} · {tableIdLabel(t.table_id)}
                             </span>
                             <span className="tabular-nums" title="Внутренняя оценка соответствия найденной таблицы вопросу. Это не вероятность правильности ответа.">{t.rerank_score.toFixed(3)}</span>
                           </div>
@@ -1426,7 +1434,7 @@ export default function App() {
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
                           <div className="font-mono text-xs font-semibold text-slate-900">
-                            {sourceTitle(tbl.source_id)} · PDF, стр. {tbl.page_pdf} · {tbl.table_id}
+                            {sourceTitle(tbl.source_id)} · PDF, стр. {tbl.page_pdf} · {tableIdLabel(tbl.table_id)}
                           </div>
                           <div className="mt-0.5 text-xs font-medium text-slate-800">
                             {tbl.title}
@@ -1490,7 +1498,7 @@ export default function App() {
                     >
                       <div className="flex justify-between font-mono font-semibold text-slate-900">
                         <span>
-                          {sourceTitle(fig.source_id)} · PDF, стр. {fig.page_pdf} · {fig.figure_id}
+                          {sourceTitle(fig.source_id)} · PDF, стр. {fig.page_pdf} · {tableIdLabel(fig.figure_id)}
                         </span>
                         <span className="text-[11px] font-normal text-slate-500">
                           {extractionMethodLabel(fig.extraction_method)}
