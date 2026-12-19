@@ -672,12 +672,15 @@ export class RagPipeline {
     // loosely related sentences from other papers and lowering citation precision.
     if (topTables.length === 0 && flattenedTableSummaries.length === 0) {
       const firstTextBlock = selectedBlocks.find((b) => b.block_type !== "table");
+      // Keep evidence within one primary paper to avoid cross-source mixing,
+      // but allow multiple relevant pages from that same paper. Restricting fallback
+      // synthesis to the first page discarded supporting facts already retrieved
+      // from adjacent pages (e.g. XPS peaks, conversion ratios and operating limits).
       const focusedTextBlocks = firstTextBlock
         ? selectedBlocks.filter((b) =>
             b.block_type !== "table" &&
-            b.source_id === firstTextBlock.source_id &&
-            b.page_pdf === firstTextBlock.page_pdf
-          ).slice(0, 3)
+            b.source_id === firstTextBlock.source_id
+          ).slice(0, 10)
         : [];
       for (const blk of focusedTextBlocks) {
         const cite = `[${blk.source_id}, PDF p. ${blk.page_pdf}]`;
