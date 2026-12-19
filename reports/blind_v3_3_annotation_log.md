@@ -29,3 +29,16 @@ The v3.3 dataset is compared against evaluation_dataset_v2.json, evaluation_data
 ## Benchmark policy
 
 Do not tune retrieval, reranking, extraction or answer generation against Blind v3.3 after the first measured run. Any post-run remediation must be evaluated on Dev v3.1 or a newly frozen blind version. The first run is a baseline only; record the exact model/backend and embedding coverage.
+## Freeze decision and structural isolation result
+
+Blind v3.3 was frozen for its first measurement on 2026-12-19 after CI run #660 passed the structural/text isolation audit:
+https://github.com/AAK30-23/rag-catalysis-nir-new/actions/runs/50490310675
+
+- 40 cases: 30 answerable and 10 abstention controls.
+- 38-page candidate pool across A12–A16; all gold pages are within the pool.
+- The 20 gold/context pages used by Blind v3.2 are excluded.
+- Exact question overlaps: 0; near-duplicate questions at Jaccard ≥ 0.78: 0; within-candidate near duplicates: 0.
+- Exact key-fact overlaps: 0; gold-page overlaps: 0; gold-table, row-assertion and exact-cell overlaps: 0.
+- Shared source IDs A12–A16 are intentional; independence is enforced at page, question, fact and table-cell level.
+
+The permanent audit outputs are reports/blind_v3_3_isolation_audit.json and reports/blind_v3_3_isolation_audit.md. This is a structural/text audit plus the separate visual page review above; it cannot prove the absence of every possible semantic relationship.
