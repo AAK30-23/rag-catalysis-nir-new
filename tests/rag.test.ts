@@ -84,6 +84,15 @@ test("Corpus integrity: every registered source and physical PDF exists", async 
       (block) => block.source_id === "A09" && block.page_pdf === 5 && block.block_type === "text_chunk"
     );
     assert.equal(a09Page5Block?.extraction_method, "pdf_layout_semantic_chunk");
+    const xpsBlock = store.blocks.find(
+      (block) => block.source_id === "A09" && block.page_pdf === 5 && block.text.includes("The spectrometer")
+    );
+    const xpsText = (xpsBlock?.text ?? "").replace(/\s+/g, " ");
+    assert.match(
+      xpsText,
+      /The spectrometer \(VG ESCALAB 220iXL, Thermo Fisher Scientific\) employed an Al K α radiation/
+    );
+    assert.doesNotMatch(xpsText, /the channel center\), revealing a near transport-limited catalytic con\s+- Thermo Fisher/);
 
 
     const pdfDir = path.join(process.cwd(), "corpus", "data", "pdf");
