@@ -19,7 +19,7 @@ This ledger distinguishes verified implementation, measured benchmark results, a
 | Figure digitization | VERIFIED SUBSET | 23 charts were digitized in A10/A11; 5 reference points from A11 Figures 11(b)/12(b) were within ±2 percentage points (MAE 0.8 p.p.). This is a limited validation sample, not a general accuracy guarantee. |
 | OCR | VERIFIED CONTROLLED FIXTURE | Raster-only A10 fixture was detected as requiring OCR; Gemini OCR recovered the checked tokens. This does not establish robustness on arbitrary degraded scans. |
 | Blind v3.2 isolation, visual review and benchmark | COMPLETE; MIXED BACKEND | 40 cases (30 answerable, 10 abstention controls), A12–A16. Structural isolation audit passed; workflow #678 completed. Embeddings 1515/1515. Retrieval and answer artifacts saved; answer run used fallback model for 36/40 cases and disabled semantic judge. Metrics are recorded below. |
-| Blind v3.3 preparation and first run | FROZEN; FIRST ATTEMPT FAILED, FIXED; RERUN PENDING | 40 cases (30 answerable, 10 abstention controls), A12–A16. Structural isolation audit passed; 38-page candidate pool rendered; 15 distinct gold pages inspected at full resolution; four structured tables curated, two used by gold-table cases. First attempt in CI #688 stopped at the generic evaluator's dataset allowlist before metrics. The allowlist fix and regression test passed type-check/unit tests in CI #697; a fresh marked run is pending. |
+| Blind v3.3 preparation and first run | COMPLETE; MIXED BACKEND / DENSE QUERY DISABLED | 40 cases (30 answerable, 10 abstention controls), A12–A16. Structural isolation passed; 38 candidate pages rendered; 15 gold pages inspected; four tables curated, two used in gold cases. CI #702 completed and produced retrieval + answer artifacts. Retrieval used local subword TF-IDF because `semantic_backend=disabled` despite 1515/1515 cached document embeddings. Answer generation used `gemini-3.5-flash-lite` fallback in 35/40 cases due to daily quota; semantic judge off. Metrics and caveats are documented below. |
 | Routine CI | PASS | CI #687 passed type-check, tests, dataset-isolation audits, gold-table coverage audit, Dev v3 baselines, corpus check, smoke test and PDF source-page audit. |
 
 ## 2. Measured research results — keep datasets and modes separate
@@ -54,7 +54,7 @@ Reclassified as regression/diagnostic due to overlap with Dev evidence. It is no
 
 ## 3. Immediate finalization blockers
 
-1. **Complete the corrected first Blind v3.3 run.** CI #688 failed before metrics because the generic retrieval evaluator did not allow the v3.3 filename. The code fix and regression test passed type-check/unit tests in CI #697. Inspect the new marked run and confirm both retrieval and answer artifacts exist; record backend, fallback, embedding coverage, sample sizes and metrics. If API quota blocks it, document that honestly and do not retry repeatedly.
+1. **Do not rerun the frozen Blind v3.3 set for tuning.** CI #702 produced both artifacts. The dense query channel did not activate and the answer benchmark was fallback-heavy due to daily quota. Preserve this as a limitation; use Dev v3 or a new holdout for any further tuning.
 2. **Keep the final results table consistent.** Dev v3, Blind v3.2 and Blind v3.3 must remain separate; separate local extraction from cloud generation and disclose fallback models.
 3. **Final product verification.** Confirm latest CI passes; review build, tests, corpus check and smoke test outputs. If practical, perform a clean local launch and verify retrieval, citations, tables and abstention in the UI.
 4. **Submission package.** Finalize report, presentation, run instructions and a short defence/demo script. Supervisor and department formatting requirements must still be confirmed by the student.
@@ -90,3 +90,10 @@ npm run audit:isolation:blind:v3_3
 npm run audit:gold-table-coverage
 npm run audit:bootstrap:dev:v3
 ```
+
+
+### Blind v3.3 — completed CI #702
+
+- Retrieval (30 answerable): BM25 S@1/S@3/S@10 = 73.33%/100%/100%, MRR@5 = 0.8611, nDCG@5 = 0.8972; local subword-TF-IDF semantic-only = 83.33%/93.33%/100%, MRR@5 = 0.8789, nDCG@5 = 0.9006; hybrid RRF = 76.67%/96.67%/100%, MRR@5 = 0.8750, nDCG@5 = 0.9072; deterministic rerank = 73.33%/100%/100%, MRR@5 = 0.8611, nDCG@5 = 0.8972. Gold table retrieval Hit@1 = 3/3.
+- **Dense backend caveat:** retrieval artifact reports `semantic_backend=disabled` and `semantic_only_backend=local_subword_tfidf`; cached Gemini document embeddings were complete (1515/1515), but query-time Gemini dense retrieval was not active. Do not label these as Gemini Embedding 2 retrieval results.
+- Answer (40 total): key-fact coverage 32.26%, strict coverage 0%, complete answers 9/30 (30%), citation precision/recall 88.89%/93.33%, correct abstentions 5/10 (50%), table assertions 3/3 only on applicable cases. Models: `gemini-4-hydrogen` 2, fallback `gemini-3.5-flash-lite` 35 (all `daily_quota_exhausted`), deterministic gates 3; semantic judge disabled. This is not a clean single-model run.
