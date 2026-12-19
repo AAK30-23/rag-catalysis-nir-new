@@ -155,6 +155,8 @@ function auditStatusLabel(value: string): string {
     disabled: "проверка не выполнялась",
     skipped: "проверка пропущена",
     unavailable: "проверка недоступна",
+    llm_verified: "смысловая проверка языковой моделью выполнена",
+    deterministic_only: "выполнены автоматические проверки ссылок и чисел; смысловая проверка не проводилась",
   };
   return labels[value?.toLowerCase()] ?? "результат проверки не определён";
 }
@@ -904,7 +906,7 @@ export default function App() {
                           </div>
                         </div>
                         <div className="rounded border border-slate-200 bg-slate-50/50 p-2.5">
-                          <div className="text-[11px] text-slate-500">Семантический аудит</div>
+                          <div className="text-[11px] text-slate-500">Дополнительная смысловая проверка</div>
                           <div className="mt-0.5 font-mono text-xs font-semibold text-slate-900">
                             {auditStatusLabel(qaResult.verification.semantic_audit.status)}
                           </div>
@@ -1111,7 +1113,7 @@ export default function App() {
                             <span>
                               #{hit.rank} {sourceTitle(hit.source_id)} · стр. {hit.page_pdf}
                             </span>
-                            <span className="tabular-nums">{hit.score.toFixed(2)}</span>
+                            <span className="tabular-nums" title="Внутренняя оценка совпадения слов. Это не вероятность и не процент; значения разных методов напрямую не сравниваются.">{hit.score.toFixed(2)}</span>
                           </div>
                           <p className="mt-1 text-[11px] text-slate-600 line-clamp-3">{hit.text}</p>
                         </div>
@@ -1140,7 +1142,7 @@ export default function App() {
                           <span>
                             #{hit.rank} {sourceTitle(hit.source_id)} · стр. {hit.page_pdf}
                           </span>
-                          <span className="tabular-nums">{hit.score.toFixed(2)}</span>
+                          <span className="tabular-nums" title="Внутренняя оценка совпадения слов. Это не вероятность и не процент; значения разных методов напрямую не сравниваются.">{hit.score.toFixed(2)}</span>
                         </div>
                         <p className="mt-1 text-[11px] text-slate-600 line-clamp-3">{hit.text}</p>
                       </div>
@@ -1167,7 +1169,7 @@ export default function App() {
                           <span>
                             #{hit.rank} {sourceTitle(hit.source_id)} · стр. {hit.page_pdf}
                           </span>
-                          <span className="tabular-nums">{hit.rerank_score.toFixed(3)}</span>
+                          <span className="tabular-nums" title="Внутренняя оценка соответствия фрагмента вопросу. Это не вероятность правильности ответа.">{hit.rerank_score.toFixed(3)}</span>
                         </div>
                         <div className="mt-0.5 text-[10px] text-slate-500">
                           {blockTypeLabel(hit.block_type)} · {hit.passed_gate ? "прошёл автоматическую проверку соответствия" : "не прошёл автоматическую проверку соответствия"}
@@ -1202,7 +1204,7 @@ export default function App() {
                             <span>
                               {sourceTitle(t.source_id)} · стр. {t.page_pdf} · {t.table_id}
                             </span>
-                            <span className="tabular-nums">{t.rerank_score.toFixed(3)}</span>
+                            <span className="tabular-nums" title="Внутренняя оценка соответствия найденной таблицы вопросу. Это не вероятность правильности ответа.">{t.rerank_score.toFixed(3)}</span>
                           </div>
                           <p className="mt-1 text-[11px] font-medium text-slate-800 line-clamp-2">
                             {t.title}
