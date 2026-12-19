@@ -5,7 +5,7 @@ import path from "node:path";
 import test from "node:test";
 import { runAnswerBenchmark } from "../server/answerEvaluator";
 import { runLiveRetrievalBenchmark } from "../server/evaluator";
-import { EvidenceStore, validateTableAgainstPageText } from "../server/evidenceStore";
+import { EvidenceStore, splitIntoSemanticPassages, validateTableAgainstPageText } from "../server/evidenceStore";
 import { classifyGeminiError, resolveConfiguredTextModel } from "../server/geminiClient";
 import { classifyTableQueryIntent, RagPipeline } from "../server/ragPipeline";
 import { HybridRetriever } from "../server/retrieval";
@@ -24,6 +24,18 @@ test("Extractive sentence splitter drops lowercase PDF column-continuation fragm
   assert.ok(sentences[0].includes("PtO and PtO2"));
   assert.ok(sentences[1].startsWith("Finally,"));
   assert.ok(sentences[2].includes("0.38–1.54%"));
+});
+
+test("PDF evidence passages preserve hard boundaries between extracted columns", () => {
+  const passages = splitIntoSemanticPassages(
+    "Left column: hydrogen oxidation was measured at 800 °C.\n\nRight column: carbon monoxide conversion reached 98%.",
+    950,
+  );
+  assert.equal(passages.length, 2);
+  assert.match(passages[0].text, /hydrogen oxidation/);
+  assert.doesNotMatch(passages[0].text, /carbon monoxide/);
+  assert.match(passages[1].text, /carbon monoxide conversion/);
+  assert.doesNotMatch(passages[1].text, /hydrogen oxidation/);
 });
 
 test("Text normalization & scientific bilingual bridge", () => {
