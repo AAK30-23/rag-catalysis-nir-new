@@ -68,7 +68,7 @@ const PRESET_QUESTIONS = [
     id: "U01_ABSTAIN",
     label: "Проверка того, что система не придумывает отсутствующие сведения",
     question:
-      "Какая температура начала окисления CO (T50) указана для катализатора Au/CeO2 при давлении 10 бар в исследовании Weissenberger?",
+      "Какая температура достижения 50% конверсии CO (T50) указана для катализатора Au/CeO₂ при давлении 10 бар в исследовании Weissenberger?",
   },
 ];
 
@@ -658,7 +658,7 @@ export default function App() {
                             : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                         }`}
                       >
-                        Старый поиск с добавлением слов
+                        Экспериментальный поиск с ручными переводами
                       </button>
                       <button
                         type="button"
@@ -731,7 +731,7 @@ export default function App() {
                   <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500" title="Это заранее составленные разработчиком примеры. Они проверяют, находит ли система нужные сведения и умеет ли сообщить об их отсутствии, вместо того чтобы придумывать ответ.">
                     Тестовые вопросы для проверки системы
                   </h3>
-                  <a href="/scenario-guide.html" target="_blank" rel="noreferrer" className="text-[11px] font-medium text-blue-700 underline decoration-blue-200 underline-offset-2 hover:text-blue-900">Что это значит?</a>
+                  <a href="/scenario-guide.html" target="_blank" rel="noreferrer" className="text-[11px] font-medium text-blue-700 underline decoration-blue-200 underline-offset-2 hover:text-blue-900">Справка по проверочным вопросам</a>
                 </div>
                 <div className="mt-2.5 space-y-1.5">
                   {PRESET_QUESTIONS.map((preset) => (
