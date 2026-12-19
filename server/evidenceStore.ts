@@ -490,7 +490,7 @@ function detectSectionTitle(text: string, fallbackSection: string): string {
   return fallbackSection;
 }
 
-function splitIntoSemanticPassages(
+export function splitIntoSemanticPassages(
   pageText: string,
   targetChars = 950,
   overlapChars = 140
@@ -498,56 +498,46 @@ function splitIntoSemanticPassages(
   const cleaned = cleanPdfText(pageText);
   if (!cleaned) return [];
 
-  // Split into natural paragraphs or sentence blocks
+  // Blank-line boundaries are significant: PDF extraction uses them to separate
+  // columns, captions and paragraphs. Never pack text across those boundaries.
   const paragraphs = cleaned
     .split(/\n{2,}/)
     .map((p) => p.replace(/\s*\n\s*/g, " ").replace(/\s+/g, " ").trim())
     .filter((p) => p.length > 0);
 
-  // If PDF text uses single newlines heavily without double newlines, fall back to sentence grouping
-  const units: string[] = [];
-  for (const para of paragraphs) {
-    if (para.length <= targetChars) {
-      units.push(para);
-    } else {
-      const sentences = para.split(/(?<=[.!?])\s+(?=[A-Za-zА-ЯЁа-яё0-9([])/);
-      for (const s of sentences) {
-        const st = s.trim();
-        if (st) units.push(st);
-      }
-    }
-  }
-
   const passages: Array<{ text: string; section_title: string }> = [];
   let currentSection = "Основной текст";
-  let bufferUnits: string[] = [];
-  let bufferLen = 0;
 
-  for (const unit of units) {
-    const maybeSection = detectSectionTitle(unit, "");
-    if (maybeSection && unit.length < 110) {
-      currentSection = maybeSection;
-    }
+  for (const para of paragraphs) {
+    const units = para.length <= targetChars
+      ? [para]
+      : para.split(/(?<=[.!?])\s+(?=[A-Za-zА-ЯЁа-яё0-9([])/).map((s) => s.trim()).filter(Boolean);
+    let bufferUnits: string[] = [];
+    let bufferLen = 0;
 
-    if (bufferLen > 0 && bufferLen + 1 + unit.length > targetChars) {
-      passages.push({ text: bufferUnits.join(" ").trim(), section_title: currentSection });
-      // Keep the last complete sentence/unit as clean overlap if it fits within overlapChars
-      const lastUnit = bufferUnits[bufferUnits.length - 1] ?? "";
-      if (lastUnit.length > 0 && lastUnit.length <= overlapChars * 1.6) {
-        bufferUnits = [lastUnit, unit];
-        bufferLen = lastUnit.length + 1 + unit.length;
+    for (const unit of units) {
+      const maybeSection = detectSectionTitle(unit, "");
+      if (maybeSection && unit.length < 110) currentSection = maybeSection;
+
+      if (bufferLen > 0 && bufferLen + 1 + unit.length > targetChars) {
+        passages.push({ text: bufferUnits.join(" ").trim(), section_title: currentSection });
+        const lastUnit = bufferUnits[bufferUnits.length - 1] ?? "";
+        if (lastUnit.length > 0 && lastUnit.length <= overlapChars * 1.6) {
+          bufferUnits = [lastUnit, unit];
+          bufferLen = lastUnit.length + 1 + unit.length;
+        } else {
+          bufferUnits = [unit];
+          bufferLen = unit.length;
+        }
       } else {
-        bufferUnits = [unit];
-        bufferLen = unit.length;
+        bufferUnits.push(unit);
+        bufferLen += (bufferUnits.length > 1 ? 1 : 0) + unit.length;
       }
-    } else {
-      bufferUnits.push(unit);
-      bufferLen += (bufferUnits.length > 1 ? 1 : 0) + unit.length;
     }
-  }
 
-  if (bufferUnits.length > 0) {
-    passages.push({ text: bufferUnits.join(" ").trim(), section_title: currentSection });
+    if (bufferUnits.length > 0) {
+      passages.push({ text: bufferUnits.join(" ").trim(), section_title: currentSection });
+    }
   }
 
   return passages;
