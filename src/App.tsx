@@ -467,7 +467,12 @@ export default function App() {
 
           <button
             type="button"
-            onClick={() => setExpertMode((value) => !value)}
+            onClick={() => {
+              setExpertMode((value) => {
+                if (value) setActiveTab("qa");
+                return !value;
+              });
+            }}
             title="Обычный режим предназначен для работы с документами. Экспертный режим открывает настройки поиска и инструменты проверки."
             className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100"
           >
