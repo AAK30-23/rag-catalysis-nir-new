@@ -28,10 +28,10 @@ export const MarkdownEvidenceView: React.FC<MarkdownEvidenceViewProps> = ({
             key={`${keyPrefix}-c-${idx}`}
             type="button"
             onClick={() => onCitationClick(sourceId, pagePdf, tableId)}
-            title={`Открыть подтверждение: ${sourceId}, PDF стр. ${pagePdf}${tableId ? `, ${tableId.replace(/^Table\s*/i, "табл. ").replace(/^Fig\.?\s*/i, "рис. ")}` : ""}`}
+            title={`Открыть подтверждение: ${sourceId}, PDF стр. ${pagePdf}${tableId ? `, ${tableId.replace(/^AutoTable\s*/i, "табл. ").replace(/^Table\s*/i, "табл. ").replace(/^Fig\.?\s*/i, "рис. ")}` : ""}`}
             className="mx-0.5 inline-flex items-center rounded border border-blue-200 bg-blue-50/80 px-1.5 py-0.5 font-mono text-[11px] font-medium text-blue-700 transition hover:border-blue-400 hover:bg-blue-100"
           >
-            {`[${sourceId}, стр. ${pagePdf}${tableId ? `, ${tableId.replace(/^Table\s*/i, "табл. ").replace(/^Fig\.?\s*/i, "рис. ")}` : ""}]`}
+            {`[${sourceId}, стр. ${pagePdf}${tableId ? `, ${tableId.replace(/^AutoTable\s*/i, "табл. ").replace(/^Table\s*/i, "табл. ").replace(/^Fig\.?\s*/i, "рис. ")}` : ""}]`}
           </button>
         );
       }
