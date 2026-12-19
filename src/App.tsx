@@ -643,9 +643,12 @@ export default function App() {
 
               {/* Preset diagnostic & benchmark queries */}
               {expertMode && <div className="rounded-lg border border-slate-200 bg-white p-4">
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500" title="Подготовленные разработчиком вопросы для проверки поиска, ответов и корректного отказа при отсутствии сведений.">
-                  Тестовые вопросы для проверки системы
-                </h3>
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500" title="Подготовленные разработчиком вопросы для проверки поиска, ответов и корректного отказа при отсутствии сведений.">
+                    Тестовые вопросы для проверки системы
+                  </h3>
+                  <a href="/scenario-guide.html" target="_blank" rel="noreferrer" className="text-[11px] font-medium text-blue-700 underline decoration-blue-200 underline-offset-2 hover:text-blue-900">Что это значит?</a>
+                </div>
                 <div className="mt-2.5 space-y-1.5">
                   {PRESET_QUESTIONS.map((preset) => (
                     <button
