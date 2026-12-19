@@ -658,7 +658,7 @@ export function splitPopplerLayoutColumns(rawPage: string): string {
   }
   if (leftLines.length < 5 || rightLines.length < 5) return cleanPdfText(rawPage);
 
-  return cleanPdfText(\`\${leftLines.join("\\n")}\\n\\n\${rightLines.join("\\n")}\`);
+  return cleanPdfText(\`${leftLines.join("\n")}\n\n${rightLines.join("\n")}\`);
 }
 
 function extractPagesWithPoppler(
@@ -673,7 +673,7 @@ function extractPagesWithPoppler(
       ["-layout", "-enc", "UTF-8", tempPdf, "-"],
       { encoding: "utf8", maxBuffer: 128 * 1024 * 1024 }
     );
-    const rawPages = output.split("\\f");
+    const rawPages = output.split("\f");
     if (rawPages.length > 1 && rawPages[rawPages.length - 1].trim() === "") rawPages.pop();
     if (rawPages.length === 0) return null;
     return rawPages.map((raw, index) => {
@@ -681,7 +681,7 @@ function extractPagesWithPoppler(
       return {
         page_pdf: index + 1,
         text,
-        needs_ocr: text.replace(/\\s/g, "").length < 40,
+        needs_ocr: text.replace(/\s/g, "").length < 40,
       };
     });
   } catch {
