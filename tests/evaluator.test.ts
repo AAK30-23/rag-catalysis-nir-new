@@ -378,6 +378,28 @@ test("A14 and A15 curated tables load and source-scoped retrieval selects the ex
     const selectedTable3 = a15Table3.selectedBlocks.find((block) => block.block_type === "table" && block.source_id === "A15" && block.table_id === "Table 3");
     assert.ok(selectedTable3?.structured_rows);
     assert.deepEqual(selectedTable3?.structured_rows?.rows.slice(0, 2), [["Average strut diameter (mm)", "0.31", "0.46"], ["Average pore diameter (mm)", "4.19", "3.37"]]);
+
+    // Regression: D3-01's A09 Table 1 was absent from the dedicated table results
+    // because tableBm25Index existed but was never queried independently.
+    const a09TableSearch = await new HybridRetriever(store).searchHybridBlocks(
+      "Из Table 1 статьи Arumugam et al. извлеки четыре значения давления, при которых исследовалось каталитическое сжигание SOFC off-gas. Укажи единицы.",
+      {
+        topK: 20,
+        sourceIds: ["A09"],
+        useBm25Channel: true,
+        useSemanticChannel: false,
+        useDeterministicRerank: true,
+        useLlmRerank: false,
+      },
+    );
+    assert.ok(
+      a09TableSearch.table_hits.some((hit) =>
+        hit.block.source_id === "A09" &&
+        hit.block.page_pdf === 4 &&
+        hit.block.table_id === "Table 1"
+      ),
+      "Dedicated table search must retrieve A09 PDF p.4 Table 1 for the pressure query",
+    );
   } finally {
     if (previous === undefined) delete process.env.RAG_DISABLE_MULTIMODAL_INGESTION;
     else process.env.RAG_DISABLE_MULTIMODAL_INGESTION = previous;
