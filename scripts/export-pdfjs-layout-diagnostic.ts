@@ -19,7 +19,7 @@ async function main() {
     { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 },
   );
   fs.mkdirSync(path.join(process.cwd(), "reports"), { recursive: true });
-  fs.writeFileSync("reports/pdfjs_layout_A09_p5.txt", page.text, "utf8");
+  fs.writeFileSync("reports/pipeline_layout_A09_p5.txt", page.text, "utf8");
   fs.writeFileSync("reports/poppler_layout_A09_p5.txt", popplerText, "utf8");
   console.log(JSON.stringify({
     source_id: "A09",
