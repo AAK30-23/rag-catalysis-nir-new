@@ -88,6 +88,7 @@ export interface PageContent {
 interface UploadedDocRecord {
   source: SourceMeta;
   pdf_sha256?: string;
+  extraction_version?: string;
   pages: Array<{ page_pdf: number; text: string; needs_ocr: boolean }>;
   tables: Array<{
     page_pdf: number;
@@ -214,6 +215,7 @@ export function validateTableAgainstPageText(
 }
 
 const ROOT_DIR = process.cwd();
+const PDF_EXTRACTION_VERSION = "pdfjs-column-boundaries-v2";
 const CHUNKS_PATH = path.join(ROOT_DIR, "data_processed", "chunks.jsonl");
 const SOURCES_CSV_PATH = path.join(ROOT_DIR, "sources_manifest.csv");
 const REPORTS_DIR = path.join(ROOT_DIR, "reports");
@@ -1461,7 +1463,19 @@ export class EvidenceStore {
     const persistedPdfPath = path.join(getUploadPdfDir(), safeFileName);
     fs.writeFileSync(persistedPdfPath, params.buffer);
 
-    uploadedDocs.push({ source, pages, tables, figures, pdf_sha256: crypto.createHash("sha256").update(params.buffer).digest("hex") });
+    const nextRecord: UploadedDocRecord = {
+      source,
+      pages,
+      tables,
+      figures,
+      pdf_sha256: pdfSha256,
+      extraction_version: PDF_EXTRACTION_VERSION,
+    };
+    const existingRecordIndex = uploadedDocs.findIndex(
+      (doc) => doc.source.source_id.toUpperCase() === sourceId.toUpperCase()
+    );
+    if (existingRecordIndex >= 0) uploadedDocs[existingRecordIndex] = nextRecord;
+    else uploadedDocs.push(nextRecord);
     try {
       this.saveUploadedDocs(uploadedDocs);
     } catch (error) {
@@ -1764,19 +1778,36 @@ export class EvidenceStore {
       const buffer = fs.readFileSync(pdfPath);
       const sha256 = crypto.createHash("sha256").update(buffer).digest("hex");
       const existing = this.loadUploadedDocs().find((doc) => doc.source.source_id.toUpperCase() === source.source_id.toUpperCase());
-      if (existing?.pdf_sha256 === sha256 && existing.pages.length > 0) {
+      const needsLayoutRebuild = Boolean(
+        existing &&
+        existing.pdf_sha256 === sha256 &&
+        existing.pages.length > 0 &&
+        existing.extraction_version !== PDF_EXTRACTION_VERSION
+      );
+      if (existing?.pdf_sha256 === sha256 && existing.pages.length > 0 && !needsLayoutRebuild) {
         results.push({ source_id: source.source_id, pages_extracted: existing.pages.length, tables_extracted: existing.tables.length, figures_extracted: existing.figures.length, skipped: true });
         continue;
       }
       const alreadyIndexed = Array.from(this.pages.values()).some((page) => page.source_id.toUpperCase() === source.source_id.toUpperCase());
       if (alreadyIndexed && !existing) continue;
-      const result = await this.ingestUploadedPdf({
-        originalName: source.local_filename,
-        buffer,
-        sourceId: source.source_id,
-        sourceMeta: source,
-        role: source.role,
-      });
+
+      // A one-time layout rebuild must be deterministic and must not trigger
+      // paid multimodal extraction just because an API key happens to be present.
+      const previousMultimodalSetting = process.env.RAG_DISABLE_MULTIMODAL_INGESTION;
+      if (needsLayoutRebuild) process.env.RAG_DISABLE_MULTIMODAL_INGESTION = "1";
+      let result: Awaited<ReturnType<EvidenceStore["ingestUploadedPdf"]>>;
+      try {
+        result = await this.ingestUploadedPdf({
+          originalName: source.local_filename,
+          buffer,
+          sourceId: source.source_id,
+          sourceMeta: source,
+          role: source.role,
+        });
+      } finally {
+        if (previousMultimodalSetting === undefined) delete process.env.RAG_DISABLE_MULTIMODAL_INGESTION;
+        else process.env.RAG_DISABLE_MULTIMODAL_INGESTION = previousMultimodalSetting;
+      }
       results.push({ source_id: source.source_id, pages_extracted: result.pages_extracted, tables_extracted: result.tables_extracted, figures_extracted: result.figures_extracted, skipped: false });
     }
     return results;
