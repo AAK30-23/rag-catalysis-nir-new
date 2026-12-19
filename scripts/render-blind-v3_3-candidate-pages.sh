@@ -15,7 +15,8 @@ render_page() {
     exit 1
   fi
   pdftoppm -f "$page" -l "$page" -png -r 150 -singlefile "$ROOT/$file" "$output"
-  echo "Rendered ${source_id} PDF page ${page}"
+  pdftotext -f "$page" -l "$page" -layout "$ROOT/$file" "$output.txt"
+  echo "Rendered and extracted ${source_id} PDF page ${page}"
 }
 
 # Candidate pages deliberately exclude every page used as gold or contextual
