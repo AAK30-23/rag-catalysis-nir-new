@@ -8,6 +8,10 @@ function blockTypeLabel(value: string): string {
   if (value === "figure_caption") return "Подпись к рисунку";
   return "Фрагмент статьи";
 }
+function tableIdLabel(value: string | null): string {
+  if (!value) return "";
+  return value.replace(/^AutoTable\s*/i, "табл. ").replace(/^Table\s*/i, "табл. ").replace(/^Fig\.?\s*/i, "рис. ");
+}
 
 interface EvidenceDrawerProps {
   isOpen: boolean;
@@ -40,7 +44,7 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
             </p>
             <h3 className="mt-1 text-base font-semibold text-slate-900">
               {target.sourceId} · PDF стр. {target.pagePdf}
-              {target.tableId ? ` · ${target.tableId}` : ""}
+              {target.tableId ? ` · ${tableIdLabel(target.tableId)}` : ""}
             </h3>
             {pageInspection?.source && (
               <p className="mt-0.5 text-xs text-slate-600 line-clamp-1">
@@ -78,7 +82,7 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
                 <span className="font-semibold text-slate-900">
                   Найденный фрагмент №{matchedSelectedBlock.rank} · {blockTypeLabel(matchedSelectedBlock.block_type)}
                 </span>
-                <span className="font-mono tabular-nums">
+                <span className="font-mono tabular-nums" title="Внутренняя оценка того, насколько фрагмент подходит к вопросу. Это не вероятность правильности ответа.">
                   Оценка соответствия: {matchedSelectedBlock.rerank_score.toFixed(3)}
                 </span>
               </div>
