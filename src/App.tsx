@@ -649,7 +649,7 @@ export default function App() {
                   className="mt-2.5 w-full rounded-md border border-slate-300 bg-slate-50/50 p-2.5 text-sm text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none"
                 />
 
-                <p className="mt-2 text-[11px] leading-relaxed text-slate-500">Задайте вопрос обычными словами. Например, спросите об условиях эксперимента, составе газа, температуре или эффективности катализатора. Ответ будет сопровождаться ссылками на статьи и страницы.</p>
+                <p className="mt-2 text-[11px] leading-relaxed text-slate-500">Задайте вопрос обычными словами. Например, спросите об условиях эксперимента, составе газа, температуре или эффективности катализатора. Система ищет сведения только в статьях, добавленных в библиотеку, а не во всём интернете. Если подтверждения в этих статьях нет, она должна сообщить, что данных недостаточно. Ответ будет сопровождаться ссылками на статьи и страницы.</p>
 
                 <div className="mt-3 flex items-center justify-between gap-2">
                   <button
