@@ -70,7 +70,11 @@ export function normalizeForIndexing(text: string): string {
     .replace(/\bm2\s*g\s*-1\b/gi, " m2/g ")
     .replace(/\bнм\b/gi, " nm ")
     .replace(/\b°\s*C\b/g, " C ")
-    .replace(/\bррm\b/gi, " ppm ");
+    .replace(/\bррm\b/gi, " ppm ")
+    // Preserve common wall-to-center ratio variable names even when PDF extraction
+    // inserts spaces between the symbol and species (R H2 / R CO).
+    .replace(/\bR\s*H\s*2\b/gi, "RH2")
+    .replace(/\bR\s*CO\b/gi, "RCO");
 
   return out;
 }

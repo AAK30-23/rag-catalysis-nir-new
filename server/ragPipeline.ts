@@ -680,7 +680,7 @@ export class RagPipeline {
         ? selectedBlocks.filter((b) =>
             b.block_type !== "table" &&
             b.source_id === firstTextBlock.source_id
-          ).slice(0, 10)
+          ).slice(0, 16)
         : [];
       for (const blk of focusedTextBlocks) {
         const cite = `[${blk.source_id}, PDF p. ${blk.page_pdf}]`;

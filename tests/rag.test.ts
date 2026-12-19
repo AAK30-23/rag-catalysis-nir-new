@@ -18,6 +18,7 @@ test("Text normalization & scientific bilingual bridge", () => {
   assert.ok(norm.includes("NH3"));
   assert.ok(norm.includes("NOx"));
   assert.ok(norm.includes("Co3O4"));
+  assert.equal(normalizeForIndexing("R H2 and R CO ratios"), "RH2 and RCO ratios");
 
   const bridged = expandGeneralScientificQuery("состав модельного отходящего газа катализатор температура");
   assert.ok(bridged.bridgedTerms.length > 0);
