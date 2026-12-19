@@ -58,19 +58,19 @@ export function cleanPdfText(raw: string): string {
  * as standalone scientific claims.
  */
 export function splitReadableEvidenceSentences(text: string): string[] {
-  const normalized = cleanPdfText(text).replace(/[ \\t]+/g, " ");
+  const normalized = cleanPdfText(text).replace(/[ \t]+/g, " ");
   return normalized
-    .split(/(?<=[.!?])\\s+(?=[A-Za-zА-ЯЁа-яё0-9])/u)
-    .map((part) => part.trim().replace(/^[•◦]\\s*/, ""))
+    .split(/(?<=[.!?])\s+(?=[A-Za-zА-ЯЁа-яё0-9])/u)
+    .map((part) => part.trim().replace(/^[•◦]\s*/, ""))
     .filter((sentence) => sentence.length >= 30 && sentence.length <= 800)
     .filter((sentence) =>
       /^[A-ZА-ЯЁ0-9Α-Ω]/u.test(sentence) ||
-      /^[a-z]\\s*=/i.test(sentence) ||
-      /^\\d+(?:[.,]\\d+)?\\s*(?:%|ppm|ppb|°\\s*C|eV|эВ|mm|LPM|bar|K)\\b/i.test(sentence)
+      /^[a-z]\s*=/i.test(sentence) ||
+      /^\d+(?:[.,]\d+)?\s*(?:%|ppm|ppb|°\s*C|eV|эВ|mm|LPM|bar|K)\b/i.test(sentence)
     )
     .filter((sentence) =>
-      /[.!?]["'”’)}\\]]?$/.test(sentence) ||
-      /(?:%|ppm|ppb|°\\s*C|eV|эВ|mm|LPM|bar|K|cells?)["'”’)}\\]]?$/i.test(sentence)
+      /[.!?]["'”’)}\]]?$/.test(sentence) ||
+      /(?:%|ppm|ppb|°\s*C|eV|эВ|mm|LPM|bar|K|cells?)["'”’)}\]]?$/i.test(sentence)
     );
 }
 
