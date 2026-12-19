@@ -6,7 +6,7 @@ import {
 } from "./geminiClient";
 import type { EvidenceBlock, EvidenceStore } from "./evidenceStore";
 import { type BlockSearchHit, HybridRetriever } from "./retrieval";
-import { expandGeneralScientificQuery, normalizeForIndexing, tokenizeNormalized } from "./textNormalization";
+import { expandGeneralScientificQuery, normalizeForIndexing, splitReadableEvidenceSentences, tokenizeNormalized } from "./textNormalization";
 import { type VerificationReport, verifyGroundedAnswer } from "./verifier";
 
 export interface SelectedEvidenceItem {
@@ -684,7 +684,7 @@ export class RagPipeline {
         : [];
       for (const blk of focusedTextBlocks) {
         const cite = `[${blk.source_id}, PDF p. ${blk.page_pdf}]`;
-        const sentences = blk.text.split(/(?<=[.!?])\s+(?=[A-ZА-ЯЁ0-9])/);
+        const sentences = splitReadableEvidenceSentences(blk.text);
         for (const s of sentences) {
           const clean = s.trim();
           if (clean.length < 30 || clean.length > 1200) continue;
