@@ -26,8 +26,8 @@ async function main() {
     page_pdf: 5,
     pdfjs_chars: page.text.length,
     poppler_chars: popplerText.length,
-    pdfjs_has_pt_4f: /70\\.75/.test(page.text) && /74\\.15/.test(page.text),
-    poppler_has_pt_4f: /70\\.75/.test(popplerText) && /74\\.15/.test(popplerText),
+    pdfjs_has_pt_4f: /70\.75/.test(page.text) && /74\.15/.test(page.text),
+    poppler_has_pt_4f: /70\.75/.test(popplerText) && /74\.15/.test(popplerText),
   }, null, 2));
 }
 
