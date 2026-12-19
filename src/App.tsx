@@ -1894,6 +1894,7 @@ export default function App() {
                   <div className="mt-3">
                   <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                     Архивные показатели
+                  </h3>
                   <p className="mt-1 text-xs text-slate-600">
                     Эти результаты сохранены для сравнения с прежней версией. Они показывают, насколько изменилось качество после доработок, и не описывают работу текущей версии. Проверка проводилась на пяти ответах.
                   </p>
