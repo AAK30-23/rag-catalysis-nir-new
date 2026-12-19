@@ -555,6 +555,7 @@ export default function App() {
                     <div className="mt-1 grid grid-cols-3 gap-1.5">
                       <button
                         type="button"
+                        title="Основной способ: объединяет поиск по точным словам и поиск по смыслу, затем уточняет порядок найденных фрагментов."
                         onClick={() => setPipelineMode("clean_hybrid_reranked")}
                         className={`rounded border px-2 py-1.5 text-left text-[11px] font-medium ${
                           pipelineMode === "clean_hybrid_reranked"
@@ -562,10 +563,11 @@ export default function App() {
                             : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                         }`}
                       >
-                        Clean Hybrid v2
+                        Комбинированный поиск
                       </button>
                       <button
                         type="button"
+                        title="Исторический экспериментальный вариант с дополнительными правилами поиска. Оставлен для сравнения."
                         onClick={() => setPipelineMode("legacy_baseline")}
                         className={`rounded border px-2 py-1.5 text-left text-[11px] font-medium ${
                           pipelineMode === "legacy_baseline"
@@ -573,10 +575,11 @@ export default function App() {
                             : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                         }`}
                       >
-                        Legacy 39-rule
+                        Поиск с дополнительными правилами
                       </button>
                       <button
                         type="button"
+                        title="Ищет фрагменты по совпадению слов и терминов с вопросом."
                         onClick={() => setPipelineMode("simple_raw_bm25")}
                         className={`rounded border px-2 py-1.5 text-left text-[11px] font-medium ${
                           pipelineMode === "simple_raw_bm25"
@@ -584,7 +587,7 @@ export default function App() {
                             : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                         }`}
                       >
-                        Simple BM25
+                        Поиск по совпадению слов
                       </button>
                     </div>
                   </div>
@@ -706,6 +709,14 @@ export default function App() {
                 </div>
               )}
 
+              {!qaResult && !qaLoading && !qaError && (
+                <div className="flex min-h-64 flex-col items-center justify-center rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center">
+                  <FileSearch className="h-9 w-9 text-slate-400" />
+                  <h3 className="mt-3 text-sm font-semibold text-slate-800">Здесь появится ответ на ваш вопрос</h3>
+                  <p className="mt-1 max-w-md text-xs leading-relaxed text-slate-500">Введите вопрос слева и нажмите «Найти ответ в документах». Система изучит статьи, подберёт подходящие фрагменты и покажет ссылки на страницы, подтверждающие ответ.</p>
+                </div>
+              )}
+
               {qaResult && (
                 <>
                   {/* Main Answer Panel */}
@@ -760,7 +771,7 @@ export default function App() {
                   </div>
 
                   {/* Multi-level Verification Panel */}
-                  {qaResult.verification && (
+                  {expertMode && qaResult.verification && (
                     <div className="rounded-lg border border-slate-200 bg-white p-5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-600">
