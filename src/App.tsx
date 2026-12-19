@@ -886,20 +886,20 @@ export default function App() {
 
                       <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
                         <div className="rounded border border-slate-200 bg-slate-50/50 p-2.5">
-                          <div className="text-[11px] text-slate-500">Цитаты в источниках</div>
+                          <div className="text-[11px] text-slate-500" title="Количество ссылок на статьи и страницы, приведённых в ответе.">Ссылки на источники</div>
                           <div className="mt-0.5 font-mono text-sm font-semibold text-slate-900 tabular-nums">
                             {qaResult.verification.citation_count} ·{" "}
                             {qaResult.verification.all_citations_in_retrieved_evidence ? "Проверено" : "Есть замечания"}
                           </div>
                         </div>
                         <div className="rounded border border-slate-200 bg-slate-50/50 p-2.5">
-                          <div className="text-[11px] text-slate-500">Строки без ссылок</div>
+                          <div className="text-[11px] text-slate-500" title="Количество строк ответа, для которых не указана статья или страница-подтверждение.">Фрагменты ответа без ссылок</div>
                           <div className="mt-0.5 font-mono text-sm font-semibold text-slate-900 tabular-nums">
                             {qaResult.verification.lines_without_citations.length}
                           </div>
                         </div>
                         <div className="rounded border border-slate-200 bg-slate-50/50 p-2.5">
-                          <div className="text-[11px] text-slate-500">Числа (неподтв./знаки)</div>
+                          <div className="text-[11px] text-slate-500" title="Проверяется, встречаются ли числовые значения в указанных источниках и сохранены ли знаки сравнения, например ≥ или ≤.">Числа и знаки сравнения</div>
                           <div className="mt-0.5 font-mono text-sm font-semibold text-slate-900 tabular-nums">
                             {qaResult.verification.numeric_issues_count} /{" "}
                             {qaResult.verification.numeric_checks.length}
@@ -923,7 +923,7 @@ export default function App() {
 
                       {(qaResult.verification.table_alignment_issues?.length ?? 0) > 0 && (
                         <div className="mt-3 rounded border border-rose-200 bg-rose-50 p-2.5 text-xs text-rose-800">
-                          <p className="font-medium">Нарушение соответствия строка × столбец таблицы:</p>
+                          <p className="font-medium">Возможная ошибка в сопоставлении значения с заголовками строки и столбца таблицы. Проверьте, что число относится к нужному веществу, катализатору и условию эксперимента:</p>
                           {qaResult.verification.table_alignment_issues!.map((w, i) => (
                             <p key={i}>{w}</p>
                           ))}
@@ -932,7 +932,7 @@ export default function App() {
 
                       {(qaResult.verification.unit_issues?.length ?? 0) > 0 && (
                         <div className="mt-3 rounded border border-rose-200 bg-rose-50 p-2.5 text-xs text-rose-800">
-                          <p className="font-medium">Конфликт единиц измерения:</p>
+                          <p className="font-medium">В ответе и статье используются разные единицы измерения:</p>
                           {qaResult.verification.unit_issues!.map((w, i) => (
                             <p key={i}>{w}</p>
                           ))}
@@ -942,7 +942,7 @@ export default function App() {
                       {qaResult.verification.lines_without_citations.length > 0 && (
                         <div className="mt-3 rounded border border-amber-200 bg-amber-50/60 p-2.5 text-xs text-amber-900">
                           <p className="font-medium">
-                            Строки (включая строки таблиц) без ссылки на источник:
+                            Части ответа (в том числе значения из таблиц) без ссылки на статью или страницу:
                           </p>
                           <ul className="mt-1 list-disc pl-4 font-mono text-[11px]">
                             {qaResult.verification.lines_without_citations.slice(0, 5).map((l) => (
@@ -976,7 +976,7 @@ export default function App() {
 
                     {qaResult.manifest.selected_blocks.length === 0 ? (
                       <p className="mt-3 text-xs text-slate-500">
-                        Ни один фрагмент не прошёл порог релевантности ({minRelevanceScore}).
+                        Ни один найденный фрагмент не набрал минимальную оценку соответствия ({minRelevanceScore}). Попробуйте уточнить вопрос или изменить порог в дополнительных настройках.
                       </p>
                     ) : (
                       <div className="mt-3 divide-y divide-slate-100 rounded-md border border-slate-200">
