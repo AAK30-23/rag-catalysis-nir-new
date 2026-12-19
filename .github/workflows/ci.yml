@@ -57,6 +57,15 @@ jobs:
             reports/blind_v3_2_isolation_audit.md
           if-no-files-found: error
 
+      - name: Upload Blind v3.3 isolation audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: blind-v3.3-isolation-audit
+          path: |
+            reports/blind_v3_3_isolation_audit.json
+            reports/blind_v3_3_isolation_audit.md
+          if-no-files-found: error
+
       - name: Audit gold-table visual validation coverage
         run: npm run audit:gold-table-coverage
 
