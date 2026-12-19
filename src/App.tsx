@@ -36,37 +36,37 @@ type TabId = "qa" | "search" | "corpus" | "inspector" | "benchmark";
 const PRESET_QUESTIONS = [
   {
     id: "U03_DIAG",
-    label: "U03_DIAG: Эффективные металлы (A04 p. 17)",
+    label: "U03 — Какие металлы эффективны для сжигания водорода? (статья A04, стр. 17)",
     question:
       "Какие металлы наиболее эффективны для каталитического сжигания водорода и какова их типичная загрузка?",
   },
   {
     id: "T07",
-    label: "T07: Состав газа SOFC (A02 Table 2)",
+    label: "T07 — Состав отходящего газа топливного элемента (статья A02, табл. 2)",
     question:
       "Согласно таблице 2 исследования влияния активного металла на сжигание отходящего газа SOFC, укажи состав (а) модельной смеси отходящего газа и (б) потока на входе в реактор для N₂, H₂, NH₃, H₂O и O₂.",
   },
   {
     id: "T09",
-    label: "T09: Знак <100°C и light-off (A02 Table 3)",
+    label: "T09 — Температура достижения 50% конверсии H₂ и NH₃ (статья A02, табл. 3)",
     question:
       "Сравни по таблице 3 исследования отходящего газа SOFC температуры light-off (T при 50% конверсии) для H₂ и NH₃ у катализаторов Pt/Al₂O₃ и Pd/Al₂O₃.",
   },
   {
     id: "T04",
-    label: "T04: Таблица 4 Arzac p. 11 (69% → 53%)",
+    label: "T04 — Конверсия водорода при двух расходах газа (статья A01, табл. 4)",
     question:
       "Какая конверсия указана для катализатора 0.5Pt/pine-freeze drying при смеси 1 об.% H₂/воздух и расходах 200 и 600 мл/мин? Рассчитай изменение в процентных пунктах.",
   },
   {
     id: "T14",
-    label: "T14: BTEX Pd/Al₂O₃ (A06 p. 6)",
+    label: "T14 — Температуры окисления ароматических соединений (статья A06, стр. 6)",
     question:
       "Для бензола, толуола, этилбензола и ксилола извлеки температуры light-off, указанные для свежего и отработанного Pd/Al₂O₃ в статье о совместном сжигании ароматических VOC с водородом.",
   },
   {
     id: "U01_ABSTAIN",
-    label: "U01_ABSTAIN: Отказ на отсутствии данных",
+    label: "U01 — Проверка отказа при отсутствии сведений",
     question:
       "Какая температура начала окисления CO (T50) указана для катализатора Au/CeO2 при давлении 10 бар в исследовании Weissenberger?",
   },
@@ -284,7 +284,7 @@ export default function App() {
       if (!resp.ok) throw new Error(data.error || "Ошибка запроса");
       setQaResult(data as AnswerResponse);
     } catch (err) {
-      setQaError(err instanceof Error ? err.message : "Ошибка выполнения RAG");
+      setQaError(err instanceof Error ? err.message : "Не удалось подготовить ответ");
     } finally {
       setQaLoading(false);
     }
@@ -644,7 +644,7 @@ export default function App() {
                             : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                         }`}
                       >
-                        Прежний поиск с 39 ручными правилами
+                        Старый поиск с добавлением слов
                       </button>
                       <button
                         type="button"
@@ -797,7 +797,7 @@ export default function App() {
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
                         <span className="font-semibold text-slate-900">
-                          Способ поиска: {qaResult.manifest.pipeline_mode === "clean_hybrid_reranked" ? "комбинированный поиск" : qaResult.manifest.pipeline_mode === "simple_raw_bm25" ? "поиск по словам" : "прежний поиск с 39 ручными правилами"}
+                          Способ поиска: {qaResult.manifest.pipeline_mode === "clean_hybrid_reranked" ? "комбинированный поиск" : qaResult.manifest.pipeline_mode === "simple_raw_bm25" ? "поиск по словам" : "старый поиск с добавлением слов"}
                         </span>
                         <span>·</span>
                         {expertMode && <><span className="font-mono">{qaResult.model}</span>
@@ -873,7 +873,7 @@ export default function App() {
                           <div className="text-[11px] text-slate-500">Цитаты в источниках</div>
                           <div className="mt-0.5 font-mono text-sm font-semibold text-slate-900 tabular-nums">
                             {qaResult.verification.citation_count} ·{" "}
-                            {qaResult.verification.all_citations_in_retrieved_evidence ? "OK" : "ERR"}
+                            {qaResult.verification.all_citations_in_retrieved_evidence ? "Проверено" : "Есть замечания"}
                           </div>
                         </div>
                         <div className="rounded border border-slate-200 bg-slate-50/50 p-2.5">
@@ -1021,7 +1021,7 @@ export default function App() {
                 Экспертное сравнение способов поиска
               </h2>
               <p className="mt-1 text-xs text-slate-600">
-                Этот раздел предназначен для исследования алгоритмов. BM25 ищет совпадения слов; исторический вариант BM25 использует дополнительные правила; гибридный поиск объединяет совпадения слов и смысловое сходство. Результаты нужны для сравнения методов, а не для обычной работы с документами.
+                Здесь можно сравнить, какие страницы находят три способа поиска. В четвёртом блоке отдельно показаны таблицы, которые система смогла подобрать к вопросу. Сравнение нужно для исследования качества поиска; для обычной работы используйте раздел «Задать вопрос».
               </p>
 
               <div className="mt-3 flex flex-col gap-2 sm:flex-row">
@@ -1103,7 +1103,7 @@ export default function App() {
                 {/* Col 2: Legacy 39-rule Overfitted BM25 */}
                 <div className="rounded-lg border border-amber-200 bg-white p-4">
                   <h3 className="text-xs font-semibold uppercase tracking-wide text-amber-800">
-                    Способ 2. Прежний поиск с 39 ручными правилами
+                    Способ 2. Старый поиск с добавлением слов
                   </h3>
                   <p className="mt-1 text-[11px] leading-relaxed text-slate-500">К отдельным русским словам добавляются заранее заданные английские соответствия. Эти 39 правил вручную составили на раннем этапе разработки под формулировки уже известных проверочных вопросов. Поэтому способ может хорошо работать на знакомых вопросах, но хуже — на новых. В основной версии он не используется и оставлен только для сравнения.</p>
                   <details className="mt-2 text-[11px] text-slate-600">
@@ -1888,10 +1888,11 @@ export default function App() {
             {/* Dataset v2 Reference & Archived Historical Baseline Audit */}
             {benchmark && (
               <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-                <div className="rounded-lg border border-slate-200 bg-white p-5">
+                <details className="rounded-lg border border-slate-200 bg-white p-5">
+                  <summary className="cursor-pointer text-xs font-semibold uppercase tracking-wide text-slate-500">Исторические результаты прежней версии системы</summary>
+                  <div className="mt-3">
                   <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                    Исторические результаты прежней версии системы
-                  </h3>
+                    Архивные показатели
                   <p className="mt-1 text-xs text-slate-600">
                     Эти результаты сохранены для сравнения с прежней версией. Они показывают, насколько изменилось качество после доработок, и не описывают работу текущей версии. Проверка проводилась на пяти ответах.
                   </p>
@@ -1919,7 +1920,8 @@ export default function App() {
                       </div>
                     </div>
                   )}
-                </div>
+                  </div>
+                </details>
 
                 <div className="rounded-lg border border-slate-200 bg-white p-5">
                   <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
