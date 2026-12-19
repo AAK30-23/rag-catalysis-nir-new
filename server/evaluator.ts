@@ -84,11 +84,12 @@ export interface LiveBenchmarkReport {
   }>;
 }
 
-function resolveSourceIntent(query: string, sources: SourceMeta[]): string[] {
+export function resolveSourceIntent(query: string, sources: SourceMeta[]): string[] {
   const tokenize = (value: string) =>
     new Set((value.toLowerCase().match(/[a-zа-яё0-9]+/gi) || []).filter((token) => token.length >= 4));
   const queryTokens = tokenize(query);
   const explicitIds = new Set((query.match(/\bA\d{2}\b/gi) || []).map((value) => value.toUpperCase()));
+  const queryYears = (query.match(/\b(?:19|20)\d{2}\b/g) || []).map(Number);
   const stopWords = new Set(["with", "from", "into", "over", "under", "using", "study", "paper", "article", "research", "combustion", "catalytic", "hydrogen", "sofc"]);
   const matched = new Set<string>();
   for (const source of sources) {
@@ -96,6 +97,9 @@ function resolveSourceIntent(query: string, sources: SourceMeta[]): string[] {
       matched.add(source.source_id);
       continue;
     }
+    // A year in the query is a hard bibliographic constraint. This disambiguates
+    // repeated authors (e.g. Arumugam 2025 A09 vs Arumugam 2023 A12).
+    if (queryYears.length > 0 && !queryYears.includes(Number(source.year))) continue;
     const authorTokens = tokenize(source.authors || "");
     const titleTokens = tokenize(source.title || "");
     const authorMatch = Array.from(authorTokens).some((token) => queryTokens.has(token));
