@@ -428,6 +428,42 @@ test("A14 and A15 curated tables load and source-scoped retrieval selects the ex
   }
 });
 
+test("extractive fallback can use multiple pages from one paper without mixing sources", () => {
+  const makeBlock = (source_id: string, page_pdf: number, text: string) => ({
+    block_id: source_id + ":p" + page_pdf,
+    content_hash: source_id + ":p" + page_pdf,
+    block_type: "text_chunk" as const,
+    source_id,
+    file_name: source_id + ".pdf",
+    page_pdf,
+    section_title: "Results",
+    title: "Hydrogen oxidation over Pt catalyst",
+    text,
+    normalized_text: text.toLowerCase(),
+    document_role: "corpus",
+    is_user_uploaded: false,
+  });
+  const store = {
+    blocks: [],
+    tableBlocks: [],
+    legacyChunks: [],
+    pages: new Map(),
+    sources: [],
+  } as unknown as EvidenceStore;
+  const pipeline = new RagPipeline(store, new HybridRetriever(store));
+  const blocks = [
+    makeBlock("A09", 8, "For hydrogen oxidation, the Pt catalyst produced a conversion ratio of 41.5% at 800 °C."),
+    makeBlock("A09", 9, "For the same Pt catalyst at 3 bar, hydrogen conversion reached 99.9% after 20 seconds."),
+    makeBlock("A10", 9, "A different catalyst reached 80% conversion under unrelated burner conditions."),
+  ];
+  const answer = (pipeline as unknown as {
+    buildExtractiveFallback: (query: string, evidence: typeof blocks) => string;
+  }).buildExtractiveFallback("hydrogen Pt catalyst conversion at 3 bar 99.9%", blocks);
+  assert.match(answer, /A09, PDF p\. 8/);
+  assert.match(answer, /A09, PDF p\. 9/);
+  assert.doesNotMatch(answer, /A10, PDF p\. 9/);
+});
+
 test("retrieval ablation can isolate BM25, semantic, RRF and deterministic reranking", async () => {
   const makeBlock = (id: string, page: number, title: string, text: string) => ({
     block_id: id,
