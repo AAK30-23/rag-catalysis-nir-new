@@ -9,8 +9,22 @@ import { EvidenceStore, validateTableAgainstPageText } from "../server/evidenceS
 import { classifyGeminiError, resolveConfiguredTextModel } from "../server/geminiClient";
 import { classifyTableQueryIntent, RagPipeline } from "../server/ragPipeline";
 import { HybridRetriever } from "../server/retrieval";
-import { expandGeneralScientificQuery, normalizeForIndexing } from "../server/textNormalization";
+import { expandGeneralScientificQuery, normalizeForIndexing, splitReadableEvidenceSentences } from "../server/textNormalization";
 import { verifyGroundedAnswer } from "../server/verifier";
+
+test("Extractive sentence splitter drops lowercase PDF column-continuation fragments", () => {
+  const extracted = [
+    "There was absence of platinum oxides, as manifested by the lack of related peaks for PtO and PtO2 [36].",
+    "were suitable indicators of the local catalytic reactivities of the deficient reactants.",
+    "Finally, the XPS survey spectra confirmed the absence of Si or Al compounds.",
+    "R H2 values were in the range 0.38–1.54%.",
+  ].join(" ");
+  const sentences = splitReadableEvidenceSentences(extracted);
+  assert.equal(sentences.length, 3);
+  assert.ok(sentences[0].includes("PtO and PtO2"));
+  assert.ok(sentences[1].startsWith("Finally,"));
+  assert.ok(sentences[2].includes("0.38–1.54%"));
+});
 
 test("Text normalization & scientific bilingual bridge", () => {
   const norm = normalizeForIndexing("H₂O, NH₃, NOₓ, Co₃O₄, CO₂, ≤ 100 °C");
